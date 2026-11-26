@@ -49,7 +49,7 @@ The mod has no chat or console commands; everything is configuration, hotkeys an
 
 ## Requirements
 
-- Valheim 1.0.12
+- Valheim 1.0.30
 - BepInEx 5.4.2351 (BepInEx 5.4.23.5)
 - [Jotunn](https://thunderstore.io/c/valheim/p/ValheimModding/Jotunn/) and **KydlCore** (the KydlDev shared runtime: the KY hub window, the Settings tab and the shared log). Both are installed with the mod by a mod manager, and are needed on the dedicated server as well.
 - Install the mod on the dedicated server **and on every player's game, all with exactly the same version.** The server refuses players who have no mod, an older version or a newer version (see [Version check](#version-check)).
