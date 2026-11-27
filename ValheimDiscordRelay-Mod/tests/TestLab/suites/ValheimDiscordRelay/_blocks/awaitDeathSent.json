@@ -1,0 +1,13 @@
+{
+  "steps": [
+    {
+      "do": "wait",
+      "until": {
+        "check": "logContains",
+        "source": "ValheimDiscordRelay",
+        "text": "Death message sent to the death webhook"
+      },
+      "timeout": 15
+    }
+  ]
+}

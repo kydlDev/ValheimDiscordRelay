@@ -32,6 +32,10 @@
       "label": "Greyling level 1: killed"
     },
     {
+      "do": "use",
+      "block": "awaitDeathSent"
+    },
+    {
       "do": "wait",
       "until": {
         "check": "hook",
@@ -54,8 +58,18 @@
       "label": "Greyling level 1: death message built"
     },
     {
-      "do": "use",
-      "block": "firstDeathSent"
+      "do": "hook",
+      "name": "valheimdiscordrelay.cleanup"
+    },
+    {
+      "do": "hook",
+      "name": "valheimdiscordrelay.arena",
+      "contains": "arena at",
+      "label": "back on the arena spot"
+    },
+    {
+      "do": "wait",
+      "seconds": 2
     },
     {
       "do": "hook",
