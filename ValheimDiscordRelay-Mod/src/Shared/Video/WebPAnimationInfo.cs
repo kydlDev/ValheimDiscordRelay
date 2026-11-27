@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using ValheimDiscordRelay.Core;
 
 namespace ValheimDiscordRelay.Client;
 
@@ -26,6 +27,7 @@ internal static class WebPAnimationInfo
     /// <returns>The durations, or an empty array when the stream is not an animated WebP.</returns>
     internal static int[] ReadFrameDurationsMs(Stream stream)
     {
+        if (RuleLog.IsOn()) RuleLog.Verbose($"WebPAnimationInfo.ReadFrameDurationsMs(stream={stream})");
         if (stream == null)
             throw new ArgumentNullException(nameof(stream));
 
@@ -33,7 +35,7 @@ internal static class WebPAnimationInfo
 
         byte[] riffHeader = new byte[RiffHeaderBytes];
         if (!TryReadExactly(stream, riffHeader) || !IsRiffWebP(riffHeader))
-            return Array.Empty<int>();
+            { var returnedAt38 = Array.Empty<int>(); if (RuleLog.IsOn()) RuleLog.Verbose($"WebPAnimationInfo.ReadFrameDurationsMs: returns {returnedAt38} (line 38)"); return returnedAt38; }
 
         long end = Math.Min(WebPAnimationMerger.ReadUInt32(riffHeader, 4) + 8L, stream.Length);
         long position = RiffHeaderBytes;
@@ -62,32 +64,35 @@ internal static class WebPAnimationInfo
             position += ChunkHeaderBytes + size + (size & 1);
         }
 
-        return durations.ToArray();
+        { var returnedAt67 = durations.ToArray(); if (RuleLog.IsOn()) RuleLog.Verbose($"WebPAnimationInfo.ReadFrameDurationsMs: returns {returnedAt67} (line 67)"); return returnedAt67; }
     }
 
     private static bool IsRiffWebP(byte[] header)
     {
+        if (RuleLog.IsOn()) RuleLog.Verbose($"WebPAnimationInfo.IsRiffWebP(header={header})");
         return header[0] == 'R' && header[1] == 'I' && header[2] == 'F' && header[3] == 'F' &&
                header[8] == 'W' && header[9] == 'E' && header[10] == 'B' && header[11] == 'P';
     }
 
     private static bool IsFrameChunk(byte[] chunkHeader)
     {
-        return chunkHeader[0] == 'A' && chunkHeader[1] == 'N' && chunkHeader[2] == 'M' && chunkHeader[3] == 'F';
+        if (RuleLog.IsOn()) RuleLog.Verbose($"WebPAnimationInfo.IsFrameChunk(chunkHeader={chunkHeader})");
+        { var returnedAt80 = chunkHeader[0] == 'A' && chunkHeader[1] == 'N' && chunkHeader[2] == 'M' && chunkHeader[3] == 'F'; if (RuleLog.IsOn()) RuleLog.Verbose($"WebPAnimationInfo.IsFrameChunk: returns {returnedAt80} (line 80)"); return returnedAt80; }
     }
 
     private static bool TryReadExactly(Stream stream, byte[] buffer)
     {
+        if (RuleLog.IsOn()) RuleLog.Verbose($"WebPAnimationInfo.TryReadExactly(stream={stream}, buffer={buffer})");
         int total = 0;
         while (total < buffer.Length)
         {
             int read = stream.Read(buffer, total, buffer.Length - total);
             if (read <= 0)
-                return total == buffer.Length;
+                { var returnedAt91 = total == buffer.Length; if (RuleLog.IsOn()) RuleLog.Verbose($"WebPAnimationInfo.TryReadExactly: returns {returnedAt91} (line 91)"); return returnedAt91; }
 
             total += read;
         }
 
-        return total == buffer.Length;
+        { var returnedAt96 = total == buffer.Length; if (RuleLog.IsOn()) RuleLog.Verbose($"WebPAnimationInfo.TryReadExactly: returns {returnedAt96} (line 96)"); return returnedAt96; }
     }
 }

@@ -2,6 +2,8 @@ using System;
 using System.Collections.Generic;
 using System.Reflection;
 using HarmonyLib;
+using ValheimDiscordRelay.Core;
+using KydlCore.Common;
 
 namespace ValheimDiscordRelay.Client;
 
@@ -13,6 +15,7 @@ internal static class GameSessionShutdownPatch
 {
     private static IEnumerable<MethodBase> TargetMethods()
     {
+        if (RuleLog.IsOn()) ModLog.Verbose($"GameSessionShutdownPatch.TargetMethods: scanning {typeof(Game).FullName} for Logout / Shutdown");
         BindingFlags flags =
             BindingFlags.Instance |
             BindingFlags.Static |
@@ -31,6 +34,7 @@ internal static class GameSessionShutdownPatch
 
     private static void Prefix(MethodBase __originalMethod)
     {
+        if (RuleLog.IsOn()) ModLog.Every("GameSessionShutdownPatch.Prefix", 2d, $"GameSessionShutdownPatch.Prefix(__originalMethod={__originalMethod})");
         try
         {
             string methodName = __originalMethod == null
@@ -41,6 +45,7 @@ internal static class GameSessionShutdownPatch
         }
         catch (Exception ex)
         {
+            if (RuleLog.IsOn()) RuleLog.Verbose($"DeathDetectionPatches.46: caught {ex.GetType().FullName}: {ex.Message}");
             RelayDiagnostics.Error("Could not mark game session teardown.", ex);
         }
 
@@ -51,6 +56,7 @@ internal static class GameSessionShutdownPatch
         }
         catch (Exception ex)
         {
+            if (RuleLog.IsOn()) RuleLog.Verbose($"DeathDetectionPatches.57: caught {ex.GetType().FullName}: {ex.Message}");
             RelayDiagnostics.Error("Could not flush the pending boss announcement.", ex);
         }
 
@@ -61,6 +67,7 @@ internal static class GameSessionShutdownPatch
         }
         catch (Exception ex)
         {
+            if (RuleLog.IsOn()) RuleLog.Verbose($"DeathDetectionPatches.68: caught {ex.GetType().FullName}: {ex.Message}");
             RelayDiagnostics.Error("[Report] Could not flush the pending report batch.", ex);
         }
     }
@@ -74,16 +81,18 @@ internal static class PlayerDeathStatePatch
 {
     private static void Postfix(Character __instance)
     {
+        if (RuleLog.IsOn()) ModLog.Every("PlayerDeathStatePatch.Postfix", 2d, $"PlayerDeathStatePatch.Postfix(__instance={__instance})");
         try
         {
             Player player = __instance as Player;
             if (player == null || player != Player.m_localPlayer)
-                return;
+                { if (RuleLog.IsOn()) ModLog.Every("PlayerDeathStatePatch.Postfix:86", 2d, $"PlayerDeathStatePatch.Postfix: returns (line 86) - inputs (__instance={__instance})"); return; }
 
             ValheimDiscordRelayPlugin.CaptureService?.CheckLocalPlayerDeath(player);
         }
         catch (Exception ex)
         {
+            if (RuleLog.IsOn()) RuleLog.Verbose($"DeathDetectionPatches.93: caught {ex.GetType().FullName}: {ex.Message}");
             RelayDiagnostics.Error("Could not process player death state.", ex);
         }
     }
@@ -97,15 +106,17 @@ internal static class PlayerOnDeathPatch
 {
     private static void Prefix(Player __instance)
     {
+        if (RuleLog.IsOn()) ModLog.Every("PlayerOnDeathPatch.Prefix", 2d, $"PlayerOnDeathPatch.Prefix(__instance={__instance})");
         try
         {
             if (__instance == null || __instance != Player.m_localPlayer)
-                return;
+                { if (RuleLog.IsOn()) ModLog.Every("PlayerOnDeathPatch.Prefix:109", 2d, $"PlayerOnDeathPatch.Prefix: returns (line 109) - inputs (__instance={__instance})"); return; }
 
             ValheimDiscordRelayPlugin.CaptureService?.CheckLocalPlayerDeath(__instance, true);
         }
         catch (Exception ex)
         {
+            if (RuleLog.IsOn()) RuleLog.Verbose($"DeathDetectionPatches.117: caught {ex.GetType().FullName}: {ex.Message}");
             RelayDiagnostics.Error("Could not process Player.OnDeath.", ex);
         }
     }
@@ -116,11 +127,12 @@ internal static class PlayerDamagePatch
 {
     private static void Postfix(Character __instance, HitData hit)
     {
+        if (RuleLog.IsOn()) ModLog.Every("PlayerDamagePatch.Postfix", 2d, $"PlayerDamagePatch.Postfix(__instance={__instance}, hit={hit})");
         try
         {
             Player player = __instance as Player;
             if (player == null || player != Player.m_localPlayer)
-                return;
+                { if (RuleLog.IsOn()) ModLog.Every("PlayerDamagePatch.Postfix:130", 2d, $"PlayerDamagePatch.Postfix: returns (line 130) - inputs (__instance={__instance}, hit={hit})"); return; }
 
             ClientCaptureService service = ValheimDiscordRelayPlugin.CaptureService;
             if (service != null)
@@ -128,6 +140,7 @@ internal static class PlayerDamagePatch
         }
         catch (Exception ex)
         {
+            if (RuleLog.IsOn()) RuleLog.Verbose($"DeathDetectionPatches.141: caught {ex.GetType().FullName}: {ex.Message}");
             RelayDiagnostics.Error("Could not track local player damage.", ex);
         }
     }

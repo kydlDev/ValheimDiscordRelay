@@ -1,4 +1,4 @@
-﻿{
+{
     "name":  "feature-toggle",
     "description":  "Enable Mod off stops all eight features; each Enable switch stops only its own feature; on starts them again. The hub tabs stay.",
     "timeout":  120,
@@ -1082,8 +1082,12 @@
                                     "expect":  true
                                 },
                       "timeout":  5
-                  }
-              ],
+                  },
+    {
+      "do": "console",
+      "command": "killall"
+    }
+  ],
     "asserts":  [
                     {
                         "check":  "noErrors",

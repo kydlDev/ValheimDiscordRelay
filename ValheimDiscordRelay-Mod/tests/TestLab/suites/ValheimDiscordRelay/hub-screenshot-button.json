@@ -1,4 +1,4 @@
-﻿{
+{
   "name": "hub-screenshot-button",
   "description": "The F6 hub's screenshot button closes the hub and the screenshot (without HUD) follows; the HUD is back afterwards",
   "timeout": 90,
@@ -11,7 +11,11 @@
     { "do": "hook", "name": "kc.hubIsOpen", "expect": false, "label": "hub closed by the button" },
     { "do": "wait", "seconds": 8 },
     { "do": "hook", "name": "valheimdiscordrelay.screenshotRunning", "expect": 0 },
-    { "do": "hook", "name": "valheimdiscordrelay.hudHidden", "expect": 0, "label": "HUD back" }
+    { "do": "hook", "name": "valheimdiscordrelay.hudHidden", "expect": 0, "label": "HUD back" },
+    {
+      "do": "console",
+      "command": "killall"
+    }
   ],
   "asserts": [ { "check": "noErrors", "source": "ValheimDiscordRelay" } ]
 }

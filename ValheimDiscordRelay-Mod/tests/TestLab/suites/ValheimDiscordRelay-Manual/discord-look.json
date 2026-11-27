@@ -35,8 +35,12 @@
                   {
                       "do":  "checkpoint",
                       "message":  "Open the Discord test channel. Is the chat line there under the player name and is the screenshot sharp with the HUD visible?"
-                  }
-              ],
+                  },
+    {
+      "do": "console",
+      "command": "killall"
+    }
+  ],
     "asserts":  [
                     {
                         "check":  "noErrors",

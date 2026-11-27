@@ -1,5 +1,7 @@
 using System;
 using BepInEx.Configuration;
+using ValheimDiscordRelay.Core;
+using KydlCore.Common;
 
 namespace ValheimDiscordRelay;
 
@@ -58,6 +60,7 @@ internal static class BossConfig
 
     internal static void GetVideoResolution(out int width, out int height)
     {
+        if (RuleLog.IsOn()) ModLog.Every("BossConfig.GetVideoResolution", 2d, $"BossConfig.GetVideoResolution: setting '{VideoResolution.Value}'");
         width = 960;
         height = 540;
 

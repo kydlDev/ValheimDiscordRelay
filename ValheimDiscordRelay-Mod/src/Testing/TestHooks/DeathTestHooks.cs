@@ -2,6 +2,7 @@ using System;
 using KydlCore.Common;
 using UnityEngine;
 using ValheimDiscordRelay.Client;
+using ValheimDiscordRelay.Core;
 
 namespace ValheimDiscordRelay.Testing;
 
@@ -42,7 +43,7 @@ internal static class DeathTestHooks
 
         HitData.HitType type;
         try { type = (HitData.HitType)Enum.Parse(typeof(HitData.HitType), hitType); }
-        catch (ArgumentException) { return "FAIL: unknown hit type " + hitType; }
+        catch (ArgumentException caught) { if (RuleLog.IsOn()) RuleLog.Verbose($"DeathTestHooks.45: caught {caught.GetType().FullName}: {caught.Message}"); return "FAIL: unknown hit type " + hitType; }
 
         return Strike(player, new HitData { m_hitType = type }, "killed by " + hitType);
     }

@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
@@ -6,6 +6,8 @@ using System.Text;
 using BepInEx.Configuration;
 using UnityEngine;
 using UnityEngine.UIElements;
+using ValheimDiscordRelay.Core;
+using KydlCore.Common;
 
 namespace ValheimDiscordRelay.Report;
 
@@ -55,7 +57,7 @@ public sealed partial class ReportWindow
         window.Add(CreateGrip(GripBottomEdge));
         window.Add(CreateGrip(GripCorner));
 
-        return window;
+        { var returnedAt61 = window; if (RuleLog.IsOn()) ModLog.Every("ReportWindow.CreateWindowTree:61", 2d, $"ReportWindow.CreateWindowTree: returns {returnedAt61} (line 61)"); return returnedAt61; }
     }
 
     private VisualElement CreateTitleBar()
@@ -93,11 +95,12 @@ public sealed partial class ReportWindow
         bar.RegisterCallback<PointerCaptureOutEvent>(delegate { _dragging = false; });
 
         _titleBar = bar;
-        return bar;
+        { var returnedAt100 = bar; if (RuleLog.IsOn()) ModLog.Every("ReportWindow.CreateTitleBar:100", 2d, $"ReportWindow.CreateTitleBar: returns {returnedAt100} (line 100)"); return returnedAt100; }
     }
 
     private static VisualElement CreateDivider(string cssClass)
     {
+        if (RuleLog.IsOn()) ModLog.Every("ReportWindow.CreateDivider", 2d, $"ReportWindow.CreateDivider(cssClass={cssClass})");
         VisualElement line = new VisualElement();
         line.AddToClassList(cssClass);
         ResetBox(line);
@@ -106,12 +109,13 @@ public sealed partial class ReportWindow
         line.style.marginLeft = Pad;
         line.style.marginRight = Pad;
         line.pickingMode = PickingMode.Ignore;
-        return line;
+        { var returnedAt114 = line; if (RuleLog.IsOn()) ModLog.Every("ReportWindow.CreateDivider:114", 2d, $"ReportWindow.CreateDivider: returns {returnedAt114} (line 114)"); return returnedAt114; }
     }
 
     /// <summary>Modern style: a small gold diamond in the middle of a divider line (a rotated square).</summary>
     private static void AddDiamond(VisualElement line)
     {
+        if (RuleLog.IsOn()) ModLog.Every("ReportWindow.AddDiamond", 2d, $"ReportWindow.AddDiamond(line={line})");
         VisualElement diamond = new VisualElement();
         diamond.AddToClassList("vdr-diamond");
         ResetBox(diamond);
@@ -158,7 +162,7 @@ public sealed partial class ReportWindow
             badge.Add(bar);
         }
 
-        return badge;
+        { var returnedAt168 = badge; if (RuleLog.IsOn()) ModLog.Every("ReportWindow.CreateBadge:168", 2d, $"ReportWindow.CreateBadge: returns {returnedAt168} (line 168)"); return returnedAt168; }
     }
 
     private VisualElement CreateEmptyBody()
@@ -180,7 +184,7 @@ public sealed partial class ReportWindow
 
         _emptyLabel = label;
         _emptyBody = body;
-        return body;
+        { var returnedAt191 = body; if (RuleLog.IsOn()) ModLog.Every("ReportWindow.CreateEmptyBody:191", 2d, $"ReportWindow.CreateEmptyBody: returns {returnedAt191} (line 191)"); return returnedAt191; }
     }
 
     private VisualElement CreateReportBody()
@@ -243,7 +247,7 @@ public sealed partial class ReportWindow
         body.Add(_listHost);
 
         _reportBody = body;
-        return body;
+        { var returnedAt255 = body; if (RuleLog.IsOn()) ModLog.Every("ReportWindow.CreateReportBody:255", 2d, $"ReportWindow.CreateReportBody: returns {returnedAt255} (line 255)"); return returnedAt255; }
     }
 
     private VisualElement CreateTiles()
@@ -296,7 +300,7 @@ public sealed partial class ReportWindow
             row.Add(tile);
         }
 
-        return row;
+        { var returnedAt309 = row; if (RuleLog.IsOn()) ModLog.Every("ReportWindow.CreateTiles:309", 2d, $"ReportWindow.CreateTiles: returns {returnedAt309} (line 309)"); return returnedAt309; }
     }
 
     private VisualElement CreateTabs()
@@ -319,22 +323,24 @@ public sealed partial class ReportWindow
         AddTab(rowTwo, TabHighestHits, "Highest hits", false);
         holder.Add(rowTwo);
 
-        return holder;
+        { var returnedAt333 = holder; if (RuleLog.IsOn()) ModLog.Every("ReportWindow.CreateTabs:333", 2d, $"ReportWindow.CreateTabs: returns {returnedAt333} (line 333)"); return returnedAt333; }
     }
 
     private static VisualElement MakeTabRow(float marginTop)
     {
+        if (RuleLog.IsOn()) ModLog.Every("ReportWindow.MakeTabRow", 2d, $"ReportWindow.MakeTabRow(marginTop={marginTop})");
         VisualElement row = new VisualElement();
         ResetBox(row);
         row.style.marginTop = marginTop;
         row.style.height = TabHeight;
         row.style.flexShrink = 0f;
         row.style.flexDirection = FlexDirection.Row;
-        return row;
+        { var returnedAt345 = row; if (RuleLog.IsOn()) ModLog.Every("ReportWindow.MakeTabRow:345", 2d, $"ReportWindow.MakeTabRow: returns {returnedAt345} (line 345)"); return returnedAt345; }
     }
 
     private void AddTab(VisualElement row, int tab, string text, bool gapAfter)
     {
+        if (RuleLog.IsOn()) ModLog.Every("ReportWindow.AddTab", 2d, $"ReportWindow.AddTab(row={row}, tab={tab}, text={text}, gapAfter={gapAfter})");
         Btn button = new Btn(delegate { Guard(delegate { OnTabClicked(tab); }); }, "vdr-tab");
         button.Element.text = text;
         button.Element.style.flexGrow = 1f;

@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
@@ -6,6 +6,8 @@ using System.Text;
 using BepInEx.Configuration;
 using UnityEngine;
 using UnityEngine.UIElements;
+using ValheimDiscordRelay.Core;
+using KydlCore.Common;
 
 namespace ValheimDiscordRelay.Report;
 
@@ -40,13 +42,14 @@ public sealed partial class ReportWindow
                 }
             }
         }
-        catch (Exception)
+        catch (Exception caught)
         {
+            if (RuleLog.IsOn()) RuleLog.Verbose($"ReportWindow.Data.45: caught {caught.GetType().FullName}: {caught.Message}");
             // Colouring is cosmetic: without it every row is simply drawn in the normal colour.
         }
 
         if (fresh.SetEquals(_online) && string.Equals(localName, _localName, StringComparison.Ordinal))
-            return;
+            { if (RuleLog.IsOn()) ModLog.Every("ReportWindow.RefreshPresence:52", 2d, $"ReportWindow.RefreshPresence: returns (line 52) - when fresh.SetEquals(_online) && string.Equals(localName, _localName, StringCompariso: _online={(_online)}, localName={(localName)}, _localName={(_localName)}, StringComparison.Ordinal={(StringComparison.Ordinal)}"); return; }
 
         _online.Clear();
         foreach (string name in fresh)
@@ -69,7 +72,7 @@ public sealed partial class ReportWindow
         _listDirty = true;
 
         if (_data == null)
-            return;
+            { if (RuleLog.IsOn()) ModLog.Every("ReportWindow.RebuildRows:76", 2d, $"ReportWindow.RebuildRows: returns (line 76) - when _data == null: _data={(_data)}"); return; }
 
         _rows.AddRange(_data.Players);
 
@@ -118,20 +121,20 @@ public sealed partial class ReportWindow
         _killerPlayers.Sort(delegate (ReportPlayer a, ReportPlayer b)
         {
             int byDeaths = b.Deaths.CompareTo(a.Deaths);
-            return byDeaths != 0 ? byDeaths : string.Compare(a.Name, b.Name, StringComparison.OrdinalIgnoreCase);
+            { var returnedAt125 = byDeaths != 0 ? byDeaths : string.Compare(a.Name, b.Name, StringComparison.OrdinalIgnoreCase); if (RuleLog.IsOn()) ModLog.Every("ReportWindow.RebuildRows:125", 2d, $"ReportWindow.RebuildRows: returns {returnedAt125} (line 125)"); return returnedAt125; }
         });
 
         // The Death causes tab too: the players who died most first.
         _deathPlayers.Sort(delegate (ReportPlayer a, ReportPlayer b)
         {
             int byDeaths = b.Deaths.CompareTo(a.Deaths);
-            return byDeaths != 0 ? byDeaths : string.Compare(a.Name, b.Name, StringComparison.OrdinalIgnoreCase);
+            { var returnedAt132 = byDeaths != 0 ? byDeaths : string.Compare(a.Name, b.Name, StringComparison.OrdinalIgnoreCase); if (RuleLog.IsOn()) ModLog.Every("ReportWindow.RebuildRows:132", 2d, $"ReportWindow.RebuildRows: returns {returnedAt132} (line 132)"); return returnedAt132; }
         });
 
         _hitRows.Sort(delegate (ReportPlayer a, ReportPlayer b)
         {
             int byDamage = b.HighestHitDamage.CompareTo(a.HighestHitDamage);
-            return byDamage != 0 ? byDamage : string.Compare(a.Name, b.Name, StringComparison.OrdinalIgnoreCase);
+            { var returnedAt138 = byDamage != 0 ? byDamage : string.Compare(a.Name, b.Name, StringComparison.OrdinalIgnoreCase); if (RuleLog.IsOn()) ModLog.Every("ReportWindow.RebuildRows:138", 2d, $"ReportWindow.RebuildRows: returns {returnedAt138} (line 138)"); return returnedAt138; }
         });
 
         int column = _sortColumn;
@@ -163,9 +166,9 @@ public sealed partial class ReportWindow
                 result = -result;
 
             if (result != 0)
-                return result;
+                { var returnedAt170 = result; if (RuleLog.IsOn()) ModLog.Every("ReportWindow.RebuildRows:170", 2d, $"ReportWindow.RebuildRows: returns {returnedAt170} (line 170)"); return returnedAt170; }
 
-            return string.Compare(a.Name, b.Name, StringComparison.OrdinalIgnoreCase);
+            { var returnedAt172 = string.Compare(a.Name, b.Name, StringComparison.OrdinalIgnoreCase); if (RuleLog.IsOn()) ModLog.Every("ReportWindow.RebuildRows:172", 2d, $"ReportWindow.RebuildRows: returns {returnedAt172} (line 172)"); return returnedAt172; }
         });
 
         // Newest boss kill first.
@@ -175,6 +178,7 @@ public sealed partial class ReportWindow
 
     private void UpdateHeaderLabels()
     {
+        if (RuleLog.IsOn()) ModLog.Every("ReportWindow.UpdateHeaderLabels", 2d, $"ReportWindow.UpdateHeaderLabels: _hdrName={(_hdrName)}, _hdrKills={(_hdrKills)}");
         _hdrName = "Player" + SortMark(ColName);
         _hdrKills = "Mobs Killed" + SortMark(ColKills);
         _hdrBosses = "Bosses killed" + SortMark(ColBosses);
@@ -185,10 +189,11 @@ public sealed partial class ReportWindow
 
     private string SortMark(int column)
     {
+        if (RuleLog.IsOn()) ModLog.Every("ReportWindow.SortMark", 2d, $"ReportWindow.SortMark(column={column})");
         if (column != _sortColumn)
-            return string.Empty;
+            { var returnedAt195 = string.Empty; if (RuleLog.IsOn()) ModLog.Every("ReportWindow.SortMark:195", 2d, $"ReportWindow.SortMark: returns {returnedAt195} (line 195)"); return returnedAt195; }
 
-        return _sortDesc ? "  v" : "  ^";
+        { var returnedAt197 = _sortDesc ? "  v" : "  ^"; if (RuleLog.IsOn()) ModLog.Every("ReportWindow.SortMark:197", 2d, $"ReportWindow.SortMark: returns {returnedAt197} (line 197)"); return returnedAt197; }
     }
 
     /// <summary>
@@ -203,7 +208,7 @@ public sealed partial class ReportWindow
         {
             _subtitleText = string.Empty;
             _nextReportText = string.Empty;
-            return;
+            { if (RuleLog.IsOn()) ModLog.Every("ReportWindow.RebuildTexts:213", 2d, $"ReportWindow.RebuildTexts: returns (line 213) - when data == null: data={(data)}"); return; }
         }
 
         string server = string.IsNullOrEmpty(data.ServerName) ? "Valheim Server" : data.ServerName;
@@ -227,23 +232,25 @@ public sealed partial class ReportWindow
 
     private static string FormatSpan(TimeSpan span)
     {
+        if (RuleLog.IsOn()) ModLog.Every("ReportWindow.FormatSpan", 2d, $"ReportWindow.FormatSpan(span={span})");
         if (span.TotalDays >= 1.0)
-            return ((int)span.TotalDays).ToString(Inv) + "d " + span.Hours.ToString(Inv) + "h";
+            { var returnedAt239 = ((int)span.TotalDays).ToString(Inv) + "d " + span.Hours.ToString(Inv) + "h"; if (RuleLog.IsOn()) ModLog.Every("ReportWindow.FormatSpan:239", 2d, $"ReportWindow.FormatSpan: returns {returnedAt239} (line 239)"); return returnedAt239; }
 
         if (span.TotalHours >= 1.0)
-            return span.Hours.ToString(Inv) + "h " + span.Minutes.ToString(Inv) + "m";
+            { var returnedAt242 = span.Hours.ToString(Inv) + "h " + span.Minutes.ToString(Inv) + "m"; if (RuleLog.IsOn()) ModLog.Every("ReportWindow.FormatSpan:242", 2d, $"ReportWindow.FormatSpan: returns {returnedAt242} (line 242)"); return returnedAt242; }
 
-        return Math.Max(1, span.Minutes).ToString(Inv) + "m";
+        { var returnedAt244 = Math.Max(1, span.Minutes).ToString(Inv) + "m"; if (RuleLog.IsOn()) ModLog.Every("ReportWindow.FormatSpan:244", 2d, $"ReportWindow.FormatSpan: returns {returnedAt244} (line 244)"); return returnedAt244; }
     }
 
     private static string Truncate(string text, int maxChars)
     {
+        if (RuleLog.IsOn()) ModLog.Every("ReportWindow.Truncate", 2d, $"ReportWindow.Truncate(text={text}, maxChars={maxChars})");
         if (string.IsNullOrEmpty(text))
-            return "?";
+            { if (RuleLog.IsOn()) ModLog.Every("ReportWindow.Truncate:251", 2d, $"ReportWindow.Truncate: returns \"?\" (line 251) - inputs (text={text}, maxChars={maxChars})"); return "?"; }
 
         if (text.Length <= maxChars)
-            return text;
+            { var returnedAt254 = text; if (RuleLog.IsOn()) ModLog.Every("ReportWindow.Truncate:254", 2d, $"ReportWindow.Truncate: returns {returnedAt254} (line 254)"); return returnedAt254; }
 
-        return text.Substring(0, maxChars - 3) + "...";
+        { var returnedAt256 = text.Substring(0, maxChars - 3) + "..."; if (RuleLog.IsOn()) ModLog.Every("ReportWindow.Truncate:256", 2d, $"ReportWindow.Truncate: returns {returnedAt256} (line 256)"); return returnedAt256; }
     }
 }

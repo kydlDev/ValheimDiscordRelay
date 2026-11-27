@@ -21,14 +21,14 @@ internal sealed class ChatFeature : IFeature
     public bool Start()
     {
         Running = true;
-        ModLog.Verbose("ChatFeature: started");
+        ModLog.Verbose($"ChatFeature.Start: started, running={Running}");
         return Running;
     }
 
     public bool Stop()
     {
         Running = false;
-        ModLog.Verbose("ChatFeature: stopped");
+        ModLog.Verbose($"ChatFeature.Stop: stopped, running={Running}");
         return !Running;
     }
 }

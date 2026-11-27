@@ -1,4 +1,4 @@
-﻿#nullable enable
+#nullable enable
 
 using System;
 using System.Collections;
@@ -17,6 +17,8 @@ using HarmonyLib;
 using JetBrains.Annotations;
 using UnityEngine;
 using CompressionLevel = System.IO.Compression.CompressionLevel;
+using ValheimDiscordRelay.Core;
+using KydlCore.Common;
 
 namespace ServerSync;
 
@@ -24,6 +26,7 @@ public partial class ConfigSync
 {
     private static ZPackage ConfigsToPackage(IEnumerable<ConfigEntryBase>? configs = null, IEnumerable<CustomSyncedValueBase>? customValues = null, IEnumerable<PackageEntry>? packageEntries = null, bool partial = true)
     {
+        if (RuleLog.IsOn()) ModLog.Every("ConfigSync.ConfigsToPackage", 2d, $"ConfigSync.ConfigsToPackage(configs={configs}, customValues={customValues}, packageEntries={packageEntries}, partial={partial})");
         List<ConfigEntryBase> configList = configs?.Where(config => configData(config)!.SynchronizedConfig).ToList() ?? new List<ConfigEntryBase>();
         List<CustomSyncedValueBase> customValueList = customValues?.ToList() ?? new List<CustomSyncedValueBase>();
         ZPackage package = new();
@@ -42,11 +45,12 @@ public partial class ConfigSync
             AddEntryToPackage(package, new PackageEntry { section = config.Definition.Section, key = config.Definition.Key, type = configType(config), value = config.BoxedValue });
         }
 
-        return package;
+        { var returnedAt48 = package; if (RuleLog.IsOn()) ModLog.Every("ConfigSync.ConfigsToPackage:48", 2d, $"ConfigSync.ConfigsToPackage: returns {returnedAt48} (line 48)"); return returnedAt48; }
     }
 
     private static void AddEntryToPackage(ZPackage package, PackageEntry entry)
     {
+        if (RuleLog.IsOn()) ModLog.Every("ConfigSync.AddEntryToPackage", 2d, $"ConfigSync.AddEntryToPackage(package={package}, entry={entry})");
         package.Write(entry.section);
         package.Write(entry.key);
         package.Write(entry.value == null ? "" : GetZPackageTypeString(entry.type));
@@ -57,6 +61,7 @@ public partial class ConfigSync
 
     private static void AddValueToZPackage(ZPackage package, object? value)
     {
+        if (RuleLog.IsOn()) ModLog.Every("ConfigSync.AddValueToZPackage", 2d, $"ConfigSync.AddValueToZPackage(package={package}, value={value})");
         Type? type = value?.GetType();
         if (value is Enum)
         {
@@ -69,7 +74,7 @@ public partial class ConfigSync
             {
                 AddValueToZPackage(package, item);
             }
-            return;
+            { if (RuleLog.IsOn()) ModLog.Every("ConfigSync.AddValueToZPackage:77", 2d, $"ConfigSync.AddValueToZPackage: returns (line 77) - inputs (package={package}, value={value})"); return; }
         }
         else if (type is { IsValueType: true, IsPrimitive: false })
         {
@@ -80,7 +85,7 @@ public partial class ConfigSync
                 package.Write(GetZPackageTypeString(field.FieldType));
                 AddValueToZPackage(package, field.GetValue(value));
             }
-            return;
+            { if (RuleLog.IsOn()) ModLog.Every("ConfigSync.AddValueToZPackage:88", 2d, $"ConfigSync.AddValueToZPackage: returns (line 88) - inputs (package={package}, value={value})"); return; }
         }
 
         ZRpc.Serialize(new[] { value }, ref package);
@@ -88,6 +93,7 @@ public partial class ConfigSync
 
     private static object ReadValueWithTypeFromZPackage(ZPackage package, Type type)
     {
+        if (RuleLog.IsOn()) ModLog.Verbose($"ConfigSync.ReadValueWithTypeFromZPackage(package={package}, type={type})");
         if (type is { IsValueType: true, IsPrimitive: false, IsEnum: false })
         {
             FieldInfo[] fields = type.GetFields(BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
@@ -107,7 +113,7 @@ public partial class ConfigSync
                 }
                 field.SetValue(value, ReadValueWithTypeFromZPackage(package, field.FieldType));
             }
-            return value;
+            { var returnedAt116 = value; if (RuleLog.IsOn()) ModLog.Verbose($"ConfigSync.ReadValueWithTypeFromZPackage: returns {returnedAt116} (line 116)"); return returnedAt116; }
         }
         if (type.IsGenericType && type.GetGenericTypeDefinition() == typeof(Dictionary<,>))
         {
@@ -121,7 +127,7 @@ public partial class ConfigSync
                 object kv = ReadValueWithTypeFromZPackage(package, kvType);
                 dict.Add(keyField.GetValue(kv), valueField.GetValue(kv));
             }
-            return dict;
+            { var returnedAt130 = dict; if (RuleLog.IsOn()) ModLog.Verbose($"ConfigSync.ReadValueWithTypeFromZPackage: returns {returnedAt130} (line 130)"); return returnedAt130; }
         }
         if (type != typeof(List<string>) && type.IsGenericType && typeof(ICollection<>).MakeGenericType(type.GenericTypeArguments[0]) is { } collectionType && collectionType.IsAssignableFrom(type))
         {
@@ -132,14 +138,14 @@ public partial class ConfigSync
             {
                 adder.Invoke(list, new[] { ReadValueWithTypeFromZPackage(package, type.GenericTypeArguments[0]) });
             }
-            return list;
+            { var returnedAt141 = list; if (RuleLog.IsOn()) ModLog.Verbose($"ConfigSync.ReadValueWithTypeFromZPackage: returns {returnedAt141} (line 141)"); return returnedAt141; }
         }
 
         ParameterInfo param = (ParameterInfo)FormatterServices.GetUninitializedObject(typeof(ParameterInfo));
         AccessTools.DeclaredField(typeof(ParameterInfo), "ClassImpl").SetValue(param, type);
         List<object> data = new();
         ZRpc.Deserialize(new[] { null, param }, package, ref data);
-        return data.First();
+        { var returnedAt148 = data.First(); if (RuleLog.IsOn()) ModLog.Verbose($"ConfigSync.ReadValueWithTypeFromZPackage: returns {returnedAt148} (line 148)"); return returnedAt148; }
     }
 
     private class InvalidDeserializationTypeException : Exception

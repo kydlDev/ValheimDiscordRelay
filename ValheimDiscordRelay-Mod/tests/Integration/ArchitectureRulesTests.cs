@@ -83,8 +83,14 @@ public class ArchitectureRulesTests
         {
             Assert.That(proj, Does.Not.Contain("KydlUseCore"), "the shared code lives in KydlCore.dll; the old build switch is gone");
             Assert.That(plugin, Does.Contain("[BepInDependency(KydlCore.Bootstrap.Plugin.ModGuid"));
-            Assert.That(Regex.IsMatch(plugin, @"\[NetworkCompatibility\(CompatibilityLevel\.(EveryoneMustHaveMod|VersionCheckOnly), VersionStrictness\.Patch\)\]"), Is.True,
-                "MIGRATION_DECISIONS: exact versions (Patch); EveryoneMustHaveMod for shared-world mods, VersionCheckOnly for client-only mods");
+            // KydlCore 1.2.0 (MIGRATION_PLAN part 0): no Jotunn anywhere. This mod keeps its OWN ServerSync (version handshake + the server decides with
+        // [Admin] Server - Require Same Version); KydlCore's KyNetwork must not be added, it would be a second version check that ignores that setting.
+        string synced = File.ReadAllText(Path.Combine(Src, "Configuration", "SyncedConfig.cs"));
+        Assert.That(plugin, Does.Not.Contain("NetworkCompatibility"), "no Jotunn network check; the mod's own ServerSync does it");
+        Assert.That(plugin, Does.Not.Contain("Jotunn.Main.ModGuid"), "no Jotunn dependency (KydlCore 1.2.0)");
+        Assert.That(synced, Does.Contain("new(SyncName)"), "the mod's own ServerSync instance is the network check");
+        Assert.That(File.Exists(Path.Combine(Src, "Configuration", "ModSync.cs")), Is.False, "no KyNetwork ModSync in this mod (own ServerSync, see the note above)");
+        Assert.That(proj, Does.Contain("<KydlNoJotunn>true</KydlNoJotunn>"), "built without Jotunn.dll (KydlCore 1.2.0)");
         }
     }
 

@@ -298,6 +298,10 @@
     {
       "do": "hook",
       "name": "valheimdiscordrelay.cleanup"
+    },
+    {
+      "do": "console",
+      "command": "killall"
     }
   ],
   "asserts": [

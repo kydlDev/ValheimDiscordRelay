@@ -2,6 +2,8 @@ using System;
 using System.Globalization;
 using BepInEx.Configuration;
 using UnityEngine;
+using ValheimDiscordRelay.Core;
+using KydlCore.Common;
 
 namespace ValheimDiscordRelay.Report;
 
@@ -69,7 +71,7 @@ internal static class ReportConfig
 
         DateTime parsed;
         if (DateTime.TryParseExact(text, "H:mm", CultureInfo.InvariantCulture, DateTimeStyles.None, out parsed))
-            return parsed.TimeOfDay;
+            { var returnedAt75 = parsed.TimeOfDay; if (RuleLog.IsOn()) ModLog.Every("ReportConfig.GetReportTime:75", 2d, $"ReportConfig.GetReportTime: returns {returnedAt75} (line 75)"); return returnedAt75; }
 
         if (!string.Equals(_lastBadTimeWarned, text, StringComparison.Ordinal))
         {
@@ -77,6 +79,6 @@ internal static class ReportConfig
             RelayDiagnostics.Warning("[Report] [Weekly Report] Server - Report Time '" + text + "' is not in HH:mm format; using 20:00.");
         }
 
-        return new TimeSpan(20, 0, 0);
+        { var returnedAt83 = new TimeSpan(20, 0, 0); if (RuleLog.IsOn()) ModLog.Every("ReportConfig.GetReportTime:83", 2d, $"ReportConfig.GetReportTime: returns {returnedAt83} (line 83)"); return returnedAt83; }
     }
 }

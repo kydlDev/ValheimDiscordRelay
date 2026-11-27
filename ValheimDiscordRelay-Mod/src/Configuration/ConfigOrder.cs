@@ -1,4 +1,6 @@
-﻿using BepInEx.Configuration;
+using BepInEx.Configuration;
+using ValheimDiscordRelay.Core;
+using KydlCore.Common;
 
 namespace ValheimDiscordRelay;
 /// <summary>
@@ -18,11 +20,13 @@ internal static class ConfigOrder
 
     public static ConfigDescription First(string description)
     {
-        return new ConfigDescription(description, null, new ConfigurationManagerAttributes { Order = FirstOrder });
+        if (RuleLog.IsOn()) ModLog.Every("ConfigOrder.First", 2d, $"ConfigOrder.First(description={description})");
+        { var returnedAt24 = new ConfigDescription(description, null, new ConfigurationManagerAttributes { Order = FirstOrder }); if (RuleLog.IsOn()) ModLog.Every("ConfigOrder.First:24", 2d, $"ConfigOrder.First: returns {returnedAt24} (line 24)"); return returnedAt24; }
     }
 
     public static ConfigDescription Last(string description)
     {
-        return new ConfigDescription(description, null, new ConfigurationManagerAttributes { Order = LastOrder });
+        if (RuleLog.IsOn()) ModLog.Verbose($"ConfigOrder.Last(description={description})");
+        { var returnedAt30 = new ConfigDescription(description, null, new ConfigurationManagerAttributes { Order = LastOrder }); if (RuleLog.IsOn()) ModLog.Verbose($"ConfigOrder.Last: returns {returnedAt30} (line 30)"); return returnedAt30; }
     }
 }

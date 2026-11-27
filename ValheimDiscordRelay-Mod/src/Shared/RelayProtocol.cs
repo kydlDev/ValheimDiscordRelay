@@ -1,5 +1,7 @@
 using System;
 using System.Text;
+using ValheimDiscordRelay.Core;
+using KydlCore.Common;
 
 namespace ValheimDiscordRelay;
 
@@ -18,18 +20,20 @@ internal static class RelayProtocol
 
     public static bool IsRelayedType(Talker.Type type)
     {
-        return type == Talker.Type.Normal || type == Talker.Type.Shout;
+        if (RuleLog.IsOn()) ModLog.Every("RelayProtocol.IsRelayedType", 2d, $"RelayProtocol.IsRelayedType(type={type})");
+        { var returnedAt24 = type == Talker.Type.Normal || type == Talker.Type.Shout; if (RuleLog.IsOn()) ModLog.Every("RelayProtocol.IsRelayedType:24", 2d, $"RelayProtocol.IsRelayedType: returns {returnedAt24} (line 24)"); return returnedAt24; }
     }
 
     public static string ReadSafeString(ZPackage package, int maxChars)
     {
+        if (RuleLog.IsOn()) ModLog.Every("RelayProtocol.ReadSafeString", 2d, $"RelayProtocol.ReadSafeString(package={package}, maxChars={maxChars})");
         if (package == null)
             throw new ArgumentNullException("package");
 
         string value = package.ReadString() ?? string.Empty;
         if (value.Length > maxChars)
             value = value.Substring(0, maxChars);
-        return value;
+        { var returnedAt36 = value; if (RuleLog.IsOn()) ModLog.Every("RelayProtocol.ReadSafeString:36", 2d, $"RelayProtocol.ReadSafeString: returns {returnedAt36} (line 36)"); return returnedAt36; }
     }
 }
 
@@ -46,6 +50,7 @@ internal static class DiscordFormatting
 {
     public static string BuildContent(RelayMessage message, string shoutAnsi, string normalAnsi, int maxContentChars)
     {
+        if (RuleLog.IsOn()) ModLog.Every("DiscordFormatting.BuildContent", 2d, $"DiscordFormatting.BuildContent(message={message}, shoutAnsi={shoutAnsi}, normalAnsi={normalAnsi}, maxContentChars={maxContentChars})");
         string ansi = message.Type == Talker.Type.Shout ? shoutAnsi : normalAnsi;
         if (string.IsNullOrEmpty(ansi))
             ansi = "\u001b[2;36m";
@@ -61,13 +66,14 @@ internal static class DiscordFormatting
         if (text.Length > allowed)
             text = text.Substring(0, allowed - 1) + "…";
 
-        return "```ansi\n" + ansi + text + "\u001b[0m\n```";
+        { var returnedAt69 = "```ansi\n" + ansi + text + "\u001b[0m\n```"; if (RuleLog.IsOn()) ModLog.Every("DiscordFormatting.BuildContent:69", 2d, $"DiscordFormatting.BuildContent: returns {returnedAt69} (line 69)"); return returnedAt69; }
     }
 
     public static string JsonEscape(string value)
     {
+        if (RuleLog.IsOn()) ModLog.Every("DiscordFormatting.JsonEscape", 2d, $"DiscordFormatting.JsonEscape(value={value})");
         if (value == null)
-            return string.Empty;
+            { var returnedAt76 = string.Empty; if (RuleLog.IsOn()) ModLog.Every("DiscordFormatting.JsonEscape:76", 2d, $"DiscordFormatting.JsonEscape: returns {returnedAt76} (line 76)"); return returnedAt76; }
 
         StringBuilder sb = new StringBuilder(value.Length + 16);
         foreach (char c in value)
@@ -89,12 +95,13 @@ internal static class DiscordFormatting
                     break;
             }
         }
-        return sb.ToString();
+        { var returnedAt98 = sb.ToString(); if (RuleLog.IsOn()) ModLog.Every("DiscordFormatting.JsonEscape:98", 2d, $"DiscordFormatting.JsonEscape: returns {returnedAt98} (line 98)"); return returnedAt98; }
     }
 
     public static string BuildWebhookJson(string username, string content)
     {
-        return BuildWebhookJson(username, content, null);
+        if (RuleLog.IsOn()) ModLog.Every("DiscordFormatting.BuildWebhookJson", 2d, $"DiscordFormatting.BuildWebhookJson(username={username}, content={content})");
+        { var returnedAt104 = BuildWebhookJson(username, content, null); if (RuleLog.IsOn()) ModLog.Every("DiscordFormatting.BuildWebhookJson:104", 2d, $"DiscordFormatting.BuildWebhookJson: returns {returnedAt104} (line 104)"); return returnedAt104; }
     }
 
     /// <summary>
@@ -103,6 +110,7 @@ internal static class DiscordFormatting
     /// </summary>
     public static string BuildWebhookJson(string username, string content, string avatarUrl)
     {
+        if (RuleLog.IsOn()) ModLog.Every("DiscordFormatting.BuildWebhookJson", 2d, $"DiscordFormatting.BuildWebhookJson(username={username}, content={content}, avatarUrl={avatarUrl})");
         StringBuilder sb = new StringBuilder((content == null ? 0 : content.Length) + 128);
 
         sb.Append('{');
@@ -114,7 +122,7 @@ internal static class DiscordFormatting
             sb.Append("\"avatar_url\":\"").Append(JsonEscape(avatarUrl)).Append("\",");
 
         sb.Append("\"content\":\"").Append(JsonEscape(content)).Append("\",\"allowed_mentions\":{\"parse\":[]}}");
-        return sb.ToString();
+        { var returnedAt125 = sb.ToString(); if (RuleLog.IsOn()) ModLog.Every("DiscordFormatting.BuildWebhookJson:125", 2d, $"DiscordFormatting.BuildWebhookJson: returns {returnedAt125} (line 125)"); return returnedAt125; }
     }
 
     /// <summary>

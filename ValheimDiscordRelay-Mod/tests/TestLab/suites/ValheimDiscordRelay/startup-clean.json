@@ -7,7 +7,11 @@
     { "do": "wait", "seconds": 6 },
     { "do": "hook", "name": "valheimdiscordrelay.selftest", "contains": "PASS", "notContains": "FAIL", "label": "InGameTests" },
     { "do": "check", "check": "hook", "name": "valheimdiscordrelay.configEntries", "min": 60, "label": "at least 60 config entries" },
-    { "do": "check", "check": "hook", "name": "valheimdiscordrelay.enabled", "min": 1, "label": "the mod is enabled" }
+    { "do": "check", "check": "hook", "name": "valheimdiscordrelay.enabled", "min": 1, "label": "the mod is enabled" },
+    {
+      "do": "console",
+      "command": "killall"
+    }
   ],
   "asserts": [ { "check": "noErrors", "source": "ValheimDiscordRelay" } ]
 }

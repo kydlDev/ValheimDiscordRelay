@@ -1,7 +1,9 @@
-﻿using System;
+using System;
 using Unity.Collections;
 using UnityEngine;
 using UnityEngine.Rendering;
+using ValheimDiscordRelay.Core;
+using KydlCore.Common;
 
 namespace ValheimDiscordRelay.Client;
 
@@ -48,6 +50,7 @@ internal sealed class ScreenCapturePipeline : IDisposable
 
     internal ScreenCapturePipeline()
     {
+        if (RuleLog.IsOn()) ModLog.Every("ScreenCapturePipeline.ScreenCapturePipeline", 2d, $"ScreenCapturePipeline.ScreenCapturePipeline: _asyncSupported={(_asyncSupported)}");
         _asyncSupported = SystemInfo.supportsAsyncGPUReadback;
         LogEnvironmentOnce();
     }
@@ -59,7 +62,7 @@ internal sealed class ScreenCapturePipeline : IDisposable
     private static void LogEnvironmentOnce()
     {
         if (_environmentLogged)
-            return;
+            { if (RuleLog.IsOn()) ModLog.Every("ScreenCapturePipeline.LogEnvironmentOnce:66", 2d, $"ScreenCapturePipeline.LogEnvironmentOnce: returns (line 66) - when _environmentLogged: _environmentLogged={(_environmentLogged)}"); return; }
 
         _environmentLogged = true;
 
@@ -91,6 +94,7 @@ internal sealed class ScreenCapturePipeline : IDisposable
     /// </param>
     internal void CaptureAsync(int targetWidth, int targetHeight, Action<byte[], int, int> onComplete, Action onFailure, ReadbackStyle style = ReadbackStyle.Rgb24)
     {
+        if (RuleLog.IsOn()) ModLog.Every("ScreenCapturePipeline.CaptureAsync", 2d, $"ScreenCapturePipeline.CaptureAsync(targetWidth={targetWidth}, targetHeight={targetHeight}, onComplete={onComplete}, onFailure={onFailure}, style={style})");
         // CaptureScreenshotIntoRenderTexture copies the ACTIVE render target when one is set, and Graphics.Blit leaves its destination active.
         // So: capture from the real screen (active = null), and give the previous target back afterwards. Without the restore our 960x402 fit
         // texture stayed active and another mod's capture in the same frame got it (KydlTools GameProbe, 2026-11-13: a third of its shots).
@@ -115,13 +119,13 @@ internal sealed class ScreenCapturePipeline : IDisposable
                 if (!forceBlit)
                 {
                     RequestReadback(_fullResTexture, fullWidth, fullHeight, onComplete, onFailure, nativeRgba);
-                    return;
+                    { if (RuleLog.IsOn()) ModLog.Every("ScreenCapturePipeline.CaptureAsync:123", 2d, $"ScreenCapturePipeline.CaptureAsync: returns (line 123) - inputs (targetWidth={targetWidth}, targetHeight={targetHeight}, onComplete={onComplete}, onFailure={onFailure}, style={style})"); return; }
                 }
 
                 EnsureFitTexture(fullWidth, fullHeight);
                 Graphics.Blit(_fullResTexture, _fitTexture);
                 RequestReadback(_fitTexture, fullWidth, fullHeight, onComplete, onFailure, nativeRgba);
-                return;
+                { if (RuleLog.IsOn()) ModLog.Every("ScreenCapturePipeline.CaptureAsync:129", 2d, $"ScreenCapturePipeline.CaptureAsync: returns (line 129) - inputs (targetWidth={targetWidth}, targetHeight={targetHeight}, onComplete={onComplete}, onFailure={onFailure}, style={style})"); return; }
             }
 
             int fitWidth, fitHeight;
@@ -133,7 +137,7 @@ internal sealed class ScreenCapturePipeline : IDisposable
             if (fitWidth == targetWidth && fitHeight == targetHeight)
             {
                 RequestReadback(_fitTexture, fitWidth, fitHeight, onComplete, onFailure, nativeRgba);
-                return;
+                { if (RuleLog.IsOn()) ModLog.Every("ScreenCapturePipeline.CaptureAsync:141", 2d, $"ScreenCapturePipeline.CaptureAsync: returns (line 141) - inputs (targetWidth={targetWidth}, targetHeight={targetHeight}, onComplete={onComplete}, onFailure={onFailure}, style={style})"); return; }
             }
 
             int offsetX = (targetWidth - fitWidth) / 2;
@@ -146,6 +150,7 @@ internal sealed class ScreenCapturePipeline : IDisposable
         }
         catch (Exception ex)
         {
+            if (RuleLog.IsOn()) RuleLog.Verbose($"ScreenCapturePipeline.151: caught {ex.GetType().FullName}: {ex.Message}");
             RelayDiagnostics.Error("Screen capture failed.", ex);
             onFailure?.Invoke();
         }
@@ -168,6 +173,7 @@ internal sealed class ScreenCapturePipeline : IDisposable
     /// </param>
     private void RequestReadback(RenderTexture source, int width, int height, Action<byte[], int, int> onComplete, Action onFailure, bool nativeRgba = false)
     {
+        if (RuleLog.IsOn()) ModLog.Every("ScreenCapturePipeline.RequestReadback", 2d, $"ScreenCapturePipeline.RequestReadback(source={source}, width={width}, height={height}, onComplete={onComplete}, onFailure={onFailure}, nativeRgba={nativeRgba})");
         if (_asyncSupported)
         {
             TextureFormat readbackFormat = nativeRgba ? TextureFormat.RGBA32 : TextureFormat.RGB24;
@@ -178,7 +184,7 @@ internal sealed class ScreenCapturePipeline : IDisposable
                 {
                     RelayDiagnostics.Error("AsyncGPUReadback reported an error during screen capture.");
                     onFailure?.Invoke();
-                    return;
+                    { if (RuleLog.IsOn()) ModLog.Every("ScreenCapturePipeline.RequestReadback:187", 2d, $"ScreenCapturePipeline.RequestReadback: returns (line 187) - inputs (source={source}, width={width}, height={height}, onComplete={onComplete}, onFailure={onFailure}, nativeRgba={nativeRgba})"); return; }
                 }
 
                 NativeArray<byte> data = request.GetData<byte>();
@@ -189,7 +195,7 @@ internal sealed class ScreenCapturePipeline : IDisposable
                     {
                         RelayDiagnostics.Error("Native RGBA32 readback returned " + data.Length + " bytes, expected " + (width * height * 4) + ".");
                         onFailure?.Invoke();
-                        return;
+                        { if (RuleLog.IsOn()) ModLog.Every("ScreenCapturePipeline.RequestReadback:198", 2d, $"ScreenCapturePipeline.RequestReadback: returns (line 198) - inputs (source={source}, width={width}, height={height}, onComplete={onComplete}, onFailure={onFailure}, nativeRgba={nativeRgba})"); return; }
                     }
 
                     byte[] rgba = GetBuffer(ref _rgbaBuffer, data.Length);
@@ -198,7 +204,7 @@ internal sealed class ScreenCapturePipeline : IDisposable
                     byte[] rgb = GetBuffer(ref _readbackBuffer, width * height * 3);
                     ConvertRgba32ToRgb24(rgba, width, height, SystemInfo.graphicsUVStartsAtTop, rgb);
                     onComplete(rgb, width, height);
-                    return;
+                    { if (RuleLog.IsOn()) ModLog.Every("ScreenCapturePipeline.RequestReadback:207", 2d, $"ScreenCapturePipeline.RequestReadback: returns (line 207) - inputs (source={source}, width={width}, height={height}, onComplete={onComplete}, onFailure={onFailure}, nativeRgba={nativeRgba})"); return; }
                 }
 
                 byte[] managed = GetBuffer(ref _readbackBuffer, data.Length);
@@ -226,6 +232,7 @@ internal sealed class ScreenCapturePipeline : IDisposable
     /// <param name="rgb">Destination, exactly width * height * 3 bytes.</param>
     private static void ConvertRgba32ToRgb24(byte[] rgba, int width, int height, bool flipRows, byte[] rgb)
     {
+        if (RuleLog.IsOn()) ModLog.Every("ScreenCapturePipeline.ConvertRgba32ToRgb24", 2d, $"ScreenCapturePipeline.ConvertRgba32ToRgb24(rgba={rgba}, width={width}, height={height}, flipRows={flipRows}, rgb={rgb})");
         for (int row = 0; row < height; row++)
         {
             int sourceRow = flipRows ? height - 1 - row : row;
@@ -252,6 +259,7 @@ internal sealed class ScreenCapturePipeline : IDisposable
     /// <returns>A reused byte array (valid until the next capture) with rows in reversed order.</returns>
     private byte[] FlipRowsVertically(byte[] data, int width, int height)
     {
+        if (RuleLog.IsOn()) ModLog.Every("ScreenCapturePipeline.FlipRowsVertically", 2d, $"ScreenCapturePipeline.FlipRowsVertically(data={data}, width={width}, height={height})");
         int rowBytes = width * 3;
         byte[] flipped = GetBuffer(ref _flipBuffer, data.Length);
 
@@ -263,7 +271,7 @@ internal sealed class ScreenCapturePipeline : IDisposable
                 rowBytes);
         }
 
-        return flipped;
+        { var returnedAt274 = flipped; if (RuleLog.IsOn()) ModLog.Every("ScreenCapturePipeline.FlipRowsVertically:274", 2d, $"ScreenCapturePipeline.FlipRowsVertically: returns {returnedAt274} (line 274)"); return returnedAt274; }
     }
 
     /// <summary>
@@ -279,6 +287,7 @@ internal sealed class ScreenCapturePipeline : IDisposable
     /// <returns>The letterboxed RGB24 image.</returns>
     private byte[] Letterbox(byte[] fitBytes, int fitWidth, int fitHeight, int targetWidth, int targetHeight, int offsetX, int offsetY)
     {
+        if (RuleLog.IsOn()) ModLog.Every("ScreenCapturePipeline.Letterbox", 2d, $"ScreenCapturePipeline.Letterbox(fitBytes={fitBytes}, fitWidth={fitWidth}, fitHeight={fitHeight}, targetWidth={targetWidth}, targetHeight={targetHeight}, offsetX={offsetX}, offsetY={offsetY})");
         byte[] result = GetBuffer(ref _letterboxBuffer, targetWidth * targetHeight * 3);
 
         // A reused buffer still holds the previous frame; the borders have to be black again.
@@ -296,7 +305,7 @@ internal sealed class ScreenCapturePipeline : IDisposable
                 fitRowBytes);
         }
 
-        return result;
+        { var returnedAt308 = result; if (RuleLog.IsOn()) ModLog.Every("ScreenCapturePipeline.Letterbox:308", 2d, $"ScreenCapturePipeline.Letterbox: returns {returnedAt308} (line 308)"); return returnedAt308; }
     }
 
 
@@ -311,6 +320,7 @@ internal sealed class ScreenCapturePipeline : IDisposable
     /// <param name="fitHeight">Resulting height that fits within the target box.</param>
     private static void ComputeAspectFit(int sourceWidth, int sourceHeight, int targetWidth, int targetHeight, out int fitWidth, out int fitHeight)
     {
+        if (RuleLog.IsOn()) ModLog.Every("ScreenCapturePipeline.ComputeAspectFit", 2d, $"ScreenCapturePipeline.ComputeAspectFit(sourceWidth={sourceWidth}, sourceHeight={sourceHeight}, targetWidth={targetWidth}, targetHeight={targetHeight})");
         float sourceAspect = (float)sourceWidth / sourceHeight;
         float targetAspect = (float)targetWidth / targetHeight;
 
@@ -328,6 +338,7 @@ internal sealed class ScreenCapturePipeline : IDisposable
 
     private static void ReadSynchronously(RenderTexture source, int width, int height, Action<byte[], int, int> onComplete)
     {
+        if (RuleLog.IsOn()) ModLog.Every("ScreenCapturePipeline.ReadSynchronously", 2d, $"ScreenCapturePipeline.ReadSynchronously(source={source}, width={width}, height={height}, onComplete={onComplete})");
         Texture2D temp = null;
         RenderTexture previous = RenderTexture.active;
 
@@ -354,10 +365,11 @@ internal sealed class ScreenCapturePipeline : IDisposable
     /// </summary>
     private static byte[] GetBuffer(ref byte[] buffer, int length)
     {
+        if (RuleLog.IsOn()) ModLog.Every("ScreenCapturePipeline.GetBuffer", 2d, $"ScreenCapturePipeline.GetBuffer(buffer={buffer}, length={length})");
         if (buffer == null || buffer.Length != length)
             buffer = new byte[length];
 
-        return buffer;
+        { var returnedAt372 = buffer; if (RuleLog.IsOn()) ModLog.Every("ScreenCapturePipeline.GetBuffer:372", 2d, $"ScreenCapturePipeline.GetBuffer: returns {returnedAt372} (line 372)"); return returnedAt372; }
     }
 
     private void EnsureFullResTexture()
@@ -366,7 +378,7 @@ internal sealed class ScreenCapturePipeline : IDisposable
         int height = Mathf.Max(1, Screen.height);
 
         if (_fullResTexture != null && _fullResTexture.width == width && _fullResTexture.height == height)
-            return;
+            { if (RuleLog.IsOn()) ModLog.Every("ScreenCapturePipeline.EnsureFullResTexture:382", 2d, $"ScreenCapturePipeline.EnsureFullResTexture: returns (line 382) - when _fullResTexture != null && _fullResTexture.width == width && _fullResTexture.hei: _fullResTexture={(_fullResTexture)}, width={(width)}, height={(height)}"); return; }
 
         ReleaseTexture(ref _fullResTexture);
 
@@ -376,8 +388,9 @@ internal sealed class ScreenCapturePipeline : IDisposable
 
     private void EnsureFitTexture(int width, int height)
     {
+        if (RuleLog.IsOn()) ModLog.Every("ScreenCapturePipeline.EnsureFitTexture", 2d, $"ScreenCapturePipeline.EnsureFitTexture(width={width}, height={height})");
         if (_fitTexture != null && _fitWidth == width && _fitHeight == height)
-            return;
+            { if (RuleLog.IsOn()) ModLog.Every("ScreenCapturePipeline.EnsureFitTexture:394", 2d, $"ScreenCapturePipeline.EnsureFitTexture: returns (line 394) - inputs (width={width}, height={height})"); return; }
 
         ReleaseTexture(ref _fitTexture);
 
@@ -389,8 +402,9 @@ internal sealed class ScreenCapturePipeline : IDisposable
 
     private static void ReleaseTexture(ref RenderTexture texture)
     {
+        if (RuleLog.IsOn()) ModLog.Every("ScreenCapturePipeline.ReleaseTexture", 2d, $"ScreenCapturePipeline.ReleaseTexture(texture={texture})");
         if (texture == null)
-            return;
+            { if (RuleLog.IsOn()) ModLog.Every("ScreenCapturePipeline.ReleaseTexture:408", 2d, $"ScreenCapturePipeline.ReleaseTexture: returns (line 408) - inputs (texture={texture})"); return; }
 
         texture.Release();
         UnityEngine.Object.Destroy(texture);
@@ -410,6 +424,7 @@ internal sealed class ScreenCapturePipeline : IDisposable
     /// </summary>
     internal void WarmUp()
     {
+        if (RuleLog.IsOn()) ModLog.Every("ScreenCapturePipeline.WarmUp", 2d, $"ScreenCapturePipeline.WarmUp: _fullResTexture={(_fullResTexture)}");
         RenderTexture previousActive = RenderTexture.active;
         try
         {
@@ -419,6 +434,7 @@ internal sealed class ScreenCapturePipeline : IDisposable
         }
         catch (Exception ex)
         {
+            if (RuleLog.IsOn()) RuleLog.Verbose($"ScreenCapturePipeline.435: caught {ex.GetType().FullName}: {ex.Message}");
             RelayDiagnostics.Warning("Screenshot warm-up capture failed: " + ex.Message);
         }
         finally
@@ -433,7 +449,7 @@ internal sealed class ScreenCapturePipeline : IDisposable
     internal string DescribeTextures()
     {
         if (_fullResTexture == null)
-            return "captureTexture=none";
+            { if (RuleLog.IsOn()) ModLog.Every("ScreenCapturePipeline.DescribeTextures:453", 2d, $"ScreenCapturePipeline.DescribeTextures: returns \"captureTexture=none\" (line 453) - when _fullResTexture == null: _fullResTexture={(_fullResTexture)}"); return "captureTexture=none"; }
 
         string text = "captureTexture=" + _fullResTexture.width + "x" + _fullResTexture.height +
                       " format=" + _fullResTexture.format +
@@ -448,7 +464,7 @@ internal sealed class ScreenCapturePipeline : IDisposable
                     " sRGB=" + _fitTexture.sRGB;
         }
 
-        return text;
+        { var returnedAt468 = text; if (RuleLog.IsOn()) ModLog.Every("ScreenCapturePipeline.DescribeTextures:468", 2d, $"ScreenCapturePipeline.DescribeTextures: returns {returnedAt468} (line 468)"); return returnedAt468; }
     }
 
     /// <summary>
@@ -457,6 +473,7 @@ internal sealed class ScreenCapturePipeline : IDisposable
     /// </summary>
     internal void ReleaseScratchBuffers()
     {
+        if (RuleLog.IsOn()) ModLog.Every("ScreenCapturePipeline.ReleaseScratchBuffers", 2d, $"ScreenCapturePipeline.ReleaseScratchBuffers: _readbackBuffer={(_readbackBuffer)}, _flipBuffer={(_flipBuffer)}");
         _readbackBuffer = null;
         _flipBuffer = null;
         _letterboxBuffer = null;
@@ -469,6 +486,7 @@ internal sealed class ScreenCapturePipeline : IDisposable
     /// </summary>
     internal void ReleaseResources()
     {
+        if (RuleLog.IsOn()) ModLog.Every("ScreenCapturePipeline.ReleaseResources", 2d, $"ScreenCapturePipeline.ReleaseResources: _fullResTexture={(_fullResTexture)}, _fitTexture={(_fitTexture)}");
         ReleaseTexture(ref _fullResTexture);
         ReleaseTexture(ref _fitTexture);
         _fitWidth = 0;
@@ -478,6 +496,7 @@ internal sealed class ScreenCapturePipeline : IDisposable
 
     public void Dispose()
     {
+        if (RuleLog.IsOn()) ModLog.Every("ScreenCapturePipeline.Dispose", 2d, $"ScreenCapturePipeline.Dispose: full-res texture present={(_fullResTexture != null)}, fit texture present={(_fitTexture != null)}");
         ReleaseResources();
     }
 }

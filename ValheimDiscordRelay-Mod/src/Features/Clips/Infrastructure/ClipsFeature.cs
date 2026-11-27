@@ -21,14 +21,14 @@ internal sealed class ClipsFeature : IFeature
     public bool Start()
     {
         Running = true;
-        ModLog.Verbose("ClipsFeature: started");
+        ModLog.Verbose($"ClipsFeature.Start: started, running={Running}");
         return Running;
     }
 
     public bool Stop()
     {
         Running = false;
-        ModLog.Verbose("ClipsFeature: stopped");
+        ModLog.Verbose($"ClipsFeature.Stop: stopped, running={Running}");
         return !Running;
     }
 }

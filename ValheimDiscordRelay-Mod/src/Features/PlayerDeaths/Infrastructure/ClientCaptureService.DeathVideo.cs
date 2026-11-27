@@ -4,6 +4,8 @@ using System.Collections.Generic;
 using System.IO;
 using System.Threading;
 using UnityEngine;
+using ValheimDiscordRelay.Core;
+using KydlCore.Common;
 
 namespace ValheimDiscordRelay.Client;
 
@@ -14,6 +16,7 @@ internal sealed partial class ClientCaptureService
 {
     private IEnumerator FinishDeathRecording()
     {
+        if (RuleLog.IsOn()) ModLog.Every("ClientCaptureService.FinishDeathRecording", 2d, $"ClientCaptureService.FinishDeathRecording: death at {_deathTime}, post duration {ClientConfig.DeathVideoPostDuration.Value} s");
         float postEnd = _deathTime + Mathf.Clamp(ClientConfig.DeathVideoPostDuration.Value, 2, 4);
 
         while (Time.unscaledTime < postEnd)
@@ -64,6 +67,7 @@ internal sealed partial class ClientCaptureService
             }
             catch (Exception ex)
             {
+                if (RuleLog.IsOn()) RuleLog.Verbose($"ClientCaptureService.DeathVideo.68: caught {ex.GetType().FullName}: {ex.Message}");
                 // Safety net: an exception on this thread-pool thread would otherwise leave _deathProcessing on for good,
                 // which blocks every later death video and makes the quit logic wait for nothing.
                 RelayDiagnostics.Error("Death video processing failed unexpectedly.", ex);
@@ -75,6 +79,7 @@ internal sealed partial class ClientCaptureService
 
     private List<StagedFrame> StageDeathFrames(List<FrameEntry> frames, IReadOnlyList<int> durationsMs, string directoryPrefix = "")
     {
+        if (RuleLog.IsOn()) ModLog.Every("ClientCaptureService.StageDeathFrames", 2d, $"ClientCaptureService.StageDeathFrames(frames={frames}, durationsMs={durationsMs}, directoryPrefix={directoryPrefix})");
         if (durationsMs == null || durationsMs.Count != frames.Count)
         {
             throw new ArgumentException(
@@ -120,6 +125,7 @@ internal sealed partial class ClientCaptureService
                 }
                 catch (Exception ex)
                 {
+                    if (RuleLog.IsOn()) RuleLog.Verbose($"ClientCaptureService.DeathVideo.126: caught {ex.GetType().FullName}: {ex.Message}");
                     RelayDiagnostics.Error("Could not stage death frame '" + destination + "'.", ex);
                     DebugLog("ERROR: Could not stage death frame '" + destination + "': " + ex);
                     GiveDurationToPreviousFrame(staged, durationsMs[i]);
@@ -128,15 +134,17 @@ internal sealed partial class ClientCaptureService
         }
         catch (Exception ex)
         {
+            if (RuleLog.IsOn()) RuleLog.Verbose($"ClientCaptureService.DeathVideo.135: caught {ex.GetType().FullName}: {ex.Message}");
             RelayDiagnostics.Error("Could not create death-frame staging directory.", ex);
             DebugLog("ERROR: Could not create death-frame staging directory: " + ex);
         }
 
-        return staged;
+        { var returnedAt139 = staged; if (RuleLog.IsOn()) ModLog.Every("ClientCaptureService.StageDeathFrames:139", 2d, $"ClientCaptureService.StageDeathFrames: returns {returnedAt139} (line 139)"); return returnedAt139; }
     }
 
     private void ProcessDeathVideo(string player, string deathMessage, List<StagedFrame> frames)
     {
+        if (RuleLog.IsOn()) ModLog.Every("ClientCaptureService.ProcessDeathVideo", 2d, $"ClientCaptureService.ProcessDeathVideo(player={player}, deathMessage={deathMessage}, frames={frames})");
         DebugLog("Beginning WebP processing. Player='" + player + "', Message='" + deathMessage +
                  "', Frames=" + (frames == null ? 0 : frames.Count) + ".");
 
@@ -144,7 +152,7 @@ internal sealed partial class ClientCaptureService
         {
             SendDeathMessageOnlyOnce(player, deathMessage);
             _deathProcessing = false;
-            return;
+            { if (RuleLog.IsOn()) ModLog.Every("ClientCaptureService.ProcessDeathVideo:152", 2d, $"ClientCaptureService.ProcessDeathVideo: returns (line 152) - inputs (player={player}, deathMessage={deathMessage}, frames={frames})"); return; }
         }
 
         frames.Sort(StagedFrame.CompareByFilePath);
@@ -167,7 +175,7 @@ internal sealed partial class ClientCaptureService
             if (QuitRequested)
             {
                 DebugLog("Death video skipped: the game is quitting.");
-                return;
+                { if (RuleLog.IsOn()) ModLog.Every("ClientCaptureService.ProcessDeathVideo:175", 2d, $"ClientCaptureService.ProcessDeathVideo: returns (line 175) - inputs (player={player}, deathMessage={deathMessage}, frames={frames})"); return; }
             }
 
             if (!WebPTool.IsAvailable())
@@ -250,6 +258,7 @@ internal sealed partial class ClientCaptureService
         }
         catch (Exception ex)
         {
+            if (RuleLog.IsOn()) RuleLog.Verbose($"ClientCaptureService.DeathVideo.259: caught {ex.GetType().FullName}: {ex.Message}");
             RelayDiagnostics.Error("Death WebP processing failed.", ex);
             SafeDelete(output);
             SendDeathMessageOnlyOnce(player, deathMessage);
@@ -275,6 +284,7 @@ internal sealed partial class ClientCaptureService
             }
             catch (Exception ex)
             {
+                if (RuleLog.IsOn()) RuleLog.Verbose($"ClientCaptureService.DeathVideo.285: caught {ex.GetType().FullName}: {ex.Message}");
                 RelayDiagnostics.Error("Could not remove temporary death encoding directory.", ex);
             }
 
@@ -288,24 +298,26 @@ internal sealed partial class ClientCaptureService
     /// </summary>
     private void SendDeathMessageOnlyOnce(string player, string deathMessage)
     {
+        if (RuleLog.IsOn()) ModLog.Every("ClientCaptureService.SendDeathMessageOnlyOnce", 2d, $"ClientCaptureService.SendDeathMessageOnlyOnce(player={player}, deathMessage={deathMessage})");
         if (QuitRequested)
-            return;
+            { if (RuleLog.IsOn()) ModLog.Every("ClientCaptureService.SendDeathMessageOnlyOnce:298", 2d, $"ClientCaptureService.SendDeathMessageOnlyOnce: returns (line 298) - inputs (player={player}, deathMessage={deathMessage})"); return; }
 
         if (Interlocked.CompareExchange(ref _deathDelivery, 1, 0) != 0)
-            return;
+            { if (RuleLog.IsOn()) ModLog.Every("ClientCaptureService.SendDeathMessageOnlyOnce:301", 2d, $"ClientCaptureService.SendDeathMessageOnlyOnce: returns (line 301) - inputs (player={player}, deathMessage={deathMessage})"); return; }
 
         SendDeathMessageOnly(player, deathMessage);
     }
 
     private void SendDeathMessageOnly(string player, string deathMessage)
     {
+        if (RuleLog.IsOn()) ModLog.Every("ClientCaptureService.SendDeathMessageOnly", 2d, $"ClientCaptureService.SendDeathMessageOnly(player={player}, deathMessage={deathMessage})");
         try
         {
             string url = ClientConfig.DeathVideoWebhookUrl.Value.Trim();
             if (url.Length == 0)
             {
                 RelayDiagnostics.Debug("[Death] No death webhook is set; the death message is not sent.");
-                return;
+                { if (RuleLog.IsOn()) ModLog.Every("ClientCaptureService.SendDeathMessageOnly:315", 2d, $"ClientCaptureService.SendDeathMessageOnly: returns (line 315) - inputs (player={player}, deathMessage={deathMessage})"); return; }
             }
 
             string content = deathMessage;
@@ -317,6 +329,7 @@ internal sealed partial class ClientCaptureService
         }
         catch (Exception ex)
         {
+            if (RuleLog.IsOn()) RuleLog.Verbose($"ClientCaptureService.DeathVideo.330: caught {ex.GetType().FullName}: {ex.Message}");
             RelayDiagnostics.Error("Could not send death message.", ex);
         }
     }

@@ -1,5 +1,7 @@
 using System;
 using System.Collections.Generic;
+using ValheimDiscordRelay.Core;
+using KydlCore.Common;
 
 namespace ValheimDiscordRelay.Report;
 
@@ -24,6 +26,7 @@ internal static class ReportRpc
 
     internal static void Register(ZRoutedRpc rpc)
     {
+        if (RuleLog.IsOn()) ModLog.Every("ReportRpc.Register", 2d, $"ReportRpc.Register(rpc={rpc})");
         rpc.Register<ZPackage>(ReportProtocol.ActivityRpcName, OnActivity);
         rpc.Register<ZPackage>(ReportProtocol.EventRpcName, OnEvent);
         rpc.Register<ZPackage>(ReportProtocol.SnapshotRequestRpcName, OnSnapshotRequest);
@@ -39,24 +42,25 @@ internal static class ReportRpc
     /// </summary>
     private static void OnSnapshotRequest(long sender, ZPackage package)
     {
+        if (RuleLog.IsOn()) ModLog.Verbose($"ReportRpc.OnSnapshotRequest(sender={sender}, package={package})");
         try
         {
             if (ZNet.instance == null || !ZNet.instance.IsServer())
-                return;
+                { if (RuleLog.IsOn()) ModLog.Verbose($"ReportRpc.OnSnapshotRequest: returns (line 49) - inputs (sender={sender}, package={package})"); return; }
 
             if (ZNet.instance.GetPeer(sender) == null)
             {
                 RelayDiagnostics.Warning("[Report] Rejected snapshot request from unknown peer " + sender + ".");
-                return;
+                { if (RuleLog.IsOn()) ModLog.Verbose($"ReportRpc.OnSnapshotRequest: returns (line 54) - inputs (sender={sender}, package={package})"); return; }
             }
 
             if (package.ReadInt() != ReportProtocol.ProtocolVersion)
-                return;
+                { if (RuleLog.IsOn()) ModLog.Verbose($"ReportRpc.OnSnapshotRequest: returns (line 58) - inputs (sender={sender}, package={package})"); return; }
 
             if (!AllowSnapshotRequest(sender))
             {
                 RelayDiagnostics.Debug("[Report] Dropped a snapshot request from " + sender + ": too many requests.");
-                return;
+                { if (RuleLog.IsOn()) ModLog.Verbose($"ReportRpc.OnSnapshotRequest: returns (line 63) - inputs (sender={sender}, package={package})"); return; }
             }
 
             ZPackage reply = new ZPackage();
@@ -67,6 +71,7 @@ internal static class ReportRpc
         }
         catch (Exception ex)
         {
+            if (RuleLog.IsOn()) RuleLog.Verbose($"ReportRpc.72: caught {ex.GetType().FullName}: {ex.Message}");
             RelayDiagnostics.Error("[Report] Failed to answer a snapshot request.", ex);
         }
     }
@@ -83,7 +88,7 @@ internal static class ReportRpc
             ZNet znet = ZNet.instance;
             ZRoutedRpc rpc = ZRoutedRpc.instance;
             if (znet == null || rpc == null || !znet.IsServer())
-                return;
+                { if (RuleLog.IsOn()) ModLog.Every("ReportRpc.BroadcastPeriodReset:91", 2d, $"ReportRpc.BroadcastPeriodReset: returns (line 91) - when znet == null || rpc == null || !znet.IsServer(): znet={(znet)}, rpc={(rpc)}"); return; }
 
             foreach (ZNetPeer peer in znet.GetPeers())
             {
@@ -98,6 +103,7 @@ internal static class ReportRpc
         }
         catch (Exception ex)
         {
+            if (RuleLog.IsOn()) RuleLog.Verbose($"ReportRpc.104: caught {ex.GetType().FullName}: {ex.Message}");
             RelayDiagnostics.Error("[Report] Could not tell the players that a new period started.", ex);
         }
     }
@@ -107,18 +113,19 @@ internal static class ReportRpc
     /// </summary>
     private static bool AllowSnapshotRequest(long sender)
     {
+        if (RuleLog.IsOn()) ModLog.Verbose($"ReportRpc.AllowSnapshotRequest(sender={sender})");
         DateTime now = DateTime.UtcNow;
 
         DateTime last;
         if (LastSnapshotRequestUtc.TryGetValue(sender, out last) && (now - last).TotalSeconds < MinSnapshotIntervalSeconds)
-            return false;
+            { if (RuleLog.IsOn()) ModLog.Verbose($"ReportRpc.AllowSnapshotRequest: returns false (line 120) - inputs (sender={sender})"); return false; }
 
         // Players come and go all week: start over rather than let the table grow without limit.
         if (LastSnapshotRequestUtc.Count >= MaxRememberedPeers && !LastSnapshotRequestUtc.ContainsKey(sender))
             LastSnapshotRequestUtc.Clear();
 
         LastSnapshotRequestUtc[sender] = now;
-        return true;
+        { if (RuleLog.IsOn()) ModLog.Verbose($"ReportRpc.AllowSnapshotRequest: returns true (line 127) - inputs (sender={sender})"); return true; }
     }
 
     /// <summary>
@@ -126,28 +133,29 @@ internal static class ReportRpc
     /// </summary>
     private static void OnActivity(long sender, ZPackage package)
     {
+        if (RuleLog.IsOn()) ModLog.Verbose($"ReportRpc.OnActivity(sender={sender}, package={package})");
         if (!ReportConfig.On)
-            return;
+            { if (RuleLog.IsOn()) ModLog.Verbose($"ReportRpc.OnActivity: returns (line 137) - inputs (sender={sender}, package={package})"); return; }
 
         try
         {
             if (ZNet.instance == null || !ZNet.instance.IsServer())
-                return;
+                { if (RuleLog.IsOn()) ModLog.Verbose($"ReportRpc.OnActivity: returns (line 142) - inputs (sender={sender}, package={package})"); return; }
 
             if (ZNet.instance.GetPeer(sender) == null)
             {
                 RelayDiagnostics.Warning("[Report] Rejected activity report from unknown peer " + sender + ".");
-                return;
+                { if (RuleLog.IsOn()) ModLog.Verbose($"ReportRpc.OnActivity: returns (line 147) - inputs (sender={sender}, package={package})"); return; }
             }
 
             if (package.ReadInt() != ReportProtocol.ProtocolVersion)
-                return;
+                { if (RuleLog.IsOn()) ModLog.Verbose($"ReportRpc.OnActivity: returns (line 151) - inputs (sender={sender}, package={package})"); return; }
 
             int count = package.ReadInt();
             if (count < 0 || count > ReportProtocol.MaxEntriesPerMessage)
             {
                 RelayDiagnostics.Warning("[Report] Rejected activity report from " + sender + ": bad entry count " + count + ".");
-                return;
+                { if (RuleLog.IsOn()) ModLog.Verbose($"ReportRpc.OnActivity: returns (line 157) - inputs (sender={sender}, package={package})"); return; }
             }
 
             for (int i = 0; i < count; i++)
@@ -161,6 +169,7 @@ internal static class ReportRpc
         }
         catch (Exception ex)
         {
+            if (RuleLog.IsOn()) RuleLog.Verbose($"ReportRpc.170: caught {ex.GetType().FullName}: {ex.Message}");
             RelayDiagnostics.Error("[Report] Failed to process activity report.", ex);
         }
     }
@@ -170,23 +179,24 @@ internal static class ReportRpc
     /// </summary>
     private static void OnEvent(long sender, ZPackage package)
     {
+        if (RuleLog.IsOn()) ModLog.Verbose($"ReportRpc.OnEvent(sender={sender}, package={package})");
         if (!ReportConfig.On)
-            return;
+            { if (RuleLog.IsOn()) ModLog.Verbose($"ReportRpc.OnEvent: returns (line 182) - inputs (sender={sender}, package={package})"); return; }
 
         try
         {
             if (ZNet.instance == null || !ZNet.instance.IsServer())
-                return;
+                { if (RuleLog.IsOn()) ModLog.Verbose($"ReportRpc.OnEvent: returns (line 187) - inputs (sender={sender}, package={package})"); return; }
 
             ZNetPeer peer = ZNet.instance.GetPeer(sender);
             if (peer == null)
             {
                 RelayDiagnostics.Warning("[Report] Rejected event report from unknown peer " + sender + ".");
-                return;
+                { if (RuleLog.IsOn()) ModLog.Verbose($"ReportRpc.OnEvent: returns (line 193) - inputs (sender={sender}, package={package})"); return; }
             }
 
             if (package.ReadInt() != ReportProtocol.ProtocolVersion)
-                return;
+                { if (RuleLog.IsOn()) ModLog.Verbose($"ReportRpc.OnEvent: returns (line 197) - inputs (sender={sender}, package={package})"); return; }
 
             int kind = package.ReadInt();
             string key = RelayProtocol.ReadSafeString(package, ReportProtocol.MaxNameChars);
@@ -256,6 +266,7 @@ internal static class ReportRpc
         }
         catch (Exception ex)
         {
+            if (RuleLog.IsOn()) RuleLog.Verbose($"ReportRpc.267: caught {ex.GetType().FullName}: {ex.Message}");
             RelayDiagnostics.Error("[Report] Failed to process event report.", ex);
         }
     }

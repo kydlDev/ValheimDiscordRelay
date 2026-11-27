@@ -1,15 +1,15 @@
-﻿using System;
+using System;
 using System.Globalization;
 using System.IO;
 using BepInEx;
 using HarmonyLib;
-using Jotunn.Utils;
 using KydlCore.Common;
 using UnityEngine;
 using ValheimDiscordRelay.Bootstrap;
 using ValheimDiscordRelay.Client;
 using ValheimDiscordRelay.Report;
 using ValheimDiscordRelay.Server;
+using ValheimDiscordRelay.Core;
 
 namespace ValheimDiscordRelay;
 
@@ -19,14 +19,14 @@ namespace ValheimDiscordRelay;
 /// the capture parts only in a game with a screen. A hosted world runs both.
 /// </summary>
 [BepInPlugin(ModGuid, ModName, ModVersion)]
-[BepInDependency(Jotunn.Main.ModGuid)]
-[BepInDependency(KydlCore.Bootstrap.Plugin.ModGuid, "1.1.1")]
-[NetworkCompatibility(CompatibilityLevel.VersionCheckOnly, VersionStrictness.Patch)]
+[BepInDependency(KydlCore.Bootstrap.Plugin.ModGuid, "1.2.0")]
+// Network check: this mod's own ServerSync (Integrations/Harmony/ServerSync, Shared/Server/VersionEnforcement, [Admin] Server - Require Same Version). KydlCore's KyNetwork is NOT used here:
+// it would add a second version check that ignores that setting. No Jotunn - MIGRATION_PLAN part 0 (decision Agent-36 2026-11-27, ValheimDiscordRelay D-entry).
 public sealed class ValheimDiscordRelayPlugin : BaseUnityPlugin
 {
     public const string ModGuid = "com.kydldev.ValheimDiscordRelay";   // also the config file name: com.kydldev.ValheimDiscordRelay.cfg
     public const string ModName = "ValheimDiscordRelay";
-    public const string ModVersion = "2.1.1";
+    public const string ModVersion = "2.1.2";
 
     /// <summary>
     /// Names what is special about this build, so a log can be matched to the code that produced it even when the
@@ -53,12 +53,13 @@ public sealed class ValheimDiscordRelayPlugin : BaseUnityPlugin
                 ? File.GetLastWriteTimeUtc(location).ToString("yyyy-MM-dd HH:mm:ss'Z'", CultureInfo.InvariantCulture)
                 : "unknown";
         }
-        catch (Exception)
+        catch (Exception caught)
         {
+            if (RuleLog.IsOn()) RuleLog.Verbose($"Plugin.56: caught {caught.GetType().FullName}: {caught.Message}");
             written = "unknown";
         }
 
-        return "build " + BuildTag + ", dll written " + written;
+        { var returnedAt61 = "build " + BuildTag + ", dll written " + written; if (RuleLog.IsOn()) ModLog.Verbose($"ValheimDiscordRelayPlugin.DescribeBuild: returns {returnedAt61} (line 61)"); return returnedAt61; }
     }
 
     private void Awake()
@@ -76,7 +77,7 @@ public sealed class ValheimDiscordRelayPlugin : BaseUnityPlugin
         // The F6 hub page (one settings tab per config category; the Screenshots tab has the screenshot buttons on top) and the features; a dedicated server has no hub window.
         _installer = new ModInstaller(Config, CaptureService, !Application.isBatchMode);
         if (!_installer.Install())
-            ModLog.Warn("ModInstaller did not finish; see the lines above.");
+            ModLog.Warn($"ModInstaller did not finish; see the lines above (batch mode {Application.isBatchMode}).");
         Config.SettingChanged += (s, e) => _refreshQueued = true;
 
         _harmony = new Harmony(ModGuid);
@@ -93,6 +94,8 @@ public sealed class ValheimDiscordRelayPlugin : BaseUnityPlugin
         Application.quitting += HandleApplicationQuit;
 
         ModLog.Info(ModName + " " + ModVersion + " loaded (" + DescribeBuild() + "). EnableMod=" + ModSettings.EnableMod.Value);
+        ValheimDiscordRelay.Core.RuleLog.Sink = ModLog.Verbose;   // the pure code logs through ModLog (PROJECT_RULES 8, KydlCore D-103)
+        ValheimDiscordRelay.Core.RuleLog.DebugOn = () => ModSettings.DebugLog != null && ModSettings.DebugLog.Value;
         WarnAboutSharedWebhooks();
         ModLog.Info("ServerSync active (webhook URLs only the server uses are never synced to players). Config lock: " +
                     (AdminConfig.LockConfiguration.Value ? "ON - admins only." : "OFF - any player can change synced settings."));
@@ -124,6 +127,7 @@ public sealed class ValheimDiscordRelayPlugin : BaseUnityPlugin
 
     private static void AddIfSet(System.Collections.Generic.List<string> names, BepInEx.Configuration.ConfigEntry<string> entry, string section)
     {
+        if (RuleLog.IsOn()) ModLog.Verbose($"ValheimDiscordRelayPlugin.AddIfSet(names={names}, entry={entry}, section={section})");
         if (entry != null && !string.IsNullOrWhiteSpace(entry.Value))
             names.Add("[" + section + "]");
     }
@@ -139,7 +143,7 @@ public sealed class ValheimDiscordRelayPlugin : BaseUnityPlugin
 
         AdminSettingsChannel.Tick();   // works with the mod switched off too: an admin must be able to switch it back on from the game
         if (!ModSettings.On)
-            return;
+            { if (RuleLog.IsOn()) ModLog.Every("ValheimDiscordRelayPlugin.Update:146", 2d, $"ValheimDiscordRelayPlugin.Update: returns (line 146) - when !ModSettings.On: ModSettings.On={(ModSettings.On)}"); return; }
 
         // server side: both do nothing unless this game is the server, and throttle themselves
         PlayerNotifications.Tick();
@@ -149,7 +153,7 @@ public sealed class ValheimDiscordRelayPlugin : BaseUnityPlugin
         try
         {
             if (ZNet.instance != null && ZNet.instance.IsDedicated())
-                return;
+                { if (RuleLog.IsOn()) ModLog.Every("ValheimDiscordRelayPlugin.Update:156", 2d, $"ValheimDiscordRelayPlugin.Update: returns (line 156) - when ZNet.instance != null && ZNet.instance.IsDedicated(): ZNet.instance={(ZNet.instance)}"); return; }
 
             CaptureService.Tick();
         }
@@ -182,12 +186,12 @@ public sealed class ValheimDiscordRelayPlugin : BaseUnityPlugin
     internal static void SendDeathShout(string message)
     {
         if (string.IsNullOrWhiteSpace(message))
-            return;
+            { if (RuleLog.IsOn()) ModLog.Every("ValheimDiscordRelayPlugin.SendDeathShout:189", 2d, $"ValheimDiscordRelayPlugin.SendDeathShout: returns (line 189) - inputs (message={message})"); return; }
 
         try
         {
             if (Chat.instance == null)
-                return;
+                { if (RuleLog.IsOn()) ModLog.Every("ValheimDiscordRelayPlugin.SendDeathShout:194", 2d, $"ValheimDiscordRelayPlugin.SendDeathShout: returns (line 194) - inputs (message={message})"); return; }
 
             SuppressChatRelay = true;
             Chat.instance.SendText(Talker.Type.Shout, message);
@@ -208,6 +212,7 @@ public sealed class ValheimDiscordRelayPlugin : BaseUnityPlugin
     /// </summary>
     private void OnApplicationQuit()
     {
+        if (RuleLog.IsOn()) ModLog.Verbose($"ValheimDiscordRelayPlugin.OnApplicationQuit: capture service present={(CaptureService != null)}");
         HandleApplicationQuit();
     }
 
@@ -227,6 +232,7 @@ public sealed class ValheimDiscordRelayPlugin : BaseUnityPlugin
 
     private void OnDestroy()
     {
+        if (RuleLog.IsOn()) ModLog.Verbose($"ValheimDiscordRelayPlugin.OnDestroy: _installer={(_installer)}, _harmony={(_harmony)}");
         Application.quitting -= HandleApplicationQuit;
 
         if (_installer != null)

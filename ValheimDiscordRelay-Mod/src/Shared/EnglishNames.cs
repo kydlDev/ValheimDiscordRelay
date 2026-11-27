@@ -2,6 +2,8 @@ using System;
 using System.Collections.Generic;
 using System.Text;
 using System.Text.RegularExpressions;
+using ValheimDiscordRelay.Core;
+using KydlCore.Common;
 
 namespace ValheimDiscordRelay;
 
@@ -59,16 +61,17 @@ internal static class EnglishNames
     /// <param name="prefabName">The item's prefab name, used only when the item has no usable name.</param>
     internal static string FromGame(string sharedName, string prefabName)
     {
+        if (RuleLog.IsOn()) ModLog.Every("EnglishNames.FromGame", 2d, $"EnglishNames.FromGame(sharedName={sharedName}, prefabName={prefabName})");
         string name = BossCatalog.StripTags(sharedName);
 
         if (name.Length == 0)
-            return ToEnglish(prefabName);
+            { var returnedAt68 = ToEnglish(prefabName); if (RuleLog.IsOn()) ModLog.Every("EnglishNames.FromGame:68", 2d, $"EnglishNames.FromGame: returns {returnedAt68} (line 68)"); return returnedAt68; }
 
         if (!IsKey(name))
-            return name;
+            { var returnedAt71 = name; if (RuleLog.IsOn()) ModLog.Every("EnglishNames.FromGame:71", 2d, $"EnglishNames.FromGame: returns {returnedAt71} (line 71)"); return returnedAt71; }
 
         string english = TryGameEnglish(name);
-        return english ?? name;
+        { var returnedAt74 = english ?? name; if (RuleLog.IsOn()) ModLog.Every("EnglishNames.FromGame:74", 2d, $"EnglishNames.FromGame: returns {returnedAt74} (line 74)"); return returnedAt74; }
     }
 
     /// <summary>
@@ -79,17 +82,18 @@ internal static class EnglishNames
     /// <param name="name">A key, a prefab name or an item name.</param>
     internal static string ToEnglish(string name)
     {
+        if (RuleLog.IsOn()) ModLog.Every("EnglishNames.ToEnglish", 2d, $"EnglishNames.ToEnglish(name={name})");
         string text = BossCatalog.StripTags(name);
         if (text.Length == 0)
-            return string.Empty;
+            { var returnedAt88 = string.Empty; if (RuleLog.IsOn()) ModLog.Every("EnglishNames.ToEnglish:88", 2d, $"EnglishNames.ToEnglish: returns {returnedAt88} (line 88)"); return returnedAt88; }
 
         if (IsKey(text))
-            return TryGameEnglish(text) ?? FromWords(text, true);
+            { var returnedAt91 = TryGameEnglish(text) ?? FromWords(text, true); if (RuleLog.IsOn()) ModLog.Every("EnglishNames.ToEnglish:91", 2d, $"EnglishNames.ToEnglish: returns {returnedAt91} (line 91)"); return returnedAt91; }
 
         if (LooksLikePrefabName(text))
-            return FromWords(text, true);
+            { var returnedAt94 = FromWords(text, true); if (RuleLog.IsOn()) ModLog.Every("EnglishNames.ToEnglish:94", 2d, $"EnglishNames.ToEnglish: returns {returnedAt94} (line 94)"); return returnedAt94; }
 
-        return text;
+        { var returnedAt96 = text; if (RuleLog.IsOn()) ModLog.Every("EnglishNames.ToEnglish:96", 2d, $"EnglishNames.ToEnglish: returns {returnedAt96} (line 96)"); return returnedAt96; }
     }
 
     // ---------------------------------------------------------------- creatures
@@ -166,21 +170,22 @@ internal static class EnglishNames
     /// <param name="prefabName">The creature's prefab name; "(Clone)" is ignored.</param>
     internal static string CreatureFromGame(string nameKey, string prefabName)
     {
+        if (RuleLog.IsOn()) ModLog.Every("EnglishNames.CreatureFromGame", 2d, $"EnglishNames.CreatureFromGame(nameKey={nameKey}, prefabName={prefabName})");
         string key = BossCatalog.StripTags(nameKey);
         string prefab = BossCatalog.CleanPrefabName(prefabName);
 
         if (key.Length == 0)
-            return CreatureToEnglish(prefab, null);
+            { var returnedAt178 = CreatureToEnglish(prefab, null); if (RuleLog.IsOn()) ModLog.Every("EnglishNames.CreatureFromGame:178", 2d, $"EnglishNames.CreatureFromGame: returns {returnedAt178} (line 178)"); return returnedAt178; }
 
         if (!IsKey(key))
-            return key;
+            { var returnedAt181 = key; if (RuleLog.IsOn()) ModLog.Every("EnglishNames.CreatureFromGame:181", 2d, $"EnglishNames.CreatureFromGame: returns {returnedAt181} (line 181)"); return returnedAt181; }
 
         string english = TryGameEnglish(key);
         if (english != null)
-            return english;
+            { var returnedAt185 = english; if (RuleLog.IsOn()) ModLog.Every("EnglishNames.CreatureFromGame:185", 2d, $"EnglishNames.CreatureFromGame: returns {returnedAt185} (line 185)"); return returnedAt185; }
 
         string known = FromCreatureTable(prefab);
-        return known ?? key;
+        { var returnedAt188 = known ?? key; if (RuleLog.IsOn()) ModLog.Every("EnglishNames.CreatureFromGame:188", 2d, $"EnglishNames.CreatureFromGame: returns {returnedAt188} (line 188)"); return returnedAt188; }
     }
 
     /// <summary>
@@ -193,44 +198,46 @@ internal static class EnglishNames
     /// this game cannot resolve); may be null.</param>
     internal static string CreatureToEnglish(string name, string prefabName)
     {
+        if (RuleLog.IsOn()) ModLog.Every("EnglishNames.CreatureToEnglish", 2d, $"EnglishNames.CreatureToEnglish(name={name}, prefabName={prefabName})");
         string text = BossCatalog.StripTags(BossCatalog.CleanPrefabName(name));
         if (text.Length == 0)
-            return string.Empty;
+            { var returnedAt204 = string.Empty; if (RuleLog.IsOn()) ModLog.Every("EnglishNames.CreatureToEnglish:204", 2d, $"EnglishNames.CreatureToEnglish: returns {returnedAt204} (line 204)"); return returnedAt204; }
 
         if (IsKey(text))
         {
             string english = TryGameEnglish(text);
             if (english != null)
-                return english;
+                { var returnedAt210 = english; if (RuleLog.IsOn()) ModLog.Every("EnglishNames.CreatureToEnglish:210", 2d, $"EnglishNames.CreatureToEnglish: returns {returnedAt210} (line 210)"); return returnedAt210; }
 
             string known = FromCreatureTable(BossCatalog.CleanPrefabName(prefabName));
-            return known ?? FromWords(text, false);
+            { var returnedAt213 = known ?? FromWords(text, false); if (RuleLog.IsOn()) ModLog.Every("EnglishNames.CreatureToEnglish:213", 2d, $"EnglishNames.CreatureToEnglish: returns {returnedAt213} (line 213)"); return returnedAt213; }
         }
 
         string fromTable = FromCreatureTable(text);
         if (fromTable != null)
-            return fromTable;
+            { var returnedAt218 = fromTable; if (RuleLog.IsOn()) ModLog.Every("EnglishNames.CreatureToEnglish:218", 2d, $"EnglishNames.CreatureToEnglish: returns {returnedAt218} (line 218)"); return returnedAt218; }
 
         if (LooksLikePrefabName(text))
-            return FromWords(text, false);
+            { var returnedAt221 = FromWords(text, false); if (RuleLog.IsOn()) ModLog.Every("EnglishNames.CreatureToEnglish:221", 2d, $"EnglishNames.CreatureToEnglish: returns {returnedAt221} (line 221)"); return returnedAt221; }
 
-        return text;
+        { var returnedAt223 = text; if (RuleLog.IsOn()) ModLog.Every("EnglishNames.CreatureToEnglish:223", 2d, $"EnglishNames.CreatureToEnglish: returns {returnedAt223} (line 223)"); return returnedAt223; }
     }
 
     private static string FromCreatureTable(string prefab)
     {
+        if (RuleLog.IsOn()) ModLog.Every("EnglishNames.FromCreatureTable", 2d, $"EnglishNames.FromCreatureTable(prefab={prefab})");
         if (string.IsNullOrEmpty(prefab))
-            return null;
+            { if (RuleLog.IsOn()) ModLog.Every("EnglishNames.FromCreatureTable:230", 2d, $"EnglishNames.FromCreatureTable: returns null (line 230) - inputs (prefab={prefab})"); return null; }
 
         string name;
         if (CreatureByPrefab.TryGetValue(prefab, out name))
-            return name;
+            { var returnedAt234 = name; if (RuleLog.IsOn()) ModLog.Every("EnglishNames.FromCreatureTable:234", 2d, $"EnglishNames.FromCreatureTable: returns {returnedAt234} (line 234)"); return returnedAt234; }
 
         BossInfo boss;
         if (BossCatalog.TryGet(prefab, out boss))
-            return boss.DisplayName;
+            { var returnedAt238 = boss.DisplayName; if (RuleLog.IsOn()) ModLog.Every("EnglishNames.FromCreatureTable:238", 2d, $"EnglishNames.FromCreatureTable: returns {returnedAt238} (line 238)"); return returnedAt238; }
 
-        return null;
+        { if (RuleLog.IsOn()) ModLog.Every("EnglishNames.FromCreatureTable:240", 2d, $"EnglishNames.FromCreatureTable: returns null (line 240) - inputs (prefab={prefab})"); return null; }
     }
 
     // ---------------------------------------------------------------- the game's own English text
@@ -240,15 +247,16 @@ internal static class EnglishNames
     /// </summary>
     private static string TryGameEnglish(string key)
     {
+        if (RuleLog.IsOn()) ModLog.Every("EnglishNames.TryGameEnglish", 2d, $"EnglishNames.TryGameEnglish(key={key})");
         try
         {
             Localization localization = Localization.instance;
             if (localization == null)
-                return null;
+                { if (RuleLog.IsOn()) ModLog.Every("EnglishNames.TryGameEnglish:255", 2d, $"EnglishNames.TryGameEnglish: returns null (line 255) - inputs (key={key})"); return null; }
 
             string language = localization.GetSelectedLanguage();
             if (!string.Equals(language, English, StringComparison.OrdinalIgnoreCase))
-                return null;
+                { if (RuleLog.IsOn()) ModLog.Every("EnglishNames.TryGameEnglish:259", 2d, $"EnglishNames.TryGameEnglish: returns null (line 259) - inputs (key={key})"); return null; }
 
             if (!string.Equals(_cacheLanguage, language, StringComparison.Ordinal))
             {
@@ -258,7 +266,7 @@ internal static class EnglishNames
 
             string cached;
             if (GameCache.TryGetValue(key, out cached))
-                return cached;
+                { var returnedAt269 = cached; if (RuleLog.IsOn()) ModLog.Every("EnglishNames.TryGameEnglish:269", 2d, $"EnglishNames.TryGameEnglish: returns {returnedAt269} (line 269)"); return returnedAt269; }
 
             string text = BossCatalog.StripTags(localization.Localize(key));
 
@@ -273,12 +281,13 @@ internal static class EnglishNames
             if (GameCache.Count < 512)
                 GameCache[key] = cached;
 
-            return cached;
+            { var returnedAt284 = cached; if (RuleLog.IsOn()) ModLog.Every("EnglishNames.TryGameEnglish:284", 2d, $"EnglishNames.TryGameEnglish: returns {returnedAt284} (line 284)"); return returnedAt284; }
         }
-        catch (Exception)
+        catch (Exception caught)
         {
+            if (RuleLog.IsOn()) RuleLog.Verbose($"EnglishNames.286: caught {caught.GetType().FullName}: {caught.Message}");
             // Localization is not ready (or does not exist in this process): the key's own words are used instead.
-            return null;
+            { if (RuleLog.IsOn()) ModLog.Every("EnglishNames.TryGameEnglish:289", 2d, $"EnglishNames.TryGameEnglish: returns null (line 289) - inputs (key={key})"); return null; }
         }
     }
 
@@ -286,7 +295,8 @@ internal static class EnglishNames
 
     private static bool IsKey(string text)
     {
-        return text.Length > 1 && text[0] == '$';
+        if (RuleLog.IsOn()) ModLog.Every("EnglishNames.IsKey", 2d, $"EnglishNames.IsKey(text={text})");
+        { var returnedAt298 = text.Length > 1 && text[0] == '$'; if (RuleLog.IsOn()) ModLog.Every("EnglishNames.IsKey:298", 2d, $"EnglishNames.IsKey: returns {returnedAt298} (line 298)"); return returnedAt298; }
     }
 
     /// <summary>
@@ -295,24 +305,25 @@ internal static class EnglishNames
     /// </summary>
     private static bool LooksLikePrefabName(string text)
     {
+        if (RuleLog.IsOn()) ModLog.Every("EnglishNames.LooksLikePrefabName", 2d, $"EnglishNames.LooksLikePrefabName(text={text})");
         if (text.Length < 4)
-            return false;
+            { if (RuleLog.IsOn()) ModLog.Every("EnglishNames.LooksLikePrefabName:309", 2d, $"EnglishNames.LooksLikePrefabName: returns false (line 309) - inputs (text={text})"); return false; }
 
         bool hasInnerCapital = false;
         for (int i = 0; i < text.Length; i++)
         {
             char c = text[i];
             if (c == '_')
-                return true;
+                { if (RuleLog.IsOn()) ModLog.Every("EnglishNames.LooksLikePrefabName:316", 2d, $"EnglishNames.LooksLikePrefabName: returns true (line 316) - inputs (text={text})"); return true; }
 
             if (!char.IsLetterOrDigit(c))
-                return false;
+                { if (RuleLog.IsOn()) ModLog.Every("EnglishNames.LooksLikePrefabName:319", 2d, $"EnglishNames.LooksLikePrefabName: returns false (line 319) - inputs (text={text})"); return false; }
 
             if (i > 0 && char.IsUpper(c) && !char.IsUpper(text[i - 1]))
                 hasInnerCapital = true;
         }
 
-        return hasInnerCapital;
+        { var returnedAt325 = hasInnerCapital; if (RuleLog.IsOn()) ModLog.Every("EnglishNames.LooksLikePrefabName:325", 2d, $"EnglishNames.LooksLikePrefabName: returns {returnedAt325} (line 325)"); return returnedAt325; }
     }
 
     /// <summary>
@@ -325,6 +336,7 @@ internal static class EnglishNames
     /// <param name="item">True for an item (weapon), false for a creature.</param>
     private static string FromWords(string text, bool item)
     {
+        if (RuleLog.IsOn()) ModLog.Every("EnglishNames.FromWords", 2d, $"EnglishNames.FromWords(text={text}, item={item})");
         string s = text.Trim().TrimStart('$');
 
         if (item)
@@ -355,7 +367,7 @@ internal static class EnglishNames
         }
 
         if (words.Count == 0)
-            return string.Empty;
+            { var returnedAt369 = string.Empty; if (RuleLog.IsOn()) ModLog.Every("EnglishNames.FromWords:369", 2d, $"EnglishNames.FromWords: returns {returnedAt369} (line 369)"); return returnedAt369; }
 
         // "sword iron" -> "iron sword" (items only: "Stone golem" must not become "Golem stone")
         if (item && words.Count >= 2 && IsMaterial(words[words.Count - 1]))
@@ -382,18 +394,19 @@ internal static class EnglishNames
         if (item && sb.Length > 0)
             sb[0] = char.ToUpperInvariant(sb[0]);
 
-        return sb.ToString();
+        { var returnedAt396 = sb.ToString(); if (RuleLog.IsOn()) ModLog.Every("EnglishNames.FromWords:396", 2d, $"EnglishNames.FromWords: returns {returnedAt396} (line 396)"); return returnedAt396; }
     }
 
     private static bool IsMaterial(string word)
     {
+        if (RuleLog.IsOn()) ModLog.Every("EnglishNames.IsMaterial", 2d, $"EnglishNames.IsMaterial(word={word})");
         foreach (string material in MaterialWords)
         {
             if (string.Equals(word, material, StringComparison.Ordinal))
-                return true;
+                { if (RuleLog.IsOn()) ModLog.Every("EnglishNames.IsMaterial:405", 2d, $"EnglishNames.IsMaterial: returns true (line 405) - inputs (word={word})"); return true; }
         }
 
-        return false;
+        { if (RuleLog.IsOn()) ModLog.Every("EnglishNames.IsMaterial:408", 2d, $"EnglishNames.IsMaterial: returns false (line 408) - inputs (word={word})"); return false; }
     }
 
 }

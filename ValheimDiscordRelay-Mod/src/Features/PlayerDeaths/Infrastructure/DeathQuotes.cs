@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
 using System.Text.RegularExpressions;
+using ValheimDiscordRelay.Core;
+using KydlCore.Common;
 
 namespace ValheimDiscordRelay.Client;
 
@@ -214,11 +216,12 @@ internal static class DeathQuotes
     /// <param name="prefabName">The attacker's prefab name, or null if unknown.</param>
     internal static bool IsAnimalPrefab(string prefabName)
     {
+        if (RuleLog.IsOn()) ModLog.Every("DeathQuotes.IsAnimalPrefab", 2d, $"DeathQuotes.IsAnimalPrefab(prefabName={prefabName})");
         if (string.IsNullOrWhiteSpace(prefabName))
-            return false;
+            { if (RuleLog.IsOn()) ModLog.Every("DeathQuotes.IsAnimalPrefab:221", 2d, $"DeathQuotes.IsAnimalPrefab: returns false (line 221) - inputs (prefabName={prefabName})"); return false; }
 
         string name = BossCatalog.CleanPrefabName(prefabName);
-        return AnimalPrefabs.Contains(name);
+        { var returnedAt224 = AnimalPrefabs.Contains(name); if (RuleLog.IsOn()) ModLog.Every("DeathQuotes.IsAnimalPrefab:224", 2d, $"DeathQuotes.IsAnimalPrefab: returns {returnedAt224} (line 224)"); return returnedAt224; }
     }
 
     /// <summary>
@@ -229,6 +232,7 @@ internal static class DeathQuotes
     /// <returns>The message in in-game and Discord form.</returns>
     internal static DeathMessage PickCreature(string player, AttackerInfo attacker)
     {
+        if (RuleLog.IsOn()) ModLog.Every("DeathQuotes.PickCreature", 2d, $"DeathQuotes.PickCreature(player={player}, attacker={attacker})");
         string template;
         lock (RngLock)
         {
@@ -254,11 +258,12 @@ internal static class DeathQuotes
     /// <param name="cause">What killed the player, as a short lower-case phrase (fills {Cause}).</param>
     internal static string PickEnvironmental(string player, string cause)
     {
+        if (RuleLog.IsOn()) ModLog.Every("DeathQuotes.PickEnvironmental", 2d, $"DeathQuotes.PickEnvironmental(player={player}, cause={cause})");
         string template;
         lock (RngLock)
             template = Pick(Environmental, RecentEnvironmental);
 
-        return Fill(template, player, null, cause, false);
+        { var returnedAt266 = Fill(template, player, null, cause, false); if (RuleLog.IsOn()) ModLog.Every("DeathQuotes.PickEnvironmental:266", 2d, $"DeathQuotes.PickEnvironmental: returns {returnedAt266} (line 266)"); return returnedAt266; }
     }
 
     /// <summary>
@@ -269,6 +274,7 @@ internal static class DeathQuotes
     /// <returns>The message in in-game and Discord form; in Discord a coloured boss name keeps its ANSI colour.</returns>
     internal static DeathMessage PickBoss(string player, AttackerInfo boss)
     {
+        if (RuleLog.IsOn()) ModLog.Every("DeathQuotes.PickBoss", 2d, $"DeathQuotes.PickBoss(player={player}, boss={boss})");
         string template = BossKillerQuotes.Pool.Pick();
         RelayDiagnostics.Debug(
             "[Death] boss quote picked for '" + boss.Name + "' with " + boss.StarCount + " star(s), one of " +
@@ -286,11 +292,12 @@ internal static class DeathQuotes
     /// <param name="kind">The kind of death.</param>
     internal static string PickKind(string player, DeathQuoteKind kind)
     {
+        if (RuleLog.IsOn()) ModLog.Every("DeathQuotes.PickKind", 2d, $"DeathQuotes.PickKind(player={player}, kind={kind})");
         QuotePool pool = DeathQuoteLists.For(kind);
         string template = pool.Pick();
         RelayDiagnostics.Debug("[Death] " + kind + " quote picked, one of " + pool.Quotes.Count + ".");
 
-        return Fill(template, player, null, null, false);
+        { var returnedAt300 = Fill(template, player, null, null, false); if (RuleLog.IsOn()) ModLog.Every("DeathQuotes.PickKind:300", 2d, $"DeathQuotes.PickKind: returns {returnedAt300} (line 300)"); return returnedAt300; }
     }
 
     /// <summary>
@@ -298,28 +305,30 @@ internal static class DeathQuotes
     /// </summary>
     private static string Pick(string[] quotes, RecentPicker recent)
     {
-        return quotes[recent.Next(quotes.Length, Rng)];
+        if (RuleLog.IsOn()) ModLog.Every("DeathQuotes.Pick", 2d, $"DeathQuotes.Pick(quotes={quotes}, recent={recent})");
+        { var returnedAt309 = quotes[recent.Next(quotes.Length, Rng)]; if (RuleLog.IsOn()) ModLog.Every("DeathQuotes.Pick:309", 2d, $"DeathQuotes.Pick: returns {returnedAt309} (line 309)"); return returnedAt309; }
     }
 
     private static string Fill(string template, string player, AttackerInfo attacker, string cause, bool discord)
     {
+        if (RuleLog.IsOn()) ModLog.Every("DeathQuotes.Fill", 2d, $"DeathQuotes.Fill(template={template}, player={player}, attacker={attacker}, cause={cause}, discord={discord})");
         return Token.Replace(template, delegate (Match match)
         {
             switch (match.Groups[1].Value)
             {
                 case "Player.name":
-                    return player;
+                    { var returnedAt320 = player; if (RuleLog.IsOn()) ModLog.Every("DeathQuotes.Fill:320", 2d, $"DeathQuotes.Fill: returns {returnedAt320} (line 320)"); return returnedAt320; }
                 case "Creature.name":
                     string name = CreatureName(attacker, StartsSentence(template, match.Index));
                     return discord && IsColoredBoss(attacker)
                         ? DeathMessageBuilder.AnsiColorStart + name + DeathMessageBuilder.AnsiReset
                         : name;
                 case "level":
-                    return Level(attacker, discord);
+                    { var returnedAt327 = Level(attacker, discord); if (RuleLog.IsOn()) ModLog.Every("DeathQuotes.Fill:327", 2d, $"DeathQuotes.Fill: returns {returnedAt327} (line 327)"); return returnedAt327; }
                 case "star":
-                    return discord ? "\u2B50" : "star";
+                    { var returnedAt329 = discord ? "\u2B50" : "star"; if (RuleLog.IsOn()) ModLog.Every("DeathQuotes.Fill:329", 2d, $"DeathQuotes.Fill: returns {returnedAt329} (line 329)"); return returnedAt329; }
                 default:
-                    return string.IsNullOrWhiteSpace(cause) ? "the elements" : cause;
+                    { var returnedAt331 = string.IsNullOrWhiteSpace(cause) ? "the elements" : cause; if (RuleLog.IsOn()) ModLog.Every("DeathQuotes.Fill:331", 2d, $"DeathQuotes.Fill: returns {returnedAt331} (line 331)"); return returnedAt331; }
             }
         });
     }
@@ -329,34 +338,38 @@ internal static class DeathQuotes
     /// </summary>
     private static bool IsColoredBoss(AttackerInfo attacker)
     {
-        return attacker != null && attacker.IsBoss && attacker.HasColorTag;
+        if (RuleLog.IsOn()) ModLog.Every("DeathQuotes.IsColoredBoss", 2d, $"DeathQuotes.IsColoredBoss(attacker={attacker})");
+        { var returnedAt342 = attacker != null && attacker.IsBoss && attacker.HasColorTag; if (RuleLog.IsOn()) ModLog.Every("DeathQuotes.IsColoredBoss:342", 2d, $"DeathQuotes.IsColoredBoss: returns {returnedAt342} (line 342)"); return returnedAt342; }
     }
 
     private static string CreatureName(AttackerInfo attacker, bool sentenceStart)
     {
+        if (RuleLog.IsOn()) ModLog.Every("DeathQuotes.CreatureName", 2d, $"DeathQuotes.CreatureName(attacker={attacker}, sentenceStart={sentenceStart})");
         if (attacker == null)
-            return "creature";
+            { if (RuleLog.IsOn()) ModLog.Every("DeathQuotes.CreatureName:349", 2d, $"DeathQuotes.CreatureName: returns \"creature\" (line 349) - inputs (attacker={attacker}, sentenceStart={sentenceStart})"); return "creature"; }
 
         // Only animals are re-cased; other enemies and players keep the name as Valheim shows it.
         if (!attacker.IsAnimal)
-            return attacker.Name;
+            { var returnedAt353 = attacker.Name; if (RuleLog.IsOn()) ModLog.Every("DeathQuotes.CreatureName:353", 2d, $"DeathQuotes.CreatureName: returns {returnedAt353} (line 353)"); return returnedAt353; }
 
         if (!sentenceStart)
-            return attacker.Name.ToLowerInvariant();
+            { var returnedAt356 = attacker.Name.ToLowerInvariant(); if (RuleLog.IsOn()) ModLog.Every("DeathQuotes.CreatureName:356", 2d, $"DeathQuotes.CreatureName: returns {returnedAt356} (line 356)"); return returnedAt356; }
 
         string name = attacker.Name;
-        return name.Length == 0 ? name : char.ToUpperInvariant(name[0]) + name.Substring(1).ToLowerInvariant();
+        { var returnedAt359 = name.Length == 0 ? name : char.ToUpperInvariant(name[0]) + name.Substring(1).ToLowerInvariant(); if (RuleLog.IsOn()) ModLog.Every("DeathQuotes.CreatureName:359", 2d, $"DeathQuotes.CreatureName: returns {returnedAt359} (line 359)"); return returnedAt359; }
     }
 
     private static string Level(AttackerInfo attacker, bool discord)
     {
+        if (RuleLog.IsOn()) ModLog.Every("DeathQuotes.Level", 2d, $"DeathQuotes.Level(attacker={attacker}, discord={discord})");
         if (attacker == null || attacker.StarCount <= 0)
-            return string.Empty;
+            { var returnedAt366 = string.Empty; if (RuleLog.IsOn()) ModLog.Every("DeathQuotes.Level:366", 2d, $"DeathQuotes.Level: returns {returnedAt366} (line 366)"); return returnedAt366; }
 
         if (discord)
-            return " " + attacker.BuildStars("\u2B50");
+            { var returnedAt369 = " " + attacker.BuildStars("\u2B50"); if (RuleLog.IsOn()) ModLog.Every("DeathQuotes.Level:369", 2d, $"DeathQuotes.Level: returns {returnedAt369} (line 369)"); return returnedAt369; }
 
         int stars = attacker.StarCount;
+        if (RuleLog.IsOn()) ModLog.Every("DeathQuotes.Level:372", 2d, $"DeathQuotes.Level: returns the star text for {stars} star(s)");
         return " (" + stars + (stars == 1 ? " star)" : " stars)");
     }
 
@@ -365,10 +378,11 @@ internal static class DeathQuotes
     /// </summary>
     private static bool StartsSentence(string template, int index)
     {
+        if (RuleLog.IsOn()) ModLog.Every("DeathQuotes.StartsSentence", 2d, $"DeathQuotes.StartsSentence(template={template}, index={index})");
         int i = index - 1;
         while (i >= 0 && char.IsWhiteSpace(template[i]))
             i--;
 
-        return i < 0 || template[i] == '.' || template[i] == '!' || template[i] == '?';
+        { var returnedAt385 = i < 0 || template[i] == '.' || template[i] == '!' || template[i] == '?'; if (RuleLog.IsOn()) ModLog.Every("DeathQuotes.StartsSentence:385", 2d, $"DeathQuotes.StartsSentence: returns {returnedAt385} (line 385)"); return returnedAt385; }
     }
 }

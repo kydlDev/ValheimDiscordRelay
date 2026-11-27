@@ -6,6 +6,8 @@ using System.Net;
 using System.Threading;
 using BepInEx.Configuration;
 using UnityEngine;
+using ValheimDiscordRelay.Core;
+using KydlCore.Common;
 
 namespace ValheimDiscordRelay.Client;
 
@@ -58,6 +60,7 @@ internal sealed partial class ClientCaptureService
 
     private static void ClipLog(string message)
     {
+        if (RuleLog.IsOn()) ModLog.Every("ClientCaptureService.ClipLog", 2d, $"ClientCaptureService.ClipLog(message={message})");
         RelayDiagnostics.Debug("[Clip] " + message);
     }
 
@@ -73,14 +76,14 @@ internal sealed partial class ClientCaptureService
         ShowPendingClipNotice();
 
         if (!ClipConfig.Active)
-            return;
+            { if (RuleLog.IsOn()) ModLog.Every("ClientCaptureService.TickClip:80", 2d, $"ClientCaptureService.TickClip: returns (line 80) - when !ClipConfig.Active: ClipConfig.Active={(ClipConfig.Active)}"); return; }
 
         if (!IsHotkeyComboDown(ClipConfig.Key.Value))
-            return;
+            { if (RuleLog.IsOn()) ModLog.Every("ClientCaptureService.TickClip:83", 2d, $"ClientCaptureService.TickClip: returns (line 83) - when !IsHotkeyComboDown(ClipConfig.Key.Value): ClipConfig.Key.Value={(ClipConfig.Key.Value)}"); return; }
 
         // A letter key must not start a clip while the player is typing (chat, console, sign / map pin text).
         if (ClientTextUtils.IsTypingInGame())
-            return;
+            { if (RuleLog.IsOn()) ModLog.Every("ClientCaptureService.TickClip:87", 2d, $"ClientCaptureService.TickClip: returns (line 87) - typing in game: {ClientTextUtils.IsTypingInGame()}"); return; }
 
         BeginClip();
     }
@@ -92,9 +95,10 @@ internal sealed partial class ClientCaptureService
     /// </summary>
     private static bool IsHotkeyComboDown(KeyboardShortcut shortcut)
     {
+        if (RuleLog.IsOn()) ModLog.Every("ClientCaptureService.IsHotkeyComboDown", 2d, $"ClientCaptureService.IsHotkeyComboDown(shortcut={shortcut})");
         KeyCode mainKey = shortcut.MainKey;
         if (mainKey == KeyCode.None)
-            return false;
+            { if (RuleLog.IsOn()) ModLog.Every("ClientCaptureService.IsHotkeyComboDown:102", 2d, $"ClientCaptureService.IsHotkeyComboDown: returns false (line 102) - inputs (shortcut={shortcut})"); return false; }
 
         bool allHeld = Input.GetKey(mainKey);
         bool anyWentDown = Input.GetKeyDown(mainKey);
@@ -108,7 +112,7 @@ internal sealed partial class ClientCaptureService
                 anyWentDown = true;
         }
 
-        return allHeld && anyWentDown;
+        { var returnedAt116 = allHeld && anyWentDown; if (RuleLog.IsOn()) ModLog.Every("ClientCaptureService.IsHotkeyComboDown:116", 2d, $"ClientCaptureService.IsHotkeyComboDown: returns {returnedAt116} (line 116)"); return returnedAt116; }
     }
 
     // ---------------------------------------------------------------------------------------------------------
@@ -122,10 +126,10 @@ internal sealed partial class ClientCaptureService
     internal bool RequestClip()
     {
         if (!ClipConfig.Active)
-            return false;
+            { if (RuleLog.IsOn()) ModLog.Verbose($"ClientCaptureService.RequestClip: returns false (line 131) - when !ClipConfig.Active: ClipConfig.Active={(ClipConfig.Active)}"); return false; }
 
         BeginClip();
-        return _clipRecording;
+        { var returnedAt134 = _clipRecording; if (RuleLog.IsOn()) ModLog.Verbose($"ClientCaptureService.RequestClip: returns {returnedAt134} (line 134)"); return returnedAt134; }
     }
 
     /// <summary>True while a clip is being recorded, staged, encoded or sent.</summary>
@@ -134,7 +138,7 @@ internal sealed partial class ClientCaptureService
     private void BeginClip()
     {
         if (QuitRequested)
-            return;
+            { if (RuleLog.IsOn()) ModLog.Every("ClientCaptureService.BeginClip:144", 2d, $"ClientCaptureService.BeginClip: returns (line 144) - when QuitRequested: QuitRequested={(QuitRequested)}"); return; }
 
         if (string.IsNullOrWhiteSpace(ClipConfig.WebhookUrl.Value))
         {
@@ -144,13 +148,13 @@ internal sealed partial class ClientCaptureService
                 RelayDiagnostics.Warning("Clip requested, but [Clips] Server - Webhook URL is empty.");
             }
 
-            return;
+            { if (RuleLog.IsOn()) ModLog.Every("ClientCaptureService.BeginClip:154", 2d, $"ClientCaptureService.BeginClip: returns (line 154) - when string.IsNullOrWhiteSpace(ClipConfig.WebhookUrl.Value): ClipConfig.WebhookUrl.Value={(ClipConfig.WebhookUrl.Value)}"); return; }
         }
 
         if (_clipRecording || _clipProcessing)
         {
             RelayDiagnostics.Info("Clip hotkey pressed while the previous clip is still being recorded or sent; ignored.");
-            return;
+            { if (RuleLog.IsOn()) ModLog.Every("ClientCaptureService.BeginClip:160", 2d, $"ClientCaptureService.BeginClip: returns (line 160) - when _clipRecording || _clipProcessing: _clipRecording={(_clipRecording)}, _clipProcessing={(_clipProcessing)}"); return; }
         }
 
         int pre = Mathf.Clamp(ClipConfig.PreDuration.Value, 2, 4);
@@ -174,6 +178,7 @@ internal sealed partial class ClientCaptureService
 
     private IEnumerator FinishClipRecording()
     {
+        if (RuleLog.IsOn()) ModLog.Every("ClientCaptureService.FinishClipRecording", 2d, $"ClientCaptureService.FinishClipRecording: _clipStart={(_clipStart)}, _clipEnd={(_clipEnd)}");
         float start = _clipStart;
         float end = _clipEnd;
         string playerName = _clipPlayerName;
@@ -229,6 +234,7 @@ internal sealed partial class ClientCaptureService
             }
             catch (Exception ex)
             {
+                if (RuleLog.IsOn()) RuleLog.Verbose($"ClientCaptureService.Clip.235: caught {ex.GetType().FullName}: {ex.Message}");
                 RelayDiagnostics.Error("Clip processing failed.", ex);
                 _clipProcessing = false;
             }
@@ -241,6 +247,7 @@ internal sealed partial class ClientCaptureService
 
     private void ProcessClipVideo(string webhookUrl, string content, List<StagedFrame> frames)
     {
+        if (RuleLog.IsOn()) ModLog.Every("ClientCaptureService.ProcessClipVideo", 2d, $"ClientCaptureService.ProcessClipVideo(webhookUrl={webhookUrl}, content={content}, frames={frames})");
         string output = null;
         bool uploaded = false;
 
@@ -249,7 +256,7 @@ internal sealed partial class ClientCaptureService
             if (frames == null || frames.Count == 0)
             {
                 RelayDiagnostics.Warning("No frames could be staged for the clip; nothing was uploaded.");
-                return;
+                { if (RuleLog.IsOn()) ModLog.Every("ClientCaptureService.ProcessClipVideo:261", 2d, $"ClientCaptureService.ProcessClipVideo: returns (line 261) - inputs (webhookUrl={webhookUrl}, content={content}, frames={frames})"); return; }
             }
 
             frames.Sort(StagedFrame.CompareByFilePath);
@@ -263,7 +270,7 @@ internal sealed partial class ClientCaptureService
             if (QuitRequested)
             {
                 ClipLog("Clip skipped: the game is quitting.");
-                return;
+                { if (RuleLog.IsOn()) ModLog.Every("ClientCaptureService.ProcessClipVideo:275", 2d, $"ClientCaptureService.ProcessClipVideo: returns (line 275) - inputs (webhookUrl={webhookUrl}, content={content}, frames={frames})"); return; }
             }
 
             if (!WebPTool.IsAvailable())
@@ -328,6 +335,7 @@ internal sealed partial class ClientCaptureService
         }
         catch (Exception ex)
         {
+            if (RuleLog.IsOn()) RuleLog.Verbose($"ClientCaptureService.Clip.336: caught {ex.GetType().FullName}: {ex.Message}");
             RelayDiagnostics.Error("Clip processing failed.", ex);
         }
         finally
@@ -356,6 +364,7 @@ internal sealed partial class ClientCaptureService
     /// </summary>
     internal static void SendClipFile(string webhookUrl, string filename, byte[] file, string content)
     {
+        if (RuleLog.IsOn()) ModLog.Every("ClientCaptureService.SendClipFile", 2d, $"ClientCaptureService.SendClipFile(webhookUrl={webhookUrl}, filename={filename}, file={file}, content={content})");
         string sender = _clipSenderNameRejected ? ClipConfig.FallbackSenderName : ClipConfig.SenderName;
 
         try
@@ -364,6 +373,7 @@ internal sealed partial class ClientCaptureService
         }
         catch (WebException ex) when (!_clipSenderNameRejected && IsBadRequest(ex))
         {
+            if (RuleLog.IsOn()) RuleLog.Verbose($"ClientCaptureService.Clip.374: caught {ex.GetType().FullName}: {ex.Message}");
             RelayDiagnostics.Warning(
                 "Discord answered HTTP 400 for the clip sender name '" + ClipConfig.SenderName +
                 "'; retrying once as '" + ClipConfig.FallbackSenderName + "'.");
@@ -375,16 +385,18 @@ internal sealed partial class ClientCaptureService
 
     private static bool IsBadRequest(WebException ex)
     {
+        if (RuleLog.IsOn()) ModLog.Every("ClientCaptureService.IsBadRequest", 2d, $"ClientCaptureService.IsBadRequest(ex={ex})");
         HttpWebResponse response = ex.Response as HttpWebResponse;
-        return response != null && response.StatusCode == HttpStatusCode.BadRequest;
+        { var returnedAt390 = response != null && response.StatusCode == HttpStatusCode.BadRequest; if (RuleLog.IsOn()) ModLog.Every("ClientCaptureService.IsBadRequest:390", 2d, $"ClientCaptureService.IsBadRequest: returns {returnedAt390} (line 390)"); return returnedAt390; }
     }
 
     private void DeleteClipStagingDirectory(List<StagedFrame> frames)
     {
+        if (RuleLog.IsOn()) ModLog.Every("ClientCaptureService.DeleteClipStagingDirectory", 2d, $"ClientCaptureService.DeleteClipStagingDirectory(frames={frames})");
         try
         {
             if (frames.Count == 0)
-                return;
+                { if (RuleLog.IsOn()) ModLog.Every("ClientCaptureService.DeleteClipStagingDirectory:399", 2d, $"ClientCaptureService.DeleteClipStagingDirectory: returns (line 399) - inputs (frames={frames})"); return; }
 
             string stagingDirectory = Path.GetDirectoryName(frames[0].FilePath);
             if (!string.IsNullOrWhiteSpace(stagingDirectory) &&
@@ -397,6 +409,7 @@ internal sealed partial class ClientCaptureService
         }
         catch (Exception ex)
         {
+            if (RuleLog.IsOn()) RuleLog.Verbose($"ClientCaptureService.Clip.410: caught {ex.GetType().FullName}: {ex.Message}");
             RelayDiagnostics.Error("Could not remove temporary clip encoding directory.", ex);
         }
     }
@@ -410,17 +423,18 @@ internal sealed partial class ClientCaptureService
 
     private void SetClipNotice(string text)
     {
+        if (RuleLog.IsOn()) ModLog.Every("ClientCaptureService.SetClipNotice", 2d, $"ClientCaptureService.SetClipNotice(text={text})");
         Interlocked.Exchange(ref _pendingClipNotice, text);
     }
 
     private void ShowPendingClipNotice()
     {
         if (Volatile.Read(ref _pendingClipNotice) == null)
-            return;
+            { if (RuleLog.IsOn()) ModLog.Every("ClientCaptureService.ShowPendingClipNotice:433", 2d, $"ClientCaptureService.ShowPendingClipNotice: returns (line 433) - when Volatile.Read(ref _pendingClipNotice) == null: _pendingClipNotice={(_pendingClipNotice)}"); return; }
 
         string notice = Interlocked.Exchange(ref _pendingClipNotice, null);
         if (string.IsNullOrEmpty(notice))
-            return;
+            { if (RuleLog.IsOn()) ModLog.Every("ClientCaptureService.ShowPendingClipNotice:437", 2d, $"ClientCaptureService.ShowPendingClipNotice: returns (line 437) - when string.IsNullOrEmpty(notice): notice={(notice)}"); return; }
 
         try
         {
@@ -429,12 +443,14 @@ internal sealed partial class ClientCaptureService
         }
         catch (Exception ex)
         {
+            if (RuleLog.IsOn()) RuleLog.Verbose($"ClientCaptureService.Clip.444: caught {ex.GetType().FullName}: {ex.Message}");
             ClipLog("Could not show the in-game notice: " + ex.Message);
         }
     }
 
     private void DisposeClip()
     {
+        if (RuleLog.IsOn()) ModLog.Every("ClientCaptureService.DisposeClip", 2d, $"ClientCaptureService.DisposeClip: _clipRecording={(_clipRecording)}, _clipProcessing={(_clipProcessing)}");
         _clipRecording = false;
         _clipProcessing = false;
         Interlocked.Exchange(ref _pendingClipNotice, null);

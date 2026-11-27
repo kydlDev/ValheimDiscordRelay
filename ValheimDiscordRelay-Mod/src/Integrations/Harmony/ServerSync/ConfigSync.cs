@@ -1,4 +1,4 @@
-﻿// ---------------------------------------------------------------------------
+// ---------------------------------------------------------------------------
 // ServerSync (https://github.com/blaxxun-boop/ServerSync)
 // Copyright 2021 Tykea. Permission notice: see LICENSE.txt in this folder.
 //
@@ -37,6 +37,8 @@ using HarmonyLib;
 using JetBrains.Annotations;
 using UnityEngine;
 using CompressionLevel = System.IO.Compression.CompressionLevel;
+using ValheimDiscordRelay.Core;
+using KydlCore.Common;
 
 namespace ServerSync;
 
@@ -54,6 +56,7 @@ public class SyncedConfigEntry<T> : OwnConfigEntryBase
 {
     public SyncedConfigEntry(ConfigEntry<T> sourceConfig)
     {
+        if (RuleLog.IsOn()) ModLog.Verbose($"SyncedConfigEntry.SyncedConfigEntry(sourceConfig={sourceConfig})");
         SourceConfig = sourceConfig;
     }
 
@@ -68,6 +71,7 @@ public class SyncedConfigEntry<T> : OwnConfigEntryBase
 
     public void AssignLocalValue(T value)
     {
+        if (RuleLog.IsOn()) ModLog.Verbose($"SyncedConfigEntry.AssignLocalValue(value={value})");
         if (LocalBaseValue == null)
         {
             Value = value;
@@ -105,6 +109,7 @@ public abstract class CustomSyncedValueBase
 
     protected CustomSyncedValueBase(ConfigSync configSync, string identifier, Type type, int priority)
     {
+        if (RuleLog.IsOn()) ModLog.Verbose($"CustomSyncedValueBase.CustomSyncedValueBase(configSync={configSync}, identifier={identifier}, type={type}, priority={priority})");
         Priority = priority;
         Identifier = identifier;
         Type = type;
@@ -125,11 +130,13 @@ public sealed class CustomSyncedValue<T> : CustomSyncedValueBase
 
     public CustomSyncedValue(ConfigSync configSync, string identifier, T value = default!, int priority = 0) : base(configSync, identifier, typeof(T), priority)
     {
+        if (RuleLog.IsOn()) ModLog.Verbose($"CustomSyncedValue.CustomSyncedValue(configSync={configSync}, identifier={identifier}, value={value}, priority={priority})");
         Value = value;
     }
 
     public void AssignLocalValue(T value)
     {
+        if (RuleLog.IsOn()) ModLog.Verbose($"CustomSyncedValue.AssignLocalValue(value={value})");
         if (localIsOwner)
         {
             Value = value;
@@ -213,11 +220,13 @@ public partial class ConfigSync
 
     static ConfigSync()
     {
+        if (RuleLog.IsOn()) ModLog.Verbose($"ConfigSync.ConfigSync: static init, sync instances={configSyncs.Count}");
         RuntimeHelpers.RunClassConstructor(typeof(VersionCheck).TypeHandle);
     }
 
     public ConfigSync(string name)
     {
+        if (RuleLog.IsOn()) ModLog.Verbose($"ConfigSync.ConfigSync(name={name})");
         Name = name;
         configSyncs.Add(this);
         _ = new VersionCheck(this);
@@ -225,6 +234,7 @@ public partial class ConfigSync
 
     public SyncedConfigEntry<T> AddConfigEntry<T>(ConfigEntry<T> configEntry)
     {
+        if (RuleLog.IsOn()) ModLog.Verbose($"ConfigSync.AddConfigEntry(configEntry={configEntry})");
         if (configData(configEntry) is not SyncedConfigEntry<T> syncedEntry)
         {
             syncedEntry = new SyncedConfigEntry<T>(configEntry);
@@ -239,11 +249,12 @@ public partial class ConfigSync
             allConfigs.Add(syncedEntry);
         }
 
-        return syncedEntry;
+        { var returnedAt252 = syncedEntry; if (RuleLog.IsOn()) ModLog.Verbose($"ConfigSync.AddConfigEntry: returns {returnedAt252} (line 252)"); return returnedAt252; }
     }
 
     public SyncedConfigEntry<T> AddLockingConfigEntry<T>(ConfigEntry<T> lockingConfig) where T : IConvertible
     {
+        if (RuleLog.IsOn()) ModLog.Verbose($"ConfigSync.AddLockingConfigEntry(lockingConfig={lockingConfig})");
         if (lockedConfig != null)
         {
             throw new Exception("Cannot initialize locking ConfigEntry twice");
@@ -252,11 +263,12 @@ public partial class ConfigSync
         lockedConfig = AddConfigEntry(lockingConfig);
         lockingConfig.SettingChanged += (_, _) => lockedConfigChanged?.Invoke();
 
-        return (SyncedConfigEntry<T>)lockedConfig;
+        { var returnedAt266 = (SyncedConfigEntry<T>)lockedConfig; if (RuleLog.IsOn()) ModLog.Verbose($"ConfigSync.AddLockingConfigEntry: returns {returnedAt266} (line 266)"); return returnedAt266; }
     }
 
     internal void AddCustomValue(CustomSyncedValueBase customValue)
     {
+        if (RuleLog.IsOn()) ModLog.Verbose($"ConfigSync.AddCustomValue(customValue={customValue})");
         if (allCustomValues.Select(v => v.Identifier).Concat(new[] { "serverversion" }).Contains(customValue.Identifier))
         {
             throw new Exception("Cannot have multiple settings with the same name or with a reserved name (serverversion)");
@@ -288,6 +300,7 @@ public partial class ConfigSync
         [HarmonyPostfix]
         private static void Postfix(ZNet __instance)
         {
+            if (RuleLog.IsOn()) ModLog.Every("RegisterRPCPatch.Postfix", 2d, $"RegisterRPCPatch.Postfix(__instance={__instance})");
             isServer = __instance.IsServer();
             foreach (ConfigSync configSync in configSyncs)
             {
@@ -313,6 +326,7 @@ public partial class ConfigSync
 
                         void SendAdmin(List<ZNetPeer> peers, bool isAdmin)
                         {
+                            if (RuleLog.IsOn()) ModLog.Every("RegisterRPCPatch.SendAdmin", 2d, $"RegisterRPCPatch.SendAdmin(peers={peers}, isAdmin={isAdmin})");
                             ZPackage package = ConfigsToPackage(packageEntries: new[]
                             {
                                 new PackageEntry { section = "Internal", key = "lockexempt", type = typeof(bool), value = isAdmin },
@@ -327,7 +341,7 @@ public partial class ConfigSync
                         List<ZNetPeer> adminPeer = ZNet.instance.GetPeers().Where(p =>
                         {
                             string client = p.m_rpc.GetSocket().GetHostName();
-                            return listContainsId is null ? adminList.Contains(client) : (bool)listContainsId.Invoke(ZNet.instance, new object[] { adminList, client });
+                            { var returnedAt345 = listContainsId is null ? adminList.Contains(client) : (bool)listContainsId.Invoke(ZNet.instance, new object[] { adminList, client }); if (RuleLog.IsOn()) ModLog.Every("RegisterRPCPatch.WatchAdminListChanges:345", 2d, $"RegisterRPCPatch.WatchAdminListChanges: returns {returnedAt345} (line 345)"); return returnedAt345; }
                         }).ToList();
                         List<ZNetPeer> nonAdminPeer = ZNet.instance.GetPeers().Except(adminPeer).ToList();
                         SendAdmin(nonAdminPeer, false);
@@ -350,6 +364,7 @@ public partial class ConfigSync
         [HarmonyPostfix]
         private static void Postfix(ZNet __instance, ZNetPeer peer)
         {
+            if (RuleLog.IsOn()) ModLog.Every("RegisterClientRPCPatch.Postfix", 2d, $"RegisterClientRPCPatch.Postfix(__instance={__instance}, peer={peer})");
             if (!__instance.IsServer())
             {
                 foreach (ConfigSync configSync in configSyncs)
@@ -373,6 +388,7 @@ public partial class ConfigSync
         [HarmonyPostfix]
         private static void Postfix()
         {
+            if (RuleLog.IsOn()) ModLog.Every("ResetConfigsOnShutdown.Postfix", 2d, $"ResetConfigsOnShutdown.Postfix: resetting {configSyncs.Count} sync instance(s)");
             ProcessingServerUpdate = true;
             foreach (ConfigSync serverSync in configSyncs)
             {
@@ -386,16 +402,18 @@ public partial class ConfigSync
 
     private static bool isWritableConfig(OwnConfigEntryBase config)
     {
+        if (RuleLog.IsOn()) ModLog.Verbose($"ResetConfigsOnShutdown.isWritableConfig(config={config})");
         if (configSyncs.FirstOrDefault(cs => cs.allConfigs.Contains(config)) is not { } configSync)
         {
-            return true;
+            { if (RuleLog.IsOn()) ModLog.Verbose($"ResetConfigsOnShutdown.isWritableConfig: returns true (line 409) - inputs (config={config})"); return true; }
         }
 
-        return configSync.IsSourceOfTruth || !config.SynchronizedConfig || config.LocalBaseValue == null || (!configSync.IsLocked && (config != configSync.lockedConfig || lockExempt));
+        { var returnedAt412 = configSync.IsSourceOfTruth || !config.SynchronizedConfig || config.LocalBaseValue == null || (!configSync.IsLocked && (config != configSync.lockedConfig || lockExempt)); if (RuleLog.IsOn()) ModLog.Verbose($"ResetConfigsOnShutdown.isWritableConfig: returns {returnedAt412} (line 412)"); return returnedAt412; }
     }
 
     private void serverLockedSettingChanged()
     {
+        if (RuleLog.IsOn()) ModLog.Verbose($"ConfigSync.serverLockedSettingChanged: sync '{Name}'");
         foreach (OwnConfigEntryBase configEntryBase in allConfigs)
         {
             configAttribute<ConfigurationManagerAttributes>(configEntryBase.BaseConfig).ReadOnly = !isWritableConfig(configEntryBase);
@@ -404,6 +422,7 @@ public partial class ConfigSync
 
     private void resetConfigsFromServer()
     {
+        if (RuleLog.IsOn()) ModLog.Verbose($"ConfigSync.resetConfigsFromServer: sync '{Name}'");
         ConfigFile? configFile = null;
         bool originalSaveOnConfigSet = false;
         foreach (OwnConfigEntryBase config in allConfigs.Where(config => config.LocalBaseValue != null))
@@ -442,6 +461,7 @@ public partial class ConfigSync
 
     private void Broadcast(long target, params ConfigEntryBase[] configs)
     {
+        if (RuleLog.IsOn()) ModLog.Verbose($"PackageEntry.Broadcast(target={target})");
         if (!IsLocked || isServer)
         {
             ZPackage package = ConfigsToPackage(configs);
@@ -451,6 +471,7 @@ public partial class ConfigSync
 
     private void Broadcast(long target, params CustomSyncedValueBase[] customValues)
     {
+        if (RuleLog.IsOn()) ModLog.Verbose($"PackageEntry.Broadcast(target={target})");
         if (!IsLocked || isServer)
         {
             ZPackage package = ConfigsToPackage(customValues: customValues);
@@ -460,17 +481,20 @@ public partial class ConfigSync
 
     private static OwnConfigEntryBase? configData(ConfigEntryBase config)
     {
-        return config.Description.Tags?.OfType<OwnConfigEntryBase>().SingleOrDefault();
+        if (RuleLog.IsOn()) ModLog.Verbose($"PackageEntry.configData(config={config})");
+        { var returnedAt486 = config.Description.Tags?.OfType<OwnConfigEntryBase>().SingleOrDefault(); if (RuleLog.IsOn()) ModLog.Verbose($"PackageEntry.configData: returns {returnedAt486} (line 486)"); return returnedAt486; }
     }
 
     public static SyncedConfigEntry<T>? ConfigData<T>(ConfigEntry<T> config)
     {
-        return config.Description.Tags?.OfType<SyncedConfigEntry<T>>().SingleOrDefault();
+        if (RuleLog.IsOn()) ModLog.Verbose($"PackageEntry.ConfigData(config={config})");
+        { var returnedAt492 = config.Description.Tags?.OfType<SyncedConfigEntry<T>>().SingleOrDefault(); if (RuleLog.IsOn()) ModLog.Verbose($"PackageEntry.ConfigData: returns {returnedAt492} (line 492)"); return returnedAt492; }
     }
 
     private static T configAttribute<T>(ConfigEntryBase config)
     {
-        return config.Description.Tags.OfType<T>().First();
+        if (RuleLog.IsOn()) ModLog.Verbose($"PackageEntry.configAttribute(config={config})");
+        { var returnedAt498 = config.Description.Tags.OfType<T>().First(); if (RuleLog.IsOn()) ModLog.Verbose($"PackageEntry.configAttribute: returns {returnedAt498} (line 498)"); return returnedAt498; }
     }
 
     private static Type configType(ConfigEntryBase config) => configType(config.SettingType);
@@ -483,13 +507,14 @@ public partial class ConfigSync
         [HarmonyPrefix]
         private static bool Prefix(ConfigEntryBase __instance, ref string __result)
         {
+            if (RuleLog.IsOn()) ModLog.Every("PreventSavingServerInfo.Prefix", 2d, $"PreventSavingServerInfo.Prefix(__instance={__instance}, __result={__result})");
             if (configData(__instance) is not { } data || isWritableConfig(data))
             {
-                return true;
+                { if (RuleLog.IsOn()) ModLog.Every("PreventSavingServerInfo.Prefix:514", 2d, $"PreventSavingServerInfo.Prefix: returns true (line 514) - inputs (__instance={__instance}, __result={__result})"); return true; }
             }
 
             __result = TomlTypeConverter.ConvertToString(data.LocalBaseValue, __instance.SettingType);
-            return false;
+            { if (RuleLog.IsOn()) ModLog.Every("PreventSavingServerInfo.Prefix:518", 2d, $"PreventSavingServerInfo.Prefix: returns false (line 518) - inputs (__instance={__instance}, __result={__result})"); return false; }
         }
     }
 
@@ -499,9 +524,10 @@ public partial class ConfigSync
         [HarmonyPrefix]
         private static bool Prefix(ConfigEntryBase __instance, string value)
         {
+            if (RuleLog.IsOn()) ModLog.Every("PreventConfigRereadChangingValues.Prefix", 2d, $"PreventConfigRereadChangingValues.Prefix(__instance={__instance}, value={value})");
             if (configData(__instance) is not { } data || data.LocalBaseValue == null)
             {
-                return true;
+                { if (RuleLog.IsOn()) ModLog.Every("PreventConfigRereadChangingValues.Prefix:531", 2d, $"PreventConfigRereadChangingValues.Prefix: returns true (line 531) - inputs (__instance={__instance}, value={value})"); return true; }
             }
 
             try
@@ -510,9 +536,10 @@ public partial class ConfigSync
             }
             catch (Exception e)
             {
+                if (RuleLog.IsOn()) RuleLog.Verbose($"ConfigSync.537: caught {e.GetType().FullName}: {e.Message}");
                 Debug.LogWarning($"Config value of setting \"{__instance.Definition}\" could not be parsed and will be ignored. Reason: {e.Message}; Value: {value}");
             }
-            return false;
+            { if (RuleLog.IsOn()) ModLog.Every("PreventConfigRereadChangingValues.Prefix:542", 2d, $"PreventConfigRereadChangingValues.Prefix: returns false (line 542) - inputs (__instance={__instance}, value={value})"); return false; }
         }
     }
 
@@ -572,9 +599,10 @@ public class VersionCheck
 
     private static void PatchServerSync()
     {
-        if (PatchProcessor.GetPatchInfo(AccessTools.DeclaredMethod(typeof(ZNet), "Awake"))?.Postfixes.Count(p => p.PatchMethod.DeclaringType == typeof(ConfigSync.RegisterRPCPatch)) > 0)
+        int alreadyPatched = PatchProcessor.GetPatchInfo(AccessTools.DeclaredMethod(typeof(ZNet), "Awake"))?.Postfixes.Count(p => p.PatchMethod.DeclaringType == typeof(ConfigSync.RegisterRPCPatch)) ?? 0;
+        if (alreadyPatched > 0)
         {
-            return;
+            { if (RuleLog.IsOn()) ModLog.Verbose($"VersionCheck.PatchServerSync: returns (line 605) - the ServerSync patch is already applied ({alreadyPatched} postfix(es))"); return; }
         }
 
         Harmony harmony = new("org.bepinex.helpers.ServerSync");
@@ -586,11 +614,13 @@ public class VersionCheck
 
     static VersionCheck()
     {
+        if (RuleLog.IsOn()) ModLog.Verbose($"VersionCheck.VersionCheck: static init, version checks={versionChecks.Count}");
         typeof(ThreadingHelper).GetMethod("StartSyncInvoke")!.Invoke(ThreadingHelper.Instance, new object[] { (Action)PatchServerSync });
     }
 
     public VersionCheck(string name)
     {
+        if (RuleLog.IsOn()) ModLog.Verbose($"VersionCheck.VersionCheck(name={name})");
         Name = name;
         ModRequired = true;
         versionChecks.Add(this);
@@ -598,6 +628,7 @@ public class VersionCheck
 
     public VersionCheck(ConfigSync configSync)
     {
+        if (RuleLog.IsOn()) ModLog.Verbose($"VersionCheck.VersionCheck(configSync={configSync})");
         ConfigSync = configSync;
         Name = ConfigSync.Name;
         versionChecks.Add(this);
@@ -609,7 +640,7 @@ public class VersionCheck
         ReceivedMinimumRequiredVersion = null;
         if (ConfigSync == null)
         {
-            return;
+            { if (RuleLog.IsOn()) ModLog.Verbose($"VersionCheck.Initialize: returns (line 644) - when ConfigSync == null: ConfigSync={(ConfigSync)}"); return; }
         }
         Name = ConfigSync.Name;
         DisplayName = ConfigSync.DisplayName!;
@@ -626,12 +657,13 @@ public class VersionCheck
     /// </summary>
     private bool IsClientAccepted(ZRpc? rpc)
     {
+        if (RuleLog.IsOn()) ModLog.Verbose($"VersionCheck.IsClientAccepted(rpc={rpc})");
         if (RequireExactVersion)
         {
-            return rpc != null && ClientVersions.TryGetValue(rpc, out string? announced) && string.Equals(announced, CurrentVersion, StringComparison.Ordinal);
+            { var returnedAt664 = rpc != null && ClientVersions.TryGetValue(rpc, out string? announced) && string.Equals(announced, CurrentVersion, StringComparison.Ordinal); if (RuleLog.IsOn()) ModLog.Verbose($"VersionCheck.IsClientAccepted: returns {returnedAt664} (line 664)"); return returnedAt664; }
         }
 
-        return IsVersionOk();
+        { var returnedAt667 = IsVersionOk(); if (RuleLog.IsOn()) ModLog.Verbose($"VersionCheck.IsClientAccepted: returns {returnedAt667} (line 667)"); return returnedAt667; }
     }
 
     [SuppressMessage("ReSharper", "RedundantNameQualifier")]
@@ -639,11 +671,11 @@ public class VersionCheck
     {
         if (ReceivedMinimumRequiredVersion == null || ReceivedCurrentVersion == null)
         {
-            return !ModRequired;
+            { var returnedAt676 = !ModRequired; if (RuleLog.IsOn()) ModLog.Verbose($"VersionCheck.IsVersionOk: returns {returnedAt676} (line 676)"); return returnedAt676; }
         }
         bool myVersionOk = new System.Version(CurrentVersion) >= new System.Version(ReceivedMinimumRequiredVersion);
         bool otherVersionOk = new System.Version(ReceivedCurrentVersion) >= new System.Version(MinimumRequiredVersion);
-        return myVersionOk && otherVersionOk;
+        { var returnedAt680 = myVersionOk && otherVersionOk; if (RuleLog.IsOn()) ModLog.Verbose($"VersionCheck.IsVersionOk: returns {returnedAt680} (line 680)"); return returnedAt680; }
     }
 
     [SuppressMessage("ReSharper", "RedundantNameQualifier")]
@@ -651,46 +683,53 @@ public class VersionCheck
     {
         if (ReceivedMinimumRequiredVersion == null)
         {
-            return $"{DisplayName} is not installed on the server.";
+            { var returnedAt689 = $"{DisplayName} is not installed on the server."; if (RuleLog.IsOn()) ModLog.Every("VersionCheck.ErrorClient:689", 2d, $"VersionCheck.ErrorClient: returns {returnedAt689} (line 689)"); return returnedAt689; }
         }
         bool myVersionOk = new System.Version(CurrentVersion) >= new System.Version(ReceivedMinimumRequiredVersion);
-        return myVersionOk ? $"{DisplayName} may not be higher than version {ReceivedCurrentVersion}. You have version {CurrentVersion}." : $"{DisplayName} needs to be at least version {ReceivedMinimumRequiredVersion}. You have version {CurrentVersion}.";
+        { var returnedAt692 = myVersionOk ? $"{DisplayName} may not be higher than version {ReceivedCurrentVersion}. You have version {CurrentVersion}." : $"{DisplayName} needs to be at least version {ReceivedMinimumRequiredVersion}. You have version {CurrentVersion}."; if (RuleLog.IsOn()) ModLog.Every("VersionCheck.ErrorClient:692", 2d, $"VersionCheck.ErrorClient: returns {returnedAt692} (line 692)"); return returnedAt692; }
     }
 
     private string ErrorServer(ZRpc rpc)
     {
+        if (RuleLog.IsOn()) ModLog.Every("VersionCheck.ErrorServer", 2d, $"VersionCheck.ErrorServer(rpc={rpc})");
         if (RequireExactVersion)
         {
             string found = !ClientVersions.TryGetValue(rpc, out string? announced) ? "has not installed it (or runs a build without the version check)" : $"has version {announced}";
+            if (RuleLog.IsOn()) ModLog.Verbose($"VersionCheck.ErrorServer: returns the disconnect text, client {found}, required version {CurrentVersion}");
             return $"Disconnect: The client ({rpc.GetSocket().GetHostName()}) {found}; this server requires {DisplayName} version {CurrentVersion} exactly.";
         }
 
-        return $"Disconnect: The client ({rpc.GetSocket().GetHostName()}) doesn't have the correct {DisplayName} version {MinimumRequiredVersion}";
+        { var returnedAt704 = $"Disconnect: The client ({rpc.GetSocket().GetHostName()}) doesn't have the correct {DisplayName} version {MinimumRequiredVersion}"; if (RuleLog.IsOn()) ModLog.Every("VersionCheck.ErrorServer:704", 2d, $"VersionCheck.ErrorServer: returns {returnedAt704} (line 704)"); return returnedAt704; }
     }
 
     private string Error(ZRpc? rpc = null)
     {
-        return rpc == null ? ErrorClient() : ErrorServer(rpc);
+        if (RuleLog.IsOn()) ModLog.Every("VersionCheck.Error", 2d, $"VersionCheck.Error(rpc={rpc})");
+        { var returnedAt710 = rpc == null ? ErrorClient() : ErrorServer(rpc); if (RuleLog.IsOn()) ModLog.Every("VersionCheck.Error:710", 2d, $"VersionCheck.Error: returns {returnedAt710} (line 710)"); return returnedAt710; }
     }
 
     private static VersionCheck[] GetFailedClient()
     {
+        if (RuleLog.IsOn()) ModLog.Verbose($"VersionCheck.GetFailedClient: checking {versionChecks.Count} version check(s)");
         return versionChecks.Where(check => !check.IsVersionOk()).ToArray();
     }
 
     private static VersionCheck[] GetFailedServer(ZRpc rpc)
     {
+        if (RuleLog.IsOn()) ModLog.Verbose($"VersionCheck.GetFailedServer(rpc={rpc})");
         return versionChecks.Where(check => (check.ModRequired || check.RequireExactVersion) && !check.ValidatedClients.Contains(rpc)).ToArray();
     }
 
     private static void Logout()
     {
+        if (RuleLog.IsOn()) ModLog.Verbose($"VersionCheck.Logout: Game present={(Game.instance != null)}");
         Game.instance.Logout();
         AccessTools.DeclaredField(typeof(ZNet), "m_connectionStatus").SetValue(null, ZNet.ConnectionStatus.ErrorVersion);
     }
 
     private static void DisconnectClient(ZRpc rpc)
     {
+        if (RuleLog.IsOn()) ModLog.Verbose($"VersionCheck.DisconnectClient(rpc={rpc})");
         rpc.Invoke("Error", (int)ZNet.ConnectionStatus.ErrorVersion);
     }
 
@@ -698,6 +737,7 @@ public class VersionCheck
 
     private static void CheckVersion(ZRpc rpc, ZPackage pkg, Action<ZRpc, ZPackage>? original)
     {
+        if (RuleLog.IsOn()) ModLog.Verbose($"VersionCheck.CheckVersion(rpc={rpc}, pkg={pkg}, original={original})");
         string guid = pkg.ReadString();
         string minimumRequiredVersion = pkg.ReadString();
         string currentVersion = pkg.ReadString();
@@ -744,10 +784,11 @@ public class VersionCheck
     [HarmonyPatch(typeof(ZNet), "RPC_PeerInfo"), HarmonyPrefix]
     private static bool RPC_PeerInfo(ZRpc rpc, ZNet __instance)
     {
+        if (RuleLog.IsOn()) ModLog.Verbose($"VersionCheck.RPC_PeerInfo(rpc={rpc}, __instance={__instance})");
         VersionCheck[] failedChecks = __instance.IsServer() ? GetFailedServer(rpc) : GetFailedClient();
         if (failedChecks.Length == 0)
         {
-            return true;
+            { if (RuleLog.IsOn()) ModLog.Verbose($"VersionCheck.RPC_PeerInfo: returns true (line 793) - inputs (rpc={rpc}, __instance={__instance})"); return true; }
         }
 
         foreach (VersionCheck check in failedChecks)
@@ -763,12 +804,13 @@ public class VersionCheck
         {
             Logout();
         }
-        return false;
+        { if (RuleLog.IsOn()) ModLog.Verbose($"VersionCheck.RPC_PeerInfo: returns false (line 809) - inputs (rpc={rpc}, __instance={__instance})"); return false; }
     }
 
     [HarmonyPatch(typeof(ZNet), "OnNewConnection"), HarmonyPrefix]
     private static void RegisterAndCheckVersion(ZNetPeer peer, ZNet __instance)
     {
+        if (RuleLog.IsOn()) ModLog.Verbose($"VersionCheck.RegisterAndCheckVersion(peer={peer}, __instance={__instance})");
         notProcessedNames.Clear();
 
         IDictionary rpcFunctions = (IDictionary)typeof(ZRpc).GetField("m_functions", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(peer.m_rpc);
@@ -805,9 +847,10 @@ public class VersionCheck
     [HarmonyPatch(typeof(ZNet), nameof(ZNet.Disconnect)), HarmonyPrefix]
     private static void RemoveDisconnected(ZNetPeer peer, ZNet __instance)
     {
+        if (RuleLog.IsOn()) ModLog.Verbose($"VersionCheck.RemoveDisconnected(peer={peer}, __instance={__instance})");
         if (!__instance.IsServer())
         {
-            return;
+            { if (RuleLog.IsOn()) ModLog.Verbose($"VersionCheck.RemoveDisconnected: returns (line 855) - inputs (peer={peer}, __instance={__instance})"); return; }
         }
         foreach (VersionCheck check in versionChecks)
         {
@@ -820,9 +863,10 @@ public class VersionCheck
     [HarmonyPatch(typeof(FejdStartup), "ShowConnectError"), HarmonyPostfix]
     private static void ShowConnectionError(FejdStartup __instance)
     {
+        if (RuleLog.IsOn()) ModLog.Verbose($"VersionCheck.ShowConnectionError(__instance={__instance})");
         if (!__instance.m_connectionFailedPanel.activeSelf || ZNet.GetConnectionStatus() != ZNet.ConnectionStatus.ErrorVersion)
         {
-            return;
+            { if (RuleLog.IsOn()) ModLog.Verbose($"VersionCheck.ShowConnectionError: returns (line 871) - inputs (__instance={__instance})"); return; }
         }
         bool failedCheck = false;
         VersionCheck[] failedChecks = GetFailedClient();

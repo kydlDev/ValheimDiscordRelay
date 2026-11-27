@@ -1,5 +1,7 @@
 using System;
 using System.Threading;
+using ValheimDiscordRelay.Core;
+using KydlCore.Common;
 
 namespace ValheimDiscordRelay.Client;
 
@@ -35,7 +37,7 @@ internal sealed partial class ClientCaptureService
     internal void OnApplicationQuitting()
     {
         if (Interlocked.Exchange(ref _quitState, 1) != 0)
-            return;
+            { if (RuleLog.IsOn()) ModLog.Verbose($"ClientCaptureService.OnApplicationQuitting: returns (line 41) - when Interlocked.Exchange(ref _quitState, 1) != 0: _quitState={(_quitState)}"); return; }
 
         // A boss kill that is still waiting for its video must not lose its announcement. (The Game.Shutdown patch
         // does this too, but Alt+F4 does not necessarily go through Game.Shutdown.) Harmless when nothing is held.
@@ -45,6 +47,7 @@ internal sealed partial class ClientCaptureService
         }
         catch (Exception ex)
         {
+            if (RuleLog.IsOn()) RuleLog.Verbose($"ClientCaptureService.Quit.48: caught {ex.GetType().FullName}: {ex.Message}");
             RelayDiagnostics.Error("Could not flush the pending boss announcement while quitting.", ex);
         }
 
@@ -53,7 +56,7 @@ internal sealed partial class ClientCaptureService
         bool clipPending = _clipRecording || _clipProcessing;
 
         if (!deathPending && !bossPending && !clipPending)
-            return;
+            { if (RuleLog.IsOn()) ModLog.Verbose($"ClientCaptureService.OnApplicationQuitting: returns (line 59) - when !deathPending && !bossPending && !clipPending: deathPending={(deathPending)}, bossPending={(bossPending)}, clipPending={(clipPending)}"); return; }
 
         RelayDiagnostics.Info(
             "The game is quitting while a " + (deathPending ? "death" : bossPending ? "boss" : "clip") +
@@ -64,7 +67,7 @@ internal sealed partial class ClientCaptureService
         AbortActiveUploads();
 
         if (!deathPending)
-            return;
+            { if (RuleLog.IsOn()) ModLog.Verbose($"ClientCaptureService.OnApplicationQuitting: returns (line 70) - when !deathPending: deathPending={(deathPending)}"); return; }
 
         string player;
         string quote;
@@ -78,7 +81,7 @@ internal sealed partial class ClientCaptureService
         if (Interlocked.CompareExchange(ref _deathDelivery, 1, 0) == 0)
         {
             SendQuitDeathMessage(player, quote);
-            return;
+            { if (RuleLog.IsOn()) ModLog.Verbose($"ClientCaptureService.OnApplicationQuitting: returns (line 84) - when Interlocked.CompareExchange(ref _deathDelivery, 1, 0) == 0: _deathDelivery={(_deathDelivery)}"); return; }
         }
 
         // A worker already delivered the message (or is sending it right now). Give it a moment so the process does
@@ -94,6 +97,7 @@ internal sealed partial class ClientCaptureService
     /// <param name="quote">The death-cause line in its raw Discord form, or null.</param>
     private void SendQuitDeathMessage(string player, string quote)
     {
+        if (RuleLog.IsOn()) ModLog.Verbose($"ClientCaptureService.SendQuitDeathMessage(player={player}, quote={quote})");
         string name = string.IsNullOrWhiteSpace(player) ? "Valheim Player" : player;
         string safeName = name.Replace("`", "'");
 
@@ -119,6 +123,7 @@ internal sealed partial class ClientCaptureService
             }
             catch (Exception ex)
             {
+                if (RuleLog.IsOn()) RuleLog.Verbose($"ClientCaptureService.Quit.124: caught {ex.GetType().FullName}: {ex.Message}");
                 RelayDiagnostics.Error("Could not send the death message while quitting.", ex);
             }
         });

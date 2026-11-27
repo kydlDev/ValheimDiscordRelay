@@ -1,6 +1,8 @@
 using System;
 using System.Reflection;
 using UnityEngine;
+using ValheimDiscordRelay.Core;
+using KydlCore.Common;
 
 namespace ValheimDiscordRelay.Client;
 
@@ -20,6 +22,7 @@ internal static class ImageConversionCompat
     /// </summary>
     internal static bool LoadImage(Texture2D texture, byte[] data, bool markNonReadable)
     {
+        if (RuleLog.IsOn()) ModLog.Every("ImageConversionCompat.LoadImage", 2d, $"ImageConversionCompat.LoadImage(texture={texture}, data={data}, markNonReadable={markNonReadable})");
         if (_loadImage == null)
         {
             _loadImage = typeof(ImageConversion).GetMethod(
@@ -33,6 +36,6 @@ internal static class ImageConversionCompat
                 throw new MissingMethodException("UnityEngine.ImageConversion.LoadImage(Texture2D, byte[], bool) was not found in this game version");
         }
 
-        return (bool)_loadImage.Invoke(null, new object[] { texture, data, markNonReadable });
+        { var returnedAt39 = (bool)_loadImage.Invoke(null, new object[] { texture, data, markNonReadable }); if (RuleLog.IsOn()) ModLog.Every("ImageConversionCompat.LoadImage:39", 2d, $"ImageConversionCompat.LoadImage: returns {returnedAt39} (line 39)"); return returnedAt39; }
     }
 }

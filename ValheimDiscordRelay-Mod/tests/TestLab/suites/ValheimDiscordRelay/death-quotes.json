@@ -338,6 +338,10 @@
       "contains": "PASS",
       "notContains": "FAIL",
       "label": "AshlandsSea quote 3"
+    },
+    {
+      "do": "console",
+      "command": "killall"
     }
   ],
   "asserts": [

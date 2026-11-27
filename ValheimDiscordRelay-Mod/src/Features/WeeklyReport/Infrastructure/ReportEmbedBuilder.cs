@@ -1,7 +1,9 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Text;
+using ValheimDiscordRelay.Core;
+using KydlCore.Common;
 
 namespace ValheimDiscordRelay.Report;
 
@@ -69,6 +71,7 @@ internal static partial class ReportEmbedBuilder
 
         public EmbedField(string name, string value, bool inline)
         {
+            if (RuleLog.IsOn()) ModLog.Every("EmbedField.EmbedField", 2d, $"EmbedField.EmbedField(name={name}, value={value}, inline={inline})");
             name = name.Replace('\r', ' ').Replace('\n', ' ');
             Name = name.Length > 250 ? name.Substring(0, 249) + "…" : name;
             // Safety net: Discord rejects the whole message when one value is over 1024 characters.
@@ -95,6 +98,7 @@ internal static partial class ReportEmbedBuilder
 
         public Column(string header, int width, bool right)
         {
+            if (RuleLog.IsOn()) ModLog.Every("Column.Column", 2d, $"Column.Column(header={header}, width={width}, right={right})");
             Header = header;
             Width = width;
             Right = right;
@@ -112,6 +116,7 @@ internal static partial class ReportEmbedBuilder
     /// <returns>One JSON body per Discord message. Never empty.</returns>
     internal static List<string> BuildMessages(ReportSnapshot snapshot, string serverName, bool isTest)
     {
+        if (RuleLog.IsOn()) ModLog.Every("Column.BuildMessages", 2d, $"Column.BuildMessages(snapshot={snapshot}, serverName={serverName}, isTest={isTest})");
         List<TabContent> tabs = new List<TabContent>();
         tabs.Add(BuildPlayersTab(snapshot));
         tabs.Add(BuildBossesTab(snapshot));
@@ -163,7 +168,7 @@ internal static partial class ReportEmbedBuilder
             }
         }
 
-        return messages;
+        { var returnedAt171 = messages; if (RuleLog.IsOn()) ModLog.Every("Column.BuildMessages:171", 2d, $"Column.BuildMessages: returns {returnedAt171} (line 171)"); return returnedAt171; }
     }
 
     // ---------------------------------------------------------------- Discord limits
@@ -174,6 +179,7 @@ internal static partial class ReportEmbedBuilder
     /// </summary>
     private static List<List<EmbedField>> Paginate(TabContent tab, string title, string description)
     {
+        if (RuleLog.IsOn()) ModLog.Every("Column.Paginate", 2d, $"Column.Paginate(tab={tab}, title={title}, description={description})");
         // Title (with " (n/m)"), description, footer (with the page text): what the fields share the budget with.
         int fixedChars = title.Length + tab.Name.Length + 20 + description.Length + tab.Legend.Length + 40;
 
@@ -196,11 +202,12 @@ internal static partial class ReportEmbedBuilder
         }
 
         pages.Add(current);
-        return pages;
+        { var returnedAt205 = pages; if (RuleLog.IsOn()) ModLog.Every("Column.Paginate:205", 2d, $"Column.Paginate: returns {returnedAt205} (line 205)"); return returnedAt205; }
     }
 
     private static string BuildPayload(ReportSnapshot snapshot, string title, string description, int color, List<EmbedField> fields, string footer)
     {
+        if (RuleLog.IsOn()) ModLog.Every("Column.BuildPayload", 2d, $"Column.BuildPayload(snapshot={snapshot}, title={title}, description={description}, color={color}, fields={fields}, footer={footer})");
         StringBuilder sb = new StringBuilder(2048);
 
         sb.Append("{\"username\":\"").Append(Esc(ReportConfig.WebhookName)).Append('"');
@@ -222,13 +229,14 @@ internal static partial class ReportEmbedBuilder
           .Append('"');
 
         sb.Append("}]}");
-        return sb.ToString();
+        { var returnedAt232 = sb.ToString(); if (RuleLog.IsOn()) ModLog.Every("Column.BuildPayload:232", 2d, $"Column.BuildPayload: returns {returnedAt232} (line 232)"); return returnedAt232; }
     }
 
     // ---------------------------------------------------------------- tab 1: Players
 
     private static TabContent BuildPlayersTab(ReportSnapshot snapshot)
     {
+        if (RuleLog.IsOn()) ModLog.Every("Column.BuildPlayersTab", 2d, $"Column.BuildPlayersTab(snapshot={snapshot})");
         TabContent tab = new TabContent
         {
             Name = "Players",
@@ -251,7 +259,7 @@ internal static partial class ReportEmbedBuilder
         if (rows.Count == 0)
         {
             tab.Fields.Add(new EmbedField("Players", "No players were active this week.", false));
-            return tab;
+            { var returnedAt262 = tab; if (RuleLog.IsOn()) ModLog.Every("Column.BuildPlayersTab:262", 2d, $"Column.BuildPlayersTab: returns {returnedAt262} (line 262)"); return returnedAt262; }
         }
 
         // Most kills first, then most deaths, then alphabetical.
@@ -259,13 +267,13 @@ internal static partial class ReportEmbedBuilder
         {
             int byKills = b.MobKills.CompareTo(a.MobKills);
             if (byKills != 0)
-                return byKills;
+                { var returnedAt270 = byKills; if (RuleLog.IsOn()) ModLog.Every("Column.BuildPlayersTab:270", 2d, $"Column.BuildPlayersTab: returns {returnedAt270} (line 270)"); return returnedAt270; }
 
             int byDeaths = b.Deaths.CompareTo(a.Deaths);
             if (byDeaths != 0)
-                return byDeaths;
+                { var returnedAt274 = byDeaths; if (RuleLog.IsOn()) ModLog.Every("Column.BuildPlayersTab:274", 2d, $"Column.BuildPlayersTab: returns {returnedAt274} (line 274)"); return returnedAt274; }
 
-            return string.Compare(a.Name, b.Name, StringComparison.OrdinalIgnoreCase);
+            { var returnedAt276 = string.Compare(a.Name, b.Name, StringComparison.OrdinalIgnoreCase); if (RuleLog.IsOn()) ModLog.Every("Column.BuildPlayersTab:276", 2d, $"Column.BuildPlayersTab: returns {returnedAt276} (line 276)"); return returnedAt276; }
         });
 
         int hidden = 0;
@@ -306,13 +314,14 @@ internal static partial class ReportEmbedBuilder
         if (hidden > 0)
             tab.Fields.Add(new EmbedField("…", "and " + Number(hidden) + " more players not shown", false));
 
-        return tab;
+        { var returnedAt317 = tab; if (RuleLog.IsOn()) ModLog.Every("Column.BuildPlayersTab:317", 2d, $"Column.BuildPlayersTab: returns {returnedAt317} (line 317)"); return returnedAt317; }
     }
 
     // ---------------------------------------------------------------- tab 2: Bosses
 
     private static TabContent BuildBossesTab(ReportSnapshot snapshot)
     {
+        if (RuleLog.IsOn()) ModLog.Every("Column.BuildBossesTab", 2d, $"Column.BuildBossesTab(snapshot={snapshot})");
         TabContent tab = new TabContent
         {
             Name = "Bosses",
@@ -323,12 +332,12 @@ internal static partial class ReportEmbedBuilder
         if (snapshot.BossKills.Count == 0)
         {
             tab.Note = "No bosses were defeated this week.";
-            return tab;
+            { var returnedAt335 = tab; if (RuleLog.IsOn()) ModLog.Every("Column.BuildBossesTab:335", 2d, $"Column.BuildBossesTab: returns {returnedAt335} (line 335)"); return returnedAt335; }
         }
 
         // Newest first, like the window; the same boss killed twice is two entries.
         List<ReportBossKill> kills = new List<ReportBossKill>(snapshot.BossKills);
-        kills.Sort(delegate (ReportBossKill a, ReportBossKill b) { return b.TimeUtc.CompareTo(a.TimeUtc); });
+        kills.Sort(delegate (ReportBossKill a, ReportBossKill b) { { var returnedAt340 = b.TimeUtc.CompareTo(a.TimeUtc); if (RuleLog.IsOn()) ModLog.Every("Column.BuildBossesTab:340", 2d, $"Column.BuildBossesTab: returns {returnedAt340} (line 340)"); return returnedAt340; } });
 
         foreach (ReportBossKill kill in kills)
         {
@@ -345,42 +354,45 @@ internal static partial class ReportEmbedBuilder
                 value.ToString(), false));
         }
 
-        return tab;
+        { var returnedAt357 = tab; if (RuleLog.IsOn()) ModLog.Every("Column.BuildBossesTab:357", 2d, $"Column.BuildBossesTab: returns {returnedAt357} (line 357)"); return returnedAt357; }
     }
 
     /// <summary>"4,210 - Astrid (Iron sword)": the damage, then who landed the hit and with what. "-" when it is not known.</summary>
     private static string FormatBossHit(ReportBossKill kill)
     {
+        if (RuleLog.IsOn()) ModLog.Every("Column.FormatBossHit", 2d, $"Column.FormatBossHit(kill={kill})");
         if (kill.HighestHit <= 0.0)
-            return "-";
+            { if (RuleLog.IsOn()) ModLog.Every("Column.FormatBossHit:365", 2d, $"Column.FormatBossHit: returns \"-\" (line 365) - inputs (kill={kill})"); return "-"; }
 
         string text = Number(Math.Round(kill.HighestHit));
         bool hasPlayer = !string.IsNullOrEmpty(kill.HighestHitBy);
         bool hasWeapon = !string.IsNullOrEmpty(kill.HighestHitWeapon);
 
         if (hasPlayer && hasWeapon)
-            return text + " — " + BossCatalog.EscapeDiscordMarkdown(kill.HighestHitBy) + " (" + BossCatalog.EscapeDiscordMarkdown(kill.HighestHitWeapon) + ")";
+            { var returnedAt372 = text + " — " + BossCatalog.EscapeDiscordMarkdown(kill.HighestHitBy) + " (" + BossCatalog.EscapeDiscordMarkdown(kill.HighestHitWeapon) + ")"; if (RuleLog.IsOn()) ModLog.Every("Column.FormatBossHit:372", 2d, $"Column.FormatBossHit: returns {returnedAt372} (line 372)"); return returnedAt372; }
 
         if (hasPlayer)
-            return text + " — " + BossCatalog.EscapeDiscordMarkdown(kill.HighestHitBy);
+            { var returnedAt375 = text + " — " + BossCatalog.EscapeDiscordMarkdown(kill.HighestHitBy); if (RuleLog.IsOn()) ModLog.Every("Column.FormatBossHit:375", 2d, $"Column.FormatBossHit: returns {returnedAt375} (line 375)"); return returnedAt375; }
 
         if (hasWeapon)
-            return text + " (" + BossCatalog.EscapeDiscordMarkdown(kill.HighestHitWeapon) + ")";
+            { var returnedAt378 = text + " (" + BossCatalog.EscapeDiscordMarkdown(kill.HighestHitWeapon) + ")"; if (RuleLog.IsOn()) ModLog.Every("Column.FormatBossHit:378", 2d, $"Column.FormatBossHit: returns {returnedAt378} (line 378)"); return returnedAt378; }
 
-        return text;
+        { var returnedAt380 = text; if (RuleLog.IsOn()) ModLog.Every("Column.FormatBossHit:380", 2d, $"Column.FormatBossHit: returns {returnedAt380} (line 380)"); return returnedAt380; }
     }
 
     /// <summary>A Discord timestamp: every reader sees it in their own time zone.</summary>
     private static string FormatWhen(DateTime timeUtc)
     {
+        if (RuleLog.IsOn()) ModLog.Every("Column.FormatWhen", 2d, $"Column.FormatWhen(timeUtc={timeUtc})");
         long seconds = (timeUtc.Ticks - UnixEpochTicks) / TimeSpan.TicksPerSecond;
-        return "<t:" + seconds.ToString(CultureInfo.InvariantCulture) + ":f>";
+        { var returnedAt388 = "<t:" + seconds.ToString(CultureInfo.InvariantCulture) + ":f>"; if (RuleLog.IsOn()) ModLog.Every("Column.FormatWhen:388", 2d, $"Column.FormatWhen: returns {returnedAt388} (line 388)"); return returnedAt388; }
     }
 
     // ---------------------------------------------------------------- summary pieces (Players tab)
 
     private static string BuildDescription(ReportSnapshot snapshot, string serverName)
     {
+        if (RuleLog.IsOn()) ModLog.Every("Column.BuildDescription", 2d, $"Column.BuildDescription(snapshot={snapshot}, serverName={serverName})");
         DateTime from = snapshot.StartUtc.ToLocalTime();
         DateTime to = snapshot.EndUtc.ToLocalTime();
 
@@ -388,14 +400,15 @@ internal static partial class ReportEmbedBuilder
                        to.ToString("d MMM yyyy", CultureInfo.InvariantCulture);
 
         // The server name is bold, like in every other message that mentions it.
-        return "**" + BossCatalog.EscapeDiscordMarkdown(serverName) + "** · " + range;
+        { var returnedAt403 = "**" + BossCatalog.EscapeDiscordMarkdown(serverName) + "** · " + range; if (RuleLog.IsOn()) ModLog.Every("Column.BuildDescription:403", 2d, $"Column.BuildDescription: returns {returnedAt403} (line 403)"); return returnedAt403; }
     }
 
     private static string BuildBossesValue(ReportSnapshot snapshot)
     {
+        if (RuleLog.IsOn()) ModLog.Every("Column.BuildBossesValue", 2d, $"Column.BuildBossesValue(snapshot={snapshot})");
         int total = snapshot.BossKills.Count;
         if (total == 0)
-            return "0";
+            { if (RuleLog.IsOn()) ModLog.Every("Column.BuildBossesValue:411", 2d, $"Column.BuildBossesValue: returns \"0\" (line 411) - inputs (snapshot={snapshot})"); return "0"; }
 
         // Eikthyr, The Elder x2 ... in the order the bosses were first killed.
         List<string> order = new List<string>();
@@ -432,14 +445,15 @@ internal static partial class ReportEmbedBuilder
         if (list.Length > MaxBossListChars)
             list = list.Substring(0, MaxBossListChars - 1) + "…";
 
-        return "**" + total.ToString(CultureInfo.InvariantCulture) + "**\n" + list;
+        { var returnedAt448 = "**" + total.ToString(CultureInfo.InvariantCulture) + "**\n" + list; if (RuleLog.IsOn()) ModLog.Every("Column.BuildBossesValue:448", 2d, $"Column.BuildBossesValue: returns {returnedAt448} (line 448)"); return returnedAt448; }
     }
 
     private static string BuildTopDamageValue(ReportSnapshot snapshot)
     {
+        if (RuleLog.IsOn()) ModLog.Every("Column.BuildTopDamageValue", 2d, $"Column.BuildTopDamageValue(snapshot={snapshot})");
         ReportPlayer top = snapshot.TopDamage();
         if (top == null)
-            return "No damage recorded";
+            { if (RuleLog.IsOn()) ModLog.Every("Column.BuildTopDamageValue:456", 2d, $"Column.BuildTopDamageValue: returns \"No damage recorded\" (line 456) - inputs (snapshot={snapshot})"); return "No damage recorded"; }
 
         return "**" + BossCatalog.EscapeDiscordMarkdown(top.Name) + "**\n" +
                Number(Math.Round(top.Damage)) + " damage";
@@ -466,15 +480,17 @@ internal static partial class ReportEmbedBuilder
     /// <summary>The players who died most first, ties alphabetical (the order of the window).</summary>
     private static void SortByDeaths(List<ReportPlayer> players)
     {
+        if (RuleLog.IsOn()) ModLog.Every("Column.SortByDeaths", 2d, $"Column.SortByDeaths(players={players})");
         players.Sort(delegate (ReportPlayer a, ReportPlayer b)
         {
             int byDeaths = b.Deaths.CompareTo(a.Deaths);
-            return byDeaths != 0 ? byDeaths : string.Compare(a.Name, b.Name, StringComparison.OrdinalIgnoreCase);
+            { var returnedAt487 = byDeaths != 0 ? byDeaths : string.Compare(a.Name, b.Name, StringComparison.OrdinalIgnoreCase); if (RuleLog.IsOn()) ModLog.Every("Column.SortByDeaths:487", 2d, $"Column.SortByDeaths: returns {returnedAt487} (line 487)"); return returnedAt487; }
         });
     }
 
     private static void AddOmittedNote(TabContent tab, int omitted)
     {
+        if (RuleLog.IsOn()) ModLog.Every("Column.AddOmittedNote", 2d, $"Column.AddOmittedNote(tab={tab}, omitted={omitted})");
         if (omitted > 0)
             tab.Fields.Add(new EmbedField("…", "and " + Number(omitted) + " more " + (omitted == 1 ? "player" : "players") + " not shown", false));
     }

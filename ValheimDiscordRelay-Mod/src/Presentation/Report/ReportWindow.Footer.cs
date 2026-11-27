@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
@@ -6,6 +6,8 @@ using System.Text;
 using BepInEx.Configuration;
 using UnityEngine;
 using UnityEngine.UIElements;
+using ValheimDiscordRelay.Core;
+using KydlCore.Common;
 
 namespace ValheimDiscordRelay.Report;
 
@@ -99,7 +101,7 @@ public sealed partial class ReportWindow
 
         row.Add(buttons);
         footer.Add(row);
-        return footer;
+        { var returnedAt105 = footer; if (RuleLog.IsOn()) ModLog.Every("ReportWindow.CreateFooter:105", 2d, $"ReportWindow.CreateFooter: returns {returnedAt105} (line 105)"); return returnedAt105; }
     }
 
     /// <summary>
@@ -109,6 +111,7 @@ public sealed partial class ReportWindow
     /// </summary>
     private VisualElement AddKeyHint(VisualElement row, string key, string text, bool keyIsConfigured)
     {
+        if (RuleLog.IsOn()) ModLog.Every("ReportWindow.AddKeyHint", 2d, $"ReportWindow.AddKeyHint(row={row}, key={key}, text={text}, keyIsConfigured={keyIsConfigured})");
         VisualElement group = new VisualElement();
         ResetBox(group);
         group.style.flexDirection = FlexDirection.Row;
@@ -129,11 +132,12 @@ public sealed partial class ReportWindow
             _toggleKeyLabel = cap;
 
         row.Add(group);
-        return group;
+        { var returnedAt136 = group; if (RuleLog.IsOn()) ModLog.Every("ReportWindow.AddKeyHint:136", 2d, $"ReportWindow.AddKeyHint: returns {returnedAt136} (line 136)"); return returnedAt136; }
     }
 
     private Btn MakeFooterButton(string text, Action onClick, params string[] extraClasses)
     {
+        if (RuleLog.IsOn()) ModLog.Every("ReportWindow.MakeFooterButton", 2d, $"ReportWindow.MakeFooterButton(text={text}, onClick={onClick})");
         Btn button = new Btn(delegate { Guard(onClick); }, "vdr-btn", "vdr-btn-footer");
 
         foreach (string cssClass in extraClasses)
@@ -144,11 +148,12 @@ public sealed partial class ReportWindow
         button.Element.style.width = ButtonWidth;
         button.Element.style.height = 30f;
         button.Element.style.flexShrink = 0f;
-        return button;
+        { var returnedAt152 = button; if (RuleLog.IsOn()) ModLog.Every("ReportWindow.MakeFooterButton:152", 2d, $"ReportWindow.MakeFooterButton: returns {returnedAt152} (line 152)"); return returnedAt152; }
     }
 
     private VisualElement CreateGrip(int kind)
     {
+        if (RuleLog.IsOn()) ModLog.Every("ReportWindow.CreateGrip", 2d, $"ReportWindow.CreateGrip(kind={kind})");
         VisualElement grip = new VisualElement();
         ResetBox(grip);
         grip.style.position = Position.Absolute;
@@ -184,11 +189,12 @@ public sealed partial class ReportWindow
         grip.RegisterCallback<PointerMoveEvent>(OnGripPointerMove);
         grip.RegisterCallback<PointerUpEvent>(OnGripPointerUp);
         grip.RegisterCallback<PointerCaptureOutEvent>(delegate { FinishResize(); });
-        return grip;
+        { var returnedAt193 = grip; if (RuleLog.IsOn()) ModLog.Every("ReportWindow.CreateGrip:193", 2d, $"ReportWindow.CreateGrip: returns {returnedAt193} (line 193)"); return returnedAt193; }
     }
 
     private static VisualElement MakeMark(float left, float top, float width, float height)
     {
+        if (RuleLog.IsOn()) ModLog.Every("ReportWindow.MakeMark", 2d, $"ReportWindow.MakeMark(left={left}, top={top}, width={width}, height={height})");
         VisualElement mark = new VisualElement();
         mark.AddToClassList("vdr-grip-mark");
         ResetBox(mark);
@@ -198,6 +204,6 @@ public sealed partial class ReportWindow
         mark.style.width = width;
         mark.style.height = height;
         mark.pickingMode = PickingMode.Ignore;
-        return mark;
+        { var returnedAt208 = mark; if (RuleLog.IsOn()) ModLog.Every("ReportWindow.MakeMark:208", 2d, $"ReportWindow.MakeMark: returns {returnedAt208} (line 208)"); return returnedAt208; }
     }
 }

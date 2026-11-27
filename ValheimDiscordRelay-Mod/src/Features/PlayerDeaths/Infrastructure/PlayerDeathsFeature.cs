@@ -21,14 +21,14 @@ internal sealed class PlayerDeathsFeature : IFeature
     public bool Start()
     {
         Running = true;
-        ModLog.Verbose("PlayerDeathsFeature: started");
+        ModLog.Verbose($"PlayerDeathsFeature.Start: started, running={Running}");
         return Running;
     }
 
     public bool Stop()
     {
         Running = false;
-        ModLog.Verbose("PlayerDeathsFeature: stopped");
+        ModLog.Verbose($"PlayerDeathsFeature.Stop: stopped, running={Running}");
         return !Running;
     }
 }

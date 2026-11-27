@@ -1,4 +1,4 @@
-﻿#nullable enable
+#nullable enable
 
 using System;
 using System.Collections;
@@ -17,6 +17,8 @@ using HarmonyLib;
 using JetBrains.Annotations;
 using UnityEngine;
 using CompressionLevel = System.IO.Compression.CompressionLevel;
+using ValheimDiscordRelay.Core;
+using KydlCore.Common;
 
 namespace ServerSync;
 
@@ -26,6 +28,7 @@ public partial class ConfigSync
 
     private IEnumerator<bool> distributeConfigToPeers(ZNetPeer peer, ZPackage package)
     {
+        if (RuleLog.IsOn()) ModLog.Verbose($"ConfigSync.distributeConfigToPeers(peer={peer}, package={package})");
         if (ZRoutedRpc.instance is not { } rpc)
         {
             yield break;
@@ -36,6 +39,7 @@ public partial class ConfigSync
 
         IEnumerable<bool> waitForQueue()
         {
+            if (RuleLog.IsOn()) ModLog.Every("ConfigSync.waitForQueue", 2d, $"ConfigSync.waitForQueue: send queue {peer.m_socket.GetSendQueueSize()} (limit {maximumSendQueueSize})");
             float timeout = Time.time + 30;
             while (peer.m_socket.GetSendQueueSize() > maximumSendQueueSize)
             {
@@ -53,6 +57,7 @@ public partial class ConfigSync
 
         void SendPackage(ZPackage pkg)
         {
+            if (RuleLog.IsOn()) ModLog.Verbose($"ConfigSync.SendPackage(pkg={pkg})");
             string method = Name + " ConfigSync";
             if (isServer)
             {
@@ -107,9 +112,10 @@ public partial class ConfigSync
 
     private IEnumerator sendZPackage(long target, ZPackage package)
     {
+        if (RuleLog.IsOn()) ModLog.Verbose($"ConfigSync.sendZPackage(target={target}, package={package})");
         if (!ZNet.instance)
         {
-            return Enumerable.Empty<object>().GetEnumerator();
+            { var returnedAt118 = Enumerable.Empty<object>().GetEnumerator(); if (RuleLog.IsOn()) ModLog.Verbose($"ConfigSync.sendZPackage: returns {returnedAt118} (line 118)"); return returnedAt118; }
         }
 
         List<ZNetPeer> peers = (List<ZNetPeer>)AccessTools.DeclaredField(typeof(ZRoutedRpc), "m_peers").GetValue(ZRoutedRpc.instance);
@@ -118,11 +124,12 @@ public partial class ConfigSync
             peers = peers.Where(p => p.m_uid == target).ToList();
         }
 
-        return sendZPackage(peers, package);
+        { var returnedAt127 = sendZPackage(peers, package); if (RuleLog.IsOn()) ModLog.Verbose($"ConfigSync.sendZPackage: returns {returnedAt127} (line 127)"); return returnedAt127; }
     }
 
     private IEnumerator sendZPackage(List<ZNetPeer> peers, ZPackage package)
     {
+        if (RuleLog.IsOn()) ModLog.Verbose($"ConfigSync.sendZPackage(peers={peers}, package={package})");
         if (!ZNet.instance)
         {
             yield break;

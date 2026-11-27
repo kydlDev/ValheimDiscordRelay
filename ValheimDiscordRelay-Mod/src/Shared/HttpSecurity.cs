@@ -1,5 +1,7 @@
 using System;
 using System.Net;
+using ValheimDiscordRelay.Core;
+using KydlCore.Common;
 
 namespace ValheimDiscordRelay;
 
@@ -20,12 +22,12 @@ internal static class HttpSecurity
     internal static void EnsureTls12()
     {
         if (_done)
-            return;
+            { if (RuleLog.IsOn()) ModLog.Every("HttpSecurity.EnsureTls12:26", 2d, $"HttpSecurity.EnsureTls12: returns (line 26) - when _done: _done={(_done)}"); return; }
 
         lock (Sync)
         {
             if (_done)
-                return;
+                { if (RuleLog.IsOn()) ModLog.Every("HttpSecurity.EnsureTls12:31", 2d, $"HttpSecurity.EnsureTls12: returns (line 31) - when _done: _done={(_done)}"); return; }
 
             try
             {
@@ -35,6 +37,7 @@ internal static class HttpSecurity
             }
             catch (Exception ex)
             {
+                if (RuleLog.IsOn()) RuleLog.Verbose($"HttpSecurity.38: caught {ex.GetType().FullName}: {ex.Message}");
                 RelayDiagnostics.Warning("Could not enable TLS 1.2 for Discord requests: " + ex.Message);
             }
 

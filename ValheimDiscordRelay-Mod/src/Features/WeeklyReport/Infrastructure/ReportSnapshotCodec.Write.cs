@@ -1,6 +1,8 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using ValheimDiscordRelay.Server;
+using ValheimDiscordRelay.Core;
+using KydlCore.Common;
 
 namespace ValheimDiscordRelay.Report;
 
@@ -11,11 +13,12 @@ internal static partial class ReportSnapshotCodec
 
     internal static void Write(ZPackage package, ReportWindowData data)
     {
+        if (RuleLog.IsOn()) ModLog.Every("ReportSnapshotCodec.Write", 2d, $"ReportSnapshotCodec.Write(package={package}, data={data})");
         package.Write(ReportProtocol.ProtocolVersion);
         package.Write(data.Status);
 
         if (data.Status != ReportProtocol.SnapshotStatusOk)
-            return;
+            { if (RuleLog.IsOn()) ModLog.Every("ReportSnapshotCodec.Write:21", 2d, $"ReportSnapshotCodec.Write: returns (line 21) - inputs (package={package}, data={data})"); return; }
 
         package.Write(data.ServerName ?? string.Empty);
         package.Write(data.StartUtc.Ticks);
@@ -117,6 +120,7 @@ internal static partial class ReportSnapshotCodec
 
     private static void WriteDeathHits(ZPackage package, Dictionary<string, ReportDeathHit> hits)
     {
+        if (RuleLog.IsOn()) ModLog.Every("ReportSnapshotCodec.WriteDeathHits", 2d, $"ReportSnapshotCodec.WriteDeathHits(package={package}, hits={hits})");
         package.Write(hits.Count);
         foreach (KeyValuePair<string, ReportDeathHit> hit in hits)
         {

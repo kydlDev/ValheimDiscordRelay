@@ -2,6 +2,8 @@ using System;
 using BepInEx.Configuration;
 using KydlCore;
 using KydlCore.Features.Hub.Contracts;
+using ValheimDiscordRelay.Core;
+using KydlCore.Common;
 
 namespace ValheimDiscordRelay.Client;
 
@@ -25,6 +27,7 @@ internal static class ScreenshotHubPage
     /// </summary>
     internal static void Register(string modGuid, ConfigFile config, ClientCaptureService service)
     {
+        if (RuleLog.IsOn()) ModLog.Every("ScreenshotHubPage.Register", 2d, $"ScreenshotHubPage.Register(modGuid={modGuid}, config={config}, service={service})");
         KyHub.AddTab(modGuid, SettingsTabId, "Settings", () => KyHub.ConfigEntries(config), 0);
         bool panel = KyHub.SetGroupPage(modGuid, ScreenshotsGroup, () => Build(service), true);
         RelayDiagnostics.Debug("[Screenshot] Registered the Settings tab and the screenshot panel at the top of the Screenshots tab in the KY hub (" + (panel ? "ok" : "FAILED") + ").");
@@ -32,6 +35,7 @@ internal static class ScreenshotHubPage
 
     private static KyPage Build(ClientCaptureService service)
     {
+        if (RuleLog.IsOn()) ModLog.Every("ScreenshotHubPage.Build", 2d, $"ScreenshotHubPage.Build(service={service})");
         bool normal = ClientConfig.ScreenshotKindActive(ScreenshotMode.Normal);
         bool hud = ClientConfig.ScreenshotKindActive(ScreenshotMode.HudHidden);
         bool both = ClientConfig.ScreenshotKindActive(ScreenshotMode.HudAndPlayerHidden);
@@ -45,7 +49,7 @@ internal static class ScreenshotHubPage
         if (!normal && !hud && !both)
         {
             section.Note("No screenshot kind is available: screenshots are switched off (the server's [Screenshots] Enable, or your own [Screenshots] Client - Enabled and the three Client - ... Enabled switches), or no webhook is set.");
-            return page;
+            { var returnedAt52 = page; if (RuleLog.IsOn()) ModLog.Every("ScreenshotHubPage.Build:52", 2d, $"ScreenshotHubPage.Build: returns {returnedAt52} (line 52)"); return returnedAt52; }
         }
 
         section.Note("Each button closes this window and sends the screenshot to Discord, the same as pressing its key. A kind you switched off, or that has no webhook, has no button.");
@@ -59,12 +63,13 @@ internal static class ScreenshotHubPage
         if (both)
             section.Button("Screenshot without HUD and without your character (" + bothKey + ")", () => Press(service, ScreenshotMode.HudAndPlayerHidden));
 
-        return page;
+        { var returnedAt66 = page; if (RuleLog.IsOn()) ModLog.Every("ScreenshotHubPage.Build:66", 2d, $"ScreenshotHubPage.Build: returns {returnedAt66} (line 66)"); return returnedAt66; }
     }
 
     /// <summary>How many buttons the page shows right now (read by the TestLab hooks).</summary>
     internal static int VisibleButtonCount(ClientCaptureService service)
     {
+        if (RuleLog.IsOn()) ModLog.Verbose($"ScreenshotHubPage.VisibleButtonCount(service={service})");
         int count = 0;
         foreach (KySection section in Build(service).Sections)
         {
@@ -75,11 +80,12 @@ internal static class ScreenshotHubPage
             }
         }
 
-        return count;
+        { var returnedAt83 = count; if (RuleLog.IsOn()) ModLog.Verbose($"ScreenshotHubPage.VisibleButtonCount: returns {returnedAt83} (line 83)"); return returnedAt83; }
     }
     /// <summary>What a button does: closes the hub, then takes the screenshot after a short delay. Also called by the TestLab hook.</summary>
     internal static void Press(ClientCaptureService service, ScreenshotMode mode)
     {
+        if (RuleLog.IsOn()) ModLog.Every("ScreenshotHubPage.Press", 2d, $"ScreenshotHubPage.Press(service={service}, mode={mode})");
         try
         {
             KyHub.Close();
@@ -87,12 +93,14 @@ internal static class ScreenshotHubPage
         }
         catch (Exception ex)
         {
+            if (RuleLog.IsOn()) RuleLog.Verbose($"ScreenshotHubPage.94: caught {ex.GetType().FullName}: {ex.Message}");
             RelayDiagnostics.Error("Screenshot button (" + mode + ") failed.", ex);
         }
     }
 
     private static string KeyText(KeyboardShortcut shortcut)
     {
-        return shortcut.MainKey == UnityEngine.KeyCode.None ? "no key" : shortcut.ToString();
+        if (RuleLog.IsOn()) ModLog.Every("ScreenshotHubPage.KeyText", 2d, $"ScreenshotHubPage.KeyText(shortcut={shortcut})");
+        { var returnedAt103 = shortcut.MainKey == UnityEngine.KeyCode.None ? "no key" : shortcut.ToString(); if (RuleLog.IsOn()) ModLog.Every("ScreenshotHubPage.KeyText:103", 2d, $"ScreenshotHubPage.KeyText: returns {returnedAt103} (line 103)"); return returnedAt103; }
     }
 }

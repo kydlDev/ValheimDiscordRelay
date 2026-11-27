@@ -54,18 +54,8 @@
       "label": "Boar level 1: death message built"
     },
     {
-      "do": "hook",
-      "name": "valheimdiscordrelay.cleanup"
-    },
-    {
-      "do": "hook",
-      "name": "valheimdiscordrelay.arena",
-      "contains": "arena at",
-      "label": "back on the arena spot"
-    },
-    {
-      "do": "wait",
-      "seconds": 2
+      "do": "use",
+      "block": "firstDeathSent"
     },
     {
       "do": "hook",
@@ -481,11 +471,8 @@
       "name": "valheimdiscordrelay.cleanup"
     },
     {
-      "check": "logContains",
-      "source": "ValheimDiscordRelay",
-      "text": "Death message sent to the death webhook",
-      "label": "a death message was sent to Discord",
-      "do": "check"
+      "do": "console",
+      "command": "killall"
     }
   ],
   "asserts": [

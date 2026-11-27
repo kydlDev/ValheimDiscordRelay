@@ -1,4 +1,4 @@
-﻿#nullable enable
+#nullable enable
 
 using System;
 using System.Collections;
@@ -17,6 +17,8 @@ using HarmonyLib;
 using JetBrains.Annotations;
 using UnityEngine;
 using CompressionLevel = System.IO.Compression.CompressionLevel;
+using ValheimDiscordRelay.Core;
+using KydlCore.Common;
 
 namespace ServerSync;
 
@@ -29,6 +31,7 @@ public partial class ConfigSync
         {
             public BufferingSocket(ISocket original)
             {
+                if (RuleLog.IsOn()) ModLog.Verbose($"BufferingSocket.BufferingSocket(original={original})");
                 Original = original;
             }
 
@@ -55,6 +58,7 @@ public partial class ConfigSync
 
             public new void VersionMatch()
             {
+                if (RuleLog.IsOn()) ModLog.Every("BufferingSocket.VersionMatch", 2d, $"BufferingSocket.VersionMatch: finished={finished}, queued={versionMatchQueued}");
                 if (finished)
                 {
                     Original.VersionMatch();
@@ -67,6 +71,7 @@ public partial class ConfigSync
 
             public new void Send(ZPackage pkg)
             {
+                if (RuleLog.IsOn()) ModLog.Every("BufferingSocket.Send", 2d, $"BufferingSocket.Send(pkg={pkg})");
                 int oldPos = pkg.GetPos();
                 pkg.SetPos(0);
                 int methodHash = pkg.ReadInt();
@@ -88,6 +93,7 @@ public partial class ConfigSync
         [HarmonyPrefix]
         private static void Prefix(ref Dictionary<Assembly, BufferingSocket>? __state, ZNet __instance, ZRpc rpc)
         {
+            if (RuleLog.IsOn()) ModLog.Every("BufferingSocket.Prefix", 2d, $"BufferingSocket.Prefix(__state={__state}, __instance={__instance}, rpc={rpc})");
             if (__instance.IsServer())
             {
                 BufferingSocket bufferingSocket = new(rpc.GetSocket());
@@ -111,13 +117,15 @@ public partial class ConfigSync
         [HarmonyPostfix]
         private static void Postfix(Dictionary<Assembly, BufferingSocket> __state, ZNet __instance, ZRpc rpc)
         {
+            if (RuleLog.IsOn()) ModLog.Every("BufferingSocket.Postfix", 2d, $"BufferingSocket.Postfix(__state={__state}, __instance={__instance}, rpc={rpc})");
             if (!__instance.IsServer())
             {
-                return;
+                { if (RuleLog.IsOn()) ModLog.Every("BufferingSocket.Postfix:123", 2d, $"BufferingSocket.Postfix: returns (line 123) - inputs (__state={__state}, __instance={__instance}, rpc={rpc})"); return; }
             }
 
             void SendBufferedData()
             {
+                if (RuleLog.IsOn()) ModLog.Verbose($"BufferingSocket.SendBufferedData: rpc={rpc}, buffering socket={(rpc.GetSocket() is BufferingSocket)}");
                 if (rpc.GetSocket() is BufferingSocket bufferingSocket)
                 {
                     AccessTools.DeclaredField(typeof(ZRpc), "m_socket").SetValue(rpc, bufferingSocket.Original);
@@ -147,11 +155,12 @@ public partial class ConfigSync
             if (AccessTools.DeclaredMethod(typeof(ZNet), "GetPeer", new[] { typeof(ZRpc) }).Invoke(__instance, new object[] { rpc }) is not ZNetPeer peer)
             {
                 SendBufferedData();
-                return;
+                { if (RuleLog.IsOn()) ModLog.Every("BufferingSocket.Postfix:158", 2d, $"BufferingSocket.Postfix: returns (line 158) - inputs (__state={__state}, __instance={__instance}, rpc={rpc})"); return; }
             }
 
             IEnumerator sendAsync()
             {
+                if (RuleLog.IsOn()) ModLog.Verbose($"BufferingSocket.sendAsync: syncs={configSyncs.Count}, rpc={rpc}");
                 foreach (ConfigSync configSync in configSyncs)
                 {
                     List<PackageEntry> entries = new();

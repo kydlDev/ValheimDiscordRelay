@@ -1,4 +1,5 @@
 using System;
+using ValheimDiscordRelay.Core;
 
 namespace ValheimDiscordRelay.Client;
 
@@ -9,6 +10,7 @@ internal readonly struct StagedFrame
 {
     internal StagedFrame(string filePath, int durationMs)
     {
+        if (RuleLog.IsOn()) RuleLog.Every("StagedFrame.StagedFrame", 2d, $"StagedFrame.StagedFrame(filePath={filePath}, durationMs={durationMs})");
         if (string.IsNullOrWhiteSpace(filePath))
             throw new ArgumentException("A staged frame needs a file path.", nameof(filePath));
 
@@ -30,12 +32,14 @@ internal readonly struct StagedFrame
     /// <returns>The frame with the longer duration (still within the allowed range).</returns>
     internal StagedFrame WithAddedDuration(int extraMs)
     {
-        return new StagedFrame(FilePath, DurationMs + Math.Max(0, extraMs));
+        if (RuleLog.IsOn()) RuleLog.Every("StagedFrame.WithAddedDuration", 2d, $"StagedFrame.WithAddedDuration(extraMs={extraMs})");
+        { var returnedAt36 = new StagedFrame(FilePath, DurationMs + Math.Max(0, extraMs)); if (RuleLog.IsOn()) RuleLog.Every("StagedFrame.WithAddedDuration:36", 2d, $"StagedFrame.WithAddedDuration: returns {returnedAt36} (line 36)"); return returnedAt36; }
     }
 
     /// <summary>Orders frames by file name; staged files are numbered, so this is capture order.</summary>
     internal static int CompareByFilePath(StagedFrame left, StagedFrame right)
     {
-        return string.Compare(left.FilePath, right.FilePath, StringComparison.OrdinalIgnoreCase);
+        if (RuleLog.IsOn()) RuleLog.Verbose($"StagedFrame.CompareByFilePath(left={left}, right={right})");
+        { var returnedAt43 = string.Compare(left.FilePath, right.FilePath, StringComparison.OrdinalIgnoreCase); if (RuleLog.IsOn()) RuleLog.Verbose($"StagedFrame.CompareByFilePath: returns {returnedAt43} (line 43)"); return returnedAt43; }
     }
 }

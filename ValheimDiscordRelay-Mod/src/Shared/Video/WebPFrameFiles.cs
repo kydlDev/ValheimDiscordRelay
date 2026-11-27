@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Text;
+using ValheimDiscordRelay.Core;
 
 namespace ValheimDiscordRelay.Client;
 
@@ -9,6 +10,7 @@ internal static class WebPFrameFiles
 {
     internal static void ValidateFrames(IReadOnlyList<StagedFrame> frames)
     {
+        if (RuleLog.IsOn()) RuleLog.Verbose($"WebPFrameFiles.ValidateFrames(frames={frames})");
         for (int i = 0; i < frames.Count; i++)
         {
             string frame = frames[i].FilePath;
@@ -33,6 +35,7 @@ internal static class WebPFrameFiles
 
     private static bool IsSupportedImageFile(string path)
     {
+        if (RuleLog.IsOn()) RuleLog.Verbose($"WebPFrameFiles.IsSupportedImageFile(path={path})");
         string extension = Path.GetExtension(path);
         return string.Equals(extension, ".jpg", StringComparison.OrdinalIgnoreCase) ||
                string.Equals(extension, ".jpeg", StringComparison.OrdinalIgnoreCase) ||
@@ -41,6 +44,7 @@ internal static class WebPFrameFiles
 
     private static bool HasValidImageSignature(string path)
     {
+        if (RuleLog.IsOn()) RuleLog.Verbose($"WebPFrameFiles.HasValidImageSignature(path={path})");
         byte[] header = new byte[8];
         using (FileStream stream = File.OpenRead(path))
         {
@@ -49,7 +53,7 @@ internal static class WebPFrameFiles
             {
                 int read = stream.Read(header, total, header.Length - total);
                 if (read <= 0)
-                    return false;
+                    { if (RuleLog.IsOn()) RuleLog.Verbose($"WebPFrameFiles.HasValidImageSignature: returns false (line 56) - inputs (path={path})"); return false; }
                 total += read;
             }
         }
@@ -59,13 +63,14 @@ internal static class WebPFrameFiles
                    header[6] == 0x1A && header[7] == 0x0A;
 
         bool jpg = header[0] == 0xFF && header[1] == 0xD8 && header[2] == 0xFF;
-        return png || jpg;
+        { var returnedAt66 = png || jpg; if (RuleLog.IsOn()) RuleLog.Verbose($"WebPFrameFiles.HasValidImageSignature: returns {returnedAt66} (line 66)"); return returnedAt66; }
     }
 
     internal static string QuoteArgument(string value)
     {
+        if (RuleLog.IsOn()) RuleLog.Verbose($"WebPFrameFiles.QuoteArgument(value={value})");
         if (value == null)
-            return "\"\"";
+            { var returnedAt73 = "\"\""; if (RuleLog.IsOn()) RuleLog.Verbose($"WebPFrameFiles.QuoteArgument: returns {returnedAt73} (line 73)"); return returnedAt73; }
 
         StringBuilder result = new StringBuilder();
         result.Append('"');
@@ -94,6 +99,6 @@ internal static class WebPFrameFiles
 
         result.Append('\\', backslashes * 2);
         result.Append('"');
-        return result.ToString();
+        { var returnedAt102 = result.ToString(); if (RuleLog.IsOn()) RuleLog.Verbose($"WebPFrameFiles.QuoteArgument: returns {returnedAt102} (line 102)"); return returnedAt102; }
     }
 }

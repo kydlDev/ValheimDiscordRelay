@@ -4,6 +4,7 @@ using System.Reflection;
 using BepInEx.Configuration;
 using HarmonyLib;
 using KydlCore.Common;
+using ValheimDiscordRelay.Core;
 
 namespace ValheimDiscordRelay.Server;
 
@@ -21,15 +22,17 @@ internal static class AdminOnly
 {
     internal static ConfigEntry<T> Bind<T>(string section, string key, T defaultValue, string description)
     {
-        return Bind(section, key, defaultValue, new ConfigDescription(description));
+        if (RuleLog.IsOn()) ModLog.Verbose($"AdminOnly.Bind(section={section}, key={key}, defaultValue={defaultValue}, description={description})");
+        { var returnedAt26 = Bind(section, key, defaultValue, new ConfigDescription(description)); if (RuleLog.IsOn()) ModLog.Verbose($"AdminOnly.Bind: returns {returnedAt26} (line 26)"); return returnedAt26; }
     }
 
     internal static ConfigEntry<T> Bind<T>(string section, string key, T defaultValue, ConfigDescription description)
     {
+        if (RuleLog.IsOn()) ModLog.Verbose($"AdminOnly.Bind(section={section}, key={key}, defaultValue={defaultValue}, description={description})");
         var tagged = new ConfigDescription(description.Description, description.AcceptableValues, new AdminOnlyTag());
         ConfigEntry<T> entry = ModSettings.File.Bind(section, key, defaultValue, tagged);
         AdminSettingsChannel.Track(entry);
-        return entry;
+        { var returnedAt35 = entry; if (RuleLog.IsOn()) ModLog.Verbose($"AdminOnly.Bind: returns {returnedAt35} (line 35)"); return returnedAt35; }
     }
 }
 
@@ -62,7 +65,7 @@ internal static class AdminSettingsChannel
         get
         {
             try { return SyncedConfig.Sync.IsAdmin; }
-            catch (Exception) { return false; }
+            catch (Exception caught) { if (RuleLog.IsOn()) RuleLog.Verbose($"AdminSettingsChannel.68: caught {caught.GetType().FullName}: {caught.Message}"); return false; }
         }
     }
 
@@ -70,13 +73,14 @@ internal static class AdminSettingsChannel
     private static long ServerUid()
     {
         ZNetPeer peer = ZNet.instance == null ? null : ZNet.instance.GetServerPeer();
-        return peer == null ? 0L : peer.m_uid;
+        { var returnedAt77 = peer == null ? 0L : peer.m_uid; if (RuleLog.IsOn()) ModLog.Every("AdminSettingsChannel.ServerUid:77", 2d, $"AdminSettingsChannel.ServerUid: returns {returnedAt77} (line 77)"); return returnedAt77; }
     }
 
     private static bool IsServer { get { return ZNet.instance != null && ZNet.instance.IsServer(); } }
 
     internal static void Track(ConfigEntryBase entry)
     {
+        if (RuleLog.IsOn()) ModLog.Verbose($"AdminSettingsChannel.Track(entry={entry})");
         Entries.Add(entry);
         if (!_subscribed)
         {
@@ -88,8 +92,9 @@ internal static class AdminSettingsChannel
     // May come from the config file watcher thread: only note it, the main thread (Tick) sends.
     private static void OnSettingChanged(object sender, SettingChangedEventArgs e)
     {
+        if (RuleLog.IsOn()) ModLog.Verbose($"AdminSettingsChannel.OnSettingChanged(sender={sender}, e={e})");
         if (_applying || !Entries.Contains(e.ChangedSetting))
-            return;
+            { if (RuleLog.IsOn()) ModLog.Verbose($"AdminSettingsChannel.OnSettingChanged: returns (line 98) - inputs (sender={sender}, e={e})"); return; }
         lock (Dirty)
             Dirty.Add(e.ChangedSetting);
     }
@@ -100,7 +105,7 @@ internal static class AdminSettingsChannel
         ZRoutedRpc rpc = ZRoutedRpc.instance;
         _asked = false;
         if (rpc == null || rpc == _registeredRpc)
-            return;
+            { if (RuleLog.IsOn()) ModLog.Every("AdminSettingsChannel.Register:109", 2d, $"AdminSettingsChannel.Register: returns (line 109) - when rpc == null || rpc == _registeredRpc: rpc={(rpc)}, _registeredRpc={(_registeredRpc)}"); return; }
 
         _registeredRpc = rpc;
         rpc.Register<ZPackage>(GetRpc, OnGet);
@@ -115,14 +120,14 @@ internal static class AdminSettingsChannel
         try
         {
             if (_registeredRpc == null || ZRoutedRpc.instance != _registeredRpc || ZNet.instance == null)
-                return;
+                { if (RuleLog.IsOn()) ModLog.Every("AdminSettingsChannel.Tick:124", 2d, $"AdminSettingsChannel.Tick: returns (line 124) - when _registeredRpc == null || ZRoutedRpc.instance != _registeredRpc || ZNet.instance: _registeredRpc={(_registeredRpc)}, ZRoutedRpc.instance={(ZRoutedRpc.instance)}, ZNet.instance={(ZNet.instance)}"); return; }
 
             List<ConfigEntryBase> changed = TakeDirty();
             if (IsServer)
             {
                 if (changed.Count > 0)
                     PushToAdmins();
-                return;
+                { if (RuleLog.IsOn()) ModLog.Every("AdminSettingsChannel.Tick:131", 2d, $"AdminSettingsChannel.Tick: returns (line 131) - when IsServer: IsServer={(IsServer)}"); return; }
             }
 
             if (!_asked && CanEdit && !ZNet.instance.IsDedicated())
@@ -130,7 +135,7 @@ internal static class AdminSettingsChannel
                 _asked = true;
                 long server = ServerUid();
                 if (server != 0L) ZRoutedRpc.instance.InvokeRoutedRPC(server, GetRpc, new object[] { Header() });
-                ModLog.Verbose("AdminSettingsChannel: asked the server for the server-only settings");
+                ModLog.Verbose($"AdminSettingsChannel: asked the server (peer {server}) for the server-only settings");
             }
 
             if (changed.Count > 0 && CanEdit)
@@ -148,7 +153,7 @@ internal static class AdminSettingsChannel
         {
             var list = new List<ConfigEntryBase>(Dirty);
             Dirty.Clear();
-            return list;
+            { var returnedAt158 = list; if (RuleLog.IsOn()) ModLog.Every("AdminSettingsChannel.TakeDirty:158", 2d, $"AdminSettingsChannel.TakeDirty: returns {returnedAt158} (line 158)"); return returnedAt158; }
         }
     }
 
@@ -156,11 +161,12 @@ internal static class AdminSettingsChannel
     {
         var p = new ZPackage();
         p.Write(ProtocolVersion);
-        return p;
+        { var returnedAt167 = p; if (RuleLog.IsOn()) ModLog.Every("AdminSettingsChannel.Header:167", 2d, $"AdminSettingsChannel.Header: returns {returnedAt167} (line 167)"); return returnedAt167; }
     }
 
     private static ZPackage Pack(IList<ConfigEntryBase> entries)
     {
+        if (RuleLog.IsOn()) ModLog.Every("AdminSettingsChannel.Pack", 2d, $"AdminSettingsChannel.Pack(entries={entries})");
         ZPackage p = Header();
         p.Write(entries.Count);
         foreach (ConfigEntryBase e in entries)
@@ -168,7 +174,7 @@ internal static class AdminSettingsChannel
             p.Write(Id(e));
             p.Write(e.GetSerializedValue());
         }
-        return p;
+        { var returnedAt180 = p; if (RuleLog.IsOn()) ModLog.Every("AdminSettingsChannel.Pack:180", 2d, $"AdminSettingsChannel.Pack: returns {returnedAt180} (line 180)"); return returnedAt180; }
     }
 
     private static string Id(ConfigEntryBase e) { return e.Definition.Section + "/" + e.Definition.Key; }
@@ -179,7 +185,7 @@ internal static class AdminSettingsChannel
         try
         {
             if (!IsServer || !AcceptsFrom(sender, package))
-                return;
+                { if (RuleLog.IsOn()) ModLog.Verbose($"AdminSettingsChannel.OnGet: returns (line 191) - inputs (sender={sender}, package={package})"); return; }
             ZRoutedRpc.instance.InvokeRoutedRPC(sender, ValuesRpc, new object[] { Pack(Entries) });
         }
         catch (Exception ex)
@@ -193,7 +199,7 @@ internal static class AdminSettingsChannel
         try
         {
             if (!IsServer || !AcceptsFrom(sender, package))
-                return;
+                { if (RuleLog.IsOn()) ModLog.Verbose($"AdminSettingsChannel.OnSet: returns (line 205) - inputs (sender={sender}, package={package})"); return; }
             int applied = Apply(package, "from admin " + sender);
             if (applied > 0)
                 PushToAdmins();
@@ -212,11 +218,12 @@ internal static class AdminSettingsChannel
             ModLog.Warn("AdminSettingsChannel: refused a request from " + sender + " (not on the adminlist).");
             return false;
         }
-        return package.ReadInt() == ProtocolVersion;
+        { var returnedAt224 = package.ReadInt() == ProtocolVersion; if (RuleLog.IsOn()) ModLog.Verbose($"AdminSettingsChannel.AcceptsFrom: returns {returnedAt224} (line 224)"); return returnedAt224; }
     }
 
     private static void PushToAdmins()
     {
+        if (RuleLog.IsOn()) ModLog.Every("AdminSettingsChannel.PushToAdmins", 2d, $"AdminSettingsChannel.PushToAdmins: peers={(ZNet.instance != null ? ZNet.instance.GetPeers().Count : -1)}");
         foreach (ZNetPeer peer in ZNet.instance.GetPeers())
         {
             if (peer == null || peer.m_uid == 0L || !IsAdminPeer(peer))
@@ -228,6 +235,7 @@ internal static class AdminSettingsChannel
     // The same adminlist.txt test ServerSync uses for its own admin flag.
     private static bool IsAdminPeer(ZNetPeer peer)
     {
+        if (RuleLog.IsOn()) ModLog.Every("AdminSettingsChannel.IsAdminPeer", 2d, $"AdminSettingsChannel.IsAdminPeer(peer={peer})");
         try
         {
             ZNet znet = ZNet.instance;
@@ -235,12 +243,13 @@ internal static class AdminSettingsChannel
             string host = peer.m_rpc.GetSocket().GetHostName();
             MethodInfo contains = AccessTools.Method(typeof(ZNet), "ListContainsId");
             if (contains != null)
-                return (bool)contains.Invoke(znet, new object[] { list, host });
-            return (bool)AccessTools.Method(list.GetType(), "Contains").Invoke(list, new object[] { host });
+                { var returnedAt249 = (bool)contains.Invoke(znet, new object[] { list, host }); if (RuleLog.IsOn()) ModLog.Every("AdminSettingsChannel.IsAdminPeer:249", 2d, $"AdminSettingsChannel.IsAdminPeer: returns {returnedAt249} (line 249)"); return returnedAt249; }
+            { var returnedAt250 = (bool)AccessTools.Method(list.GetType(), "Contains").Invoke(list, new object[] { host }); if (RuleLog.IsOn()) ModLog.Every("AdminSettingsChannel.IsAdminPeer:250", 2d, $"AdminSettingsChannel.IsAdminPeer: returns {returnedAt250} (line 250)"); return returnedAt250; }
         }
-        catch (Exception)
+        catch (Exception caught)
         {
-            return false;
+            if (RuleLog.IsOn()) RuleLog.Verbose($"AdminSettingsChannel.249: caught {caught.GetType().FullName}: {caught.Message}");
+            { if (RuleLog.IsOn()) ModLog.Every("AdminSettingsChannel.IsAdminPeer:254", 2d, $"AdminSettingsChannel.IsAdminPeer: returns false (line 254) - inputs (peer={peer})"); return false; }
         }
     }
 
@@ -250,7 +259,7 @@ internal static class AdminSettingsChannel
         try
         {
             if (IsServer || sender != ServerUid() || package.ReadInt() != ProtocolVersion)
-                return;
+                { if (RuleLog.IsOn()) ModLog.Verbose($"AdminSettingsChannel.OnValues: returns (line 264) - inputs (sender={sender}, package={package})"); return; }
             Apply(package, "from the server");
         }
         catch (Exception ex)

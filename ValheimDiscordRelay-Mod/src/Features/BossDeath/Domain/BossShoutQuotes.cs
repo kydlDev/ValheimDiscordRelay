@@ -1,4 +1,5 @@
 using ValheimDiscordRelay.Client;
+using ValheimDiscordRelay.Core;
 
 namespace ValheimDiscordRelay.Server;
 
@@ -18,6 +19,7 @@ internal static class BossShoutQuotes
     /// <param name="boss">The boss's name.</param>
     internal static string Pick(string boss)
     {
-        return Pool.Pick().Replace("{Boss}", boss);
+        if (RuleLog.IsOn()) RuleLog.Every("BossShoutQuotes.Pick", 2d, $"BossShoutQuotes.Pick(boss={boss})");
+        { var returnedAt23 = Pool.Pick().Replace("{Boss}", boss); if (RuleLog.IsOn()) RuleLog.Every("BossShoutQuotes.Pick:23", 2d, $"BossShoutQuotes.Pick: returns {returnedAt23} (line 23)"); return returnedAt23; }
     }
 }

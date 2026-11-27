@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
@@ -6,6 +6,8 @@ using System.Text;
 using BepInEx.Configuration;
 using UnityEngine;
 using UnityEngine.UIElements;
+using ValheimDiscordRelay.Core;
+using KydlCore.Common;
 
 namespace ValheimDiscordRelay.Report;
 
@@ -17,12 +19,12 @@ public sealed partial class ReportWindow
     {
         ConfigEntry<KeyboardShortcut> entry = ReportConfig.WindowKey;
         if (entry == null)
-            return false;
+            { if (RuleLog.IsOn()) ModLog.Every("ReportWindow.HotkeyPressed:23", 2d, $"ReportWindow.HotkeyPressed: returns false (line 23) - when entry == null: entry={(entry)}"); return false; }
 
         KeyboardShortcut shortcut = entry.Value;
         KeyCode mainKey = shortcut.MainKey;
         if (mainKey == KeyCode.None)
-            return false;
+            { if (RuleLog.IsOn()) ModLog.Every("ReportWindow.HotkeyPressed:28", 2d, $"ReportWindow.HotkeyPressed: returns false (line 28) - when mainKey == KeyCode.None: mainKey={(mainKey)}, KeyCode.None={(KeyCode.None)}"); return false; }
 
         // The shortcut is complete on the frame its last key goes down; the order of the keys does not matter.
         bool allHeld = Input.GetKey(mainKey);
@@ -38,16 +40,16 @@ public sealed partial class ReportWindow
         }
 
         if (!allHeld || !anyWentDown)
-            return false;
+            { if (RuleLog.IsOn()) ModLog.Every("ReportWindow.HotkeyPressed:44", 2d, $"ReportWindow.HotkeyPressed: returns false (line 44) - when !allHeld || !anyWentDown: allHeld={(allHeld)}, anyWentDown={(anyWentDown)}"); return false; }
 
         // Keys typed into the chat or the console are not hotkeys.
         if (Chat.instance != null && Chat.instance.HasFocus())
-            return false;
+            { if (RuleLog.IsOn()) ModLog.Every("ReportWindow.HotkeyPressed:48", 2d, $"ReportWindow.HotkeyPressed: returns false (line 48) - when Chat.instance != null && Chat.instance.HasFocus(): Chat.instance={(Chat.instance)}"); return false; }
 
         if (global::Console.IsVisible() || global::TextInput.IsVisible())
-            return false;
+            { if (RuleLog.IsOn()) ModLog.Every("ReportWindow.HotkeyPressed:51", 2d, $"ReportWindow.HotkeyPressed: returns false (line 51) - returns {(false)}"); return false; }
 
-        return true;
+        { if (RuleLog.IsOn()) ModLog.Every("ReportWindow.HotkeyPressed:53", 2d, $"ReportWindow.HotkeyPressed: returns true (line 53) - returns {(true)}"); return true; }
     }
 
     /// <summary>
@@ -56,29 +58,29 @@ public sealed partial class ReportWindow
     private static bool CanStayOpen()
     {
         if (Player.m_localPlayer == null)
-            return false;
+            { if (RuleLog.IsOn()) ModLog.Every("ReportWindow.CanStayOpen:63", 2d, $"ReportWindow.CanStayOpen: returns false (line 63) - when Player.m_localPlayer == null: Player.m_localPlayer={(Player.m_localPlayer)}"); return false; }
 
         if (Menu.IsVisible() || InventoryGui.IsVisible() || StoreGui.IsVisible() || Minimap.IsOpen())
-            return false;
+            { if (RuleLog.IsOn()) ModLog.Every("ReportWindow.CanStayOpen:66", 2d, $"ReportWindow.CanStayOpen: returns false (line 66) - returns {(false)}"); return false; }
 
-        return true;
+        { if (RuleLog.IsOn()) ModLog.Every("ReportWindow.CanStayOpen:68", 2d, $"ReportWindow.CanStayOpen: returns true (line 68) - returns {(true)}"); return true; }
     }
 
     private void TryOpen()
     {
         if (ZNet.instance == null || !CanStayOpen())
-            return;
+            { if (RuleLog.IsOn()) ModLog.Every("ReportWindow.TryOpen:75", 2d, $"ReportWindow.TryOpen: returns (line 75) - when ZNet.instance == null || !CanStayOpen(): ZNet.instance={(ZNet.instance)}"); return; }
 
         if (!ReportConfig.On)
         {
             Notify("The weekly report is turned off on this server.");
-            return;
+            { if (RuleLog.IsOn()) ModLog.Every("ReportWindow.TryOpen:80", 2d, $"ReportWindow.TryOpen: returns (line 80) - when !ReportConfig.On: ReportConfig.On={(ReportConfig.On)}"); return; }
         }
 
         if (!ReportConfig.WindowOn)
         {
             Notify("The in-game weekly report is turned off on this server.");
-            return;
+            { if (RuleLog.IsOn()) ModLog.Every("ReportWindow.TryOpen:86", 2d, $"ReportWindow.TryOpen: returns (line 86) - when !ReportConfig.WindowOn: ReportConfig.WindowOn={(ReportConfig.WindowOn)}"); return; }
         }
 
         SetOpen(true);
@@ -86,8 +88,9 @@ public sealed partial class ReportWindow
 
     private void SetOpen(bool open)
     {
+        if (RuleLog.IsOn()) ModLog.Every("ReportWindow.SetOpen", 2d, $"ReportWindow.SetOpen(open={open})");
         if (open == _open)
-            return;
+            { if (RuleLog.IsOn()) ModLog.Every("ReportWindow.SetOpen:96", 2d, $"ReportWindow.SetOpen: returns (line 96) - inputs (open={open})"); return; }
 
         // [Weekly Report] Client - Window Style changed since the window was built: build it again for the new style.
         if (open && _window != null && _builtStyle != CurrentStyle())
@@ -96,7 +99,7 @@ public sealed partial class ReportWindow
         if (open && !EnsureUi())
         {
             Notify("The weekly report window could not be created. See the BepInEx log.");
-            return;
+            { if (RuleLog.IsOn()) ModLog.Every("ReportWindow.SetOpen:105", 2d, $"ReportWindow.SetOpen: returns (line 105) - inputs (open={open})"); return; }
         }
 
         _open = open;
@@ -110,7 +113,7 @@ public sealed partial class ReportWindow
             if (_window != null)
                 _window.style.display = DisplayStyle.None;
 
-            return;
+            { if (RuleLog.IsOn()) ModLog.Every("ReportWindow.SetOpen:119", 2d, $"ReportWindow.SetOpen: returns (line 119) - inputs (open={open})"); return; }
         }
 
         _message = null;
@@ -132,6 +135,7 @@ public sealed partial class ReportWindow
     /// </summary>
     private void TickOpen()
     {
+        if (RuleLog.IsOn()) ModLog.Every("ReportWindow.TickOpen", 2d, $"ReportWindow.TickOpen: _awaiting={(_awaiting)}, _lastRequestTime={(_lastRequestTime)}");
         float now = Time.unscaledTime;
 
         if (_awaiting && now - _lastRequestTime > ReplyTimeoutSeconds)
@@ -152,6 +156,7 @@ public sealed partial class ReportWindow
 
     private void RequestNow()
     {
+        if (RuleLog.IsOn()) ModLog.Every("ReportWindow.RequestNow", 2d, $"ReportWindow.RequestNow: _lastRequestTime={(_lastRequestTime)}, _nextAutoRefresh={(_nextAutoRefresh)}");
         float now = Time.unscaledTime;
         _lastRequestTime = now;
         _nextAutoRefresh = now + AutoRefreshSeconds;
@@ -168,25 +173,26 @@ public sealed partial class ReportWindow
 
     private void OnData(ReportWindowData data)
     {
+        if (RuleLog.IsOn()) ModLog.Every("ReportWindow.OnData", 2d, $"ReportWindow.OnData(data={data})");
         if (!_open)
-            return;
+            { if (RuleLog.IsOn()) ModLog.Every("ReportWindow.OnData:181", 2d, $"ReportWindow.OnData: returns (line 181) - inputs (data={data})"); return; }
 
         // Only an answer to a recent request counts.
         if (Time.unscaledTime - _lastRequestTime > AcceptReplyWithinSeconds)
-            return;
+            { if (RuleLog.IsOn()) ModLog.Every("ReportWindow.OnData:185", 2d, $"ReportWindow.OnData: returns (line 185) - inputs (data={data})"); return; }
 
         _awaiting = false;
 
         if (data == null)
         {
             ClearData(BadReplyText);
-            return;
+            { if (RuleLog.IsOn()) ModLog.Every("ReportWindow.OnData:192", 2d, $"ReportWindow.OnData: returns (line 192) - inputs (data={data})"); return; }
         }
 
         if (data.Status != ReportProtocol.SnapshotStatusOk)
         {
             ClearData(StatusText(data.Status));
-            return;
+            { if (RuleLog.IsOn()) ModLog.Every("ReportWindow.OnData:198", 2d, $"ReportWindow.OnData: returns (line 198) - inputs (data={data})"); return; }
         }
 
         _data = data;
@@ -220,6 +226,7 @@ public sealed partial class ReportWindow
 
     private void ClearData(string message)
     {
+        if (RuleLog.IsOn()) ModLog.Every("ReportWindow.ClearData", 2d, $"ReportWindow.ClearData(message={message})");
         _data = null;
         _message = message;
         _rows.Clear();
@@ -236,34 +243,38 @@ public sealed partial class ReportWindow
 
     private static string StatusText(int status)
     {
+        if (RuleLog.IsOn()) ModLog.Every("ReportWindow.StatusText", 2d, $"ReportWindow.StatusText(status={status})");
         if (status == ReportProtocol.SnapshotStatusReportDisabled)
-            return "The weekly report is turned off on this server.";
+            { if (RuleLog.IsOn()) ModLog.Every("ReportWindow.StatusText:251", 2d, $"ReportWindow.StatusText: returns \"The weekly report is turned off on this server.\" (line 251) - inputs (status={status})"); return "The weekly report is turned off on this server."; }
 
         if (status == ReportProtocol.SnapshotStatusWindowDisabled)
-            return "The server admin has turned off the in-game weekly report.";
+            { if (RuleLog.IsOn()) ModLog.Every("ReportWindow.StatusText:254", 2d, $"ReportWindow.StatusText: returns \"The server admin has turned off the in-game weekly report.\" (line 254) - inputs (status={status})"); return "The server admin has turned off the in-game weekly report."; }
 
-        return BadReplyText;
+        { var returnedAt256 = BadReplyText; if (RuleLog.IsOn()) ModLog.Every("ReportWindow.StatusText:256", 2d, $"ReportWindow.StatusText: returns {returnedAt256} (line 256)"); return returnedAt256; }
     }
 
     private static void Notify(string text)
     {
+        if (RuleLog.IsOn()) ModLog.Every("ReportWindow.Notify", 2d, $"ReportWindow.Notify(text={text})");
         try
         {
             if (MessageHud.instance != null)
                 MessageHud.instance.ShowMessage(MessageHud.MessageType.TopLeft, text);
         }
-        catch (Exception)
+        catch (Exception caught)
         {
+            if (RuleLog.IsOn()) RuleLog.Verbose($"ReportWindow.Lifecycle.264: caught {caught.GetType().FullName}: {caught.Message}");
             // A notice that cannot be shown is not worth a log line.
         }
     }
 
     private void ReportFailure(Exception ex)
     {
+        if (RuleLog.IsOn()) ModLog.Every("ReportWindow.ReportFailure", 2d, $"ReportWindow.ReportFailure(ex={ex})");
         // Throttled: an error in the per-frame update repeats every frame.
         float now = Time.unscaledTime;
         if (now < _nextFailureLog)
-            return;
+            { if (RuleLog.IsOn()) ModLog.Every("ReportWindow.ReportFailure:279", 2d, $"ReportWindow.ReportFailure: returns (line 279) - inputs (ex={ex})"); return; }
 
         _nextFailureLog = now + 30f;
         RelayDiagnostics.Error("[Report] The in-game weekly report window failed.", ex);
@@ -274,12 +285,14 @@ public sealed partial class ReportWindow
     /// </summary>
     private void Guard(Action action)
     {
+        if (RuleLog.IsOn()) ModLog.Every("ReportWindow.Guard", 2d, $"ReportWindow.Guard(action={action})");
         try
         {
             action();
         }
         catch (Exception ex)
         {
+            if (RuleLog.IsOn()) RuleLog.Verbose($"ReportWindow.Lifecycle.293: caught {ex.GetType().FullName}: {ex.Message}");
             ReportFailure(ex);
         }
     }
@@ -288,8 +301,9 @@ public sealed partial class ReportWindow
 
     private void OnTabClicked(int tab)
     {
+        if (RuleLog.IsOn()) ModLog.Every("ReportWindow.OnTabClicked", 2d, $"ReportWindow.OnTabClicked(tab={tab})");
         if (_tab == tab)
-            return;
+            { if (RuleLog.IsOn()) ModLog.Every("ReportWindow.OnTabClicked:307", 2d, $"ReportWindow.OnTabClicked: returns (line 307) - inputs (tab={tab})"); return; }
 
         _tab = tab;
         _listDirty = true;
@@ -297,6 +311,7 @@ public sealed partial class ReportWindow
 
     private void OnSortClicked(int column)
     {
+        if (RuleLog.IsOn()) ModLog.Every("ReportWindow.OnSortClicked", 2d, $"ReportWindow.OnSortClicked(column={column})");
         if (column == _sortColumn)
         {
             _sortDesc = !_sortDesc;
@@ -313,12 +328,14 @@ public sealed partial class ReportWindow
 
     private void OnRefreshClicked()
     {
+        if (RuleLog.IsOn()) ModLog.Verbose($"ReportWindow.OnRefreshClicked: _awaiting={(_awaiting)}, _lastRequestTime={(_lastRequestTime)}");
         if (!_awaiting && Time.unscaledTime - _lastRequestTime >= RefreshCooldownSeconds)
             RequestNow();
     }
 
     private void OnCloseClicked()
     {
+        if (RuleLog.IsOn()) ModLog.Verbose($"ReportWindow.OnCloseClicked: window present={(_window != null)}");
         SetOpen(false);
     }
 }

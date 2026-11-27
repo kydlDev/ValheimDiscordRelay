@@ -12,7 +12,11 @@
     { "do": "hook", "name": "kc.hubHasTab", "args": { "mod": "com.kydldev.ValheimDiscordRelay", "tab": "settings\u001fScreenshots" }, "expect": true, "label": "the Screenshots config tab" },
     { "do": "check", "check": "uiVisible", "text": "Take a screenshot now", "label": "the screenshot panel is in the Screenshots tab" },
     { "do": "check", "check": "uiVisible", "text": "Client - Key", "label": "the [Screenshots] config entries are in the same tab" },
-    { "do": "hook", "name": "kc.hubClose" }
+    { "do": "hook", "name": "kc.hubClose" },
+    {
+      "do": "console",
+      "command": "killall"
+    }
   ],
   "asserts": [ { "check": "noErrors", "source": "ValheimDiscordRelay" } ]
 }

@@ -6,6 +6,8 @@ using System.IO;
 using System.Reflection;
 using System.Threading;
 using UnityEngine;
+using ValheimDiscordRelay.Core;
+using KydlCore.Common;
 
 namespace ValheimDiscordRelay.Client;
 
@@ -13,6 +15,7 @@ internal sealed partial class ClientCaptureService
 {
     private void ProcessBossVideo(BossVideoJob job)
     {
+        if (RuleLog.IsOn()) ModLog.Every("ClientCaptureService.ProcessBossVideo", 2d, $"ClientCaptureService.ProcessBossVideo(job={job})");
         string bossName = job.BossName, webhookUrl = job.WebhookUrl, username = job.Username, avatarUrl = job.AvatarUrl;
         string announceKey = job.AnnounceKey;
         long remoteOwner = job.RemoteOwner;
@@ -23,7 +26,7 @@ internal sealed partial class ClientCaptureService
             RelayDiagnostics.Warning("No frames were captured for the '" + bossName + "' death video; nothing was uploaded.");
             ReleaseBossAnnouncement(announceKey, remoteOwner);
             _bossProcessing = false;
-            return;
+            { if (RuleLog.IsOn()) ModLog.Every("ClientCaptureService.ProcessBossVideo:29", 2d, $"ClientCaptureService.ProcessBossVideo: returns (line 29) - inputs (job={job})"); return; }
         }
 
         frames.Sort(StagedFrame.CompareByFilePath);
@@ -42,7 +45,7 @@ internal sealed partial class ClientCaptureService
             if (QuitRequested)
             {
                 DebugLog("Boss video skipped: the game is quitting.");
-                return;
+                { if (RuleLog.IsOn()) ModLog.Every("ClientCaptureService.ProcessBossVideo:48", 2d, $"ClientCaptureService.ProcessBossVideo: returns (line 48) - inputs (job={job})"); return; }
             }
 
             if (!WebPTool.IsAvailable())
@@ -128,6 +131,7 @@ internal sealed partial class ClientCaptureService
         }
         catch (Exception ex)
         {
+            if (RuleLog.IsOn()) RuleLog.Verbose($"ClientCaptureService.BossVideoEncode.132: caught {ex.GetType().FullName}: {ex.Message}");
             RelayDiagnostics.Error("Boss death WebP processing failed.", ex);
         }
         finally
@@ -156,6 +160,7 @@ internal sealed partial class ClientCaptureService
             }
             catch (Exception ex)
             {
+                if (RuleLog.IsOn()) RuleLog.Verbose($"ClientCaptureService.BossVideoEncode.161: caught {ex.GetType().FullName}: {ex.Message}");
                 RelayDiagnostics.Error("Could not remove temporary boss encoding directory.", ex);
             }
 
@@ -169,8 +174,9 @@ internal sealed partial class ClientCaptureService
     /// </summary>
     private static void ReleaseBossAnnouncement(string announceKey, long remoteOwner)
     {
+        if (RuleLog.IsOn()) ModLog.Every("ClientCaptureService.ReleaseBossAnnouncement", 2d, $"ClientCaptureService.ReleaseBossAnnouncement(announceKey={announceKey}, remoteOwner={remoteOwner})");
         if (remoteOwner != 0 && BossKillTracker.IsRemoteCancelled(announceKey))
-            return;
+            { if (RuleLog.IsOn()) ModLog.Every("ClientCaptureService.ReleaseBossAnnouncement:177", 2d, $"ClientCaptureService.ReleaseBossAnnouncement: returns (line 177) - inputs (announceKey={announceKey}, remoteOwner={remoteOwner})"); return; }
 
         BossKillTracker.ReleaseDeath(announceKey, remoteOwner);
     }

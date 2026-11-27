@@ -3,6 +3,8 @@ using System.Collections.Generic;
 using System.IO;
 using System.Net;
 using System.Text;
+using ValheimDiscordRelay.Core;
+using KydlCore.Common;
 
 namespace ValheimDiscordRelay.Client;
 
@@ -23,6 +25,7 @@ internal sealed partial class ClientCaptureService
     /// </summary>
     private static void AbortActiveUploads()
     {
+        if (RuleLog.IsOn()) ModLog.Verbose($"ClientCaptureService.AbortActiveUploads: _uploadsCancelled={(_uploadsCancelled)}");
         _uploadsCancelled = true;
 
         lock (UploadSync)
@@ -30,7 +33,7 @@ internal sealed partial class ClientCaptureService
             foreach (HttpWebRequest request in ActiveUploads)
             {
                 try { request.Abort(); }
-                catch (Exception ex) { RelayDiagnostics.Debug("Could not abort upload during quit: " + ex.Message); }
+                catch (Exception ex) { if (RuleLog.IsOn()) RuleLog.Verbose($"ClientCaptureService.Webhook.36: caught {ex.GetType().FullName}: {ex.Message}"); RelayDiagnostics.Debug("Could not abort upload during quit: " + ex.Message); }
             }
         }
     }
@@ -130,6 +133,7 @@ internal sealed partial class ClientCaptureService
     /// <returns>True when the upload succeeded.</returns>
     private static bool UploadWithRetry(Action upload, out bool tooLarge)
     {
+        if (RuleLog.IsOn()) ModLog.Every("ClientCaptureService.UploadWithRetry", 2d, $"ClientCaptureService.UploadWithRetry(upload={upload})");
         const int maxAttempts = 3;
         tooLarge = false;
 
@@ -138,12 +142,13 @@ internal sealed partial class ClientCaptureService
             try
             {
                 upload();
-                return true;
+                { if (RuleLog.IsOn()) ModLog.Every("ClientCaptureService.UploadWithRetry:145", 2d, $"ClientCaptureService.UploadWithRetry: returns true (line 145) - inputs (upload={upload})"); return true; }
             }
             catch (Exception ex)
             {
+                if (RuleLog.IsOn()) RuleLog.Verbose($"ClientCaptureService.Webhook.147: caught {ex.GetType().FullName}: {ex.Message}");
                 if (_uploadsCancelled || ex is OperationCanceledException)
-                    return false;
+                    { if (RuleLog.IsOn()) ModLog.Every("ClientCaptureService.UploadWithRetry:150", 2d, $"ClientCaptureService.UploadWithRetry: returns false (line 150) - inputs (upload={upload})"); return false; }
 
                 int delayMs = 0;
                 bool retry = false;
@@ -158,7 +163,7 @@ internal sealed partial class ClientCaptureService
                     {
                         tooLarge = true;
                         RelayDiagnostics.Warning("Discord refused the upload as too large (HTTP 413).");
-                        return false;
+                        { if (RuleLog.IsOn()) ModLog.Every("ClientCaptureService.UploadWithRetry:165", 2d, $"ClientCaptureService.UploadWithRetry: returns false (line 165) - inputs (upload={upload})"); return false; }
                     }
 
                     if (status == 429)
@@ -194,22 +199,23 @@ internal sealed partial class ClientCaptureService
                 if (!retry || attempt == maxAttempts)
                 {
                     RelayDiagnostics.Warning("Upload failed" + (retry ? " after " + attempt + " attempts" : "") + ": " + ex.Message);
-                    return false;
+                    { if (RuleLog.IsOn()) ModLog.Every("ClientCaptureService.UploadWithRetry:201", 2d, $"ClientCaptureService.UploadWithRetry: returns false (line 201) - inputs (upload={upload})"); return false; }
                 }
 
                 RelayDiagnostics.Warning("Upload failed (" + ex.Message + "); retrying the same file in " + delayMs + " ms (" + attempt + "/" + maxAttempts + ").");
                 System.Threading.Thread.Sleep(delayMs);
 
                 if (_uploadsCancelled)
-                    return false;
+                    { if (RuleLog.IsOn()) ModLog.Every("ClientCaptureService.UploadWithRetry:208", 2d, $"ClientCaptureService.UploadWithRetry: returns false (line 208) - inputs (upload={upload})"); return false; }
             }
         }
 
-        return false;
+        { if (RuleLog.IsOn()) ModLog.Every("ClientCaptureService.UploadWithRetry:212", 2d, $"ClientCaptureService.UploadWithRetry: returns false (line 212) - inputs (upload={upload})"); return false; }
     }
 
     private static void SendWebhookJson(string webhookUrl, string username, string content, int timeoutMilliseconds = 15000)
     {
+        if (RuleLog.IsOn()) ModLog.Every("ClientCaptureService.SendWebhookJson", 2d, $"ClientCaptureService.SendWebhookJson(webhookUrl={webhookUrl}, username={username}, content={content}, timeoutMilliseconds={timeoutMilliseconds})");
         string payload = "{\"username\":\"" + DiscordFormatting.JsonEscape(username) +
                          "\",\"content\":\"" + DiscordFormatting.JsonEscape(content) +
                          "\",\"allowed_mentions\":{\"parse\":[]}}";

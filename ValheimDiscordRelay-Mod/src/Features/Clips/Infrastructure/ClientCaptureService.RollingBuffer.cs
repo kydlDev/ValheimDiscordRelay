@@ -2,6 +2,8 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using ValheimDiscordRelay.Core;
+using KydlCore.Common;
 
 namespace ValheimDiscordRelay.Client;
 
@@ -31,6 +33,7 @@ internal sealed partial class ClientCaptureService
 
     private IEnumerator CaptureRollingFrame()
     {
+        if (RuleLog.IsOn()) ModLog.Every("FrameEntry.CaptureRollingFrame", 2d, $"FrameEntry.CaptureRollingFrame: _clipRecording={(_clipRecording)}");
         // Tick has already counted this capture as in flight; it is released exactly once, when it delivers or fails.
         Action release = CreateSlotRelease(_rollingScheduler);
         yield return new WaitForEndOfFrame();
@@ -64,6 +67,7 @@ internal sealed partial class ClientCaptureService
     /// <param name="release">Frees the capture slot this frame used; called whether or not the frame could be stored.</param>
     private void OnRollingFrameCaptured(byte[] rgb24, int width, int height, float capturedAt, bool pruneAfterCapture, Action release)
     {
+        if (RuleLog.IsOn()) ModLog.Every("FrameEntry.OnRollingFrameCaptured", 2d, $"FrameEntry.OnRollingFrameCaptured(rgb24={rgb24}, width={width}, height={height}, capturedAt={capturedAt}, pruneAfterCapture={pruneAfterCapture}, release={release})");
         try
         {
             EnsureFrameEncodeTexture(width, height);
@@ -72,7 +76,7 @@ internal sealed partial class ClientCaptureService
 
             byte[] jpg = ImageConversion.EncodeToJPG(_frameEncodeTexture, 85);
             if (jpg == null || jpg.Length == 0)
-                return;
+                { if (RuleLog.IsOn()) ModLog.Every("FrameEntry.OnRollingFrameCaptured:79", 2d, $"FrameEntry.OnRollingFrameCaptured: returns (line 79) - inputs (rgb24={rgb24}, width={width}, height={height}, capturedAt={capturedAt}, pruneAfterCapture={pruneAfterCapture}, release={release})"); return; }
 
             float pruneCutoff = capturedAt - RollingBufferSeconds;
 
@@ -90,6 +94,7 @@ internal sealed partial class ClientCaptureService
         }
         catch (Exception ex)
         {
+            if (RuleLog.IsOn()) RuleLog.Verbose($"ClientCaptureService.RollingBuffer.95: caught {ex.GetType().FullName}: {ex.Message}");
             RelayDiagnostics.Error("Death frame capture failed.", ex);
         }
         finally
@@ -100,8 +105,9 @@ internal sealed partial class ClientCaptureService
 
     private void EnsureFrameEncodeTexture(int width, int height)
     {
+        if (RuleLog.IsOn()) ModLog.Every("FrameEntry.EnsureFrameEncodeTexture", 2d, $"FrameEntry.EnsureFrameEncodeTexture(width={width}, height={height})");
         if (_frameEncodeTexture != null && _frameEncodeWidth == width && _frameEncodeHeight == height)
-            return;
+            { if (RuleLog.IsOn()) ModLog.Every("FrameEntry.EnsureFrameEncodeTexture:109", 2d, $"FrameEntry.EnsureFrameEncodeTexture: returns (line 109) - inputs (width={width}, height={height})"); return; }
 
         if (_frameEncodeTexture != null)
             UnityEngine.Object.Destroy(_frameEncodeTexture);
@@ -113,6 +119,7 @@ internal sealed partial class ClientCaptureService
 
     private void PruneRollingFramesLocked(float cutoff)
     {
+        if (RuleLog.IsOn()) ModLog.Every("FrameEntry.PruneRollingFramesLocked", 2d, $"FrameEntry.PruneRollingFramesLocked(cutoff={cutoff})");
         for (int i = _frames.Count - 1; i >= 0; i--)
         {
             if (_frames[i].Time < cutoff)

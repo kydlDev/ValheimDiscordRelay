@@ -1,6 +1,8 @@
 using System;
 using HarmonyLib;
 using UnityEngine;
+using ValheimDiscordRelay.Core;
+using KydlCore.Common;
 
 namespace ValheimDiscordRelay.Report;
 
@@ -16,12 +18,14 @@ internal static class ReportWindowRpcRegistrationPatch
 {
     private static void Postfix()
     {
+        if (RuleLog.IsOn()) ModLog.Every("ReportWindowRpcRegistrationPatch.Postfix", 2d, $"ReportWindowRpcRegistrationPatch.Postfix: ZRoutedRpc present={(ZRoutedRpc.instance != null)}");
         try
         {
             ReportWindowRpc.Register();
         }
         catch (Exception ex)
         {
+            if (RuleLog.IsOn()) RuleLog.Verbose($"ReportWindowPatches.26: caught {ex.GetType().FullName}: {ex.Message}");
             RelayDiagnostics.Error("[Report] Could not register the report window RPC.", ex);
         }
     }
@@ -35,6 +39,7 @@ internal static class ReportWindowBlockControllerPatch
 {
     private static void Postfix(ref bool __result)
     {
+        if (RuleLog.IsOn()) ModLog.Every("ReportWindowBlockControllerPatch.Postfix", 2d, $"ReportWindowBlockControllerPatch.Postfix(__result={__result})");
         if (ReportWindow.IsOpen)
             __result = false;
     }
@@ -48,6 +53,7 @@ internal static class ReportWindowBlockPlayerPatch
 {
     private static void Postfix(ref bool __result)
     {
+        if (RuleLog.IsOn()) ModLog.Every("ReportWindowBlockPlayerPatch.Postfix", 2d, $"ReportWindowBlockPlayerPatch.Postfix(__result={__result})");
         if (ReportWindow.IsOpen)
             __result = false;
     }
@@ -62,11 +68,11 @@ internal static class ReportWindowCursorPatch
     private static bool Prefix()
     {
         if (!ReportWindow.IsOpen)
-            return true;
+            { if (RuleLog.IsOn()) ModLog.Every("ReportWindowCursorPatch.Prefix:71", 2d, $"ReportWindowCursorPatch.Prefix: returns true (line 71) - when !ReportWindow.IsOpen: ReportWindow.IsOpen={(ReportWindow.IsOpen)}"); return true; }
 
         Cursor.lockState = CursorLockMode.None;
         Cursor.visible = true;
-        return false;
+        { if (RuleLog.IsOn()) ModLog.Every("ReportWindowCursorPatch.Prefix:75", 2d, $"ReportWindowCursorPatch.Prefix: returns false (line 75) - returns {(false)}"); return false; }
     }
 }
 
@@ -79,15 +85,15 @@ internal static class ReportWindowEscapePatch
     private static bool Prefix()
     {
         if (!ReportWindow.IsOpen)
-            return true;
+            { if (RuleLog.IsOn()) ModLog.Every("ReportWindowEscapePatch.Prefix:89", 2d, $"ReportWindowEscapePatch.Prefix: returns true (line 89) - when !ReportWindow.IsOpen: ReportWindow.IsOpen={(ReportWindow.IsOpen)}"); return true; }
 
         if (Input.GetKeyDown(KeyCode.Escape))
         {
             ReportWindow.Close();
-            return false;
+            { if (RuleLog.IsOn()) ModLog.Every("ReportWindowEscapePatch.Prefix:94", 2d, $"ReportWindowEscapePatch.Prefix: returns false (line 94) - returns {(false)}"); return false; }
         }
 
-        return true;
+        { if (RuleLog.IsOn()) ModLog.Every("ReportWindowEscapePatch.Prefix:97", 2d, $"ReportWindowEscapePatch.Prefix: returns true (line 97) - returns {(true)}"); return true; }
     }
 }
 
@@ -100,6 +106,7 @@ internal static class ReportWindowScrollPatch
 {
     private static void Postfix(ref float __result)
     {
+        if (RuleLog.IsOn()) ModLog.Every("ReportWindowScrollPatch.Postfix", 2d, $"ReportWindowScrollPatch.Postfix(__result={__result})");
         if (ReportWindow.IsOpen)
             __result = 0f;
     }

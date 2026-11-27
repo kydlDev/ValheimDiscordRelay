@@ -1,4 +1,5 @@
 using System;
+using ValheimDiscordRelay.Core;
 
 namespace ValheimDiscordRelay.Server;
 
@@ -25,17 +26,18 @@ internal static class DiscordNameFallback
     /// <returns>False when a second try makes no sense (no name, or the neutral name was already used).</returns>
     internal static bool TryBuild(string username, string content, out string newUsername, out string newContent)
     {
+        if (RuleLog.IsOn()) RuleLog.Every("DiscordNameFallback.TryBuild", 2d, $"DiscordNameFallback.TryBuild(username={username}, content={content})");
         newUsername = FallbackName;
         newContent = content;
 
         if (string.IsNullOrWhiteSpace(username) || username == FallbackName)
-            return false;
+            { if (RuleLog.IsOn()) RuleLog.Every("DiscordNameFallback.TryBuild:34", 2d, $"DiscordNameFallback.TryBuild: returns false (line 34) - inputs (username={username}, content={content})"); return false; }
 
         string text = "**" + username.Trim() + ":** " + (content ?? string.Empty);
         if (text.Length > MaxContentChars)
             text = text.Substring(0, MaxContentChars - 1) + "\u2026";
 
         newContent = text;
-        return true;
+        { if (RuleLog.IsOn()) RuleLog.Every("DiscordNameFallback.TryBuild:41", 2d, $"DiscordNameFallback.TryBuild: returns true (line 41) - inputs (username={username}, content={content})"); return true; }
     }
 }

@@ -1,9 +1,11 @@
-﻿using System;
+using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using HarmonyLib;
 using UnityEngine;
 using ValheimDiscordRelay.Server;
+using ValheimDiscordRelay.Core;
+using KydlCore.Common;
 
 namespace ValheimDiscordRelay.Client;
 
@@ -16,8 +18,9 @@ internal static partial class BossKillTracker
     /// </summary>
     internal static bool IsRemoteReplyPending(string key)
     {
+        if (RuleLog.IsOn()) ModLog.Every("BossKillTracker.IsRemoteReplyPending", 2d, $"BossKillTracker.IsRemoteReplyPending(key={key})");
         RemoteRequest request;
-        return Remote.TryGetValue(key, out request) && request.State == RemoteState.Pending;
+        { var returnedAt23 = Remote.TryGetValue(key, out request) && request.State == RemoteState.Pending; if (RuleLog.IsOn()) ModLog.Every("BossKillTracker.IsRemoteReplyPending:23", 2d, $"BossKillTracker.IsRemoteReplyPending: returns {returnedAt23} (line 23)"); return returnedAt23; }
     }
 
     /// <summary>
@@ -27,12 +30,13 @@ internal static partial class BossKillTracker
     /// </summary>
     internal static bool IsVideoTakenOver(string key)
     {
+        if (RuleLog.IsOn()) ModLog.Every("BossKillTracker.IsVideoTakenOver", 2d, $"BossKillTracker.IsVideoTakenOver(key={key})");
         RemoteRequest request;
         if (!Remote.TryGetValue(key, out request))
-            return false;
+            { if (RuleLog.IsOn()) ModLog.Every("BossKillTracker.IsVideoTakenOver:36", 2d, $"BossKillTracker.IsVideoTakenOver: returns false (line 36) - inputs (key={key})"); return false; }
 
         if (request.State == RemoteState.Accepted)
-            return true;
+            { if (RuleLog.IsOn()) ModLog.Every("BossKillTracker.IsVideoTakenOver:39", 2d, $"BossKillTracker.IsVideoTakenOver: returns true (line 39) - inputs (key={key})"); return true; }
 
         if (request.State == RemoteState.Pending)
         {
@@ -41,7 +45,7 @@ internal static partial class BossKillTracker
             RelayDiagnostics.Info("The last attacker did not answer in time; using the boss owner's video.");
         }
 
-        return false;
+        { if (RuleLog.IsOn()) ModLog.Every("BossKillTracker.IsVideoTakenOver:48", 2d, $"BossKillTracker.IsVideoTakenOver: returns false (line 48) - inputs (key={key})"); return false; }
     }
 
     /// <summary>
@@ -49,9 +53,10 @@ internal static partial class BossKillTracker
     /// </summary>
     internal static void OnRemoteReply(long sender, string key, int status)
     {
+        if (RuleLog.IsOn()) ModLog.Verbose($"BossKillTracker.OnRemoteReply(sender={sender}, key={key}, status={status})");
         RemoteRequest request;
         if (!Remote.TryGetValue(key, out request) || request.Target != sender)
-            return;
+            { if (RuleLog.IsOn()) ModLog.Verbose($"BossKillTracker.OnRemoteReply: returns (line 59) - inputs (sender={sender}, key={key}, status={status})"); return; }
 
         if (status == BossVideoRpc.StatusAccepted)
         {
@@ -88,6 +93,7 @@ internal static partial class BossKillTracker
     /// </summary>
     internal static void MarkRemoteCancelled(string key)
     {
+        if (RuleLog.IsOn()) ModLog.Verbose($"BossKillTracker.MarkRemoteCancelled(key={key})");
         lock (RemoteCancelled)
         {
             if (RemoteCancelled.Count >= 16)
@@ -99,14 +105,16 @@ internal static partial class BossKillTracker
 
     internal static bool IsRemoteCancelled(string key)
     {
+        if (RuleLog.IsOn()) ModLog.Every("BossKillTracker.IsRemoteCancelled", 2d, $"BossKillTracker.IsRemoteCancelled(key={key})");
         lock (RemoteCancelled)
         {
-            return RemoteCancelled.Contains(key);
+            { var returnedAt111 = RemoteCancelled.Contains(key); if (RuleLog.IsOn()) ModLog.Every("BossKillTracker.IsRemoteCancelled:111", 2d, $"BossKillTracker.IsRemoteCancelled: returns {returnedAt111} (line 111)"); return returnedAt111; }
         }
     }
 
     internal static void ClearRemoteCancelled(string key)
     {
+        if (RuleLog.IsOn()) ModLog.Every("BossKillTracker.ClearRemoteCancelled", 2d, $"BossKillTracker.ClearRemoteCancelled(key={key})");
         lock (RemoteCancelled)
         {
             RemoteCancelled.Remove(key);
@@ -115,15 +123,16 @@ internal static partial class BossKillTracker
 
     private static void NoteLastAttacker(string key, string name, HitData hit)
     {
+        if (RuleLog.IsOn()) ModLog.Every("BossKillTracker.NoteLastAttacker", 2d, $"BossKillTracker.NoteLastAttacker(key={key}, name={name}, hit={hit})");
         if (!BossConfig.UseLastAttackerVideo || hit == null)
-            return;
+            { if (RuleLog.IsOn()) ModLog.Every("BossKillTracker.NoteLastAttacker:128", 2d, $"BossKillTracker.NoteLastAttacker: returns (line 128) - inputs (key={key}, name={name}, hit={hit})"); return; }
 
         long uid;
         try { uid = hit.m_attacker.UserID; }
-        catch { return; }
+        catch (Exception caught) { if (RuleLog.IsOn()) RuleLog.Verbose($"BossKillTracker.RemoteVideo.132: caught {caught.GetType().FullName}: {caught.Message}"); { if (RuleLog.IsOn()) ModLog.Every("BossKillTracker.NoteLastAttacker:132", 2d, $"BossKillTracker.NoteLastAttacker: returns (line 132) - inputs (key={key}, name={name}, hit={hit})"); return; } }
 
         if (uid == 0)
-            return;
+            { if (RuleLog.IsOn()) ModLog.Every("BossKillTracker.NoteLastAttacker:135", 2d, $"BossKillTracker.NoteLastAttacker: returns (line 135) - inputs (key={key}, name={name}, hit={hit})"); return; }
 
         float now = Time.unscaledTime;
 
@@ -148,22 +157,24 @@ internal static partial class BossKillTracker
 
     private static bool IsLocalPlayerUid(long uid)
     {
+        if (RuleLog.IsOn()) ModLog.Every("BossKillTracker.IsLocalPlayerUid", 2d, $"BossKillTracker.IsLocalPlayerUid(uid={uid})");
         try
         {
             Player local = Player.m_localPlayer;
             if (local == null)
-                return false;
+                { if (RuleLog.IsOn()) ModLog.Every("BossKillTracker.IsLocalPlayerUid:165", 2d, $"BossKillTracker.IsLocalPlayerUid: returns false (line 165) - inputs (uid={uid})"); return false; }
 
             ZNetView view = local.GetComponent<ZNetView>();
             if (view == null || !view.IsValid())
-                return false;
+                { if (RuleLog.IsOn()) ModLog.Every("BossKillTracker.IsLocalPlayerUid:169", 2d, $"BossKillTracker.IsLocalPlayerUid: returns false (line 169) - inputs (uid={uid})"); return false; }
 
             ZDO zdo = view.GetZDO();
-            return zdo != null && zdo.m_uid.UserID == uid;
+            { var returnedAt172 = zdo != null && zdo.m_uid.UserID == uid; if (RuleLog.IsOn()) ModLog.Every("BossKillTracker.IsLocalPlayerUid:172", 2d, $"BossKillTracker.IsLocalPlayerUid: returns {returnedAt172} (line 172)"); return returnedAt172; }
         }
-        catch
+        catch (Exception caught)
         {
-            return false;
+            if (RuleLog.IsOn()) RuleLog.Verbose($"BossKillTracker.RemoteVideo.174: caught {caught.GetType().FullName}: {caught.Message}");
+            { if (RuleLog.IsOn()) ModLog.Every("BossKillTracker.IsLocalPlayerUid:176", 2d, $"BossKillTracker.IsLocalPlayerUid: returns false (line 176) - inputs (uid={uid})"); return false; }
         }
     }
 
@@ -173,14 +184,15 @@ internal static partial class BossKillTracker
     /// </summary>
     private static bool TryRequestRemoteVideo(string key, string prefab, string hoverName, bool ownVideo)
     {
+        if (RuleLog.IsOn()) ModLog.Every("BossKillTracker.TryRequestRemoteVideo", 2d, $"BossKillTracker.TryRequestRemoteVideo(key={key}, prefab={prefab}, hoverName={hoverName}, ownVideo={ownVideo})");
         if (!BossConfig.UseLastAttackerVideo)
-            return false;
+            { if (RuleLog.IsOn()) ModLog.Every("BossKillTracker.TryRequestRemoteVideo:188", 2d, $"BossKillTracker.TryRequestRemoteVideo: returns false (line 188) - inputs (key={key}, prefab={prefab}, hoverName={hoverName}, ownVideo={ownVideo})"); return false; }
 
         LastAttackerInfo attacker;
         if (!LastAttackers.TryGetValue(key, out attacker))
         {
             RelayDiagnostics.Info("Video Source is Last Attacker, but no player hit was recorded here; using the boss owner's video.");
-            return false;
+            { if (RuleLog.IsOn()) ModLog.Every("BossKillTracker.TryRequestRemoteVideo:194", 2d, $"BossKillTracker.TryRequestRemoteVideo: returns false (line 194) - inputs (key={key}, prefab={prefab}, hoverName={hoverName}, ownVideo={ownVideo})"); return false; }
         }
 
         LastAttackers.Remove(key);
@@ -189,14 +201,14 @@ internal static partial class BossKillTracker
         {
             RelayDiagnostics.Info("The last player hit was more than " + (int)MaxLastAttackerAgeSeconds +
                                   " s before the kill; using the boss owner's video.");
-            return false;
+            { if (RuleLog.IsOn()) ModLog.Every("BossKillTracker.TryRequestRemoteVideo:203", 2d, $"BossKillTracker.TryRequestRemoteVideo: returns false (line 203) - inputs (key={key}, prefab={prefab}, hoverName={hoverName}, ownVideo={ownVideo})"); return false; }
         }
 
         if (IsLocalPlayerUid(attacker.Uid))
-            return false; // this client landed the last hit: its own video already is the last attacker's video
+            { if (RuleLog.IsOn()) ModLog.Every("BossKillTracker.TryRequestRemoteVideo:207", 2d, $"BossKillTracker.TryRequestRemoteVideo: returns false (line 207) - inputs (key={key}, prefab={prefab}, hoverName={hoverName}, ownVideo={ownVideo})"); return false; } // this client landed the last hit: its own video already is the last attacker's video
 
         if (!BossVideoRpc.SendRequest(attacker.Uid, key, prefab, hoverName))
-            return false;
+            { if (RuleLog.IsOn()) ModLog.Every("BossKillTracker.TryRequestRemoteVideo:210", 2d, $"BossKillTracker.TryRequestRemoteVideo: returns false (line 210) - inputs (key={key}, prefab={prefab}, hoverName={hoverName}, ownVideo={ownVideo})"); return false; }
 
         float now = Time.unscaledTime;
         Remote[key] = new RemoteRequest
@@ -210,7 +222,7 @@ internal static partial class BossKillTracker
         };
 
         RelayDiagnostics.Info("Asked '" + attacker.Name + "' (last attacker) to record the boss video.");
-        return true;
+        { if (RuleLog.IsOn()) ModLog.Every("BossKillTracker.TryRequestRemoteVideo:224", 2d, $"BossKillTracker.TryRequestRemoteVideo: returns true (line 224) - inputs (key={key}, prefab={prefab}, hoverName={hoverName}, ownVideo={ownVideo})"); return true; }
     }
 
     private static void ProcessRemoteRequests()
@@ -220,7 +232,7 @@ internal static partial class BossKillTracker
             BossVideoRpc.SendReply(ready.Key, ready.Value, BossVideoRpc.StatusReady);
 
         if (Remote.Count == 0)
-            return;
+            { if (RuleLog.IsOn()) ModLog.Every("BossKillTracker.ProcessRemoteRequests:235", 2d, $"BossKillTracker.ProcessRemoteRequests: returns (line 235) - when Remote.Count == 0: Remote.Count={(Remote.Count)}"); return; }
 
         float now = Time.unscaledTime;
         List<string> noAnswer = null;
@@ -268,7 +280,7 @@ internal static partial class BossKillTracker
     internal static void FlushDeferredDeaths()
     {
         if (Deferred.Count == 0)
-            return;
+            { if (RuleLog.IsOn()) ModLog.Every("BossKillTracker.FlushDeferredDeaths:284", 2d, $"BossKillTracker.FlushDeferredDeaths: returns (line 284) - when Deferred.Count == 0: Deferred.Count={(Deferred.Count)}"); return; }
 
         foreach (string key in new List<string>(Deferred.Keys))
             SendDeferredDeath(key);
@@ -281,7 +293,7 @@ internal static partial class BossKillTracker
             SendDeferredDeath(releasedKey);
 
         if (Deferred.Count == 0)
-            return;
+            { if (RuleLog.IsOn()) ModLog.Every("BossKillTracker.ProcessDeferredDeaths:298", 2d, $"BossKillTracker.ProcessDeferredDeaths: returns (line 298) - when Deferred.Count == 0: Deferred.Count={(Deferred.Count)}"); return; }
 
         float now = Time.unscaledTime;
         List<string> overdue = null;
@@ -297,7 +309,7 @@ internal static partial class BossKillTracker
         }
 
         if (overdue == null)
-            return;
+            { if (RuleLog.IsOn()) ModLog.Every("BossKillTracker.ProcessDeferredDeaths:314", 2d, $"BossKillTracker.ProcessDeferredDeaths: returns (line 314) - when overdue == null: overdue={(overdue)}"); return; }
 
         foreach (string key in overdue)
         {
@@ -308,9 +320,10 @@ internal static partial class BossKillTracker
 
     private static void SendDeferredDeath(string key)
     {
+        if (RuleLog.IsOn()) ModLog.Every("BossKillTracker.SendDeferredDeath", 2d, $"BossKillTracker.SendDeferredDeath(key={key})");
         DeferredDeath death;
         if (!Deferred.TryGetValue(key, out death))
-            return;
+            { if (RuleLog.IsOn()) ModLog.Every("BossKillTracker.SendDeferredDeath:328", 2d, $"BossKillTracker.SendDeferredDeath: returns (line 328) - inputs (key={key})"); return; }
 
         Deferred.Remove(key);
         AnnounceDeath(key, death.User, death.Id, death.Prefab, death.HoverName);
@@ -322,10 +335,11 @@ internal static partial class BossKillTracker
     /// </summary>
     private static void AnnounceDeath(string key, long user, long id, string prefab, string hoverName)
     {
+        if (RuleLog.IsOn()) ModLog.Every("BossKillTracker.AnnounceDeath", 2d, $"BossKillTracker.AnnounceDeath(key={key}, user={user}, id={id}, prefab={prefab}, hoverName={hoverName})");
         if (IsServerProcess())
         {
             BossAnnouncer.HandleDeath(key, prefab, hoverName);
-            return;
+            { if (RuleLog.IsOn()) ModLog.Every("BossKillTracker.AnnounceDeath:344", 2d, $"BossKillTracker.AnnounceDeath: returns (line 344) - inputs (key={key}, user={user}, id={id}, prefab={prefab}, hoverName={hoverName})"); return; }
         }
 
         PendingBoss pending;

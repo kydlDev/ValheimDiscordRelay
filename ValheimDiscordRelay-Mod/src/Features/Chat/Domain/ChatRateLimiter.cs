@@ -1,5 +1,6 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
+using ValheimDiscordRelay.Core;
 
 namespace ValheimDiscordRelay.Server;
 
@@ -16,6 +17,7 @@ internal static class ChatRateLimiter
     /// <summary>Forgets every player's bucket (server shutdown).</summary>
     internal static void Reset()
     {
+        if (RuleLog.IsOn()) RuleLog.Every("ChatRateLimiter.Reset", 2d, $"ChatRateLimiter.Reset: {ChatBuckets.Count} bucket(s) cleared");
         ChatBuckets.Clear();
     }
 
@@ -38,12 +40,14 @@ internal static class ChatRateLimiter
     /// <returns>True if this chat line may be relayed.</returns>
     internal static bool Allow(long sender, string playerName)
     {
-        return Allow(sender, playerName, DateTime.UtcNow, RelayDiagnostics.Warning);
+        if (RuleLog.IsOn()) RuleLog.Verbose($"ChatBucket.Allow(sender={sender}, playerName={playerName})");
+        { var returnedAt44 = Allow(sender, playerName, DateTime.UtcNow, RelayDiagnostics.Warning); if (RuleLog.IsOn()) RuleLog.Verbose($"ChatBucket.Allow: returns {returnedAt44} (line 44)"); return returnedAt44; }
     }
 
     /// <summary>The same with the clock and the warning sink passed in (unit tests).</summary>
     internal static bool Allow(long sender, string playerName, DateTime now, Action<string> warn)
     {
+        if (RuleLog.IsOn()) RuleLog.Verbose($"ChatBucket.Allow(sender={sender}, playerName={playerName}, now={now}, warn={warn})");
 
         ChatBucket bucket;
         if (!ChatBuckets.TryGetValue(sender, out bucket))
@@ -65,7 +69,7 @@ internal static class ChatRateLimiter
         if (bucket.Tokens >= 1.0)
         {
             bucket.Tokens -= 1.0;
-            return true;
+            { if (RuleLog.IsOn()) RuleLog.Verbose($"ChatBucket.Allow: returns true (line 72) - inputs (sender={sender}, playerName={playerName}, now={now}, warn={warn})"); return true; }
         }
 
         if ((now - bucket.LastWarnUtc).TotalSeconds >= 30.0)
@@ -74,6 +78,6 @@ internal static class ChatRateLimiter
             warn("Chat relay from '" + playerName + "' (" + sender + ") is sending too fast; extra lines are not sent to Discord.");
         }
 
-        return false;
+        { if (RuleLog.IsOn()) RuleLog.Verbose($"ChatBucket.Allow: returns false (line 81) - inputs (sender={sender}, playerName={playerName}, now={now}, warn={warn})"); return false; }
     }
 }

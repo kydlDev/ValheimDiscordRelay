@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
+using ValheimDiscordRelay.Core;
+using KydlCore.Common;
 
 namespace ValheimDiscordRelay.Report;
 
@@ -33,12 +35,14 @@ internal static class ReportFonts
     /// <summary>True for the keywords this class knows (heading, heading-bold, body, body-bold).</summary>
     internal static bool IsKeyword(string keyword)
     {
-        return keyword != null && AssetNames.ContainsKey(keyword);
+        if (RuleLog.IsOn()) ModLog.Every("ReportFonts.IsKeyword", 2d, $"ReportFonts.IsKeyword(keyword={keyword})");
+        { var returnedAt39 = keyword != null && AssetNames.ContainsKey(keyword); if (RuleLog.IsOn()) ModLog.Every("ReportFonts.IsKeyword:39", 2d, $"ReportFonts.IsKeyword: returns {returnedAt39} (line 39)"); return returnedAt39; }
     }
 
     /// <summary>Forgets what was found, so the next style sheet load looks again (the window calls this when it reads its styles).</summary>
     internal static void Reset()
     {
+        if (RuleLog.IsOn()) ModLog.Every("ReportFonts.Reset", 2d, $"ReportFonts.Reset: _searched={(_searched)}");
         Cache.Clear();
         _searched = false;
     }
@@ -46,18 +50,20 @@ internal static class ReportFonts
     /// <summary>The font for a keyword, or null when the game does not have it.</summary>
     internal static Font Get(string keyword)
     {
+        if (RuleLog.IsOn()) ModLog.Every("ReportFonts.Get", 2d, $"ReportFonts.Get(keyword={keyword})");
         if (!IsKeyword(keyword))
-            return null;
+            { if (RuleLog.IsOn()) ModLog.Every("ReportFonts.Get:55", 2d, $"ReportFonts.Get: returns null (line 55) - inputs (keyword={keyword})"); return null; }
 
         if (!_searched)
             Search();
 
         Font font;
-        return Cache.TryGetValue(keyword, out font) ? font : null;
+        { var returnedAt61 = Cache.TryGetValue(keyword, out font) ? font : null; if (RuleLog.IsOn()) ModLog.Every("ReportFonts.Get:61", 2d, $"ReportFonts.Get: returns {returnedAt61} (line 61)"); return returnedAt61; }
     }
 
     private static void Search()
     {
+        if (RuleLog.IsOn()) ModLog.Every("ReportFonts.Search", 2d, $"ReportFonts.Search: _searched={(_searched)}, _loggedMissing={(_loggedMissing)}");
         _searched = true;
 
         try
@@ -92,6 +98,7 @@ internal static class ReportFonts
         }
         catch (Exception ex)
         {
+            if (RuleLog.IsOn()) RuleLog.Verbose($"ReportFonts.99: caught {ex.GetType().FullName}: {ex.Message}");
             RelayDiagnostics.Warning("[Report] Valheim's fonts could not be looked up: " + ex.Message);
         }
     }

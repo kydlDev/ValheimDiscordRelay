@@ -1,8 +1,10 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 using System.Text;
+using ValheimDiscordRelay.Core;
+using KydlCore.Common;
 
 namespace ValheimDiscordRelay.Report;
 
@@ -34,13 +36,13 @@ internal static partial class ReportStats
         try
         {
             if (string.IsNullOrEmpty(_path) || !File.Exists(_path))
-                return false;
+                { if (RuleLog.IsOn()) ModLog.Verbose($"ReportStats.Load: returns false (line 40) - when string.IsNullOrEmpty(_path) || !File.Exists(_path): _path={(_path)}"); return false; }
 
             string[] lines = File.ReadAllLines(_path, Encoding.UTF8);
             if (lines.Length == 0 || !string.Equals(lines[0].Trim(), FileHeader, StringComparison.Ordinal))
             {
                 RelayDiagnostics.Warning("[Report] '" + _path + "' is not a weekly report data file; starting a new period.");
-                return false;
+                { if (RuleLog.IsOn()) ModLog.Verbose($"ReportStats.Load: returns false (line 46) - returns {(false)}"); return false; }
             }
 
             bool haveStart = false;
@@ -272,23 +274,24 @@ internal static partial class ReportStats
                 BossKills.Clear();
                 SeenBossKeys.Clear();
                 BossFights.Clear();
-                return false;
+                { if (RuleLog.IsOn()) ModLog.Verbose($"ReportStats.Load: returns false (line 278) - returns {(false)}"); return false; }
             }
 
             PruneBossFightsLocked();
 
             _periodStartUtc = start;
             _deliveredPeriodStartUtc = reported;
-            return true;
+            { if (RuleLog.IsOn()) ModLog.Verbose($"ReportStats.Load: returns true (line 285) - returns {(true)}"); return true; }
         }
         catch (Exception ex)
         {
+            if (RuleLog.IsOn()) RuleLog.Verbose($"ReportStats.Persistence.286: caught {ex.GetType().FullName}: {ex.Message}");
             RelayDiagnostics.Warning("[Report] Could not read '" + _path + "': " + ex.Message + " Starting a new period.");
             Players.Clear();
             BossKills.Clear();
             SeenBossKeys.Clear();
             BossFights.Clear();
-            return false;
+            { if (RuleLog.IsOn()) ModLog.Verbose($"ReportStats.Load: returns false (line 294) - returns {(false)}"); return false; }
         }
     }
 
@@ -296,7 +299,7 @@ internal static partial class ReportStats
     private static void SaveLocked()
     {
         if (string.IsNullOrEmpty(_path))
-            return;
+            { if (RuleLog.IsOn()) ModLog.Every("ReportStats.SaveLocked:303", 2d, $"ReportStats.SaveLocked: returns (line 303) - when string.IsNullOrEmpty(_path): _path={(_path)}"); return; }
 
         try
         {
@@ -391,12 +394,14 @@ internal static partial class ReportStats
         }
         catch (Exception ex)
         {
+            if (RuleLog.IsOn()) RuleLog.Verbose($"ReportStats.Persistence.395: caught {ex.GetType().FullName}: {ex.Message}");
             RelayDiagnostics.Warning("[Report] Could not save '" + _path + "': " + ex.Message);
         }
     }
 
     private static bool TryParseUtc(string text, out DateTime value)
     {
+        if (RuleLog.IsOn()) ModLog.Verbose($"ReportStats.TryParseUtc(text={text})");
         return DateTime.TryParse(
             text == null ? null : text.Trim(),
             CultureInfo.InvariantCulture,

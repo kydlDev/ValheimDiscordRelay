@@ -3,6 +3,8 @@ using System.Collections.Generic;
 using System.Reflection;
 using HarmonyLib;
 using ValheimDiscordRelay.Report;
+using ValheimDiscordRelay.Core;
+using KydlCore.Common;
 
 namespace ValheimDiscordRelay.Server;
 
@@ -14,13 +16,14 @@ internal static class GameStartPatch
         try
         {
             if (ZNet.instance == null || !ZNet.instance.IsServer())
-                return;
+                { if (RuleLog.IsOn()) ModLog.Every("GameStartPatch.Postfix:20", 2d, $"GameStartPatch.Postfix: returns (line 20) - when ZNet.instance == null || !ZNet.instance.IsServer(): ZNet.instance={(ZNet.instance)}"); return; }
 
             ServerRelay.RegisterRpc();
             ServerRelay.NotifyServerLifecycle(ServerRelay.ConsumeCleanShutdownMarker() ? "restart" : "up");
         }
         catch (Exception ex)
         {
+            if (RuleLog.IsOn()) RuleLog.Verbose($"LifecyclePatches.24: caught {ex.GetType().FullName}: {ex.Message}");
             // Never let the relay break the game's own startup.
             RelayDiagnostics.Error("Could not start the server relay.", ex);
         }
@@ -32,6 +35,7 @@ internal static class GameShutdownPatch
 {
     private static IEnumerable<MethodBase> TargetMethods()
     {
+        if (RuleLog.IsOn()) ModLog.Verbose($"GameShutdownPatch.TargetMethods: scanning {typeof(Game).FullName} for Shutdown");
         BindingFlags flags = BindingFlags.Instance | BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic;
         foreach (MethodBase method in typeof(Game).GetMethods(flags))
         {
@@ -42,6 +46,7 @@ internal static class GameShutdownPatch
 
     private static void Prefix()
     {
+        if (RuleLog.IsOn()) ModLog.Every("GameShutdownPatch.Prefix", 2d, $"GameShutdownPatch.Prefix: server={(ZNet.instance != null && ZNet.instance.IsServer())}");
         try
         {
             if (ZNet.instance != null && ZNet.instance.IsServer())
@@ -56,6 +61,7 @@ internal static class GameShutdownPatch
         }
         catch (Exception ex)
         {
+            if (RuleLog.IsOn()) RuleLog.Verbose($"LifecyclePatches.62: caught {ex.GetType().FullName}: {ex.Message}");
             RelayDiagnostics.Error("Could not process server shutdown notification.", ex);
         }
     }
@@ -70,6 +76,7 @@ internal static class GameLogoutPatch
 {
     private static IEnumerable<MethodBase> TargetMethods()
     {
+        if (RuleLog.IsOn()) ModLog.Verbose($"GameLogoutPatch.TargetMethods: scanning {typeof(Game).FullName} for Logout");
         BindingFlags flags = BindingFlags.Instance | BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic;
         foreach (MethodBase method in typeof(Game).GetMethods(flags))
         {
@@ -80,6 +87,7 @@ internal static class GameLogoutPatch
 
     private static void Prefix()
     {
+        if (RuleLog.IsOn()) ModLog.Every("GameLogoutPatch.Prefix", 2d, $"GameLogoutPatch.Prefix: server={(ZNet.instance != null && ZNet.instance.IsServer())}");
         try
         {
             if (ZNet.instance != null && ZNet.instance.IsServer())
@@ -90,6 +98,7 @@ internal static class GameLogoutPatch
         }
         catch (Exception ex)
         {
+            if (RuleLog.IsOn()) RuleLog.Verbose($"LifecyclePatches.99: caught {ex.GetType().FullName}: {ex.Message}");
             RelayDiagnostics.Error("Could not process game logout.", ex);
         }
     }
@@ -104,6 +113,7 @@ internal static class ZNetDisconnectPatch
 {
     private static void Prefix(ZNetPeer peer)
     {
+        if (RuleLog.IsOn()) ModLog.Every("ZNetDisconnectPatch.Prefix", 2d, $"ZNetDisconnectPatch.Prefix(peer={peer})");
         PlayerNotifications.OnPeerDisconnected(peer);
     }
 }
@@ -117,6 +127,7 @@ internal static class ZNetShutdownPatch
 {
     private static IEnumerable<MethodBase> TargetMethods()
     {
+        if (RuleLog.IsOn()) ModLog.Verbose($"ZNetShutdownPatch.TargetMethods: scanning {typeof(ZNet).FullName} for Shutdown / ShutdownWithoutSave");
         BindingFlags flags = BindingFlags.Instance | BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic;
         foreach (MethodBase method in typeof(ZNet).GetMethods(flags))
         {
@@ -127,6 +138,7 @@ internal static class ZNetShutdownPatch
 
     private static void Prefix()
     {
+        if (RuleLog.IsOn()) ModLog.Every("ZNetShutdownPatch.Prefix", 2d, $"ZNetShutdownPatch.Prefix: server={(ZNet.instance != null && ZNet.instance.IsServer())}");
         try
         {
             if (ZNet.instance != null && ZNet.instance.IsServer())
@@ -134,6 +146,7 @@ internal static class ZNetShutdownPatch
         }
         catch (Exception ex)
         {
+            if (RuleLog.IsOn()) RuleLog.Verbose($"LifecyclePatches.147: caught {ex.GetType().FullName}: {ex.Message}");
             RelayDiagnostics.Error("Could not process ZNet shutdown.", ex);
         }
     }

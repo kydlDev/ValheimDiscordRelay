@@ -1,7 +1,9 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 using ValheimDiscordRelay.Client;
+using ValheimDiscordRelay.Core;
+using KydlCore.Common;
 
 namespace ValheimDiscordRelay.Report;
 
@@ -9,9 +11,10 @@ internal static partial class ReportTracker
 {
     private static void ReportBossKill(HitState state)
     {
+        if (RuleLog.IsOn()) ModLog.Every("ReportTracker.ReportBossKill", 2d, $"ReportTracker.ReportBossKill(state={state})");
         // Multi-phase bosses (Kall Fimbulbringer) die once per phase; only the final phase is a real kill.
         if (BossCatalog.IsIntermediatePhase(state.Prefab))
-            return;
+            { if (RuleLog.IsOn()) ModLog.Every("ReportTracker.ReportBossKill:17", 2d, $"ReportTracker.ReportBossKill: returns (line 17) - inputs (state={state})"); return; }
 
         string bossName;
         BossInfo info;
@@ -31,7 +34,7 @@ internal static partial class ReportTracker
         if (IsServerProcess())
         {
             ReportStats.RecordBossKill(state.Key, bossName, state.Attacker);
-            return;
+            { if (RuleLog.IsOn()) ModLog.Every("ReportTracker.ReportBossKill:37", 2d, $"ReportTracker.ReportBossKill: returns (line 37) - inputs (state={state})"); return; }
         }
 
         // The boss's best hit goes first (messages arrive in the order they were sent), so the kill finds it already there.
@@ -46,33 +49,34 @@ internal static partial class ReportTracker
     /// </summary>
     private static void ReportBossHit(HitState state, float damage)
     {
+        if (RuleLog.IsOn()) ModLog.Every("ReportTracker.ReportBossHit", 2d, $"ReportTracker.ReportBossHit(state={state}, damage={damage})");
         if (string.IsNullOrEmpty(state.InstanceKey) || float.IsNaN(damage) || float.IsInfinity(damage))
-            return;
+            { if (RuleLog.IsOn()) ModLog.Every("ReportTracker.ReportBossHit:54", 2d, $"ReportTracker.ReportBossHit: returns (line 54) - inputs (state={state}, damage={damage})"); return; }
 
         try
         {
             if (IsServerProcess())
             {
                 ReportStats.RecordBossHit(state.InstanceKey, state.Attacker, damage, state.Weapon);
-                return;
+                { if (RuleLog.IsOn()) ModLog.Every("ReportTracker.ReportBossHit:61", 2d, $"ReportTracker.ReportBossHit: returns (line 61) - inputs (state={state}, damage={damage})"); return; }
             }
 
             float sentBest;
             if (SentBossBest.TryGetValue(state.InstanceKey, out sentBest) && damage <= sentBest)
-                return;
+                { if (RuleLog.IsOn()) ModLog.Every("ReportTracker.ReportBossHit:66", 2d, $"ReportTracker.ReportBossHit: returns (line 66) - inputs (state={state}, damage={damage})"); return; }
 
             PendingBossHit pending;
             if (!PendingBossHits.TryGetValue(state.InstanceKey, out pending))
             {
                 if (PendingBossHits.Count >= MaxPendingPlayers)
-                    return;
+                    { if (RuleLog.IsOn()) ModLog.Every("ReportTracker.ReportBossHit:72", 2d, $"ReportTracker.ReportBossHit: returns (line 72) - inputs (state={state}, damage={damage})"); return; }
 
                 pending = new PendingBossHit();
                 PendingBossHits[state.InstanceKey] = pending;
             }
 
             if (damage <= pending.Damage)
-                return;
+                { if (RuleLog.IsOn()) ModLog.Every("ReportTracker.ReportBossHit:79", 2d, $"ReportTracker.ReportBossHit: returns (line 79) - inputs (state={state}, damage={damage})"); return; }
 
             pending.Damage = damage;
             pending.Player = state.Attacker;
@@ -80,6 +84,7 @@ internal static partial class ReportTracker
         }
         catch (Exception ex)
         {
+            if (RuleLog.IsOn()) RuleLog.Verbose($"ReportTracker.Hits.85: caught {ex.GetType().FullName}: {ex.Message}");
             RelayDiagnostics.Error("[Report] Could not record a boss hit.", ex);
         }
     }
@@ -90,41 +95,43 @@ internal static partial class ReportTracker
     /// </summary>
     private static void ReportMobHit(HitState state, float damage)
     {
+        if (RuleLog.IsOn()) ModLog.Every("ReportTracker.ReportMobHit", 2d, $"ReportTracker.ReportMobHit(state={state}, damage={damage})");
         if (string.IsNullOrEmpty(state.Attacker) || float.IsNaN(damage) || float.IsInfinity(damage))
-            return;
+            { if (RuleLog.IsOn()) ModLog.Every("ReportTracker.ReportMobHit:99", 2d, $"ReportTracker.ReportMobHit: returns (line 99) - inputs (state={state}, damage={damage})"); return; }
 
         try
         {
             if (IsServerProcess())
             {
                 ReportStats.RecordMobHit(state.Attacker, state.Prefab, state.Enemy, damage);
-                return;
+                { if (RuleLog.IsOn()) ModLog.Every("ReportTracker.ReportMobHit:106", 2d, $"ReportTracker.ReportMobHit: returns (line 106) - inputs (state={state}, damage={damage})"); return; }
             }
 
             string key = MobHitKey(state.Attacker, state.Prefab);
 
             float sentBest;
             if (SentMobBest.TryGetValue(key, out sentBest) && damage <= sentBest)
-                return;
+                { if (RuleLog.IsOn()) ModLog.Every("ReportTracker.ReportMobHit:113", 2d, $"ReportTracker.ReportMobHit: returns (line 113) - inputs (state={state}, damage={damage})"); return; }
 
             PendingMobHit pending;
             if (!PendingMobHits.TryGetValue(key, out pending))
             {
                 if (PendingMobHits.Count >= MaxPendingMobHits)
-                    return;
+                    { if (RuleLog.IsOn()) ModLog.Every("ReportTracker.ReportMobHit:119", 2d, $"ReportTracker.ReportMobHit: returns (line 119) - inputs (state={state}, damage={damage})"); return; }
 
                 pending = new PendingMobHit { Player = state.Attacker, Prefab = state.Prefab ?? string.Empty };
                 PendingMobHits[key] = pending;
             }
 
             if (damage <= pending.Damage)
-                return;
+                { if (RuleLog.IsOn()) ModLog.Every("ReportTracker.ReportMobHit:126", 2d, $"ReportTracker.ReportMobHit: returns (line 126) - inputs (state={state}, damage={damage})"); return; }
 
             pending.Damage = damage;
             pending.Enemy = state.Enemy;
         }
         catch (Exception ex)
         {
+            if (RuleLog.IsOn()) RuleLog.Verbose($"ReportTracker.Hits.132: caught {ex.GetType().FullName}: {ex.Message}");
             RelayDiagnostics.Error("[Report] Could not record a mob hit.", ex);
         }
     }
@@ -132,22 +139,25 @@ internal static partial class ReportTracker
     /// <summary>The dictionary key of a (player, kind of mob) pair. The unit separator cannot be part of a prefab name.</summary>
     private static string MobHitKey(string player, string prefab)
     {
-        return (player ?? string.Empty) + "\u001f" + (prefab ?? string.Empty);
+        if (RuleLog.IsOn()) ModLog.Every("ReportTracker.MobHitKey", 2d, $"ReportTracker.MobHitKey(player={player}, prefab={prefab})");
+        { var returnedAt141 = (player ?? string.Empty) + "\u001f" + (prefab ?? string.Empty); if (RuleLog.IsOn()) ModLog.Every("ReportTracker.MobHitKey:141", 2d, $"ReportTracker.MobHitKey: returns {returnedAt141} (line 141)"); return returnedAt141; }
     }
 
     private static void ReportMobKill(string player, string mobPrefab, string mobName)
     {
+        if (RuleLog.IsOn()) ModLog.Every("ReportTracker.ReportMobKill", 2d, $"ReportTracker.ReportMobKill(player={player}, mobPrefab={mobPrefab}, mobName={mobName})");
         try
         {
             if (IsServerProcess())
             {
                 ReportStats.RecordMobKill(player, mobPrefab, mobName);
-                return;
+                { if (RuleLog.IsOn()) ModLog.Every("ReportTracker.ReportMobKill:152", 2d, $"ReportTracker.ReportMobKill: returns (line 152) - inputs (player={player}, mobPrefab={mobPrefab}, mobName={mobName})"); return; }
             }
             SendEvent(ReportProtocol.EventMobKill, mobPrefab ?? string.Empty, mobName ?? string.Empty, player ?? string.Empty);
         }
         catch (Exception ex)
         {
+            if (RuleLog.IsOn()) RuleLog.Verbose($"ReportTracker.Hits.158: caught {ex.GetType().FullName}: {ex.Message}");
             RelayDiagnostics.Error("[Report] Could not record mob type kill.", ex);
         }
     }

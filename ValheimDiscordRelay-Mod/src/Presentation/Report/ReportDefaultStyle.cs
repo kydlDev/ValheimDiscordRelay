@@ -1,3 +1,5 @@
+using ValheimDiscordRelay.Core;
+using KydlCore.Common;
 namespace ValheimDiscordRelay.Report;
 
 /// <summary>
@@ -307,18 +309,21 @@ internal static class ReportDefaultStyle
     /// <summary>The built-in rules of a style (always applied first).</summary>
     internal static string BuiltInText(ReportWindowStyle style)
     {
-        return style == ReportWindowStyle.Modern ? ReportModernStyle.Text : Text;
+        if (RuleLog.IsOn()) ModLog.Every("ReportDefaultStyle.BuiltInText", 2d, $"ReportDefaultStyle.BuiltInText(style={style})");
+        { var returnedAt313 = style == ReportWindowStyle.Modern ? ReportModernStyle.Text : Text; if (RuleLog.IsOn()) ModLog.Every("ReportDefaultStyle.BuiltInText:313", 2d, $"ReportDefaultStyle.BuiltInText: returns {returnedAt313} (line 313)"); return returnedAt313; }
     }
 
     /// <summary>The player's style sheet file of a style, in the BepInEx config folder.</summary>
     internal static string FileNameFor(ReportWindowStyle style)
     {
-        return style == ReportWindowStyle.Modern ? ReportModernStyle.FileName : FileName;
+        if (RuleLog.IsOn()) ModLog.Every("ReportDefaultStyle.FileNameFor", 2d, $"ReportDefaultStyle.FileNameFor(style={style})");
+        { var returnedAt320 = style == ReportWindowStyle.Modern ? ReportModernStyle.FileName : FileName; if (RuleLog.IsOn()) ModLog.Every("ReportDefaultStyle.FileNameFor:320", 2d, $"ReportDefaultStyle.FileNameFor: returns {returnedAt320} (line 320)"); return returnedAt320; }
     }
 
     /// <summary>The text written to that file the first time (explanation, then the built-in rules).</summary>
     internal static string FileTextFor(ReportWindowStyle style)
     {
-        return style == ReportWindowStyle.Modern ? ReportModernStyle.FileText : FileText;
+        if (RuleLog.IsOn()) ModLog.Every("ReportDefaultStyle.FileTextFor", 2d, $"ReportDefaultStyle.FileTextFor(style={style})");
+        { var returnedAt327 = style == ReportWindowStyle.Modern ? ReportModernStyle.FileText : FileText; if (RuleLog.IsOn()) ModLog.Every("ReportDefaultStyle.FileTextFor:327", 2d, $"ReportDefaultStyle.FileTextFor: returns {returnedAt327} (line 327)"); return returnedAt327; }
     }
 }

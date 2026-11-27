@@ -1,10 +1,12 @@
-﻿using System;
+using System;
 using System.Collections;
 using System.Globalization;
 using System.IO;
 using System.Reflection;
 using System.Threading;
 using UnityEngine;
+using ValheimDiscordRelay.Core;
+using KydlCore.Common;
 
 namespace ValheimDiscordRelay.Client;
 
@@ -25,7 +27,7 @@ internal sealed partial class ClientCaptureService
     /// </summary>
     private static string CurrentGraphicsSignature()
     {
-        return SystemInfo.graphicsDeviceType + " | " + SystemInfo.graphicsDeviceName;
+        { var returnedAt31 = SystemInfo.graphicsDeviceType + " | " + SystemInfo.graphicsDeviceName; if (RuleLog.IsOn()) ModLog.Every("ClientCaptureService.CurrentGraphicsSignature:31", 2d, $"ClientCaptureService.CurrentGraphicsSignature: returns {returnedAt31} (line 31)"); return returnedAt31; }
     }
 
     /// <summary>
@@ -40,7 +42,7 @@ internal sealed partial class ClientCaptureService
             if (!File.Exists(path))
             {
                 RelayDiagnostics.Info("Screenshot capture: no saved strategy for this PC yet; starting with the " + _screenshotStrategy + " strategy.");
-                return;
+                { if (RuleLog.IsOn()) ModLog.Verbose($"ClientCaptureService.LoadSavedScreenshotStrategy: returns (line 47) - when !File.Exists(path): path={(path)}"); return; }
             }
 
             string strategyText = null;
@@ -72,7 +74,7 @@ internal sealed partial class ClientCaptureService
             if (!valid)
             {
                 RelayDiagnostics.Warning("Screenshot capture: ignoring the saved strategy file (unreadable strategy '" + strategyText + "'); starting with the " + _screenshotStrategy + " strategy.");
-                return;
+                { if (RuleLog.IsOn()) ModLog.Verbose($"ClientCaptureService.LoadSavedScreenshotStrategy: returns (line 79) - when !valid: valid={(valid)}"); return; }
             }
 
             string current = CurrentGraphicsSignature();
@@ -80,7 +82,7 @@ internal sealed partial class ClientCaptureService
             {
                 RelayDiagnostics.Info("Screenshot capture: the saved strategy (" + parsed + ") was found on '" + graphics + "' but this session runs on '" + current +
                                       "'; ignoring it and starting with the " + _screenshotStrategy + " strategy.");
-                return;
+                { if (RuleLog.IsOn()) ModLog.Verbose($"ClientCaptureService.LoadSavedScreenshotStrategy: returns (line 87) - when !string.Equals(graphics, current, StringComparison.Ordinal): graphics={(graphics)}, current={(current)}, StringComparison.Ordinal={(StringComparison.Ordinal)}"); return; }
             }
 
             _screenshotStrategy = parsed;
@@ -88,12 +90,14 @@ internal sealed partial class ClientCaptureService
         }
         catch (Exception ex)
         {
+            if (RuleLog.IsOn()) RuleLog.Verbose($"ClientCaptureService.ScreenshotStrategy.91: caught {ex.GetType().FullName}: {ex.Message}");
             RelayDiagnostics.Warning("Screenshot capture: could not read the saved strategy (" + ex.Message + "); starting with the " + _screenshotStrategy + " strategy.");
         }
     }
 
     private static void SaveScreenshotStrategy(ScreenshotStrategy strategy)
     {
+        if (RuleLog.IsOn()) ModLog.Every("ClientCaptureService.SaveScreenshotStrategy", 2d, $"ClientCaptureService.SaveScreenshotStrategy(strategy={strategy})");
         try
         {
             string text =
@@ -106,6 +110,7 @@ internal sealed partial class ClientCaptureService
         }
         catch (Exception ex)
         {
+            if (RuleLog.IsOn()) RuleLog.Verbose($"ClientCaptureService.ScreenshotStrategy.111: caught {ex.GetType().FullName}: {ex.Message}");
             RelayDiagnostics.Warning("Screenshot capture: could not save the working strategy (" + ex.Message + "); it will be detected again next session.");
         }
     }
@@ -127,7 +132,7 @@ internal sealed partial class ClientCaptureService
         }
 
         order[next] = ScreenshotStrategy.BufferedFrame;
-        return order;
+        { var returnedAt136 = order; if (RuleLog.IsOn()) ModLog.Every("ClientCaptureService.BuildScreenshotStrategyOrder:136", 2d, $"ClientCaptureService.BuildScreenshotStrategyOrder: returns {returnedAt136} (line 136)"); return returnedAt136; }
     }
 
     // ---------------------------------------------------------------------------------------------------------
@@ -141,7 +146,7 @@ internal sealed partial class ClientCaptureService
     private void TickScreenshotIdleRelease()
     {
         if (_screenshotIdleReleaseAt <= 0f || _screenshotInProgress || Time.unscaledTime < _screenshotIdleReleaseAt)
-            return;
+            { if (RuleLog.IsOn()) ModLog.Every("ClientCaptureService.TickScreenshotIdleRelease:151", 2d, $"ClientCaptureService.TickScreenshotIdleRelease: returns (line 151) - when _screenshotIdleReleaseAt <= 0f || _screenshotInProgress || Time.unscaledTime < _: _screenshotIdleReleaseAt={(_screenshotIdleReleaseAt)}, _screenshotInProgress={(_screenshotInProgress)}, Time.unscaledTime={(Time.unscaledTime)}"); return; }
 
         _screenshotIdleReleaseAt = 0f;
 

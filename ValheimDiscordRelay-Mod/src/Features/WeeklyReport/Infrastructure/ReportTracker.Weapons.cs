@@ -1,7 +1,9 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 using ValheimDiscordRelay.Client;
+using ValheimDiscordRelay.Core;
+using KydlCore.Common;
 
 namespace ValheimDiscordRelay.Report;
 
@@ -18,10 +20,11 @@ internal static partial class ReportTracker
     /// </summary>
     private static string ResolveHitWeapon(HitData hit)
     {
+        if (RuleLog.IsOn()) ModLog.Every("ReportTracker.ResolveHitWeapon", 2d, $"ReportTracker.ResolveHitWeapon(hit={hit})");
         try
         {
             if (hit == null || !hit.HaveAttacker())
-                return "Unknown weapon";
+                { if (RuleLog.IsOn()) ModLog.Every("ReportTracker.ResolveHitWeapon:27", 2d, $"ReportTracker.ResolveHitWeapon: returns \"Unknown weapon\" (line 27) - inputs (hit={hit})"); return "Unknown weapon"; }
 
             Player attacker = hit.GetAttacker() as Player;
 
@@ -33,22 +36,22 @@ internal static partial class ReportTracker
                 {
                     string prefab = null;
                     try { prefab = weapon.m_dropPrefab != null ? weapon.m_dropPrefab.name : null; }
-                    catch { }
+                    catch (Exception caught) { if (RuleLog.IsOn()) RuleLog.Verbose($"ReportTracker.Weapons.39: caught {caught.GetType().FullName}: {caught.Message}"); }
 
                     string name = EnglishNames.FromGame(weapon.m_shared.m_name, prefab);
                     if (!string.IsNullOrWhiteSpace(name))
-                        return name;
+                        { var returnedAt43 = name; if (RuleLog.IsOn()) ModLog.Every("ReportTracker.ResolveHitWeapon:43", 2d, $"ReportTracker.ResolveHitWeapon: returns {returnedAt43} (line 43)"); return returnedAt43; }
                 }
             }
             else
             {
                 string name = ResolveWeaponFromZdo(hit.m_attacker);
                 if (!string.IsNullOrWhiteSpace(name))
-                    return name;
+                    { var returnedAt50 = name; if (RuleLog.IsOn()) ModLog.Every("ReportTracker.ResolveHitWeapon:50", 2d, $"ReportTracker.ResolveHitWeapon: returns {returnedAt50} (line 50)"); return returnedAt50; }
             }
         }
-        catch { }
-        return "Unknown weapon";
+        catch (Exception caught) { if (RuleLog.IsOn()) RuleLog.Verbose($"ReportTracker.Weapons.53: caught {caught.GetType().FullName}: {caught.Message}"); }
+        { if (RuleLog.IsOn()) ModLog.Every("ReportTracker.ResolveHitWeapon:54", 2d, $"ReportTracker.ResolveHitWeapon: returns \"Unknown weapon\" (line 54) - inputs (hit={hit})"); return "Unknown weapon"; }
     }
 
     /// <summary>
@@ -59,13 +62,14 @@ internal static partial class ReportTracker
     /// </summary>
     private static string ResolveWeaponFromZdo(ZDOID attackerId)
     {
+        if (RuleLog.IsOn()) ModLog.Every("ReportTracker.ResolveWeaponFromZdo", 2d, $"ReportTracker.ResolveWeaponFromZdo(attackerId={attackerId})");
         ZDOMan zdoMan = ZDOMan.instance;
         if (zdoMan == null)
-            return null;
+            { if (RuleLog.IsOn()) ModLog.Every("ReportTracker.ResolveWeaponFromZdo:68", 2d, $"ReportTracker.ResolveWeaponFromZdo: returns null (line 68) - inputs (attackerId={attackerId})"); return null; }
 
         ZDO zdo = zdoMan.GetZDO(attackerId);
         if (zdo == null)
-            return null;
+            { if (RuleLog.IsOn()) ModLog.Every("ReportTracker.ResolveWeaponFromZdo:72", 2d, $"ReportTracker.ResolveWeaponFromZdo: returns null (line 72) - inputs (attackerId={attackerId})"); return null; }
 
         int right = zdo.GetInt(ZDOVars.s_rightItem, 0);
         int left = zdo.GetInt(ZDOVars.s_leftItem, 0);
@@ -75,14 +79,14 @@ internal static partial class ReportTracker
             name = WeaponNameFromHash(left);
 
         if (name != null)
-            return name;
+            { var returnedAt82 = name; if (RuleLog.IsOn()) ModLog.Every("ReportTracker.ResolveWeaponFromZdo:82", 2d, $"ReportTracker.ResolveWeaponFromZdo: returns {returnedAt82} (line 82)"); return returnedAt82; }
 
         // Something is held but the item is not known here (a modded item, or the item database is not ready): do not
         // call it fists.
         if (right != 0 || left != 0)
-            return null;
+            { if (RuleLog.IsOn()) ModLog.Every("ReportTracker.ResolveWeaponFromZdo:87", 2d, $"ReportTracker.ResolveWeaponFromZdo: returns null (line 87) - inputs (attackerId={attackerId})"); return null; }
 
-        return EnglishNames.FromGame(UnarmedKey, null);
+        { var returnedAt89 = EnglishNames.FromGame(UnarmedKey, null); if (RuleLog.IsOn()) ModLog.Every("ReportTracker.ResolveWeaponFromZdo:89", 2d, $"ReportTracker.ResolveWeaponFromZdo: returns {returnedAt89} (line 89)"); return returnedAt89; }
     }
 
     /// <summary>
@@ -91,22 +95,23 @@ internal static partial class ReportTracker
     /// </summary>
     private static string WeaponNameFromHash(int hash)
     {
+        if (RuleLog.IsOn()) ModLog.Every("ReportTracker.WeaponNameFromHash", 2d, $"ReportTracker.WeaponNameFromHash(hash={hash})");
         if (hash == 0)
-            return null;
+            { if (RuleLog.IsOn()) ModLog.Every("ReportTracker.WeaponNameFromHash:100", 2d, $"ReportTracker.WeaponNameFromHash: returns null (line 100) - inputs (hash={hash})"); return null; }
 
         ObjectDB db = ObjectDB.instance;
         if (db == null)
-            return null;
+            { if (RuleLog.IsOn()) ModLog.Every("ReportTracker.WeaponNameFromHash:104", 2d, $"ReportTracker.WeaponNameFromHash: returns null (line 104) - inputs (hash={hash})"); return null; }
 
         GameObject prefab = db.GetItemPrefab(hash);
         if (prefab == null)
-            return null;
+            { if (RuleLog.IsOn()) ModLog.Every("ReportTracker.WeaponNameFromHash:108", 2d, $"ReportTracker.WeaponNameFromHash: returns null (line 108) - inputs (hash={hash})"); return null; }
 
         ItemDrop drop = prefab.GetComponent<ItemDrop>();
         if (drop == null || drop.m_itemData == null || drop.m_itemData.m_shared == null || !drop.m_itemData.IsWeapon())
-            return null;
+            { if (RuleLog.IsOn()) ModLog.Every("ReportTracker.WeaponNameFromHash:112", 2d, $"ReportTracker.WeaponNameFromHash: returns null (line 112) - inputs (hash={hash})"); return null; }
 
         string name = EnglishNames.FromGame(drop.m_itemData.m_shared.m_name, prefab.name);
-        return string.IsNullOrWhiteSpace(name) ? null : name;
+        { var returnedAt115 = string.IsNullOrWhiteSpace(name) ? null : name; if (RuleLog.IsOn()) ModLog.Every("ReportTracker.WeaponNameFromHash:115", 2d, $"ReportTracker.WeaponNameFromHash: returns {returnedAt115} (line 115)"); return returnedAt115; }
     }
 }

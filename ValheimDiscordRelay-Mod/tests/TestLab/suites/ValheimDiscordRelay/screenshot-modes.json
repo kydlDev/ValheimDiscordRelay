@@ -17,7 +17,11 @@
     { "do": "wait", "seconds": 8 },
     { "do": "hook", "name": "valheimdiscordrelay.screenshotRunning", "expect": 0 },
     { "do": "hook", "name": "valheimdiscordrelay.hudHidden", "expect": 0, "label": "HUD back after no-HUD-no-player" },
-    { "do": "check", "check": "hook", "name": "valheimdiscordrelay.playerRenderers", "min": 1, "label": "player back" }
+    { "do": "check", "check": "hook", "name": "valheimdiscordrelay.playerRenderers", "min": 1, "label": "player back" },
+    {
+      "do": "console",
+      "command": "killall"
+    }
   ],
   "asserts": [ { "check": "noErrors", "source": "ValheimDiscordRelay" } ]
 }

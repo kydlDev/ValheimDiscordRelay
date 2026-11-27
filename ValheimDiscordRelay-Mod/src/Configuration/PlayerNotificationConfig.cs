@@ -1,5 +1,7 @@
 using System;
 using BepInEx.Configuration;
+using ValheimDiscordRelay.Core;
+using KydlCore.Common;
 
 namespace ValheimDiscordRelay;
 
@@ -40,14 +42,15 @@ internal static class PlayerNotificationConfig
     /// <param name="arrival">True for a join message, false for a leave message.</param>
     internal static string GetAvatarUrl(bool arrival)
     {
+        if (RuleLog.IsOn()) ModLog.Every("PlayerNotificationConfig.GetAvatarUrl", 2d, $"PlayerNotificationConfig.GetAvatarUrl(arrival={arrival})");
         ConfigEntry<string> entry = arrival ? ArrivalAvatarUrl : LeaveAvatarUrl;
         if (entry == null || string.IsNullOrWhiteSpace(entry.Value))
-            return null;
+            { if (RuleLog.IsOn()) ModLog.Every("PlayerNotificationConfig.GetAvatarUrl:48", 2d, $"PlayerNotificationConfig.GetAvatarUrl: returns null (line 48) - inputs (arrival={arrival})"); return null; }
 
         string value = entry.Value.Trim();
         if (value.StartsWith("http://", StringComparison.OrdinalIgnoreCase) ||
             value.StartsWith("https://", StringComparison.OrdinalIgnoreCase))
-            return value;
+            { var returnedAt53 = value; if (RuleLog.IsOn()) ModLog.Every("PlayerNotificationConfig.GetAvatarUrl:53", 2d, $"PlayerNotificationConfig.GetAvatarUrl: returns {returnedAt53} (line 53)"); return returnedAt53; }
 
         if (!string.Equals(_lastBadAvatarWarned, value, StringComparison.Ordinal))
         {
@@ -55,6 +58,6 @@ internal static class PlayerNotificationConfig
             RelayDiagnostics.Warning("[PlayerNotifications] " + entry.Definition.Key + " is not an http/https URL; using the webhook's default icon.");
         }
 
-        return null;
+        { if (RuleLog.IsOn()) ModLog.Every("PlayerNotificationConfig.GetAvatarUrl:61", 2d, $"PlayerNotificationConfig.GetAvatarUrl: returns null (line 61) - inputs (arrival={arrival})"); return null; }
     }
 }

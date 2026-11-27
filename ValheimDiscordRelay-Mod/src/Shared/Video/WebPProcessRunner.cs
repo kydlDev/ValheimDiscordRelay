@@ -1,8 +1,9 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Threading;
+using ValheimDiscordRelay.Core;
 
 namespace ValheimDiscordRelay.Client;
 
@@ -15,18 +16,19 @@ internal static class WebPProcessRunner
     /// </summary>
     internal static bool RunEncoder(string toolPath, string commandLine, string workingDirectory, string output, string label)
     {
+        if (RuleLog.IsOn()) RuleLog.Verbose($"WebPProcessRunner.RunEncoder(toolPath={toolPath}, commandLine={commandLine}, workingDirectory={workingDirectory}, output={output}, label={label})");
         while (!EncoderSlots.Wait(250))
         {
             if (_cancelled)
-                return false;
+                { if (RuleLog.IsOn()) RuleLog.Verbose($"WebPProcessRunner.RunEncoder: returns false (line 23) - inputs (toolPath={toolPath}, commandLine={commandLine}, workingDirectory={workingDirectory}, output={output}, label={label})"); return false; }
         }
 
         try
         {
             if (_cancelled)
-                return false;
+                { if (RuleLog.IsOn()) RuleLog.Verbose($"WebPProcessRunner.RunEncoder: returns false (line 29) - inputs (toolPath={toolPath}, commandLine={commandLine}, workingDirectory={workingDirectory}, output={output}, label={label})"); return false; }
 
-            return RunEncoderProcess(toolPath, commandLine, workingDirectory, output, label);
+            { var returnedAt31 = RunEncoderProcess(toolPath, commandLine, workingDirectory, output, label); if (RuleLog.IsOn()) RuleLog.Verbose($"WebPProcessRunner.RunEncoder: returns {returnedAt31} (line 31)"); return returnedAt31; }
         }
         finally
         {
@@ -36,6 +38,7 @@ internal static class WebPProcessRunner
 
     private static bool RunEncoderProcess(string toolPath, string commandLine, string workingDirectory, string output, string label)
     {
+        if (RuleLog.IsOn()) RuleLog.Verbose($"WebPProcessRunner.RunEncoderProcess(toolPath={toolPath}, commandLine={commandLine}, workingDirectory={workingDirectory}, output={output}, label={label})");
         ProcessStartInfo psi = new ProcessStartInfo
         {
             FileName = toolPath,
@@ -56,19 +59,20 @@ internal static class WebPProcessRunner
                 if (!process.Start())
                 {
                     RelayDiagnostics.Error("img2webp process could not be started (" + label + ").");
-                    return false;
+                    { if (RuleLog.IsOn()) RuleLog.Verbose($"WebPProcessRunner.RunEncoderProcess: returns false (line 62) - inputs (toolPath={toolPath}, commandLine={commandLine}, workingDirectory={workingDirectory}, output={output}, label={label})"); return false; }
                 }
             }
             catch (Exception ex)
             {
+                if (RuleLog.IsOn()) RuleLog.Verbose($"WebPProcessRunner.65: caught {ex.GetType().FullName}: {ex.Message}");
                 RelayDiagnostics.Error("Could not start img2webp (" + label + "). Executable='" + toolPath + "'.", ex);
-                return false;
+                { if (RuleLog.IsOn()) RuleLog.Verbose($"WebPProcessRunner.RunEncoderProcess: returns false (line 68) - inputs (toolPath={toolPath}, commandLine={commandLine}, workingDirectory={workingDirectory}, output={output}, label={label})"); return false; }
             }
 
             // The game keeps running while a clip encodes (the player respawns and plays on), so the encoder must
             // not take CPU time away from it.
             try { process.PriorityClass = ProcessPriorityClass.BelowNormal; }
-            catch (Exception ex) { RelayDiagnostics.Debug("Could not lower the img2webp priority: " + ex.Message); }
+            catch (Exception ex) { if (RuleLog.IsOn()) RuleLog.Verbose($"WebPProcessRunner.75: caught {ex.GetType().FullName}: {ex.Message}"); RelayDiagnostics.Debug("Could not lower the img2webp priority: " + ex.Message); }
 
             // Registered so a quit can kill it. Checked under the same lock CancelActive uses, so a quit that
             // lands between Start() and here still kills this process.
@@ -79,7 +83,7 @@ internal static class WebPProcessRunner
                 if (_cancelled)
                 {
                     try { process.Kill(); }
-                    catch { }
+                    catch (Exception caught) { if (RuleLog.IsOn()) RuleLog.Verbose($"WebPProcessRunner.86: caught {caught.GetType().FullName}: {caught.Message}"); }
                 }
             }
 
@@ -93,13 +97,13 @@ internal static class WebPProcessRunner
                 Thread stdoutThread = new Thread(delegate()
                 {
                     try { stdout = process.StandardOutput.ReadToEnd(); }
-                    catch (Exception ex) { stdoutException = ex; }
+                    catch (Exception ex) { if (RuleLog.IsOn()) RuleLog.Verbose($"WebPProcessRunner.100: caught {ex.GetType().FullName}: {ex.Message}"); stdoutException = ex; }
                 });
 
                 Thread stderrThread = new Thread(delegate()
                 {
                     try { stderr = process.StandardError.ReadToEnd(); }
-                    catch (Exception ex) { stderrException = ex; }
+                    catch (Exception ex) { if (RuleLog.IsOn()) RuleLog.Verbose($"WebPProcessRunner.106: caught {ex.GetType().FullName}: {ex.Message}"); stderrException = ex; }
                 });
 
                 stdoutThread.IsBackground = true;
@@ -115,9 +119,9 @@ internal static class WebPProcessRunner
                     // threads (they are background threads and end on their own).
                     RelayDiagnostics.Info("WebP encode (" + label + ") cancelled because the game is quitting.");
                     try { if (!process.HasExited) process.Kill(); }
-                    catch { }
+                    catch (Exception caught) { if (RuleLog.IsOn()) RuleLog.Verbose($"WebPProcessRunner.122: caught {caught.GetType().FullName}: {caught.Message}"); }
                     WebPTool.SafeDelete(output);
-                    return false;
+                    { if (RuleLog.IsOn()) RuleLog.Verbose($"WebPProcessRunner.RunEncoderProcess: returns false (line 123) - inputs (toolPath={toolPath}, commandLine={commandLine}, workingDirectory={workingDirectory}, output={output}, label={label})"); return false; }
                 }
 
                 if (!exited)
@@ -128,11 +132,11 @@ internal static class WebPProcessRunner
                         "', Output='" + output + "'.");
 
                     try { process.Kill(); }
-                    catch (Exception ex) { RelayDiagnostics.Error("Could not terminate timed-out img2webp process.", ex); }
+                    catch (Exception ex) { if (RuleLog.IsOn()) RuleLog.Verbose($"WebPProcessRunner.135: caught {ex.GetType().FullName}: {ex.Message}"); RelayDiagnostics.Error("Could not terminate timed-out img2webp process.", ex); }
 
                     stdoutThread.Join(5000);
                     stderrThread.Join(5000);
-                    return false;
+                    { if (RuleLog.IsOn()) RuleLog.Verbose($"WebPProcessRunner.RunEncoderProcess: returns false (line 138) - inputs (toolPath={toolPath}, commandLine={commandLine}, workingDirectory={workingDirectory}, output={output}, label={label})"); return false; }
                 }
 
                 stdoutThread.Join(5000);
@@ -155,7 +159,7 @@ internal static class WebPProcessRunner
                     RelayDiagnostics.Error(
                         "img2webp failed (" + label + "). ExitCode=" + exitCode +
                         ", Output='" + output + "'.");
-                    return false;
+                    { if (RuleLog.IsOn()) RuleLog.Verbose($"WebPProcessRunner.RunEncoderProcess: returns false (line 161) - inputs (toolPath={toolPath}, commandLine={commandLine}, workingDirectory={workingDirectory}, output={output}, label={label})"); return false; }
                 }
 
                 if (!File.Exists(output) || new FileInfo(output).Length <= 0)
@@ -163,10 +167,10 @@ internal static class WebPProcessRunner
                     RelayDiagnostics.Error(
                         "img2webp (" + label + ") returned exit code 0 but did not produce a usable output file: '" + output + "'.");
                     WebPTool.SafeDelete(output);
-                    return false;
+                    { if (RuleLog.IsOn()) RuleLog.Verbose($"WebPProcessRunner.RunEncoderProcess: returns false (line 169) - inputs (toolPath={toolPath}, commandLine={commandLine}, workingDirectory={workingDirectory}, output={output}, label={label})"); return false; }
                 }
 
-                return true;
+                { if (RuleLog.IsOn()) RuleLog.Verbose($"WebPProcessRunner.RunEncoderProcess: returns true (line 172) - inputs (toolPath={toolPath}, commandLine={commandLine}, workingDirectory={workingDirectory}, output={output}, label={label})"); return true; }
             }
             finally
             {
@@ -204,6 +208,7 @@ internal static class WebPProcessRunner
     /// </summary>
     internal static void CancelActive()
     {
+        if (RuleLog.IsOn()) RuleLog.Verbose($"WebPProcessRunner.CancelActive: _cancelled={(_cancelled)}");
         _cancelled = true;
 
         lock (ActiveSync)
@@ -217,6 +222,7 @@ internal static class WebPProcessRunner
                 }
                 catch (Exception ex)
                 {
+                    if (RuleLog.IsOn()) RuleLog.Verbose($"WebPProcessRunner.223: caught {ex.GetType().FullName}: {ex.Message}");
                     RelayDiagnostics.Debug("Could not terminate img2webp during quit: " + ex.Message);
                 }
             }

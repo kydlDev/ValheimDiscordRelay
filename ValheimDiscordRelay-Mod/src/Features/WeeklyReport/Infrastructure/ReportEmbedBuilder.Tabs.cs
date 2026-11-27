@@ -1,7 +1,9 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Text;
+using ValheimDiscordRelay.Core;
+using KydlCore.Common;
 
 namespace ValheimDiscordRelay.Report;
 
@@ -11,6 +13,7 @@ internal static partial class ReportEmbedBuilder
 
     private static TabContent BuildMobsKilledTab(ReportSnapshot snapshot)
     {
+        if (RuleLog.IsOn()) ModLog.Every("ReportEmbedBuilder.BuildMobsKilledTab", 2d, $"ReportEmbedBuilder.BuildMobsKilledTab(snapshot={snapshot})");
         TabContent tab = new TabContent
         {
             Name = "Mobs killed",
@@ -22,7 +25,7 @@ internal static partial class ReportEmbedBuilder
         if (serverTop.Count == 0)
         {
             tab.Note = "No mobs have been killed yet.";
-            return tab;
+            { var returnedAt28 = tab; if (RuleLog.IsOn()) ModLog.Every("ReportEmbedBuilder.BuildMobsKilledTab:28", 2d, $"ReportEmbedBuilder.BuildMobsKilledTab: returns {returnedAt28} (line 28)"); return returnedAt28; }
         }
 
         // Server table: the highest hit of every mob is the best of all players, and By who names that player.
@@ -85,12 +88,13 @@ internal static partial class ReportEmbedBuilder
         }
 
         AddOmittedNote(tab, omitted);
-        return tab;
+        { var returnedAt91 = tab; if (RuleLog.IsOn()) ModLog.Every("ReportEmbedBuilder.BuildMobsKilledTab:91", 2d, $"ReportEmbedBuilder.BuildMobsKilledTab: returns {returnedAt91} (line 91)"); return returnedAt91; }
     }
 
     /// <summary>The biggest single hit any player landed on <paramref name="mob"/>, and who landed it (ties: the first player keeps it).</summary>
     private static bool BestMobHit(ReportSnapshot snapshot, string mob, out double damage, out string by)
     {
+        if (RuleLog.IsOn()) ModLog.Every("ReportEmbedBuilder.BestMobHit", 2d, $"ReportEmbedBuilder.BestMobHit(snapshot={snapshot}, mob={mob})");
         damage = 0.0;
         by = string.Empty;
         bool found = false;
@@ -109,13 +113,14 @@ internal static partial class ReportEmbedBuilder
             }
         }
 
-        return found;
+        { var returnedAt116 = found; if (RuleLog.IsOn()) ModLog.Every("ReportEmbedBuilder.BestMobHit:116", 2d, $"ReportEmbedBuilder.BestMobHit: returns {returnedAt116} (line 116)"); return returnedAt116; }
     }
 
     // ---------------------------------------------------------------- tab 4: Killer mobs
 
     private static TabContent BuildKillerMobsTab(ReportSnapshot snapshot)
     {
+        if (RuleLog.IsOn()) ModLog.Every("ReportEmbedBuilder.BuildKillerMobsTab", 2d, $"ReportEmbedBuilder.BuildKillerMobsTab(snapshot={snapshot})");
         TabContent tab = new TabContent
         {
             Name = "Killer mobs",
@@ -127,7 +132,7 @@ internal static partial class ReportEmbedBuilder
         if (serverTop.Count == 0)
         {
             tab.Note = "No player has been killed by a mob yet.";
-            return tab;
+            { var returnedAt135 = tab; if (RuleLog.IsOn()) ModLog.Every("ReportEmbedBuilder.BuildKillerMobsTab:135", 2d, $"ReportEmbedBuilder.BuildKillerMobsTab: returns {returnedAt135} (line 135)"); return returnedAt135; }
         }
 
         List<string[]> serverCells = new List<string[]>();
@@ -187,13 +192,14 @@ internal static partial class ReportEmbedBuilder
         }
 
         AddOmittedNote(tab, omitted);
-        return tab;
+        { var returnedAt195 = tab; if (RuleLog.IsOn()) ModLog.Every("ReportEmbedBuilder.BuildKillerMobsTab:195", 2d, $"ReportEmbedBuilder.BuildKillerMobsTab: returns {returnedAt195} (line 195)"); return returnedAt195; }
     }
 
     // ---------------------------------------------------------------- tab 5: Death causes
 
     private static TabContent BuildDeathCausesTab(ReportSnapshot snapshot)
     {
+        if (RuleLog.IsOn()) ModLog.Every("ReportEmbedBuilder.BuildDeathCausesTab", 2d, $"ReportEmbedBuilder.BuildDeathCausesTab(snapshot={snapshot})");
         TabContent tab = new TabContent
         {
             Name = "Death causes",
@@ -205,7 +211,7 @@ internal static partial class ReportEmbedBuilder
         if (serverTop.Count == 0)
         {
             tab.Note = "No player has died yet.";
-            return tab;
+            { var returnedAt214 = tab; if (RuleLog.IsOn()) ModLog.Every("ReportEmbedBuilder.BuildDeathCausesTab:214", 2d, $"ReportEmbedBuilder.BuildDeathCausesTab: returns {returnedAt214} (line 214)"); return returnedAt214; }
         }
 
         List<string[]> serverCells = new List<string[]>();
@@ -287,22 +293,24 @@ internal static partial class ReportEmbedBuilder
         }
 
         AddOmittedNote(tab, omitted);
-        return tab;
+        { var returnedAt296 = tab; if (RuleLog.IsOn()) ModLog.Every("ReportEmbedBuilder.BuildDeathCausesTab:296", 2d, $"ReportEmbedBuilder.BuildDeathCausesTab: returns {returnedAt296} (line 296)"); return returnedAt296; }
     }
 
     /// <summary>"120 Blunt": the damage of the hit that killed the player and its type; "-" when it is not known.</summary>
     private static string FormatFinishingHit(ReportDeathHit hit)
     {
+        if (RuleLog.IsOn()) ModLog.Every("ReportEmbedBuilder.FormatFinishingHit", 2d, $"ReportEmbedBuilder.FormatFinishingHit(hit={hit})");
         if (hit == null || hit.Damage <= 0.0)
-            return "-";
+            { if (RuleLog.IsOn()) ModLog.Every("ReportEmbedBuilder.FormatFinishingHit:304", 2d, $"ReportEmbedBuilder.FormatFinishingHit: returns \"-\" (line 304) - inputs (hit={hit})"); return "-"; }
 
-        return Number(Math.Round(hit.Damage)) + (string.IsNullOrEmpty(hit.Type) ? string.Empty : " " + hit.Type);
+        { var returnedAt306 = Number(Math.Round(hit.Damage)) + (string.IsNullOrEmpty(hit.Type) ? string.Empty : " " + hit.Type); if (RuleLog.IsOn()) ModLog.Every("ReportEmbedBuilder.FormatFinishingHit:306", 2d, $"ReportEmbedBuilder.FormatFinishingHit: returns {returnedAt306} (line 306)"); return returnedAt306; }
     }
 
     // ---------------------------------------------------------------- tab 6: Highest hits
 
     private static TabContent BuildHighestHitsTab(ReportSnapshot snapshot)
     {
+        if (RuleLog.IsOn()) ModLog.Every("ReportEmbedBuilder.BuildHighestHitsTab", 2d, $"ReportEmbedBuilder.BuildHighestHitsTab(snapshot={snapshot})");
         TabContent tab = new TabContent
         {
             Name = "Highest hits",
@@ -320,13 +328,13 @@ internal static partial class ReportEmbedBuilder
         if (rows.Count == 0)
         {
             tab.Note = "No single-hit damage recorded.";
-            return tab;
+            { var returnedAt331 = tab; if (RuleLog.IsOn()) ModLog.Every("ReportEmbedBuilder.BuildHighestHitsTab:331", 2d, $"ReportEmbedBuilder.BuildHighestHitsTab: returns {returnedAt331} (line 331)"); return returnedAt331; }
         }
 
         rows.Sort(delegate (ReportPlayer a, ReportPlayer b)
         {
             int damage = b.HighestHitDamage.CompareTo(a.HighestHitDamage);
-            return damage != 0 ? damage : string.Compare(a.Name, b.Name, StringComparison.OrdinalIgnoreCase);
+            { var returnedAt337 = damage != 0 ? damage : string.Compare(a.Name, b.Name, StringComparison.OrdinalIgnoreCase); if (RuleLog.IsOn()) ModLog.Every("ReportEmbedBuilder.BuildHighestHitsTab:337", 2d, $"ReportEmbedBuilder.BuildHighestHitsTab: returns {returnedAt337} (line 337)"); return returnedAt337; }
         });
 
         // One line per player; as many lines per field as fit, the next field continues the list.
@@ -359,6 +367,6 @@ internal static partial class ReportEmbedBuilder
         if (value.Length > 0)
             tab.Fields.Add(new EmbedField(firstField ? "Highest single hit — per player" : "Highest single hit — per player (cont.)", value.ToString(), false));
 
-        return tab;
+        { var returnedAt370 = tab; if (RuleLog.IsOn()) ModLog.Every("ReportEmbedBuilder.BuildHighestHitsTab:370", 2d, $"ReportEmbedBuilder.BuildHighestHitsTab: returns {returnedAt370} (line 370)"); return returnedAt370; }
     }
 }

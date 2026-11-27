@@ -6,6 +6,8 @@ using System.Text;
 using BepInEx.Configuration;
 using UnityEngine;
 using UnityEngine.UIElements;
+using ValheimDiscordRelay.Core;
+using KydlCore.Common;
 
 namespace ValheimDiscordRelay.Report;
 
@@ -18,6 +20,7 @@ public sealed partial class ReportWindow
     /// </summary>
     private static void ResetBox(VisualElement element)
     {
+        if (RuleLog.IsOn()) ModLog.Every("ReportWindow.ResetBox", 2d, $"ReportWindow.ResetBox(element={element})");
         IStyle s = element.style;
         s.marginLeft = 0f;
         s.marginRight = 0f;
@@ -40,6 +43,7 @@ public sealed partial class ReportWindow
     /// <summary>The frame's thickness is part of the layout; its colour comes from the style sheet.</summary>
     private static void SetBorderWidth(VisualElement element, float width)
     {
+        if (RuleLog.IsOn()) ModLog.Every("ReportWindow.SetBorderWidth", 2d, $"ReportWindow.SetBorderWidth(element={element}, width={width})");
         IStyle s = element.style;
         s.borderLeftWidth = width;
         s.borderRightWidth = width;
@@ -49,6 +53,7 @@ public sealed partial class ReportWindow
 
     private static void FillParent(VisualElement element)
     {
+        if (RuleLog.IsOn()) ModLog.Every("ReportWindow.FillParent", 2d, $"ReportWindow.FillParent(element={element})");
         IStyle s = element.style;
         s.position = Position.Absolute;
         s.left = 0f;
@@ -63,6 +68,7 @@ public sealed partial class ReportWindow
     /// </summary>
     private static Label MakeLabel(string text, params string[] classes)
     {
+        if (RuleLog.IsOn()) ModLog.Every("ReportWindow.MakeLabel", 2d, $"ReportWindow.MakeLabel(text={text})");
         Label label = new Label(text);
         ResetBox(label);
 
@@ -77,12 +83,13 @@ public sealed partial class ReportWindow
 
         // Text never needs the pointer: clicks and wheel turns go to the element behind it.
         label.pickingMode = PickingMode.Ignore;
-        return label;
+        { var returnedAt86 = label; if (RuleLog.IsOn()) ModLog.Every("ReportWindow.MakeLabel:86", 2d, $"ReportWindow.MakeLabel: returns {returnedAt86} (line 86)"); return returnedAt86; }
     }
 
     /// <summary>One list row: a flex row of cells, RowHeight high, with an optional style class (vdr-row-alt, vdr-row-you).</summary>
     private static VisualElement MakeRow(string cssClass)
     {
+        if (RuleLog.IsOn()) ModLog.Every("ReportWindow.MakeRow", 2d, $"ReportWindow.MakeRow(cssClass={cssClass})");
         VisualElement row = new VisualElement();
         ResetBox(row);
         row.style.height = RowHeight;
@@ -92,7 +99,7 @@ public sealed partial class ReportWindow
         if (!string.IsNullOrEmpty(cssClass))
             row.AddToClassList(cssClass);
 
-        return row;
+        { var returnedAt102 = row; if (RuleLog.IsOn()) ModLog.Every("ReportWindow.MakeRow:102", 2d, $"ReportWindow.MakeRow: returns {returnedAt102} (line 102)"); return returnedAt102; }
     }
 
     /// <summary>
@@ -100,6 +107,7 @@ public sealed partial class ReportWindow
     /// </summary>
     private static VisualElement MakeFlexRow(string cssClass)
     {
+        if (RuleLog.IsOn()) ModLog.Every("ReportWindow.MakeFlexRow", 2d, $"ReportWindow.MakeFlexRow(cssClass={cssClass})");
         VisualElement row = new VisualElement();
         ResetBox(row);
         row.style.minHeight = RowHeight;
@@ -109,7 +117,7 @@ public sealed partial class ReportWindow
         if (!string.IsNullOrEmpty(cssClass))
             row.AddToClassList(cssClass);
 
-        return row;
+        { var returnedAt120 = row; if (RuleLog.IsOn()) ModLog.Every("ReportWindow.MakeFlexRow:120", 2d, $"ReportWindow.MakeFlexRow: returns {returnedAt120} (line 120)"); return returnedAt120; }
     }
 
     /// <summary>
@@ -118,6 +126,7 @@ public sealed partial class ReportWindow
     /// </summary>
     private static Label WrappedCell(string text, string baseClass, string state)
     {
+        if (RuleLog.IsOn()) ModLog.Every("ReportWindow.WrappedCell", 2d, $"ReportWindow.WrappedCell(text={text}, baseClass={baseClass}, state={state})");
         Label cell = MakeLabel(text, baseClass, "vdr-wrap");
 
         if (!string.IsNullOrEmpty(state))
@@ -130,7 +139,7 @@ public sealed partial class ReportWindow
         s.flexShrink = 1f;
         s.flexBasis = 0f;
         s.minWidth = 0f;
-        return cell;
+        { var returnedAt142 = cell; if (RuleLog.IsOn()) ModLog.Every("ReportWindow.WrappedCell:142", 2d, $"ReportWindow.WrappedCell: returns {returnedAt142} (line 142)"); return returnedAt142; }
     }
 
     /// <summary>
@@ -139,9 +148,10 @@ public sealed partial class ReportWindow
     /// </summary>
     private static Label WrappedNameCell(string text, string baseClass, string state, float minWidth)
     {
+        if (RuleLog.IsOn()) ModLog.Every("ReportWindow.WrappedNameCell", 2d, $"ReportWindow.WrappedNameCell(text={text}, baseClass={baseClass}, state={state}, minWidth={minWidth})");
         Label cell = WrappedCell(text, baseClass, state);
         cell.style.minWidth = minWidth;
-        return cell;
+        { var returnedAt154 = cell; if (RuleLog.IsOn()) ModLog.Every("ReportWindow.WrappedNameCell:154", 2d, $"ReportWindow.WrappedNameCell: returns {returnedAt154} (line 154)"); return returnedAt154; }
     }
 
     /// <summary>
@@ -150,6 +160,7 @@ public sealed partial class ReportWindow
     /// </summary>
     private static Label WrappedFixedCell(string text, string baseClass, bool right, float width, string state)
     {
+        if (RuleLog.IsOn()) ModLog.Every("ReportWindow.WrappedFixedCell", 2d, $"ReportWindow.WrappedFixedCell(text={text}, baseClass={baseClass}, right={right}, width={width}, state={state})");
         Label cell = MakeLabel(text, baseClass, "vdr-wrap");
 
         if (right)
@@ -163,7 +174,7 @@ public sealed partial class ReportWindow
         s.textOverflow = TextOverflow.Clip;
         s.width = Pixels(width);
         s.flexShrink = 0f;
-        return cell;
+        { var returnedAt177 = cell; if (RuleLog.IsOn()) ModLog.Every("ReportWindow.WrappedFixedCell:177", 2d, $"ReportWindow.WrappedFixedCell: returns {returnedAt177} (line 177)"); return returnedAt177; }
     }
 
     /// <summary>
@@ -172,6 +183,7 @@ public sealed partial class ReportWindow
     /// </summary>
     private static Label WrappedPercentCell(string text, string baseClass, bool right, float percent, string state)
     {
+        if (RuleLog.IsOn()) ModLog.Every("ReportWindow.WrappedPercentCell", 2d, $"ReportWindow.WrappedPercentCell(text={text}, baseClass={baseClass}, right={right}, percent={percent}, state={state})");
         Label cell = MakeLabel(text, baseClass, "vdr-wrap");
 
         if (right)
@@ -185,16 +197,17 @@ public sealed partial class ReportWindow
         s.textOverflow = TextOverflow.Clip;
         s.width = Percent(percent);
         s.flexShrink = 0f;
-        return cell;
+        { var returnedAt200 = cell; if (RuleLog.IsOn()) ModLog.Every("ReportWindow.WrappedPercentCell:200", 2d, $"ReportWindow.WrappedPercentCell: returns {returnedAt200} (line 200)"); return returnedAt200; }
     }
 
     private static VisualElement MakeBlock(float height)
     {
+        if (RuleLog.IsOn()) ModLog.Every("ReportWindow.MakeBlock", 2d, $"ReportWindow.MakeBlock(height={height})");
         VisualElement block = new VisualElement();
         ResetBox(block);
         block.style.height = height;
         block.style.flexShrink = 0f;
-        return block;
+        { var returnedAt210 = block; if (RuleLog.IsOn()) ModLog.Every("ReportWindow.MakeBlock:210", 2d, $"ReportWindow.MakeBlock: returns {returnedAt210} (line 210)"); return returnedAt210; }
     }
 
     /// <summary>
@@ -203,6 +216,7 @@ public sealed partial class ReportWindow
     /// </summary>
     private static Label RowCell(string text, string baseClass, bool right, float width, bool widthIsPercent, string state)
     {
+        if (RuleLog.IsOn()) ModLog.Every("ReportWindow.RowCell", 2d, $"ReportWindow.RowCell(text={text}, baseClass={baseClass}, right={right}, width={width}, widthIsPercent={widthIsPercent}, state={state})");
         Label cell = MakeLabel(text, baseClass);
 
         if (right)
@@ -223,17 +237,19 @@ public sealed partial class ReportWindow
             cell.style.minWidth = 0f;
         }
 
-        return cell;
+        { var returnedAt240 = cell; if (RuleLog.IsOn()) ModLog.Every("ReportWindow.RowCell:240", 2d, $"ReportWindow.RowCell: returns {returnedAt240} (line 240)"); return returnedAt240; }
     }
 
     private static Length Pixels(float value)
     {
-        return new Length(value, LengthUnit.Pixel);
+        if (RuleLog.IsOn()) ModLog.Every("ReportWindow.Pixels", 2d, $"ReportWindow.Pixels(value={value})");
+        { var returnedAt246 = new Length(value, LengthUnit.Pixel); if (RuleLog.IsOn()) ModLog.Every("ReportWindow.Pixels:246", 2d, $"ReportWindow.Pixels: returns {returnedAt246} (line 246)"); return returnedAt246; }
     }
 
     private static Length Percent(float value)
     {
-        return new Length(value, LengthUnit.Percent);
+        if (RuleLog.IsOn()) ModLog.Every("ReportWindow.Percent", 2d, $"ReportWindow.Percent(value={value})");
+        { var returnedAt252 = new Length(value, LengthUnit.Percent); if (RuleLog.IsOn()) ModLog.Every("ReportWindow.Percent:252", 2d, $"ReportWindow.Percent: returns {returnedAt252} (line 252)"); return returnedAt252; }
     }
 
 }

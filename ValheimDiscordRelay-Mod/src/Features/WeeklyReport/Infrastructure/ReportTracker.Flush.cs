@@ -1,7 +1,9 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 using ValheimDiscordRelay.Client;
+using ValheimDiscordRelay.Core;
+using KydlCore.Common;
 
 namespace ValheimDiscordRelay.Report;
 
@@ -10,13 +12,13 @@ internal static partial class ReportTracker
     private static void FlushActivity()
     {
         if (Pending.Count == 0)
-            return;
+            { if (RuleLog.IsOn()) ModLog.Every("ReportTracker.FlushActivity:16", 2d, $"ReportTracker.FlushActivity: returns (line 16) - when Pending.Count == 0: Pending.Count={(Pending.Count)}"); return; }
 
         // No connection to a server right now (loading screen, reconnecting): keep the batch and try again at the next
         // flush instead of throwing the numbers away. It is dropped when a new connection begins (ResetBestHitMemory),
         // because by then it would be credited to another server.
         if (!HasServerConnection())
-            return;
+            { if (RuleLog.IsOn()) ModLog.Every("ReportTracker.FlushActivity:22", 2d, $"ReportTracker.FlushActivity: returns (line 22) - no server connection: connected={HasServerConnection()}"); return; }
 
         List<KeyValuePair<string, PendingActivity>> batch = new List<KeyValuePair<string, PendingActivity>>(Pending);
         Pending.Clear();
@@ -38,6 +40,7 @@ internal static partial class ReportTracker
         }
         catch (Exception ex)
         {
+            if (RuleLog.IsOn()) RuleLog.Verbose($"ReportTracker.Flush.41: caught {ex.GetType().FullName}: {ex.Message}");
             RelayDiagnostics.Error("[Report] Could not send the activity batch.", ex);
         }
     }
@@ -48,7 +51,7 @@ internal static partial class ReportTracker
     private static void FlushHighestHits()
     {
         if (PendingHits.Count == 0)
-            return;
+            { if (RuleLog.IsOn()) ModLog.Every("ReportTracker.FlushHighestHits:55", 2d, $"ReportTracker.FlushHighestHits: returns (line 55) - when PendingHits.Count == 0: PendingHits.Count={(PendingHits.Count)}"); return; }
 
         List<KeyValuePair<string, PendingHit>> batch = new List<KeyValuePair<string, PendingHit>>(PendingHits);
         PendingHits.Clear();
@@ -68,6 +71,7 @@ internal static partial class ReportTracker
             }
             catch (Exception ex)
             {
+                if (RuleLog.IsOn()) RuleLog.Verbose($"ReportTracker.Flush.72: caught {ex.GetType().FullName}: {ex.Message}");
                 RelayDiagnostics.Error("[Report] Could not send a highest hit.", ex);
             }
         }
@@ -80,7 +84,7 @@ internal static partial class ReportTracker
     private static void FlushBossHits()
     {
         if (PendingBossHits.Count == 0)
-            return;
+            { if (RuleLog.IsOn()) ModLog.Every("ReportTracker.FlushBossHits:88", 2d, $"ReportTracker.FlushBossHits: returns (line 88) - when PendingBossHits.Count == 0: PendingBossHits.Count={(PendingBossHits.Count)}"); return; }
 
         List<KeyValuePair<string, PendingBossHit>> batch = new List<KeyValuePair<string, PendingBossHit>>(PendingBossHits);
         PendingBossHits.Clear();
@@ -100,6 +104,7 @@ internal static partial class ReportTracker
             }
             catch (Exception ex)
             {
+                if (RuleLog.IsOn()) RuleLog.Verbose($"ReportTracker.Flush.105: caught {ex.GetType().FullName}: {ex.Message}");
                 RelayDiagnostics.Error("[Report] Could not send a boss's highest hit.", ex);
             }
         }
@@ -111,7 +116,7 @@ internal static partial class ReportTracker
     private static void FlushMobHits()
     {
         if (PendingMobHits.Count == 0)
-            return;
+            { if (RuleLog.IsOn()) ModLog.Every("ReportTracker.FlushMobHits:120", 2d, $"ReportTracker.FlushMobHits: returns (line 120) - when PendingMobHits.Count == 0: PendingMobHits.Count={(PendingMobHits.Count)}"); return; }
 
         List<KeyValuePair<string, PendingMobHit>> batch = new List<KeyValuePair<string, PendingMobHit>>(PendingMobHits);
         PendingMobHits.Clear();
@@ -132,6 +137,7 @@ internal static partial class ReportTracker
             }
             catch (Exception ex)
             {
+                if (RuleLog.IsOn()) RuleLog.Verbose($"ReportTracker.Flush.138: caught {ex.GetType().FullName}: {ex.Message}");
                 RelayDiagnostics.Error("[Report] Could not send a mob hit.", ex);
             }
         }

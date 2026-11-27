@@ -6,6 +6,7 @@ using System.IO;
 using System.Text;
 using System.Threading;
 using UnityEngine;
+using ValheimDiscordRelay.Core;
 
 namespace ValheimDiscordRelay.Client;
 
@@ -25,17 +26,20 @@ internal static class WebPTool
     /// <summary>Kills every running encoder (the game is quitting); see <see cref="WebPProcessRunner"/>.</summary>
     internal static void CancelActive()
     {
+        if (RuleLog.IsOn()) RuleLog.Verbose($"WebPTool.CancelActive: tool path '{_toolPath}'");
         WebPProcessRunner.CancelActive();
     }
 
     internal static bool IsAvailable()
     {
+        if (RuleLog.IsOn()) RuleLog.Every("WebPTool.IsAvailable", 2d, $"WebPTool.IsAvailable: _toolPath={(_toolPath)}");
         EnsureTool();
-        return !string.IsNullOrWhiteSpace(_toolPath) && File.Exists(_toolPath);
+        { var returnedAt37 = !string.IsNullOrWhiteSpace(_toolPath) && File.Exists(_toolPath); if (RuleLog.IsOn()) RuleLog.Every("WebPTool.IsAvailable:37", 2d, $"WebPTool.IsAvailable: returns {returnedAt37} (line 37)"); return returnedAt37; }
     }
 
     internal static string GetStatus()
     {
+        if (RuleLog.IsOn()) RuleLog.Every("WebPTool.GetStatus", 2d, $"WebPTool.GetStatus: _toolPath={(_toolPath)}, _toolDirectory={(_toolDirectory)}");
         EnsureTool();
         return "toolPath=" + (_toolPath ?? "<null>") +
                ", toolDirectory=" + (_toolDirectory ?? "<null>") +
@@ -90,6 +94,7 @@ internal static class WebPTool
             }
             catch (Exception ex)
             {
+                if (RuleLog.IsOn()) RuleLog.Verbose($"WebPTool.95: caught {ex.GetType().FullName}: {ex.Message}");
                 RelayDiagnostics.Error("Could not remove existing WebP output '" + output + "'.", ex);
                 return false;
             }
@@ -158,6 +163,7 @@ internal static class WebPTool
         }
         catch (Exception ex)
         {
+            if (RuleLog.IsOn()) RuleLog.Verbose($"WebPTool.164: caught {ex.GetType().FullName}: {ex.Message}");
             RelayDiagnostics.Error("WebP encoder exception.", ex);
             SafeDelete(output);
             return false;
@@ -222,6 +228,7 @@ internal static class WebPTool
                     }
                     catch (Exception ex)
                     {
+                        if (RuleLog.IsOn()) RuleLog.Verbose($"WebPTool.229: caught {ex.GetType().FullName}: {ex.Message}");
                         RelayDiagnostics.Error("WebP encoder worker " + label + " failed.", ex);
                         results[index] = false;
                     }
@@ -266,6 +273,7 @@ internal static class WebPTool
 
     private static string BuildArguments(List<StagedFrame> frames, string output, EncodeSettings settings)
     {
+        if (RuleLog.IsOn()) RuleLog.Verbose($"EncodeSettings.BuildArguments(frames={frames}, output={output}, settings={settings})");
         int quality = settings.Quality, method = settings.Method;
         StringBuilder args = new StringBuilder();
         args.Append("-loop 1 -min_size ");
@@ -284,11 +292,12 @@ internal static class WebPTool
         }
 
         args.Append("-o ").Append(WebPFrameFiles.QuoteArgument(output));
-        return args.ToString();
+        { var returnedAt292 = args.ToString(); if (RuleLog.IsOn()) RuleLog.Verbose($"EncodeSettings.BuildArguments: returns {returnedAt292} (line 292)"); return returnedAt292; }
     }
 
     private static bool VerifyOutput(string output, List<StagedFrame> frames)
     {
+        if (RuleLog.IsOn()) RuleLog.Verbose($"EncodeSettings.VerifyOutput(output={output}, frames={frames})");
         long length = File.Exists(output) ? new FileInfo(output).Length : -1;
 
         if (length < 0)
@@ -306,13 +315,14 @@ internal static class WebPTool
             WebPAnimationCheck.CheckLength(output, frames);
         }
 
-        return length > 0;
+        { var returnedAt315 = length > 0; if (RuleLog.IsOn()) RuleLog.Verbose($"EncodeSettings.VerifyOutput: returns {returnedAt315} (line 315)"); return returnedAt315; }
     }
 
 
 
     internal static void SafeDelete(string path)
     {
+        if (RuleLog.IsOn()) RuleLog.Every("EncodeSettings.SafeDelete", 2d, $"EncodeSettings.SafeDelete(path={path})");
         try
         {
             if (File.Exists(path))
@@ -320,16 +330,18 @@ internal static class WebPTool
         }
         catch (Exception ex)
         {
+            if (RuleLog.IsOn()) RuleLog.Verbose($"WebPTool.331: caught {ex.GetType().FullName}: {ex.Message}");
             RelayDiagnostics.Error("Could not delete WebP file '" + path + "'.", ex);
         }
     }
 
     private static void EnsureTool()
     {
+        if (RuleLog.IsOn()) RuleLog.Every("EncodeSettings.EnsureTool", 2d, $"EncodeSettings.EnsureTool: _initialized={(_initialized)}, _toolDirectory={(_toolDirectory)}");
         lock (Sync)
         {
             if (_initialized)
-                return;
+                { if (RuleLog.IsOn()) RuleLog.Every("EncodeSettings.EnsureTool:340", 2d, $"EncodeSettings.EnsureTool: returns (line 340) - when _initialized: _initialized={(_initialized)}"); return; }
 
             _initialized = true;
 
@@ -392,7 +404,7 @@ internal static class WebPTool
                     _initializationError =
                         "Embedded img2webp.exe was not found after extraction. Expected: " + path;
                     RelayDiagnostics.Error(_initializationError);
-                    return;
+                    { if (RuleLog.IsOn()) RuleLog.Every("EncodeSettings.EnsureTool:403", 2d, $"EncodeSettings.EnsureTool: returns (line 403) - when !File.Exists(path): path={(path)}"); return; }
                 }
 
                 _toolPath = path;
@@ -416,7 +428,7 @@ internal static class WebPTool
                     {
                         _initializationError = "img2webp process could not be started during startup probe.";
                         RelayDiagnostics.Error(_initializationError);
-                        return;
+                        { if (RuleLog.IsOn()) RuleLog.Every("EncodeSettings.EnsureTool:427", 2d, $"EncodeSettings.EnsureTool: returns (line 427) - state: _initializationError={(_initializationError)}"); return; }
                     }
 
                     string stdout = probe.StandardOutput.ReadToEnd();
@@ -431,6 +443,7 @@ internal static class WebPTool
             }
             catch (Exception ex)
             {
+                if (RuleLog.IsOn()) RuleLog.Verbose($"WebPTool.444: caught {ex.GetType().FullName}: {ex.Message}");
                 _initializationError = ex.ToString();
                 RelayDiagnostics.Error("Could not initialize WebP encoder.", ex);
             }

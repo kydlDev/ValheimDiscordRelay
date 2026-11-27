@@ -1,5 +1,7 @@
 using System.Collections.Generic;
 using static System.FormattableString;
+using ValheimDiscordRelay.Core;
+using KydlCore.Common;
 
 namespace ValheimDiscordRelay.Client;
 
@@ -30,6 +32,7 @@ internal sealed partial class ClientCaptureService
     /// <returns>One duration in milliseconds per frame, in the order of <paramref name="selected"/>.</returns>
     private static int[] PlanFrameDurations(string label, IReadOnlyList<FrameEntry> selected, int targetFps, float windowSeconds)
     {
+        if (RuleLog.IsOn()) ModLog.Every("ClientCaptureService.PlanFrameDurations", 2d, $"ClientCaptureService.PlanFrameDurations(label={label}, selected={selected}, targetFps={targetFps}, windowSeconds={windowSeconds})");
         int count = selected.Count;
         RelayDiagnostics.Debug(Invariant($"[{label}] Planning frame durations: frames={count}, targetFps={targetFps} fps, requested footage={windowSeconds:0.00} s."));
 
@@ -41,7 +44,7 @@ internal sealed partial class ClientCaptureService
         if (count < 2)
         {
             RelayDiagnostics.Debug($"[{label}] Too few frames to measure the capture rate; each frame keeps its default duration.");
-            return durations;
+            { var returnedAt47 = durations; if (RuleLog.IsOn()) ModLog.Every("ClientCaptureService.PlanFrameDurations:47", 2d, $"ClientCaptureService.PlanFrameDurations: returns {returnedAt47} (line 47)"); return returnedAt47; }
         }
 
         CaptureRate rate = FrameTiming.MeasureRate(captureTimes, targetFps);
@@ -54,7 +57,7 @@ internal sealed partial class ClientCaptureService
         RelayDiagnostics.Check($"{label} capture rate", rate.EffectiveFps, targetFps, targetFps * FrameTiming.CaptureRateTolerance, "fps");
         RelayDiagnostics.Check($"{label} footage length", rate.SpanSeconds, windowSeconds, FootageLengthToleranceSeconds, "s");
 
-        return durations;
+        { var returnedAt60 = durations; if (RuleLog.IsOn()) ModLog.Every("ClientCaptureService.PlanFrameDurations:60", 2d, $"ClientCaptureService.PlanFrameDurations: returns {returnedAt60} (line 60)"); return returnedAt60; }
     }
 
     /// <summary>
@@ -63,11 +66,12 @@ internal sealed partial class ClientCaptureService
     /// </summary>
     private static void GiveDurationToPreviousFrame(List<StagedFrame> staged, int durationMs)
     {
+        if (RuleLog.IsOn()) ModLog.Every("ClientCaptureService.GiveDurationToPreviousFrame", 2d, $"ClientCaptureService.GiveDurationToPreviousFrame(staged={staged}, durationMs={durationMs})");
         int last = staged.Count - 1;
         if (last < 0)
         {
             RelayDiagnostics.Debug($"A skipped first frame ({durationMs} ms) has no frame before it; its time is lost.");
-            return;
+            { if (RuleLog.IsOn()) ModLog.Every("ClientCaptureService.GiveDurationToPreviousFrame:74", 2d, $"ClientCaptureService.GiveDurationToPreviousFrame: returns (line 74) - inputs (staged={staged}, durationMs={durationMs})"); return; }
         }
 
         staged[last] = staged[last].WithAddedDuration(durationMs);
@@ -76,10 +80,11 @@ internal sealed partial class ClientCaptureService
 
     private static long SumMilliseconds(IReadOnlyList<int> durations)
     {
+        if (RuleLog.IsOn()) ModLog.Every("ClientCaptureService.SumMilliseconds", 2d, $"ClientCaptureService.SumMilliseconds(durations={durations})");
         long total = 0;
         for (int i = 0; i < durations.Count; i++)
             total += durations[i];
 
-        return total;
+        { var returnedAt88 = total; if (RuleLog.IsOn()) ModLog.Every("ClientCaptureService.SumMilliseconds:88", 2d, $"ClientCaptureService.SumMilliseconds: returns {returnedAt88} (line 88)"); return returnedAt88; }
     }
 }

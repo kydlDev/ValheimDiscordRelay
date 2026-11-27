@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Reflection;
@@ -6,6 +6,8 @@ using System.Runtime.CompilerServices;
 using System.Text;
 using UnityEngine;
 using UnityEngine.UIElements;
+using ValheimDiscordRelay.Core;
+using KydlCore.Common;
 
 namespace ValheimDiscordRelay.Report;
 
@@ -23,14 +25,15 @@ internal sealed partial class ReportStyleSheet
                 table[property.Name] = property;
         }
 
-        return table;
+        { var returnedAt29 = table; if (RuleLog.IsOn()) ModLog.Verbose($"ReportStyleSheet.BuildPropertyTable: returns {returnedAt29} (line 29)"); return returnedAt29; }
     }
 
     /// <summary>USS name to IStyle property name: background-color to backgroundColor, -unity-text-align to unityTextAlign.</summary>
     private static string MapName(string cssName)
     {
+        if (RuleLog.IsOn()) ModLog.Every("ReportStyleSheet.MapName", 2d, $"ReportStyleSheet.MapName(cssName={cssName})");
         if (cssName == "-unity-font-style")
-            return "unityFontStyleAndWeight";
+            { if (RuleLog.IsOn()) ModLog.Every("ReportStyleSheet.MapName:37", 2d, $"ReportStyleSheet.MapName: returns \"unityFontStyleAndWeight\" (line 37) - inputs (cssName={cssName})"); return "unityFontStyleAndWeight"; }
 
         string name = cssName.TrimStart('-');
         StringBuilder builder = new StringBuilder(name.Length);
@@ -49,43 +52,45 @@ internal sealed partial class ReportStyleSheet
             }
         }
 
-        return builder.ToString();
+        { var returnedAt56 = builder.ToString(); if (RuleLog.IsOn()) ModLog.Every("ReportStyleSheet.MapName:56", 2d, $"ReportStyleSheet.MapName: returns {returnedAt56} (line 56)"); return returnedAt56; }
     }
 
     private bool ParseDeclaration(string name, string value, List<Declaration> output, out string problem)
     {
+        if (RuleLog.IsOn()) ModLog.Every("ReportStyleSheet.ParseDeclaration", 2d, $"ReportStyleSheet.ParseDeclaration(name={name}, value={value}, output={output})");
         switch (name)
         {
             case "margin":
-                return ExpandBox(new[] { "marginTop", "marginRight", "marginBottom", "marginLeft" }, value, output, out problem);
+                { var returnedAt65 = ExpandBox(new[] { "marginTop", "marginRight", "marginBottom", "marginLeft" }, value, output, out problem); if (RuleLog.IsOn()) ModLog.Every("ReportStyleSheet.ParseDeclaration:65", 2d, $"ReportStyleSheet.ParseDeclaration: returns {returnedAt65} (line 65)"); return returnedAt65; }
 
             case "padding":
-                return ExpandBox(new[] { "paddingTop", "paddingRight", "paddingBottom", "paddingLeft" }, value, output, out problem);
+                { var returnedAt68 = ExpandBox(new[] { "paddingTop", "paddingRight", "paddingBottom", "paddingLeft" }, value, output, out problem); if (RuleLog.IsOn()) ModLog.Every("ReportStyleSheet.ParseDeclaration:68", 2d, $"ReportStyleSheet.ParseDeclaration: returns {returnedAt68} (line 68)"); return returnedAt68; }
 
             case "border-width":
-                return ExpandBox(new[] { "borderTopWidth", "borderRightWidth", "borderBottomWidth", "borderLeftWidth" }, value, output, out problem);
+                { var returnedAt71 = ExpandBox(new[] { "borderTopWidth", "borderRightWidth", "borderBottomWidth", "borderLeftWidth" }, value, output, out problem); if (RuleLog.IsOn()) ModLog.Every("ReportStyleSheet.ParseDeclaration:71", 2d, $"ReportStyleSheet.ParseDeclaration: returns {returnedAt71} (line 71)"); return returnedAt71; }
 
             case "border-color":
-                return ExpandBox(new[] { "borderTopColor", "borderRightColor", "borderBottomColor", "borderLeftColor" }, value, output, out problem);
+                { var returnedAt74 = ExpandBox(new[] { "borderTopColor", "borderRightColor", "borderBottomColor", "borderLeftColor" }, value, output, out problem); if (RuleLog.IsOn()) ModLog.Every("ReportStyleSheet.ParseDeclaration:74", 2d, $"ReportStyleSheet.ParseDeclaration: returns {returnedAt74} (line 74)"); return returnedAt74; }
 
             case "border-radius":
-                return ExpandBox(new[] { "borderTopLeftRadius", "borderTopRightRadius", "borderBottomRightRadius", "borderBottomLeftRadius" }, value, output, out problem);
+                { var returnedAt77 = ExpandBox(new[] { "borderTopLeftRadius", "borderTopRightRadius", "borderBottomRightRadius", "borderBottomLeftRadius" }, value, output, out problem); if (RuleLog.IsOn()) ModLog.Every("ReportStyleSheet.ParseDeclaration:77", 2d, $"ReportStyleSheet.ParseDeclaration: returns {returnedAt77} (line 77)"); return returnedAt77; }
 
             default:
-                return ParseSingle(MapName(name), value, output, out problem);
+                { var returnedAt80 = ParseSingle(MapName(name), value, output, out problem); if (RuleLog.IsOn()) ModLog.Every("ReportStyleSheet.ParseDeclaration:80", 2d, $"ReportStyleSheet.ParseDeclaration: returns {returnedAt80} (line 80)"); return returnedAt80; }
         }
     }
 
     /// <summary>The 1 to 4 value shorthand (top right bottom left; for border-radius top-left top-right bottom-right bottom-left).</summary>
     private bool ExpandBox(string[] properties, string value, List<Declaration> output, out string problem)
     {
+        if (RuleLog.IsOn()) ModLog.Every("ReportStyleSheet.ExpandBox", 2d, $"ReportStyleSheet.ExpandBox(properties={properties}, value={value}, output={output})");
         List<string> tokens = Tokenize(value);
         problem = null;
 
         if (tokens.Count < 1 || tokens.Count > 4)
         {
             problem = "expected one to four values.";
-            return false;
+            { if (RuleLog.IsOn()) ModLog.Every("ReportStyleSheet.ExpandBox:94", 2d, $"ReportStyleSheet.ExpandBox: returns false (line 94) - inputs (properties={properties}, value={value}, output={output})"); return false; }
         }
 
         string top = tokens[0];
@@ -98,41 +103,43 @@ internal sealed partial class ReportStyleSheet
         for (int i = 0; i < 4; i++)
         {
             if (!ParseSingle(properties[i], values[i], parsed, out problem))
-                return false;
+                { if (RuleLog.IsOn()) ModLog.Every("ReportStyleSheet.ExpandBox:107", 2d, $"ReportStyleSheet.ExpandBox: returns false (line 107) - inputs (properties={properties}, value={value}, output={output})"); return false; }
         }
 
         output.AddRange(parsed);
-        return true;
+        { if (RuleLog.IsOn()) ModLog.Every("ReportStyleSheet.ExpandBox:111", 2d, $"ReportStyleSheet.ExpandBox: returns true (line 111) - inputs (properties={properties}, value={value}, output={output})"); return true; }
     }
 
     private bool ParseSingle(string property, string value, List<Declaration> output, out string problem)
     {
+        if (RuleLog.IsOn()) ModLog.Every("ReportStyleSheet.ParseSingle", 2d, $"ReportStyleSheet.ParseSingle(property={property}, value={value}, output={output})");
         problem = null;
 
         PropertyInfo info;
         if (!StyleProperties.TryGetValue(property, out info))
         {
             problem = "unknown property.";
-            return false;
+            { if (RuleLog.IsOn()) ModLog.Every("ReportStyleSheet.ParseSingle:123", 2d, $"ReportStyleSheet.ParseSingle: returns false (line 123) - inputs (property={property}, value={value}, output={output})"); return false; }
         }
 
         object parsed = ParseValue(info.PropertyType, value);
         if (parsed == null)
         {
             problem = "the value is not valid for this property.";
-            return false;
+            { if (RuleLog.IsOn()) ModLog.Every("ReportStyleSheet.ParseSingle:130", 2d, $"ReportStyleSheet.ParseSingle: returns false (line 130) - inputs (property={property}, value={value}, output={output})"); return false; }
         }
 
         Declaration declaration = new Declaration();
         declaration.Property = property;
         declaration.Value = parsed;
         output.Add(declaration);
-        return true;
+        { if (RuleLog.IsOn()) ModLog.Every("ReportStyleSheet.ParseSingle:137", 2d, $"ReportStyleSheet.ParseSingle: returns true (line 137) - inputs (property={property}, value={value}, output={output})"); return true; }
     }
 
     /// <summary>Splits on spaces that are not inside parentheses (so rgba(1, 2, 3, 4) stays one token).</summary>
     private static List<string> Tokenize(string value)
     {
+        if (RuleLog.IsOn()) ModLog.Every("ReportStyleSheet.Tokenize", 2d, $"ReportStyleSheet.Tokenize(value={value})");
         List<string> tokens = new List<string>();
         StringBuilder current = new StringBuilder();
         int depth = 0;
@@ -161,36 +168,37 @@ internal sealed partial class ReportStyleSheet
         if (current.Length > 0)
             tokens.Add(current.ToString());
 
-        return tokens;
+        { var returnedAt172 = tokens; if (RuleLog.IsOn()) ModLog.Every("ReportStyleSheet.Tokenize:172", 2d, $"ReportStyleSheet.Tokenize: returns {returnedAt172} (line 172)"); return returnedAt172; }
     }
 
     /// <summary>The boxed StyleColor, StyleLength, StyleFloat or StyleEnum for a value, or null when it does not fit.</summary>
     private static object ParseValue(Type styleType, string value)
     {
+        if (RuleLog.IsOn()) ModLog.Every("ReportStyleSheet.ParseValue", 2d, $"ReportStyleSheet.ParseValue(styleType={styleType}, value={value})");
         value = value.Trim();
         string lower = value.ToLowerInvariant();
 
         try
         {
             if (lower == "initial")
-                return Activator.CreateInstance(styleType, StyleKeyword.Initial);
+                { var returnedAt185 = Activator.CreateInstance(styleType, StyleKeyword.Initial); if (RuleLog.IsOn()) ModLog.Every("ReportStyleSheet.ParseValue:185", 2d, $"ReportStyleSheet.ParseValue: returns {returnedAt185} (line 185)"); return returnedAt185; }
 
             if (styleType == typeof(StyleColor))
             {
                 Color color;
-                return TryParseColor(value, out color) ? (object)new StyleColor(color) : null;
+                { var returnedAt190 = TryParseColor(value, out color) ? (object)new StyleColor(color) : null; if (RuleLog.IsOn()) ModLog.Every("ReportStyleSheet.ParseValue:190", 2d, $"ReportStyleSheet.ParseValue: returns {returnedAt190} (line 190)"); return returnedAt190; }
             }
 
             if (styleType == typeof(StyleLength))
             {
                 if (lower == "auto")
-                    return new StyleLength(StyleKeyword.Auto);
+                    { var returnedAt196 = new StyleLength(StyleKeyword.Auto); if (RuleLog.IsOn()) ModLog.Every("ReportStyleSheet.ParseValue:196", 2d, $"ReportStyleSheet.ParseValue: returns {returnedAt196} (line 196)"); return returnedAt196; }
 
                 if (lower == "none")
-                    return new StyleLength(StyleKeyword.None);
+                    { var returnedAt199 = new StyleLength(StyleKeyword.None); if (RuleLog.IsOn()) ModLog.Every("ReportStyleSheet.ParseValue:199", 2d, $"ReportStyleSheet.ParseValue: returns {returnedAt199} (line 199)"); return returnedAt199; }
 
                 Length length;
-                return TryParseLength(lower, out length) ? (object)new StyleLength(length) : null;
+                { var returnedAt202 = TryParseLength(lower, out length) ? (object)new StyleLength(length) : null; if (RuleLog.IsOn()) ModLog.Every("ReportStyleSheet.ParseValue:202", 2d, $"ReportStyleSheet.ParseValue: returns {returnedAt202} (line 202)"); return returnedAt202; }
             }
 
             if (styleType == typeof(StyleFloat))
@@ -199,7 +207,7 @@ internal sealed partial class ReportStyleSheet
                 string digits = lower.EndsWith("px", StringComparison.Ordinal) ? lower.Substring(0, lower.Length - 2) : lower;
 
                 float number;
-                return TryParseNumber(digits, out number) ? (object)new StyleFloat(number) : null;
+                { var returnedAt211 = TryParseNumber(digits, out number) ? (object)new StyleFloat(number) : null; if (RuleLog.IsOn()) ModLog.Every("ReportStyleSheet.ParseValue:211", 2d, $"ReportStyleSheet.ParseValue: returns {returnedAt211} (line 211)"); return returnedAt211; }
             }
 
             if (styleType == typeof(StyleFontDefinition))
@@ -207,7 +215,7 @@ internal sealed partial class ReportStyleSheet
                 // Only Valheim's own fonts, by keyword (see ReportFonts). A font the game does not have unsets the
                 // property instead, so the element keeps the font it inherits from the window.
                 if (!ReportFonts.IsKeyword(lower))
-                    return null;
+                    { if (RuleLog.IsOn()) ModLog.Every("ReportStyleSheet.ParseValue:219", 2d, $"ReportStyleSheet.ParseValue: returns null (line 219) - inputs (styleType={styleType}, value={value})"); return null; }
 
                 Font font = ReportFonts.Get(lower);
                 return font != null
@@ -223,48 +231,52 @@ internal sealed partial class ReportStyleSheet
                 foreach (string enumName in Enum.GetNames(enumType))
                 {
                     if (string.Equals(enumName, key, StringComparison.OrdinalIgnoreCase))
-                        return Activator.CreateInstance(styleType, Enum.Parse(enumType, enumName));
+                        { var returnedAt235 = Activator.CreateInstance(styleType, Enum.Parse(enumType, enumName)); if (RuleLog.IsOn()) ModLog.Every("ReportStyleSheet.ParseValue:235", 2d, $"ReportStyleSheet.ParseValue: returns {returnedAt235} (line 235)"); return returnedAt235; }
                 }
             }
         }
-        catch (Exception)
+        catch (Exception caught)
         {
+            if (RuleLog.IsOn()) RuleLog.Verbose($"ReportStyleSheet.Values.238: caught {caught.GetType().FullName}: {caught.Message}");
             // A type this reader cannot build: treated as an unsupported value.
         }
 
-        return null;
+        { if (RuleLog.IsOn()) ModLog.Every("ReportStyleSheet.ParseValue:244", 2d, $"ReportStyleSheet.ParseValue: returns null (line 244) - inputs (styleType={styleType}, value={value})"); return null; }
     }
 
     private static bool TryParseNumber(string text, out float number)
     {
-        return float.TryParse(text, NumberStyles.Float, Inv, out number);
+        if (RuleLog.IsOn()) ModLog.Every("ReportStyleSheet.TryParseNumber", 2d, $"ReportStyleSheet.TryParseNumber(text={text})");
+        { var returnedAt250 = float.TryParse(text, NumberStyles.Float, Inv, out number); if (RuleLog.IsOn()) ModLog.Every("ReportStyleSheet.TryParseNumber:250", 2d, $"ReportStyleSheet.TryParseNumber: returns {returnedAt250} (line 250)"); return returnedAt250; }
     }
 
     private static bool TryParseLength(string lower, out Length length)
     {
+        if (RuleLog.IsOn()) ModLog.Every("ReportStyleSheet.TryParseLength", 2d, $"ReportStyleSheet.TryParseLength(lower={lower})");
         length = default(Length);
         float number;
 
         if (lower.EndsWith("%", StringComparison.Ordinal))
         {
             if (!TryParseNumber(lower.Substring(0, lower.Length - 1), out number))
-                return false;
+                { if (RuleLog.IsOn()) ModLog.Every("ReportStyleSheet.TryParseLength:262", 2d, $"ReportStyleSheet.TryParseLength: returns false (line 262) - inputs (lower={lower})"); return false; }
 
             length = new Length(number, LengthUnit.Percent);
-            return true;
+            { if (RuleLog.IsOn()) ModLog.Every("ReportStyleSheet.TryParseLength:265", 2d, $"ReportStyleSheet.TryParseLength: returns true (line 265) - inputs (lower={lower})"); return true; }
         }
 
         string digits = lower.EndsWith("px", StringComparison.Ordinal) ? lower.Substring(0, lower.Length - 2) : lower;
         if (!TryParseNumber(digits, out number))
-            return false;
+            { if (RuleLog.IsOn()) ModLog.Every("ReportStyleSheet.TryParseLength:270", 2d, $"ReportStyleSheet.TryParseLength: returns false (line 270) - inputs (lower={lower})"); return false; }
 
         length = new Length(number, LengthUnit.Pixel);
-        return true;
+        { if (RuleLog.IsOn()) ModLog.Every("ReportStyleSheet.TryParseLength:273", 2d, $"ReportStyleSheet.TryParseLength: returns true (line 273) - inputs (lower={lower})"); return true; }
     }
 
     /// <summary>#rgb, #rgba, #rrggbb, #rrggbbaa, rgb(r, g, b), rgba(r, g, b, a) (r, g, b 0 to 255, a 0 to 1) and colour names.</summary>
     private static bool TryParseColor(string text, out Color color)
     {
+        if (RuleLog.IsOn()) ModLog.Every("ReportStyleSheet.TryParseColor", 2d, $"ReportStyleSheet.TryParseColor(text={text})");
         color = Color.clear;
         string lower = text.Trim().ToLowerInvariant();
 
@@ -273,19 +285,19 @@ internal sealed partial class ReportStyleSheet
             int open = lower.IndexOf('(');
             int close = lower.LastIndexOf(')');
             if (open < 0 || close < open)
-                return false;
+                { if (RuleLog.IsOn()) ModLog.Every("ReportStyleSheet.TryParseColor:288", 2d, $"ReportStyleSheet.TryParseColor: returns false (line 288) - inputs (text={text})"); return false; }
 
             string[] parts = lower.Substring(open + 1, close - open - 1)
                 .Split(new[] { ',', ' ', '/' }, StringSplitOptions.RemoveEmptyEntries);
 
             if (parts.Length != 3 && parts.Length != 4)
-                return false;
+                { if (RuleLog.IsOn()) ModLog.Every("ReportStyleSheet.TryParseColor:294", 2d, $"ReportStyleSheet.TryParseColor: returns false (line 294) - inputs (text={text})"); return false; }
 
             float r, g, b;
             float a = 1f;
 
             if (!TryParseNumber(parts[0], out r) || !TryParseNumber(parts[1], out g) || !TryParseNumber(parts[2], out b))
-                return false;
+                { if (RuleLog.IsOn()) ModLog.Every("ReportStyleSheet.TryParseColor:300", 2d, $"ReportStyleSheet.TryParseColor: returns false (line 300) - inputs (text={text})"); return false; }
 
             if (parts.Length == 4)
             {
@@ -293,16 +305,16 @@ internal sealed partial class ReportStyleSheet
                 bool percent = alpha.EndsWith("%", StringComparison.Ordinal);
 
                 if (!TryParseNumber(percent ? alpha.Substring(0, alpha.Length - 1) : alpha, out a))
-                    return false;
+                    { if (RuleLog.IsOn()) ModLog.Every("ReportStyleSheet.TryParseColor:308", 2d, $"ReportStyleSheet.TryParseColor: returns false (line 308) - inputs (text={text})"); return false; }
 
                 if (percent)
                     a /= 100f;
             }
 
             color = new Color(Mathf.Clamp01(r / 255f), Mathf.Clamp01(g / 255f), Mathf.Clamp01(b / 255f), Mathf.Clamp01(a));
-            return true;
+            { if (RuleLog.IsOn()) ModLog.Every("ReportStyleSheet.TryParseColor:315", 2d, $"ReportStyleSheet.TryParseColor: returns true (line 315) - inputs (text={text})"); return true; }
         }
 
-        return ColorUtility.TryParseHtmlString(lower, out color);
+        { var returnedAt318 = ColorUtility.TryParseHtmlString(lower, out color); if (RuleLog.IsOn()) ModLog.Every("ReportStyleSheet.TryParseColor:318", 2d, $"ReportStyleSheet.TryParseColor: returns {returnedAt318} (line 318)"); return returnedAt318; }
     }
 }

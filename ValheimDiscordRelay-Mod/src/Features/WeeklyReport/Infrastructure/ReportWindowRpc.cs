@@ -1,4 +1,6 @@
 using System;
+using ValheimDiscordRelay.Core;
+using KydlCore.Common;
 
 namespace ValheimDiscordRelay.Report;
 
@@ -25,10 +27,10 @@ internal static class ReportWindowRpc
     {
         ZRoutedRpc rpc = ZRoutedRpc.instance;
         if (rpc == null || ReferenceEquals(rpc, _registeredOn))
-            return;
+            { if (RuleLog.IsOn()) ModLog.Every("ReportWindowRpc.Register:31", 2d, $"ReportWindowRpc.Register: returns (line 31) - when rpc == null || ReferenceEquals(rpc, _registeredOn): rpc={(rpc)}, _registeredOn={(_registeredOn)}"); return; }
 
         if (ZNet.instance != null && ZNet.instance.IsDedicated())
-            return;
+            { if (RuleLog.IsOn()) ModLog.Every("ReportWindowRpc.Register:34", 2d, $"ReportWindowRpc.Register: returns (line 34) - when ZNet.instance != null && ZNet.instance.IsDedicated(): ZNet.instance={(ZNet.instance)}"); return; }
 
         rpc.Register<ZPackage>(ReportProtocol.SnapshotReplyRpcName, OnReply);
         rpc.Register<ZPackage>(ReportProtocol.PeriodResetRpcName, OnPeriodReset);
@@ -50,20 +52,20 @@ internal static class ReportWindowRpc
         {
             ZNet znet = ZNet.instance;
             if (znet == null)
-                return false;
+                { if (RuleLog.IsOn()) ModLog.Every("ReportWindowRpc.RequestSnapshot:57", 2d, $"ReportWindowRpc.RequestSnapshot: returns false (line 57) - when znet == null: znet={(znet)}"); return false; }
 
             if (znet.IsServer())
             {
                 ReportWindow.Receive(ReportSnapshotCodec.BuildCurrent());
-                return true;
+                { if (RuleLog.IsOn()) ModLog.Every("ReportWindowRpc.RequestSnapshot:62", 2d, $"ReportWindowRpc.RequestSnapshot: returns true (line 62) - returns {(true)}"); return true; }
             }
 
             if (ZRoutedRpc.instance == null)
-                return false;
+                { if (RuleLog.IsOn()) ModLog.Every("ReportWindowRpc.RequestSnapshot:66", 2d, $"ReportWindowRpc.RequestSnapshot: returns false (line 66) - when ZRoutedRpc.instance == null: ZRoutedRpc.instance={(ZRoutedRpc.instance)}"); return false; }
 
             ZNetPeer serverPeer = znet.GetServerPeer();
             if (serverPeer == null)
-                return false;
+                { if (RuleLog.IsOn()) ModLog.Every("ReportWindowRpc.RequestSnapshot:70", 2d, $"ReportWindowRpc.RequestSnapshot: returns false (line 70) - when serverPeer == null: serverPeer={(serverPeer)}"); return false; }
 
             ZPackage package = new ZPackage();
             package.Write(ReportProtocol.ProtocolVersion);
@@ -73,12 +75,13 @@ internal static class ReportWindowRpc
                 ReportProtocol.SnapshotRequestRpcName,
                 new object[] { package });
 
-            return true;
+            { if (RuleLog.IsOn()) ModLog.Every("ReportWindowRpc.RequestSnapshot:80", 2d, $"ReportWindowRpc.RequestSnapshot: returns true (line 80) - returns {(true)}"); return true; }
         }
         catch (Exception ex)
         {
+            if (RuleLog.IsOn()) RuleLog.Verbose($"ReportWindowRpc.80: caught {ex.GetType().FullName}: {ex.Message}");
             RelayDiagnostics.Error("[Report] Could not ask the server for the weekly report.", ex);
-            return false;
+            { if (RuleLog.IsOn()) ModLog.Every("ReportWindowRpc.RequestSnapshot:85", 2d, $"ReportWindowRpc.RequestSnapshot: returns false (line 85) - returns {(false)}"); return false; }
         }
     }
 
@@ -89,12 +92,13 @@ internal static class ReportWindowRpc
     /// </summary>
     private static bool IsFromServer(long sender)
     {
+        if (RuleLog.IsOn()) ModLog.Verbose($"ReportWindowRpc.IsFromServer(sender={sender})");
         ZNet znet = ZNet.instance;
         if (znet == null || znet.IsServer())
-            return false;
+            { if (RuleLog.IsOn()) ModLog.Verbose($"ReportWindowRpc.IsFromServer: returns false (line 99) - inputs (sender={sender})"); return false; }
 
         ZNetPeer serverPeer = znet.GetServerPeer();
-        return serverPeer != null && serverPeer.m_uid == sender;
+        { var returnedAt102 = serverPeer != null && serverPeer.m_uid == sender; if (RuleLog.IsOn()) ModLog.Verbose($"ReportWindowRpc.IsFromServer: returns {returnedAt102} (line 102)"); return returnedAt102; }
     }
 
     /// <summary>
@@ -104,18 +108,20 @@ internal static class ReportWindowRpc
     /// </summary>
     private static void OnPeriodReset(long sender, ZPackage package)
     {
+        if (RuleLog.IsOn()) ModLog.Verbose($"ReportWindowRpc.OnPeriodReset(sender={sender}, package={package})");
         try
         {
             if (!IsFromServer(sender))
-                return;
+                { if (RuleLog.IsOn()) ModLog.Verbose($"ReportWindowRpc.OnPeriodReset: returns (line 116) - inputs (sender={sender}, package={package})"); return; }
 
             if (package.ReadInt() != ReportProtocol.ProtocolVersion)
-                return;
+                { if (RuleLog.IsOn()) ModLog.Verbose($"ReportWindowRpc.OnPeriodReset: returns (line 119) - inputs (sender={sender}, package={package})"); return; }
 
             ReportTracker.OnPeriodReset();
         }
         catch (Exception ex)
         {
+            if (RuleLog.IsOn()) RuleLog.Verbose($"ReportWindowRpc.122: caught {ex.GetType().FullName}: {ex.Message}");
             RelayDiagnostics.Error("[Report] Failed to read the new-period message from the server.", ex);
         }
     }
@@ -125,18 +131,20 @@ internal static class ReportWindowRpc
     /// </summary>
     private static void OnReply(long sender, ZPackage package)
     {
+        if (RuleLog.IsOn()) ModLog.Verbose($"ReportWindowRpc.OnReply(sender={sender}, package={package})");
         try
         {
             if (!IsFromServer(sender))
             {
                 RelayDiagnostics.Debug("[Report] Ignored a report reply that did not come from the server (sender " + sender + ").");
-                return;
+                { if (RuleLog.IsOn()) ModLog.Verbose($"ReportWindowRpc.OnReply: returns (line 140) - inputs (sender={sender}, package={package})"); return; }
             }
 
             ReportWindow.Receive(ReportSnapshotCodec.Read(package));
         }
         catch (Exception ex)
         {
+            if (RuleLog.IsOn()) RuleLog.Verbose($"ReportWindowRpc.145: caught {ex.GetType().FullName}: {ex.Message}");
             RelayDiagnostics.Error("[Report] Failed to read the weekly report from the server.", ex);
             ReportWindow.Receive(null);
         }

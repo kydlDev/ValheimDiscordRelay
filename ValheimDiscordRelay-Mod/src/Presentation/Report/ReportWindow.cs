@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
@@ -6,6 +6,8 @@ using System.Text;
 using BepInEx.Configuration;
 using UnityEngine;
 using UnityEngine.UIElements;
+using ValheimDiscordRelay.Core;
+using KydlCore.Common;
 
 namespace ValheimDiscordRelay.Report;
 
@@ -288,8 +290,9 @@ public sealed partial class ReportWindow : MonoBehaviour
     /// <summary>Adds the window to the plugin's GameObject. Called once from the plugin Awake().</summary>
     internal static void Create(GameObject host)
     {
+        if (RuleLog.IsOn()) ModLog.Every("ReportWindow.Create", 2d, $"ReportWindow.Create(host={host})");
         if (_instance != null || host == null)
-            return;
+            { if (RuleLog.IsOn()) ModLog.Every("ReportWindow.Create:295", 2d, $"ReportWindow.Create: returns (line 295) - inputs (host={host})"); return; }
 
         host.AddComponent<ReportWindow>();
     }
@@ -297,6 +300,7 @@ public sealed partial class ReportWindow : MonoBehaviour
     /// <summary>Closes the window (Escape, from the Harmony patch).</summary>
     internal static void Close()
     {
+        if (RuleLog.IsOn()) ModLog.Every("ReportWindow.Close", 2d, $"ReportWindow.Close: _instance={(_instance)}");
         ReportWindow window = _instance;
         if (window != null)
             window.SetOpen(false);
@@ -307,6 +311,7 @@ public sealed partial class ReportWindow : MonoBehaviour
     /// </summary>
     internal static void Receive(ReportWindowData data)
     {
+        if (RuleLog.IsOn()) ModLog.Every("ReportWindow.Receive", 2d, $"ReportWindow.Receive(data={data})");
         ReportWindow window = _instance;
         if (window != null)
             window.OnData(data);
@@ -316,11 +321,13 @@ public sealed partial class ReportWindow : MonoBehaviour
 
     private void Awake()
     {
+        if (RuleLog.IsOn()) ModLog.Verbose($"ReportWindow.Awake: _instance={(_instance)}");
         _instance = this;
     }
 
     private void OnDestroy()
     {
+        if (RuleLog.IsOn()) ModLog.Verbose($"ReportWindow.OnDestroy: _instance={(_instance)}, _open={(_open)}");
         if (ReferenceEquals(_instance, this))
             _instance = null;
 
@@ -334,7 +341,7 @@ public sealed partial class ReportWindow : MonoBehaviour
         {
             ZNet znet = ZNet.instance;
             if (znet != null && znet.IsDedicated())
-                return;
+                { if (RuleLog.IsOn()) ModLog.Every("ReportWindow.Update:345", 2d, $"ReportWindow.Update: returns (line 345) - when znet != null && znet.IsDedicated(): znet={(znet)}"); return; }
 
             if (_open)
             {
@@ -360,6 +367,7 @@ public sealed partial class ReportWindow : MonoBehaviour
         }
         catch (Exception ex)
         {
+            if (RuleLog.IsOn()) RuleLog.Verbose($"ReportWindow.368: caught {ex.GetType().FullName}: {ex.Message}");
             ReportFailure(ex);
 
             // A window that keeps failing would flood the log every frame: give up on it.

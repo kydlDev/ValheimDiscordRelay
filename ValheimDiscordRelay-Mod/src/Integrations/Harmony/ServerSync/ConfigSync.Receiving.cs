@@ -1,4 +1,4 @@
-﻿#nullable enable
+#nullable enable
 
 using System;
 using System.Collections;
@@ -17,6 +17,8 @@ using HarmonyLib;
 using JetBrains.Annotations;
 using UnityEngine;
 using CompressionLevel = System.IO.Compression.CompressionLevel;
+using ValheimDiscordRelay.Core;
+using KydlCore.Common;
 
 namespace ServerSync;
 
@@ -24,6 +26,7 @@ public partial class ConfigSync
 {
     private void RPC_FromServerConfigSync(ZRpc rpc, ZPackage package)
     {
+        if (RuleLog.IsOn()) ModLog.Verbose($"ConfigSync.RPC_FromServerConfigSync(rpc={rpc}, package={package})");
         lockedConfigChanged += serverLockedSettingChanged;
         IsSourceOfTruth = false;
 
@@ -37,6 +40,7 @@ public partial class ConfigSync
 
     private bool HandleConfigSyncRPC(long sender, ZPackage package, bool clientUpdate)
     {
+        if (RuleLog.IsOn()) ModLog.Verbose($"ConfigSync.HandleConfigSyncRPC(sender={sender}, package={package}, clientUpdate={clientUpdate})");
         try
         {
             if (isServer && IsLocked && SnatchCurrentlyHandlingRPC.currentRpc?.GetSocket()?.GetHostName() is { } client)
@@ -46,7 +50,7 @@ public partial class ConfigSync
                 bool exempt = listContainsId is null ? adminList.Contains(client) : (bool)listContainsId.Invoke(ZNet.instance, new object[] { adminList, client });
                 if (!exempt)
                 {
-                    return false;
+                    { if (RuleLog.IsOn()) ModLog.Verbose($"ConfigSync.HandleConfigSyncRPC: returns false (line 53) - inputs (sender={sender}, package={package}, clientUpdate={clientUpdate})"); return false; }
                 }
             }
 
@@ -55,10 +59,10 @@ public partial class ConfigSync
                 if (kv.Key < DateTimeOffset.Now.Ticks)
                 {
                     configValueCache.Remove(kv.Value);
-                    return true;
+                    { if (RuleLog.IsOn()) ModLog.Verbose($"ConfigSync.HandleConfigSyncRPC: returns true (line 62) - inputs (sender={sender}, package={package}, clientUpdate={clientUpdate})"); return true; }
                 }
 
-                return false;
+                { if (RuleLog.IsOn()) ModLog.Verbose($"ConfigSync.HandleConfigSyncRPC: returns false (line 65) - inputs (sender={sender}, package={package}, clientUpdate={clientUpdate})"); return false; }
             });
 
             byte packageFlags = package.ReadByte();
@@ -81,7 +85,7 @@ public partial class ConfigSync
 
                 if (dataFragments.Count < fragments)
                 {
-                    return false;
+                    { if (RuleLog.IsOn()) ModLog.Verbose($"ConfigSync.HandleConfigSyncRPC: returns false (line 88) - inputs (sender={sender}, package={package}, clientUpdate={clientUpdate})"); return false; }
                 }
 
                 configValueCache.Remove(cacheKey);
@@ -154,7 +158,7 @@ public partial class ConfigSync
                 serverLockedSettingChanged(); // Re-evaluate for intial locking
             }
 
-            return true;
+            { if (RuleLog.IsOn()) ModLog.Verbose($"ConfigSync.HandleConfigSyncRPC: returns true (line 161) - inputs (sender={sender}, package={package}, clientUpdate={clientUpdate})"); return true; }
         }
         finally
         {
@@ -170,6 +174,7 @@ public partial class ConfigSync
 
     private ParsedConfigs ReadConfigsFromPackage(ZPackage package)
     {
+        if (RuleLog.IsOn()) ModLog.Verbose($"ParsedConfigs.ReadConfigsFromPackage(package={package})");
         ParsedConfigs configs = new();
         Dictionary<string, OwnConfigEntryBase> configMap = allConfigs.Where(c => c.SynchronizedConfig).ToDictionary(c => c.BaseConfig.Definition.Section + "_" + c.BaseConfig.Definition.Key, c => c);
 
@@ -192,6 +197,7 @@ public partial class ConfigSync
                 }
                 catch (InvalidDeserializationTypeException e)
                 {
+                    if (RuleLog.IsOn()) RuleLog.Verbose($"ConfigSync.Receiving.198: caught {e.GetType().FullName}: {e.Message}");
                     Debug.LogWarning($"Got unexpected struct internal type {e.received} for field {e.field} struct {typeName} for {configName} in section {groupName} for mod {DisplayName ?? Name}, expecting {e.expected}");
                     continue;
                 }
@@ -243,10 +249,10 @@ public partial class ConfigSync
             else
             {
                 Debug.LogWarning($"Got invalid type {typeName}, abort reading of received configs");
-                return new ParsedConfigs();
+                { var returnedAt251 = new ParsedConfigs(); if (RuleLog.IsOn()) ModLog.Verbose($"ParsedConfigs.ReadConfigsFromPackage: returns {returnedAt251} (line 251)"); return returnedAt251; }
             }
         }
 
-        return configs;
+        { var returnedAt255 = configs; if (RuleLog.IsOn()) ModLog.Verbose($"ParsedConfigs.ReadConfigsFromPackage: returns {returnedAt255} (line 255)"); return returnedAt255; }
     }
 }

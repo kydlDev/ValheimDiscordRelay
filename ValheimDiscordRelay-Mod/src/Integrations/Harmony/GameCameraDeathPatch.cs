@@ -1,4 +1,6 @@
 using HarmonyLib;
+using ValheimDiscordRelay.Core;
+using KydlCore.Common;
 
 namespace ValheimDiscordRelay.Client;
 
@@ -10,6 +12,7 @@ internal static class GameCameraDeathPatch
 {
     private static void Postfix(GameCamera __instance)
     {
+        if (RuleLog.IsOn()) ModLog.Every("GameCameraDeathPatch.Postfix", 2d, $"GameCameraDeathPatch.Postfix(__instance={__instance})");
         DeathCamera.Apply(__instance);
     }
 }

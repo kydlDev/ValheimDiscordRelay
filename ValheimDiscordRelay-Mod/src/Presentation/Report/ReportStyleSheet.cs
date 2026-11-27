@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Reflection;
@@ -6,6 +6,8 @@ using System.Runtime.CompilerServices;
 using System.Text;
 using UnityEngine;
 using UnityEngine.UIElements;
+using ValheimDiscordRelay.Core;
+using KydlCore.Common;
 
 namespace ValheimDiscordRelay.Report;
 
@@ -116,8 +118,9 @@ internal sealed partial class ReportStyleSheet
     /// <summary>Applies the sheet to an element and everything below it.</summary>
     internal void Apply(VisualElement root)
     {
+        if (RuleLog.IsOn()) ModLog.Every("ElementInfo.Apply", 2d, $"ElementInfo.Apply(root={root})");
         if (root == null)
-            return;
+            { if (RuleLog.IsOn()) ModLog.Every("ElementInfo.Apply:123", 2d, $"ElementInfo.Apply: returns (line 123) - inputs (root={root})"); return; }
 
         ApplyTo(root);
 
@@ -130,12 +133,14 @@ internal sealed partial class ReportStyleSheet
     /// </summary>
     internal void Refresh(VisualElement element)
     {
+        if (RuleLog.IsOn()) ModLog.Every("ElementInfo.Refresh", 2d, $"ElementInfo.Refresh(element={element})");
         if (element != null)
             ApplyTo(element);
     }
 
     private void ApplyTo(VisualElement element)
     {
+        if (RuleLog.IsOn()) ModLog.Every("ElementInfo.ApplyTo", 2d, $"ElementInfo.ApplyTo(element={element})");
         ElementInfo info = GetInfo(element);
         info.Owner = this;
 
@@ -144,7 +149,7 @@ internal sealed partial class ReportStyleSheet
             _rules.Sort(delegate (Rule a, Rule b)
             {
                 int bySpecificity = a.Selector.Specificity.CompareTo(b.Selector.Specificity);
-                return bySpecificity != 0 ? bySpecificity : a.Order.CompareTo(b.Order);
+                { var returnedAt152 = bySpecificity != 0 ? bySpecificity : a.Order.CompareTo(b.Order); if (RuleLog.IsOn()) ModLog.Every("ElementInfo.ApplyTo:152", 2d, $"ElementInfo.ApplyTo: returns {returnedAt152} (line 152)"); return returnedAt152; }
             });
             _sorted = true;
         }
@@ -206,6 +211,7 @@ internal sealed partial class ReportStyleSheet
             }
             catch (Exception ex)
             {
+                if (RuleLog.IsOn()) RuleLog.Verbose($"ReportStyleSheet.212: caught {ex.GetType().FullName}: {ex.Message}");
                 LogApplyFailure(pair.Key, ex);
             }
         }
@@ -216,6 +222,7 @@ internal sealed partial class ReportStyleSheet
 
     private static void RestoreProperty(VisualElement element, ElementInfo info, string property)
     {
+        if (RuleLog.IsOn()) ModLog.Every("ElementInfo.RestoreProperty", 2d, $"ElementInfo.RestoreProperty(element={element}, info={info}, property={property})");
         try
         {
             object original;
@@ -224,6 +231,7 @@ internal sealed partial class ReportStyleSheet
         }
         catch (Exception ex)
         {
+            if (RuleLog.IsOn()) RuleLog.Verbose($"ReportStyleSheet.232: caught {ex.GetType().FullName}: {ex.Message}");
             LogApplyFailure(property, ex);
         }
 
@@ -233,10 +241,11 @@ internal sealed partial class ReportStyleSheet
 
     private static void LogApplyFailure(string property, Exception ex)
     {
+        if (RuleLog.IsOn()) ModLog.Every("ElementInfo.LogApplyFailure", 2d, $"ElementInfo.LogApplyFailure(property={property}, ex={ex})");
         // Throttled: the same failure would repeat for every element.
         float now = Time.unscaledTime;
         if (now < _nextApplyFailureLog)
-            return;
+            { if (RuleLog.IsOn()) ModLog.Every("ElementInfo.LogApplyFailure:246", 2d, $"ElementInfo.LogApplyFailure: returns (line 246) - inputs (property={property}, ex={ex})"); return; }
 
         _nextApplyFailureLog = now + 30f;
         RelayDiagnostics.Warning("[Report] The style property '" + property + "' could not be applied: " + ex.Message);
@@ -244,6 +253,7 @@ internal sealed partial class ReportStyleSheet
 
     private static ElementInfo GetInfo(VisualElement element)
     {
+        if (RuleLog.IsOn()) ModLog.Every("ElementInfo.GetInfo", 2d, $"ElementInfo.GetInfo(element={element})");
         ElementInfo info;
         if (!Infos.TryGetValue(element, out info))
         {
@@ -251,7 +261,7 @@ internal sealed partial class ReportStyleSheet
             Infos.Add(element, info);
         }
 
-        return info;
+        { var returnedAt262 = info; if (RuleLog.IsOn()) ModLog.Every("ElementInfo.GetInfo:262", 2d, $"ElementInfo.GetInfo: returns {returnedAt262} (line 262)"); return returnedAt262; }
     }
 
     /// <summary>
@@ -260,6 +270,7 @@ internal sealed partial class ReportStyleSheet
     /// </summary>
     private static void AddStateHandlers(VisualElement element, ElementInfo info)
     {
+        if (RuleLog.IsOn()) ModLog.Every("ElementInfo.AddStateHandlers", 2d, $"ElementInfo.AddStateHandlers(element={element}, info={info})");
         info.HandlersAdded = true;
 
         element.RegisterCallback<PointerEnterEvent>(delegate
@@ -300,78 +311,81 @@ internal sealed partial class ReportStyleSheet
 
     private static bool MatchesCompound(Compound compound, VisualElement element)
     {
+        if (RuleLog.IsOn()) ModLog.Every("ElementInfo.MatchesCompound", 2d, $"ElementInfo.MatchesCompound(compound={compound}, element={element})");
         if (compound.Type != null && !string.Equals(element.GetType().Name, compound.Type, StringComparison.Ordinal))
-            return false;
+            { if (RuleLog.IsOn()) ModLog.Every("ElementInfo.MatchesCompound:314", 2d, $"ElementInfo.MatchesCompound: returns false (line 314) - inputs (compound={compound}, element={element})"); return false; }
 
         if (compound.Id != null && !string.Equals(element.name, compound.Id, StringComparison.Ordinal))
-            return false;
+            { if (RuleLog.IsOn()) ModLog.Every("ElementInfo.MatchesCompound:317", 2d, $"ElementInfo.MatchesCompound: returns false (line 317) - inputs (compound={compound}, element={element})"); return false; }
 
         for (int i = 0; i < compound.Classes.Count; i++)
         {
             if (!element.ClassListContains(compound.Classes[i]))
-                return false;
+                { if (RuleLog.IsOn()) ModLog.Every("ElementInfo.MatchesCompound:322", 2d, $"ElementInfo.MatchesCompound: returns false (line 322) - inputs (compound={compound}, element={element})"); return false; }
         }
 
-        return true;
+        { if (RuleLog.IsOn()) ModLog.Every("ElementInfo.MatchesCompound:325", 2d, $"ElementInfo.MatchesCompound: returns true (line 325) - inputs (compound={compound}, element={element})"); return true; }
     }
 
     /// <summary>Does the element match Parts[index], with the parts before it matching its ancestors? (Pseudo-classes are checked separately.)</summary>
     private static bool MatchesFrom(Selector selector, int index, VisualElement element)
     {
+        if (RuleLog.IsOn()) ModLog.Every("ElementInfo.MatchesFrom", 2d, $"ElementInfo.MatchesFrom(selector={selector}, index={index}, element={element})");
         if (!MatchesCompound(selector.Parts[index], element))
-            return false;
+            { if (RuleLog.IsOn()) ModLog.Every("ElementInfo.MatchesFrom:333", 2d, $"ElementInfo.MatchesFrom: returns false (line 333) - inputs (selector={selector}, index={index}, element={element})"); return false; }
 
         if (index == 0)
-            return true;
+            { if (RuleLog.IsOn()) ModLog.Every("ElementInfo.MatchesFrom:336", 2d, $"ElementInfo.MatchesFrom: returns true (line 336) - inputs (selector={selector}, index={index}, element={element})"); return true; }
 
         VisualElement parent = element.parent;
 
         if (selector.Combinators[index - 1] == '>')
-            return parent != null && MatchesFrom(selector, index - 1, parent);
+            { var returnedAt341 = parent != null && MatchesFrom(selector, index - 1, parent); if (RuleLog.IsOn()) ModLog.Every("ElementInfo.MatchesFrom:341", 2d, $"ElementInfo.MatchesFrom: returns {returnedAt341} (line 341)"); return returnedAt341; }
 
         while (parent != null)
         {
             if (MatchesFrom(selector, index - 1, parent))
-                return true;
+                { if (RuleLog.IsOn()) ModLog.Every("ElementInfo.MatchesFrom:346", 2d, $"ElementInfo.MatchesFrom: returns true (line 346) - inputs (selector={selector}, index={index}, element={element})"); return true; }
 
             parent = parent.parent;
         }
 
-        return false;
+        { if (RuleLog.IsOn()) ModLog.Every("ElementInfo.MatchesFrom:351", 2d, $"ElementInfo.MatchesFrom: returns false (line 351) - inputs (selector={selector}, index={index}, element={element})"); return false; }
     }
 
     private static bool PseudosHold(Compound compound, VisualElement element, ElementInfo info)
     {
+        if (RuleLog.IsOn()) ModLog.Every("ElementInfo.PseudosHold", 2d, $"ElementInfo.PseudosHold(compound={compound}, element={element}, info={info})");
         for (int i = 0; i < compound.Pseudos.Count; i++)
         {
             switch (compound.Pseudos[i])
             {
                 case "hover":
                     if (!info.Hover)
-                        return false;
+                        { if (RuleLog.IsOn()) ModLog.Every("ElementInfo.PseudosHold:363", 2d, $"ElementInfo.PseudosHold: returns false (line 363) - inputs (compound={compound}, element={element}, info={info})"); return false; }
                     break;
 
                 case "active":
                     if (!info.Active)
-                        return false;
+                        { if (RuleLog.IsOn()) ModLog.Every("ElementInfo.PseudosHold:368", 2d, $"ElementInfo.PseudosHold: returns false (line 368) - inputs (compound={compound}, element={element}, info={info})"); return false; }
                     break;
 
                 case "disabled":
                     if (element.enabledInHierarchy)
-                        return false;
+                        { if (RuleLog.IsOn()) ModLog.Every("ElementInfo.PseudosHold:373", 2d, $"ElementInfo.PseudosHold: returns false (line 373) - inputs (compound={compound}, element={element}, info={info})"); return false; }
                     break;
 
                 case "enabled":
                     if (!element.enabledInHierarchy)
-                        return false;
+                        { if (RuleLog.IsOn()) ModLog.Every("ElementInfo.PseudosHold:378", 2d, $"ElementInfo.PseudosHold: returns false (line 378) - inputs (compound={compound}, element={element}, info={info})"); return false; }
                     break;
 
                 default:
-                    return false;
+                    { if (RuleLog.IsOn()) ModLog.Every("ElementInfo.PseudosHold:382", 2d, $"ElementInfo.PseudosHold: returns false (line 382) - inputs (compound={compound}, element={element}, info={info})"); return false; }
             }
         }
 
-        return true;
+        { if (RuleLog.IsOn()) ModLog.Every("ElementInfo.PseudosHold:386", 2d, $"ElementInfo.PseudosHold: returns true (line 386) - inputs (compound={compound}, element={element}, info={info})"); return true; }
     }
 
 }

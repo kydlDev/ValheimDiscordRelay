@@ -1,9 +1,10 @@
-﻿using System;
+using System;
 using BepInEx.Configuration;
 using KydlCore.Common;
 using UnityEngine;
 using ValheimDiscordRelay.Report;
 using ValheimDiscordRelay.Server;
+using ValheimDiscordRelay.Core;
 
 namespace ValheimDiscordRelay;
 
@@ -36,7 +37,7 @@ internal static class ModSettings
     internal static void Bind(ConfigFile c)
     {
         if (_bound)
-            return;
+            { if (RuleLog.IsOn()) ModLog.Verbose($"ModSettings.Bind: returns (line 40) - inputs (c={c})"); return; }
         _bound = true;
         File = c;
 
@@ -72,6 +73,7 @@ internal static class ModSettings
     /// given (section, key, section, key, ...) pairs that holds a bool; true when there is none.
     private static bool Old(ConfigFile c, params string[] sectionAndKey)
     {
+        if (RuleLog.IsOn()) ModLog.Verbose($"ModSettings.Old(c={c})");
         // OrphanedEntries is not a public member of every BepInEx 5 build (ConfigTools.DropRemoved reaches it the same way)
         System.Reflection.PropertyInfo orphans = typeof(ConfigFile).GetProperty("OrphanedEntries", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic);
         var dict = orphans != null ? orphans.GetValue(c, null) as System.Collections.IDictionary : null;
@@ -81,16 +83,17 @@ internal static class ModSettings
             bool b;
             if (dict.Contains(def) && bool.TryParse((dict[def] as string ?? "").Trim(), out b))
             {
-                return b;
+                { var returnedAt86 = b; if (RuleLog.IsOn()) ModLog.Verbose($"ModSettings.Old: returns {returnedAt86} (line 86)"); return returnedAt86; }
             }
         }
 
-        return true;
+        { if (RuleLog.IsOn()) ModLog.Verbose($"ModSettings.Old: returns true (line 90) - inputs (c={c})"); return true; }
     }
 
     // ---- [Chat] --------------------------------------------------------------------------------------------------------------
     private static void BindChat(ConfigFile c)
     {
+        if (RuleLog.IsOn()) ModLog.Verbose($"ModSettings.BindChat(c={c})");
         ServerConfig.Enabled = SyncedConfig.Bind("General", "Enable Chat", Old(c, "General", "Enable Chat", "Chat", "Enable"),
             "Enable the Valheim chat -> Discord relay. Synced from the server. When off, nothing is posted to the chat webhooks.");
         ServerConfig.WebhookUrl = AdminOnly.Bind("Chat", "Server - Webhook URL", "",
@@ -125,6 +128,7 @@ internal static class ModSettings
     // ---- [Screenshots] -------------------------------------------------------------------------------------------------------
     private static void BindScreenshots(ConfigFile c)
     {
+        if (RuleLog.IsOn()) ModLog.Verbose($"ModSettings.BindScreenshots(c={c})");
         Client.ClientConfig.ScreenshotServerEnabled = SyncedConfig.Bind("General", "Enable Screenshots", Old(c, "General", "Enable Screenshots", "Screenshots", "Enable"),
             "Allow manual screenshots to be sent to Discord. Synced from the server: turn off to disable the feature for every player. " +
             "Only admins can change it while [General] Server - Lock Configuration is on.");
@@ -159,6 +163,7 @@ internal static class ModSettings
     // ---- [Clips] -------------------------------------------------------------------------------------------------------------
     private static void BindClips(ConfigFile c)
     {
+        if (RuleLog.IsOn()) ModLog.Verbose($"ModSettings.BindClips(c={c})");
         Client.ClipConfig.ServerEnabled = SyncedConfig.Bind("General", "Enable Clips", Old(c, "General", "Enable Clips", "Clips", "Enable"),
             "Allow clips to be sent to Discord. Synced from the server: turn off to disable the feature for every player. " +
             "Only admins can change it while [General] Server - Lock Configuration is on.");
@@ -186,6 +191,7 @@ internal static class ModSettings
     // ---- [Player Deaths] -----------------------------------------------------------------------------------------------------
     private static void BindPlayerDeaths(ConfigFile c)
     {
+        if (RuleLog.IsOn()) ModLog.Verbose($"ModSettings.BindPlayerDeaths(c={c})");
         Client.ClientConfig.DeathServerEnabled = SyncedConfig.Bind("General", "Enable Player Deaths", Old(c, "General", "Enable Player Deaths", "Player Deaths", "Enable"),
             "Enable player death messages (in-game shout and Discord message, with a video when videos are on). Synced from the server: " +
             "turn off to disable the feature for every player. Only admins can change it while [General] Server - Lock Configuration is on.");
@@ -224,6 +230,7 @@ internal static class ModSettings
     // ---- [Boss Death] --------------------------------------------------------------------------------------------------------
     private static void BindBossDeath(ConfigFile c)
     {
+        if (RuleLog.IsOn()) ModLog.Verbose($"ModSettings.BindBossDeath(c={c})");
         BossConfig.Enabled = SyncedConfig.Bind("General", "Enable Boss Death", Old(c, "General", "Enable Boss Death", "Boss Death", "Enable"),
             "Announce boss deaths in Discord (embed) and, optionally, with a short video. Synced from the server: turn off to disable the feature for every player.");
         BossConfig.WebhookUrl = SyncedConfig.Bind("Boss Death", "Server - Webhook URL", "",
@@ -266,6 +273,7 @@ internal static class ModSettings
     // ---- [Server Notifications] ----------------------------------------------------------------------------------------------
     private static void BindServerNotifications(ConfigFile c)
     {
+        if (RuleLog.IsOn()) ModLog.Verbose($"ModSettings.BindServerNotifications(c={c})");
         ServerConfig.ServerNotificationsEnabled = AdminOnly.Bind("General", "Enable Server Notifications", Old(c, "General", "Enable Server Notifications", "Server Notifications", "Enable"),
             "Enable server up/down/restart notifications in a dedicated Discord channel/webhook. (Player join/leave messages have their own [Player Notifications] section.)");
         ServerConfig.ServerNotificationsWebhookUrl = AdminOnly.Bind("Server Notifications", "Server - Webhook URL", "",
@@ -290,6 +298,7 @@ internal static class ModSettings
     // ---- [Player Notifications] ----------------------------------------------------------------------------------------------
     private static void BindPlayerNotifications(ConfigFile c)
     {
+        if (RuleLog.IsOn()) ModLog.Verbose($"ModSettings.BindPlayerNotifications(c={c})");
         PlayerNotificationConfig.Enabled = SyncedConfig.Bind("General", "Enable Player Notifications", Old(c, "General", "Enable Player Notifications", "Player Notifications", "Enable"),
             "ON: Valheim's own arrival message (\"I have arrived!\") is intercepted and NOT sent to Discord. Instead the mod posts " +
             "\"<name> has joined the world. Population: <n>. Good luck!\" and \"<name> had to leave us. Hope they had fun. Population: <n>.\" " +
@@ -308,6 +317,7 @@ internal static class ModSettings
     // ---- [Weekly Report] -----------------------------------------------------------------------------------------------------
     private static void BindWeeklyReport(ConfigFile c)
     {
+        if (RuleLog.IsOn()) ModLog.Verbose($"ModSettings.BindWeeklyReport(c={c})");
         ReportConfig.Enabled = SyncedConfig.Bind("General", "Enable Weekly Report", Old(c, "General", "Enable Weekly Report", "Weekly Report", "Enable"),
             "Collect weekly statistics (players joined, mob kills, deaths, boss kills, damage) and post them as one embed " +
             "once a week. Synced from the server: turn off to disable the feature for every player.");

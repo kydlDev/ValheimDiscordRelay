@@ -1,6 +1,8 @@
 using System;
 using HarmonyLib;
 using UnityEngine;
+using ValheimDiscordRelay.Core;
+using KydlCore.Common;
 
 namespace ValheimDiscordRelay.Client;
 
@@ -65,14 +67,15 @@ internal static class DeathCamera
     /// <param name="postDurationSeconds">Length of the post-death part of the video; the move is timed to fit it.</param>
     internal static void Begin(AttackerInfo killer, float postDurationSeconds)
     {
+        if (RuleLog.IsOn()) ModLog.Every("DeathCamera.Begin", 2d, $"DeathCamera.Begin(killer={killer}, postDurationSeconds={postDurationSeconds})");
         try
         {
             if (!ClientConfig.DeathCameraEnabled.Value)
-                return;
+                { if (RuleLog.IsOn()) ModLog.Every("DeathCamera.Begin:74", 2d, $"DeathCamera.Begin: returns (line 74) - inputs (killer={killer}, postDurationSeconds={postDurationSeconds})"); return; }
 
             Player player = Player.m_localPlayer;
             if (player == null)
-                return;
+                { if (RuleLog.IsOn()) ModLog.Every("DeathCamera.Begin:78", 2d, $"DeathCamera.Begin: returns (line 78) - inputs (killer={killer}, postDurationSeconds={postDurationSeconds})"); return; }
 
             _player = player;
             _killer = ClientConfig.DeathCameraLookAtKiller.Value ? killer : null;
@@ -92,6 +95,7 @@ internal static class DeathCamera
         }
         catch (Exception ex)
         {
+            if (RuleLog.IsOn()) RuleLog.Verbose($"DeathCamera.96: caught {ex.GetType().FullName}: {ex.Message}");
             _active = false;
             RelayDiagnostics.Error("Could not start the death camera.", ex);
         }
@@ -99,6 +103,7 @@ internal static class DeathCamera
 
     internal static void Stop()
     {
+        if (RuleLog.IsOn()) ModLog.Every("DeathCamera.Stop", 2d, $"DeathCamera.Stop: _active={(_active)}, _player={(_player)}");
         _active = false;
         _player = null;
         _killer = null;
@@ -110,8 +115,9 @@ internal static class DeathCamera
     /// </summary>
     internal static void Apply(GameCamera gameCamera)
     {
+        if (RuleLog.IsOn()) ModLog.Every("DeathCamera.Apply", 2d, $"DeathCamera.Apply(gameCamera={gameCamera})");
         if (!_active)
-            return;
+            { if (RuleLog.IsOn()) ModLog.Every("DeathCamera.Apply:119", 2d, $"DeathCamera.Apply: returns (line 119) - inputs (gameCamera={gameCamera})"); return; }
 
         try
         {
@@ -127,7 +133,7 @@ internal static class DeathCamera
             {
                 // Respawned (a new Player object), left the world, or the camera was taken over by free-fly.
                 Stop();
-                return;
+                { if (RuleLog.IsOn()) ModLog.Every("DeathCamera.Apply:135", 2d, $"DeathCamera.Apply: returns (line 135) - inputs (gameCamera={gameCamera})"); return; }
             }
 
             if (!player.IsDead())
@@ -136,7 +142,7 @@ internal static class DeathCamera
                 if (elapsed > DeadFlagTimeoutSeconds)
                     Stop();
 
-                return;
+                { if (RuleLog.IsOn()) ModLog.Every("DeathCamera.Apply:144", 2d, $"DeathCamera.Apply: returns (line 144) - inputs (gameCamera={gameCamera})"); return; }
             }
 
             Transform cameraTransform = gameCamera.transform;
@@ -160,7 +166,7 @@ internal static class DeathCamera
             Vector3 position = _startPosition + Vector3.up * (_rise * eased);
             Vector3 toBody = body - position;
             if (toBody.sqrMagnitude < 0.01f)
-                return;
+                { if (RuleLog.IsOn()) ModLog.Every("DeathCamera.Apply:168", 2d, $"DeathCamera.Apply: returns (line 168) - inputs (gameCamera={gameCamera})"); return; }
 
             Vector3 lookDirection = toBody.normalized;
 
@@ -189,6 +195,7 @@ internal static class DeathCamera
         }
         catch (Exception ex)
         {
+            if (RuleLog.IsOn()) RuleLog.Verbose($"DeathCamera.196: caught {ex.GetType().FullName}: {ex.Message}");
             // Never let a camera problem break the game's render loop: log once and hand the camera back.
             if (!_loggedFailure)
             {
@@ -205,15 +212,16 @@ internal static class DeathCamera
     /// </summary>
     private static float ClearanceAbove(GameCamera gameCamera, Vector3 origin, float desired)
     {
+        if (RuleLog.IsOn()) ModLog.Every("DeathCamera.ClearanceAbove", 2d, $"DeathCamera.ClearanceAbove(gameCamera={gameCamera}, origin={origin}, desired={desired})");
         RaycastHit hit;
         if (Physics.SphereCast(
                 origin, ObstacleProbeRadius, Vector3.up, out hit, desired + ObstacleMargin,
                 gameCamera.m_blockCameraMask, QueryTriggerInteraction.Ignore))
         {
-            return Mathf.Max(0f, hit.distance - ObstacleMargin);
+            { var returnedAt219 = Mathf.Max(0f, hit.distance - ObstacleMargin); if (RuleLog.IsOn()) ModLog.Every("DeathCamera.ClearanceAbove:219", 2d, $"DeathCamera.ClearanceAbove: returns {returnedAt219} (line 219)"); return returnedAt219; }
         }
 
-        return desired;
+        { var returnedAt222 = desired; if (RuleLog.IsOn()) ModLog.Every("DeathCamera.ClearanceAbove:222", 2d, $"DeathCamera.ClearanceAbove: returns {returnedAt222} (line 222)"); return returnedAt222; }
     }
 
     /// <summary>
@@ -222,6 +230,7 @@ internal static class DeathCamera
     /// </summary>
     private static Vector3 ResolveBodyPosition(Player player)
     {
+        if (RuleLog.IsOn()) ModLog.Every("DeathCamera.ResolveBodyPosition", 2d, $"DeathCamera.ResolveBodyPosition(player={player})");
         Ragdoll ragdoll = player.GetRagdoll();
         if (ragdoll != null)
         {
@@ -233,7 +242,7 @@ internal static class DeathCamera
             _bodyPosition = player.GetCenterPoint();
         }
 
-        return _bodyPosition;
+        { var returnedAt243 = _bodyPosition; if (RuleLog.IsOn()) ModLog.Every("DeathCamera.ResolveBodyPosition:243", 2d, $"DeathCamera.ResolveBodyPosition: returns {returnedAt243} (line 243)"); return returnedAt243; }
     }
 
     /// <summary>
@@ -243,15 +252,15 @@ internal static class DeathCamera
     private static void RefreshKillerPosition()
     {
         if (_killer == null || ZNetScene.instance == null)
-            return;
+            { if (RuleLog.IsOn()) ModLog.Every("DeathCamera.RefreshKillerPosition:254", 2d, $"DeathCamera.RefreshKillerPosition: returns (line 254) - when _killer == null || ZNetScene.instance == null: _killer={(_killer)}, ZNetScene.instance={(ZNetScene.instance)}"); return; }
 
         GameObject instance = ZNetScene.instance.FindInstance(_killer.AttackerId);
         if (instance == null)
-            return;
+            { if (RuleLog.IsOn()) ModLog.Every("DeathCamera.RefreshKillerPosition:258", 2d, $"DeathCamera.RefreshKillerPosition: returns (line 258) - when instance == null: instance={(instance)}"); return; }
 
         Character character = instance.GetComponent<Character>();
         if (character == null)
-            return;
+            { if (RuleLog.IsOn()) ModLog.Every("DeathCamera.RefreshKillerPosition:262", 2d, $"DeathCamera.RefreshKillerPosition: returns (line 262) - when character == null: character={(character)}"); return; }
 
         _killerPosition = character.GetCenterPoint();
         _haveKiller = true;
@@ -262,15 +271,16 @@ internal static class DeathCamera
     {
         Camera camera = _camera != null ? _camera : Camera.main;
         if (camera == null)
-            return 60f;
+            { if (RuleLog.IsOn()) ModLog.Every("DeathCamera.NarrowFieldOfView:274", 2d, $"DeathCamera.NarrowFieldOfView: returns 60f (line 274) - when camera == null: camera={(camera)}"); return 60f; }
 
         float vertical = camera.fieldOfView;
         float horizontal = Mathf.Atan(Mathf.Tan(vertical * 0.5f * Mathf.Deg2Rad) * camera.aspect) * 2f * Mathf.Rad2Deg;
-        return Mathf.Min(vertical, horizontal);
+        { var returnedAt278 = Mathf.Min(vertical, horizontal); if (RuleLog.IsOn()) ModLog.Every("DeathCamera.NarrowFieldOfView:278", 2d, $"DeathCamera.NarrowFieldOfView: returns {returnedAt278} (line 278)"); return returnedAt278; }
     }
 
     private static float SmoothStep(float t)
     {
-        return t * t * (3f - 2f * t);
+        if (RuleLog.IsOn()) ModLog.Every("DeathCamera.SmoothStep", 2d, $"DeathCamera.SmoothStep(t={t})");
+        { var returnedAt284 = t * t * (3f - 2f * t); if (RuleLog.IsOn()) ModLog.Every("DeathCamera.SmoothStep:284", 2d, $"DeathCamera.SmoothStep: returns {returnedAt284} (line 284)"); return returnedAt284; }
     }
 }
