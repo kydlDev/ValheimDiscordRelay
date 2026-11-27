@@ -5,6 +5,7 @@
 - Changed: needs KydlCore 1.2.0 or newer; Jotunn is no longer needed (the mod's own server version check ([Admin] Server - Require Same Version, on by default) stays as it was; the extra Jotunn version check is gone).
 - Changed: much more detailed debug log (`[DebugLog] Enable`): every step says what it did and with which values, every early stop says why, and frequent lines are throttled so the log stays readable.
 - Docs: the FAQ has 11 questions.
+- Testing: full TestLab suite (15 tests) green on 2026-11-27, run t116-vdr-full.
 
 ## 2.1.1
 
