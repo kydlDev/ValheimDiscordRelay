@@ -211,13 +211,13 @@ internal static partial class ReportEmbedBuilder
         { var returnedAt211 = "```\n" + body + "\n```"; if (RuleLog.IsOn()) ModLog.Every("ReportEmbedBuilder.Fence:211", 2d, $"ReportEmbedBuilder.Fence: returns {returnedAt211} (line 211)"); return returnedAt211; }
     }
 
-    private static string Number(double value)
+    internal static string Number(double value)
     {
         if (RuleLog.IsOn()) ModLog.Every("ReportEmbedBuilder.Number", 2d, $"ReportEmbedBuilder.Number(value={value})");
         { var returnedAt217 = value.ToString("N0", CultureInfo.InvariantCulture); if (RuleLog.IsOn()) ModLog.Every("ReportEmbedBuilder.Number:217", 2d, $"ReportEmbedBuilder.Number: returns {returnedAt217} (line 217)"); return returnedAt217; }
     }
 
-    private static string Number(int value)
+    internal static string Number(int value)
     {
         if (RuleLog.IsOn()) ModLog.Every("ReportEmbedBuilder.Number", 2d, $"ReportEmbedBuilder.Number(value={value})");
         { var returnedAt223 = value.ToString("N0", CultureInfo.InvariantCulture); if (RuleLog.IsOn()) ModLog.Every("ReportEmbedBuilder.Number:223", 2d, $"ReportEmbedBuilder.Number: returns {returnedAt223} (line 223)"); return returnedAt223; }

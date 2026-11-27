@@ -17,7 +17,7 @@ internal static class ServerRelay
     private static ZRoutedRpc _registeredRpc;
     private static WebhookWorker _worker;
     private static bool _serverActive;
-    private static string _restartMarkerPath;
+    internal static string _restartMarkerPath;
 
     /// <summary>
     /// The longest the game's main thread waits, at server shutdown, for the queued messages (including the "going down"
@@ -293,7 +293,7 @@ internal static class ServerRelay
             { if (RuleLog.IsOn()) ModLog.Every("ServerRelay.NotifyServerLifecycle:292", 2d, $"ServerRelay.NotifyServerLifecycle: returns (line 292) - inputs (eventName={eventName})"); return; }
 
         // The server name is always bold (markdown characters inside the name are escaped so they cannot break the bold).
-        string boldName = BoldServerName(GetServerDisplayName());
+        string boldName = ServerIdentity.BoldServerName(ServerIdentity.GetServerDisplayName());
 
         bool enabled;
         string message;
@@ -330,109 +330,6 @@ internal static class ServerRelay
         {
             if (!_worker.WaitUntilIdle(ShutdownFlushTimeoutMs))
                 RelayDiagnostics.Warning("Discord did not take all queued messages within " + ShutdownFlushTimeoutMs + " ms of the shutdown notice; they are retried while the plugin shuts down.");
-        }
-    }
-
-    /// <summary>
-    /// The server name as bold Discord markdown, for use inside a message.
-    /// </summary>
-    internal static string BoldServerName(string serverName)
-    {
-        if (RuleLog.IsOn()) ModLog.Every("ServerRelay.BoldServerName", 2d, $"ServerRelay.BoldServerName(serverName={serverName})");
-        { var returnedAt341 = "**" + BossCatalog.EscapeDiscordMarkdown(serverName) + "**"; if (RuleLog.IsOn()) ModLog.Every("ServerRelay.BoldServerName:341", 2d, $"ServerRelay.BoldServerName: returns {returnedAt341} (line 341)"); return returnedAt341; }
-    }
-
-    /// <summary>
-    /// Reads the dedicated server's configured display name via reflection.
-    /// </summary>
-    /// <returns>The server's display name, or a generic fallback if unavailable.</returns>
-    internal static string GetServerDisplayName()
-    {
-        try
-        {
-            FieldInfo field = typeof(ZNet).GetField(
-                "m_ServerName",
-                BindingFlags.Static | BindingFlags.NonPublic);
-
-            string name = field != null ? field.GetValue(null) as string : null;
-            if (!string.IsNullOrWhiteSpace(name))
-                { var returnedAt359 = RelayUsernames.SanitizeUsername(name.Trim()); if (RuleLog.IsOn()) ModLog.Every("ServerRelay.GetServerDisplayName:359", 2d, $"ServerRelay.GetServerDisplayName: returns {returnedAt359} (line 359)"); return returnedAt359; }
-        }
-        catch (Exception ex)
-        {
-            if (RuleLog.IsOn()) RuleLog.Verbose($"ServerRelay.361: caught {ex.GetType().FullName}: {ex.Message}");
-            RelayDiagnostics.Warning("Could not read server name: " + ex.Message);
-        }
-
-        { if (RuleLog.IsOn()) ModLog.Every("ServerRelay.GetServerDisplayName:366", 2d, $"ServerRelay.GetServerDisplayName: returns \"Valheim Server\" (line 366) - no usable server name (ZNet present={(ZNet.instance != null)})"); return "Valheim Server"; }
-    }
-
-    /// <summary>
-    /// Consumes the clean-shutdown marker and reports whether the current startup is a restart, i.e.
-    /// the marker exists AND the shutdown it records happened within the configured restart window.
-    /// An older marker (server stayed off for a while) counts as a normal startup.
-    /// </summary>
-    /// <returns>True if this startup should be announced as a restart.</returns>
-    internal static bool ConsumeCleanShutdownMarker()
-    {
-        try
-        {
-            if (string.IsNullOrWhiteSpace(_restartMarkerPath) || !File.Exists(_restartMarkerPath))
-                { if (RuleLog.IsOn()) ModLog.Every("ServerRelay.ConsumeCleanShutdownMarker:381", 2d, $"ServerRelay.ConsumeCleanShutdownMarker: returns false (line 381) - when string.IsNullOrWhiteSpace(_restartMarkerPath) || !File.Exists(_restartMarkerPath: _restartMarkerPath={(_restartMarkerPath)}"); return false; }
-
-            string text = null;
-            try
-            {
-                text = File.ReadAllText(_restartMarkerPath);
-            }
-            finally
-            {
-                File.Delete(_restartMarkerPath);
-            }
-
-            DateTime shutdownUtc;
-            if (!DateTime.TryParse(
-                    text == null ? null : text.Trim(),
-                    System.Globalization.CultureInfo.InvariantCulture,
-                    System.Globalization.DateTimeStyles.AssumeUniversal |
-                    System.Globalization.DateTimeStyles.AdjustToUniversal,
-                    out shutdownUtc))
-            {
-                RelayDiagnostics.Warning("Clean-shutdown marker had no readable timestamp; reporting a normal startup.");
-                { if (RuleLog.IsOn()) ModLog.Every("ServerRelay.ConsumeCleanShutdownMarker:402", 2d, $"ServerRelay.ConsumeCleanShutdownMarker: returns false (line 402) - returns {(false)}"); return false; }
-            }
-
-            double downSeconds = (DateTime.UtcNow - shutdownUtc).TotalSeconds;
-            int windowSeconds = ServerConfig.ServerRestartWindowSeconds.Value;
-            bool isRestart = downSeconds >= 0 && downSeconds <= windowSeconds;
-
-            RelayDiagnostics.Info(
-                "Server startup " + downSeconds.ToString("F0", System.Globalization.CultureInfo.InvariantCulture) +
-                "s after last clean shutdown (restart window " + windowSeconds + "s): " +
-                (isRestart ? "restart" : "normal startup") + ".");
-
-            { var returnedAt414 = isRestart; if (RuleLog.IsOn()) ModLog.Every("ServerRelay.ConsumeCleanShutdownMarker:414", 2d, $"ServerRelay.ConsumeCleanShutdownMarker: returns {returnedAt414} (line 414)"); return returnedAt414; }
-        }
-        catch (Exception ex)
-        {
-            if (RuleLog.IsOn()) RuleLog.Verbose($"ServerRelay.416: caught {ex.GetType().FullName}: {ex.Message}");
-            RelayDiagnostics.Warning("Could not inspect clean-shutdown marker: " + ex.Message);
-            { if (RuleLog.IsOn()) ModLog.Every("ServerRelay.ConsumeCleanShutdownMarker:419", 2d, $"ServerRelay.ConsumeCleanShutdownMarker: returns false (line 419) - returns {(false)}"); return false; }
-        }
-    }
-
-    internal static void WriteCleanShutdownMarker()
-    {
-        if (RuleLog.IsOn()) ModLog.Every("ServerRelay.WriteCleanShutdownMarker", 2d, $"ServerRelay.WriteCleanShutdownMarker: _restartMarkerPath={(_restartMarkerPath)}");
-        try
-        {
-            if (!string.IsNullOrWhiteSpace(_restartMarkerPath))
-                File.WriteAllText(_restartMarkerPath, DateTime.UtcNow.ToString("O"));
-        }
-        catch (Exception ex)
-        {
-            if (RuleLog.IsOn()) RuleLog.Verbose($"ServerRelay.432: caught {ex.GetType().FullName}: {ex.Message}");
-            RelayDiagnostics.Warning("Could not write clean-shutdown marker: " + ex.Message);
         }
     }
 

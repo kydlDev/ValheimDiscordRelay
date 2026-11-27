@@ -71,7 +71,7 @@ internal static partial class ReportSnapshotCodec
         }
 
         ReportSnapshot snapshot = ReportStats.Snapshot();
-        { var returnedAt75 = FromSnapshot(snapshot, ServerRelay.GetServerDisplayName(), ReportScheduler.NextDueUtc(snapshot.StartUtc)); if (RuleLog.IsOn()) ModLog.Every("ReportSnapshotCodec.BuildCurrent:75", 2d, $"ReportSnapshotCodec.BuildCurrent: returns {returnedAt75} (line 75)"); return returnedAt75; }
+        { var returnedAt75 = FromSnapshot(snapshot, ServerIdentity.GetServerDisplayName(), ReportSchedule.NextDueUtc(snapshot.StartUtc)); if (RuleLog.IsOn()) ModLog.Every("ReportSnapshotCodec.BuildCurrent:75", 2d, $"ReportSnapshotCodec.BuildCurrent: returns {returnedAt75} (line 75)"); return returnedAt75; }
     }
 
     /// <summary>

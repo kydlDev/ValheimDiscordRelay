@@ -21,7 +21,7 @@ internal static partial class ReportEmbedBuilder
             Legend = "Highest hit received = the biggest single hit on that kind of mob"
         };
 
-        List<KeyValuePair<string, int>> serverTop = TopFive(snapshot.MobKillsByType);
+        List<KeyValuePair<string, int>> serverTop = ReportEmbedText.TopFive(snapshot.MobKillsByType);
         if (serverTop.Count == 0)
         {
             tab.Note = "No mobs have been killed yet.";
@@ -57,7 +57,7 @@ internal static partial class ReportEmbedBuilder
         int omitted = 0;
         foreach (ReportPlayer player in snapshot.Players)
         {
-            List<KeyValuePair<string, int>> top = TopFive(player.MobKillsByType);
+            List<KeyValuePair<string, int>> top = ReportEmbedText.TopFive(player.MobKillsByType);
             if (top.Count == 0)
                 continue;
 
@@ -128,7 +128,7 @@ internal static partial class ReportEmbedBuilder
             Legend = "Most deaths by whom = who died to that mob most (bosses included)"
         };
 
-        List<KeyValuePair<string, int>> serverTop = TopFive(snapshot.DeathsByMob);
+        List<KeyValuePair<string, int>> serverTop = ReportEmbedText.TopFive(snapshot.DeathsByMob);
         if (serverTop.Count == 0)
         {
             tab.Note = "No player has been killed by a mob yet.";
@@ -176,7 +176,7 @@ internal static partial class ReportEmbedBuilder
 
             List<string[]> cells = new List<string[]>();
             List<string> names = new List<string>();
-            foreach (KeyValuePair<string, int> mob in TopFive(player.DeathsByMob))
+            foreach (KeyValuePair<string, int> mob in ReportEmbedText.TopFive(player.DeathsByMob))
             {
                 names.Add(mob.Key);
                 cells.Add(new[] { mob.Key, Number(mob.Value) });
@@ -207,7 +207,7 @@ internal static partial class ReportEmbedBuilder
             Legend = "Finishing hit/damage = the hit that killed the player (the biggest one per cause)"
         };
 
-        List<KeyValuePair<string, int>> serverTop = TopFive(snapshot.DeathCauses);
+        List<KeyValuePair<string, int>> serverTop = ReportEmbedText.TopFive(snapshot.DeathCauses);
         if (serverTop.Count == 0)
         {
             tab.Note = "No player has died yet.";
@@ -271,7 +271,7 @@ internal static partial class ReportEmbedBuilder
             List<string[]> cells = new List<string[]>();
             List<string> names = new List<string>();
             List<string> hits = new List<string>();
-            foreach (KeyValuePair<string, int> cause in TopFive(player.DeathCauses))
+            foreach (KeyValuePair<string, int> cause in ReportEmbedText.TopFive(player.DeathCauses))
             {
                 ReportDeathHit finishing;
                 player.DeathCauseHits.TryGetValue(cause.Key, out finishing);
