@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Reflection;
@@ -6,6 +6,8 @@ using System.Runtime.CompilerServices;
 using System.Text;
 using UnityEngine;
 using UnityEngine.UIElements;
+using ValheimDiscordRelay.Core;
+using KydlCore.Common;
 
 namespace ValheimDiscordRelay.Report;
 
@@ -19,8 +21,9 @@ internal sealed partial class ReportStyleSheet
     /// </summary>
     internal void AddSource(string text, string source)
     {
+        if (RuleLog.IsOn()) ModLog.Every("ReportStyleSheet.AddSource", 2d, $"ReportStyleSheet.AddSource(text={text}, source={source})");
         if (string.IsNullOrEmpty(text))
-            return;
+            { if (RuleLog.IsOn()) ModLog.Every("ReportStyleSheet.AddSource:26", 2d, $"ReportStyleSheet.AddSource: returns (line 26) - inputs (text={text}, source={source})"); return; }
 
         _warnings = 0;
 
@@ -82,15 +85,17 @@ internal sealed partial class ReportStyleSheet
 
     private static bool IsRoot(string selector)
     {
-        return string.Equals(selector.Trim(), ":root", StringComparison.OrdinalIgnoreCase);
+        if (RuleLog.IsOn()) ModLog.Every("ReportStyleSheet.IsRoot", 2d, $"ReportStyleSheet.IsRoot(selector={selector})");
+        { var returnedAt89 = string.Equals(selector.Trim(), ":root", StringComparison.OrdinalIgnoreCase); if (RuleLog.IsOn()) ModLog.Every("ReportStyleSheet.IsRoot:89", 2d, $"ReportStyleSheet.IsRoot: returns {returnedAt89} (line 89)"); return returnedAt89; }
     }
 
     private void Warn(string source, int line, string message)
     {
+        if (RuleLog.IsOn()) ModLog.Every("ReportStyleSheet.Warn", 2d, $"ReportStyleSheet.Warn(source={source}, line={line}, message={message})");
         _warnings++;
 
         if (_warnings > MaxWarningsPerSource)
-            return;
+            { if (RuleLog.IsOn()) ModLog.Every("ReportStyleSheet.Warn:98", 2d, $"ReportStyleSheet.Warn: returns (line 98) - inputs (source={source}, line={line}, message={message})"); return; }
 
         string suffix = _warnings == MaxWarningsPerSource ? " (further warnings for this file are not shown)" : string.Empty;
         RelayDiagnostics.Warning("[Report] Style sheet " + source + ", line " + line.ToString(Inv) + ": " + message + suffix);
@@ -99,6 +104,7 @@ internal sealed partial class ReportStyleSheet
     /// <summary>Replaces comments with spaces, keeping the line breaks so line numbers stay right.</summary>
     private static string StripComments(string text)
     {
+        if (RuleLog.IsOn()) ModLog.Every("ReportStyleSheet.StripComments", 2d, $"ReportStyleSheet.StripComments(text={text})");
         StringBuilder builder = new StringBuilder(text.Length);
         int i = 0;
 
@@ -121,11 +127,12 @@ internal sealed partial class ReportStyleSheet
             }
         }
 
-        return builder.ToString();
+        { var returnedAt130 = builder.ToString(); if (RuleLog.IsOn()) ModLog.Every("ReportStyleSheet.StripComments:130", 2d, $"ReportStyleSheet.StripComments: returns {returnedAt130} (line 130)"); return returnedAt130; }
     }
 
     private static int CountLines(string text, int upTo)
     {
+        if (RuleLog.IsOn()) ModLog.Every("ReportStyleSheet.CountLines", 2d, $"ReportStyleSheet.CountLines(text={text}, upTo={upTo})");
         int lines = 0;
         for (int i = 0; i < upTo && i < text.Length; i++)
         {
@@ -133,11 +140,12 @@ internal sealed partial class ReportStyleSheet
                 lines++;
         }
 
-        return lines;
+        { var returnedAt143 = lines; if (RuleLog.IsOn()) ModLog.Every("ReportStyleSheet.CountLines:143", 2d, $"ReportStyleSheet.CountLines: returns {returnedAt143} (line 143)"); return returnedAt143; }
     }
 
     private List<Block> SplitBlocks(string text, string source)
     {
+        if (RuleLog.IsOn()) ModLog.Every("ReportStyleSheet.SplitBlocks", 2d, $"ReportStyleSheet.SplitBlocks(text={text}, source={source})");
         List<Block> blocks = new List<Block>();
         int position = 0;
 
@@ -167,7 +175,7 @@ internal sealed partial class ReportStyleSheet
             position = close + 1;
         }
 
-        return blocks;
+        { var returnedAt178 = blocks; if (RuleLog.IsOn()) ModLog.Every("ReportStyleSheet.SplitBlocks:178", 2d, $"ReportStyleSheet.SplitBlocks: returns {returnedAt178} (line 178)"); return returnedAt178; }
     }
 
     /// <summary>The "name: value" pairs of a block, lower-case names, with the line each one is on.</summary>
@@ -200,11 +208,12 @@ internal sealed partial class ReportStyleSheet
             lines.Add(line);
         }
 
-        return pairs;
+        { var returnedAt211 = pairs; if (RuleLog.IsOn()) ModLog.Every("ReportStyleSheet.SplitBlocks:211", 2d, $"ReportStyleSheet.SplitBlocks: returns {returnedAt211} (line 211)"); return returnedAt211; }
     }
 
     private List<Declaration> ReadDeclarations(Block block, string source)
     {
+        if (RuleLog.IsOn()) ModLog.Every("ReportStyleSheet.ReadDeclarations", 2d, $"ReportStyleSheet.ReadDeclarations(block={block}, source={source})");
         List<Declaration> result = new List<Declaration>();
 
         List<int> lines;
@@ -240,17 +249,18 @@ internal sealed partial class ReportStyleSheet
                 Warn(source, line, "'" + name + ": " + value + "' skipped: " + problem);
         }
 
-        return result;
+        { var returnedAt252 = result; if (RuleLog.IsOn()) ModLog.Every("ReportStyleSheet.ReadDeclarations:252", 2d, $"ReportStyleSheet.ReadDeclarations: returns {returnedAt252} (line 252)"); return returnedAt252; }
     }
 
     /// <summary>Substitutes var(--name) and var(--name, fallback). Null when a variable is unknown or the text is broken.</summary>
     private string ResolveVariables(string value)
     {
+        if (RuleLog.IsOn()) ModLog.Every("ReportStyleSheet.ResolveVariables", 2d, $"ReportStyleSheet.ResolveVariables(value={value})");
         for (int pass = 0; pass < 8; pass++)
         {
             int start = value.IndexOf("var(", StringComparison.Ordinal);
             if (start < 0)
-                return value;
+                { var returnedAt263 = value; if (RuleLog.IsOn()) ModLog.Every("ReportStyleSheet.ResolveVariables:263", 2d, $"ReportStyleSheet.ResolveVariables: returns {returnedAt263} (line 263)"); return returnedAt263; }
 
             int depth = 0;
             int end = -1;
@@ -273,7 +283,7 @@ internal sealed partial class ReportStyleSheet
             }
 
             if (end < 0)
-                return null;
+                { if (RuleLog.IsOn()) ModLog.Every("ReportStyleSheet.ResolveVariables:286", 2d, $"ReportStyleSheet.ResolveVariables: returns null (line 286) - inputs (value={value})"); return null; }
 
             string inner = value.Substring(start + 4, end - start - 4);
             string name = inner;
@@ -291,24 +301,26 @@ internal sealed partial class ReportStyleSheet
                 replacement = fallback;
 
             if (replacement == null)
-                return null;
+                { if (RuleLog.IsOn()) ModLog.Every("ReportStyleSheet.ResolveVariables:304", 2d, $"ReportStyleSheet.ResolveVariables: returns null (line 304) - inputs (value={value})"); return null; }
 
             value = value.Substring(0, start) + replacement + value.Substring(end + 1);
         }
 
         // Variables that refer to each other without end.
-        return null;
+        { if (RuleLog.IsOn()) ModLog.Every("ReportStyleSheet.ResolveVariables:310", 2d, $"ReportStyleSheet.ResolveVariables: returns null (line 310) - inputs (value={value})"); return null; }
     }
 
     // ---------------------------------------------------------------- selectors
 
     private static bool IsIdentChar(char c)
     {
-        return char.IsLetterOrDigit(c) || c == '-' || c == '_';
+        if (RuleLog.IsOn()) ModLog.Every("ReportStyleSheet.IsIdentChar", 2d, $"ReportStyleSheet.IsIdentChar(c={c})");
+        { var returnedAt318 = char.IsLetterOrDigit(c) || c == '-' || c == '_'; if (RuleLog.IsOn()) ModLog.Every("ReportStyleSheet.IsIdentChar:318", 2d, $"ReportStyleSheet.IsIdentChar: returns {returnedAt318} (line 318)"); return returnedAt318; }
     }
 
     private static Selector ParseSelector(string text, out string problem)
     {
+        if (RuleLog.IsOn()) ModLog.Every("ReportStyleSheet.ParseSelector", 2d, $"ReportStyleSheet.ParseSelector(text={text})");
         problem = null;
         Selector selector = new Selector();
 
@@ -359,7 +371,7 @@ internal sealed partial class ReportStyleSheet
                     if (ident.Length == 0)
                     {
                         problem = "a name is missing after '" + k + "'.";
-                        return null;
+                        { if (RuleLog.IsOn()) ModLog.Every("ReportStyleSheet.ParseSelector:374", 2d, $"ReportStyleSheet.ParseSelector: returns null (line 374) - inputs (text={text})"); return null; }
                     }
 
                     if (k == '.')
@@ -376,7 +388,7 @@ internal sealed partial class ReportStyleSheet
                         if (pseudo != "hover" && pseudo != "active" && pseudo != "disabled" && pseudo != "enabled")
                         {
                             problem = "the pseudo-class ':" + ident + "' is not supported (use :hover, :active, :disabled or :enabled).";
-                            return null;
+                            { if (RuleLog.IsOn()) ModLog.Every("ReportStyleSheet.ParseSelector:391", 2d, $"ReportStyleSheet.ParseSelector: returns null (line 391) - inputs (text={text})"); return null; }
                         }
 
                         compound.Pseudos.Add(pseudo);
@@ -394,7 +406,7 @@ internal sealed partial class ReportStyleSheet
                 else
                 {
                     problem = "unexpected '" + k + "'.";
-                    return null;
+                    { if (RuleLog.IsOn()) ModLog.Every("ReportStyleSheet.ParseSelector:409", 2d, $"ReportStyleSheet.ParseSelector: returns null (line 409) - inputs (text={text})"); return null; }
                 }
             }
 
@@ -408,13 +420,13 @@ internal sealed partial class ReportStyleSheet
         if (selector.Parts.Count == 0)
         {
             problem = "it is empty.";
-            return null;
+            { if (RuleLog.IsOn()) ModLog.Every("ReportStyleSheet.ParseSelector:423", 2d, $"ReportStyleSheet.ParseSelector: returns null (line 423) - inputs (text={text})"); return null; }
         }
 
         if (pending == '>')
         {
             problem = "it ends with '>'.";
-            return null;
+            { if (RuleLog.IsOn()) ModLog.Every("ReportStyleSheet.ParseSelector:429", 2d, $"ReportStyleSheet.ParseSelector: returns null (line 429) - inputs (text={text})"); return null; }
         }
 
         for (int p = 0; p < selector.Parts.Count - 1; p++)
@@ -422,7 +434,7 @@ internal sealed partial class ReportStyleSheet
             if (selector.Parts[p].Pseudos.Count > 0)
             {
                 problem = "pseudo-classes are only supported on the last part of a selector.";
-                return null;
+                { if (RuleLog.IsOn()) ModLog.Every("ReportStyleSheet.ParseSelector:437", 2d, $"ReportStyleSheet.ParseSelector: returns null (line 437) - inputs (text={text})"); return null; }
             }
         }
 
@@ -439,6 +451,6 @@ internal sealed partial class ReportStyleSheet
         }
 
         selector.Specificity = specificity;
-        return selector;
+        { var returnedAt454 = selector; if (RuleLog.IsOn()) ModLog.Every("ReportStyleSheet.ParseSelector:454", 2d, $"ReportStyleSheet.ParseSelector: returns {returnedAt454} (line 454)"); return returnedAt454; }
     }
 }

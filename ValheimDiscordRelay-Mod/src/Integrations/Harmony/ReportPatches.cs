@@ -1,5 +1,7 @@
 using System;
 using HarmonyLib;
+using ValheimDiscordRelay.Core;
+using KydlCore.Common;
 
 namespace ValheimDiscordRelay.Report;
 
@@ -12,24 +14,28 @@ internal static class ReportDamagePatch
 {
     private static void Prefix(Character __instance, HitData hit)
     {
+        if (RuleLog.IsOn()) ModLog.Every("ReportDamagePatch.Prefix", 2d, $"ReportDamagePatch.Prefix(__instance={__instance}, hit={hit})");
         try
         {
             ReportTracker.BeginDamage(__instance, hit);
         }
         catch (Exception ex)
         {
+            if (RuleLog.IsOn()) RuleLog.Verbose($"ReportPatches.22: caught {ex.GetType().FullName}: {ex.Message}");
             RelayDiagnostics.Error("[Report] Could not start damage tracking.", ex);
         }
     }
 
     private static void Postfix(Character __instance)
     {
+        if (RuleLog.IsOn()) ModLog.Every("ReportDamagePatch.Postfix", 2d, $"ReportDamagePatch.Postfix(__instance={__instance})");
         try
         {
             ReportTracker.EndDamage(__instance);
         }
         catch (Exception ex)
         {
+            if (RuleLog.IsOn()) RuleLog.Verbose($"ReportPatches.36: caught {ex.GetType().FullName}: {ex.Message}");
             RelayDiagnostics.Error("[Report] Could not finish damage tracking.", ex);
         }
     }
@@ -44,12 +50,14 @@ internal static class ReportCharacterDeathPatch
 {
     private static void Prefix(Character __instance)
     {
+        if (RuleLog.IsOn()) ModLog.Every("ReportCharacterDeathPatch.Prefix", 2d, $"ReportCharacterDeathPatch.Prefix(__instance={__instance})");
         try
         {
             ReportTracker.OnNativeDeath(__instance);
         }
         catch (Exception ex)
         {
+            if (RuleLog.IsOn()) RuleLog.Verbose($"ReportPatches.58: caught {ex.GetType().FullName}: {ex.Message}");
             RelayDiagnostics.Error("[Report] Could not process a creature death.", ex);
         }
     }

@@ -2,6 +2,8 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 using ValheimDiscordRelay.Client;
+using ValheimDiscordRelay.Core;
+using KydlCore.Common;
 
 namespace ValheimDiscordRelay.Report;
 
@@ -15,11 +17,11 @@ internal static partial class ReportTracker
     internal static void Tick()
     {
         if (Pending.Count == 0 && PendingHits.Count == 0 && PendingBossHits.Count == 0 && PendingMobHits.Count == 0)
-            return;
+            { if (RuleLog.IsOn()) ModLog.Every("ReportTracker.Tick:21", 2d, $"ReportTracker.Tick: returns (line 21) - when Pending.Count == 0 && PendingHits.Count == 0 && PendingBossHits.Count == 0 && Pe: Pending.Count={(Pending.Count)}, PendingHits.Count={(PendingHits.Count)}, PendingBossHits.Count={(PendingBossHits.Count)}, PendingMobHits.Count={(PendingMobHits.Count)}"); return; }
 
         float now = Time.unscaledTime;
         if (now < _nextFlushTime)
-            return;
+            { if (RuleLog.IsOn()) ModLog.Every("ReportTracker.Tick:25", 2d, $"ReportTracker.Tick: returns (line 25) - when now < _nextFlushTime: now={(now)}, _nextFlushTime={(_nextFlushTime)}"); return; }
 
         _nextFlushTime = now + FlushIntervalSeconds;
         FlushNow();
@@ -30,6 +32,7 @@ internal static partial class ReportTracker
     /// </summary>
     internal static void FlushNow()
     {
+        if (RuleLog.IsOn()) ModLog.Every("ReportTracker.FlushNow", 2d, $"ReportTracker.FlushNow: pending activity entries={Pending.Count}");
         FlushActivity();
         FlushHighestHits();
         FlushBossHits();
@@ -42,6 +45,7 @@ internal static partial class ReportTracker
     /// </summary>
     internal static void OnPeriodReset()
     {
+        if (RuleLog.IsOn()) ModLog.Verbose($"ReportTracker.OnPeriodReset: forgetting {SentBestHit.Count} sent best hit(s), {PendingHits.Count} pending");
         SentBestHit.Clear();
         PendingHits.Clear();
         SentMobBest.Clear();
@@ -54,6 +58,7 @@ internal static partial class ReportTracker
     /// </summary>
     internal static void ResetBestHitMemory()
     {
+        if (RuleLog.IsOn()) ModLog.Every("ReportTracker.ResetBestHitMemory", 2d, $"ReportTracker.ResetBestHitMemory: {SentBestHit.Count} sent best hit(s), {Pending.Count} pending activity entries");
         SentBestHit.Clear();
         PendingHits.Clear();
         SentBossBest.Clear();
@@ -69,13 +74,14 @@ internal static partial class ReportTracker
 
     private static bool Collecting()
     {
+        if (RuleLog.IsOn()) ModLog.Every("ReportTracker.Collecting", 2d, $"ReportTracker.Collecting: On={ReportConfig.On}, ClientOn={ReportConfig.ClientOn}");
         return ReportConfig.On &&
                ReportConfig.ClientOn;
     }
 
     private static bool IsServerProcess()
     {
-        return ZNet.instance != null && ZNet.instance.IsServer();
+        { var returnedAt86 = ZNet.instance != null && ZNet.instance.IsServer(); if (RuleLog.IsOn()) ModLog.Every("ReportTracker.IsServerProcess:86", 2d, $"ReportTracker.IsServerProcess: returns {returnedAt86} (line 86)"); return returnedAt86; }
     }
 
     /// <summary>
@@ -85,11 +91,12 @@ internal static partial class ReportTracker
     /// <param name="dying">True when called from the OnDeath patch, i.e. the creature is certainly dying.</param>
     private static void Process(HitState state, bool dying)
     {
+        if (RuleLog.IsOn()) ModLog.Every("ReportTracker.Process", 2d, $"ReportTracker.Process(state={state}, dying={dying})");
         try
         {
             float healthAfter = 0f;
             try { healthAfter = state.Target.GetHealth(); }
-            catch { healthAfter = 0f; }
+            catch (Exception caught) { if (RuleLog.IsOn()) RuleLog.Verbose($"ReportTracker.Part2.99: caught {caught.GetType().FullName}: {caught.Message}"); healthAfter = 0f; }
 
             float dealt = Mathf.Max(0f, state.HealthBefore - Mathf.Max(0f, healthAfter));
             bool died = dying || healthAfter <= 0f;
@@ -132,6 +139,7 @@ internal static partial class ReportTracker
         }
         catch (Exception ex)
         {
+            if (RuleLog.IsOn()) RuleLog.Verbose($"ReportTracker.Part2.140: caught {ex.GetType().FullName}: {ex.Message}");
             RelayDiagnostics.Error("[Report] Could not track damage.", ex);
         }
     }
@@ -142,36 +150,39 @@ internal static partial class ReportTracker
     /// </summary>
     private static float FullHitDamage(HitState state)
     {
+        if (RuleLog.IsOn()) ModLog.Every("ReportTracker.FullHitDamage", 2d, $"ReportTracker.FullHitDamage(state={state})");
         try
         {
             if (state.Hit == null)
-                return 0f;
+                { if (RuleLog.IsOn()) ModLog.Every("ReportTracker.FullHitDamage:158", 2d, $"ReportTracker.FullHitDamage: returns 0f (line 158) - inputs (state={state})"); return 0f; }
 
             float total = state.Hit.GetTotalDamage();
-            return float.IsNaN(total) || float.IsInfinity(total) || total < 0f ? 0f : total;
+            { var returnedAt161 = float.IsNaN(total) || float.IsInfinity(total) || total < 0f ? 0f : total; if (RuleLog.IsOn()) ModLog.Every("ReportTracker.FullHitDamage:161", 2d, $"ReportTracker.FullHitDamage: returns {returnedAt161} (line 161)"); return returnedAt161; }
         }
-        catch
+        catch (Exception caught)
         {
-            return 0f;
+            if (RuleLog.IsOn()) RuleLog.Verbose($"ReportTracker.Part2.162: caught {caught.GetType().FullName}: {caught.Message}");
+            { if (RuleLog.IsOn()) ModLog.Every("ReportTracker.FullHitDamage:165", 2d, $"ReportTracker.FullHitDamage: returns 0f (line 165) - inputs (state={state})"); return 0f; }
         }
     }
 
     private static void AddActivity(string player, float damage, int mobKills)
     {
+        if (RuleLog.IsOn()) ModLog.Every("ReportTracker.AddActivity", 2d, $"ReportTracker.AddActivity(player={player}, damage={damage}, mobKills={mobKills})");
         if (damage <= 0f && mobKills == 0)
-            return;
+            { if (RuleLog.IsOn()) ModLog.Every("ReportTracker.AddActivity:173", 2d, $"ReportTracker.AddActivity: returns (line 173) - inputs (player={player}, damage={damage}, mobKills={mobKills})"); return; }
 
         if (IsServerProcess())
         {
             ReportStats.RecordActivity(player, damage, mobKills);
-            return;
+            { if (RuleLog.IsOn()) ModLog.Every("ReportTracker.AddActivity:178", 2d, $"ReportTracker.AddActivity: returns (line 178) - inputs (player={player}, damage={damage}, mobKills={mobKills})"); return; }
         }
 
         PendingActivity pending;
         if (!Pending.TryGetValue(player, out pending))
         {
             if (Pending.Count >= MaxPendingPlayers)
-                return;
+                { if (RuleLog.IsOn()) ModLog.Every("ReportTracker.AddActivity:185", 2d, $"ReportTracker.AddActivity: returns (line 185) - inputs (player={player}, damage={damage}, mobKills={mobKills})"); return; }
 
             pending = new PendingActivity();
             Pending[player] = pending;
@@ -189,25 +200,26 @@ internal static partial class ReportTracker
     /// </summary>
     private static void QueueHighestHit(string player, float damage, string weapon, string enemy)
     {
+        if (RuleLog.IsOn()) ModLog.Every("ReportTracker.QueueHighestHit", 2d, $"ReportTracker.QueueHighestHit(player={player}, damage={damage}, weapon={weapon}, enemy={enemy})");
         if (string.IsNullOrEmpty(player) || damage <= 0f || float.IsNaN(damage) || float.IsInfinity(damage))
-            return;
+            { if (RuleLog.IsOn()) ModLog.Every("ReportTracker.QueueHighestHit:205", 2d, $"ReportTracker.QueueHighestHit: returns (line 205) - inputs (player={player}, damage={damage}, weapon={weapon}, enemy={enemy})"); return; }
 
         float sentBest;
         if (SentBestHit.TryGetValue(player, out sentBest) && damage <= sentBest)
-            return;
+            { if (RuleLog.IsOn()) ModLog.Every("ReportTracker.QueueHighestHit:209", 2d, $"ReportTracker.QueueHighestHit: returns (line 209) - inputs (player={player}, damage={damage}, weapon={weapon}, enemy={enemy})"); return; }
 
         PendingHit pending;
         if (!PendingHits.TryGetValue(player, out pending))
         {
             if (PendingHits.Count >= MaxPendingPlayers)
-                return;
+                { if (RuleLog.IsOn()) ModLog.Every("ReportTracker.QueueHighestHit:215", 2d, $"ReportTracker.QueueHighestHit: returns (line 215) - inputs (player={player}, damage={damage}, weapon={weapon}, enemy={enemy})"); return; }
 
             pending = new PendingHit();
             PendingHits[player] = pending;
         }
 
         if (damage <= pending.Damage)
-            return;
+            { if (RuleLog.IsOn()) ModLog.Every("ReportTracker.QueueHighestHit:222", 2d, $"ReportTracker.QueueHighestHit: returns (line 222) - inputs (player={player}, damage={damage}, weapon={weapon}, enemy={enemy})"); return; }
 
         pending.Damage = damage;
         pending.Weapon = weapon;

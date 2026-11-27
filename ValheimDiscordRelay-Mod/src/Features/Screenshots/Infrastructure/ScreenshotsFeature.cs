@@ -21,14 +21,14 @@ internal sealed class ScreenshotsFeature : IFeature
     public bool Start()
     {
         Running = true;
-        ModLog.Verbose("ScreenshotsFeature: started");
+        ModLog.Verbose($"ScreenshotsFeature.Start: started, running={Running}");
         return Running;
     }
 
     public bool Stop()
     {
         Running = false;
-        ModLog.Verbose("ScreenshotsFeature: stopped");
+        ModLog.Verbose($"ScreenshotsFeature.Stop: stopped, running={Running}");
         return !Running;
     }
 }

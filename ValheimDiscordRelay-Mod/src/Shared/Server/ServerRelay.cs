@@ -1,8 +1,10 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Reflection;
 using ValheimDiscordRelay.Report;
+using ValheimDiscordRelay.Core;
+using KydlCore.Common;
 
 namespace ValheimDiscordRelay.Server;
 
@@ -33,6 +35,7 @@ internal static class ServerRelay
     /// </summary>
     internal static void Initialize()
     {
+        if (RuleLog.IsOn()) ModLog.Verbose($"ServerRelay.Initialize: _restartMarkerPath={(_restartMarkerPath)}");
         _restartMarkerPath = Path.Combine(BepInEx.Paths.CachePath, "ValheimDiscordRelay.clean-shutdown");
 
         ServerConfig.Enabled.SettingChanged += OnRelaySettingChanged;
@@ -48,6 +51,7 @@ internal static class ServerRelay
     /// </summary>
     internal static void Shutdown()
     {
+        if (RuleLog.IsOn()) ModLog.Verbose($"ServerRelay.Shutdown: _worker={(_worker)}, _registeredRpc={(_registeredRpc)}");
         if (ServerConfig.Enabled != null)
             ServerConfig.Enabled.SettingChanged -= OnRelaySettingChanged;
         if (ServerConfig.ServerNotificationsEnabled != null)
@@ -74,13 +78,14 @@ internal static class ServerRelay
 
     private static void OnRelaySettingChanged(object sender, EventArgs args)
     {
+        if (RuleLog.IsOn()) ModLog.Verbose($"ServerRelay.OnRelaySettingChanged(sender={sender}, args={args})");
         RegisterRpc();
     }
 
     internal static void RegisterRpc()
     {
         if (ZNet.instance == null || !ZNet.instance.IsServer())
-            return;
+            { if (RuleLog.IsOn()) ModLog.Every("ServerRelay.RegisterRpc:89", 2d, $"ServerRelay.RegisterRpc: returns (line 89) - when ZNet.instance == null || !ZNet.instance.IsServer(): ZNet.instance={(ZNet.instance)}"); return; }
 
         if (_worker == null && (ServerConfig.ChatOn ||
                                 ServerConfig.ServerNotificationsOn ||
@@ -94,10 +99,10 @@ internal static class ServerRelay
         }
 
         if (ZRoutedRpc.instance == null)
-            return;
+            { if (RuleLog.IsOn()) ModLog.Every("ServerRelay.RegisterRpc:103", 2d, $"ServerRelay.RegisterRpc: returns (line 103) - when ZRoutedRpc.instance == null: ZRoutedRpc.instance={(ZRoutedRpc.instance)}"); return; }
 
         if (_registeredRpc == ZRoutedRpc.instance)
-            return;
+            { if (RuleLog.IsOn()) ModLog.Every("ServerRelay.RegisterRpc:106", 2d, $"ServerRelay.RegisterRpc: returns (line 106) - when _registeredRpc == ZRoutedRpc.instance: _registeredRpc={(_registeredRpc)}, ZRoutedRpc.instance={(ZRoutedRpc.instance)}"); return; }
 
         ZRoutedRpc.instance.Register<ZPackage>(RelayProtocol.RpcName, new Action<long, ZPackage>(OnClientChat));
         RelayDiagnostics.Info("Registered RPC " + RelayProtocol.RpcName);
@@ -127,54 +132,56 @@ internal static class ServerRelay
     /// <returns>True if the payload was queued; false if the worker is not running or no webhook was given.</returns>
     internal static bool EnqueueJson(string webhookUrl, string payloadJson, string label, Action<bool> onComplete = null, bool exemptFromLimit = false)
     {
+        if (RuleLog.IsOn()) ModLog.Every("ServerRelay.EnqueueJson", 2d, $"ServerRelay.EnqueueJson(webhookUrl={webhookUrl}, payloadJson={payloadJson}, label={label}, onComplete={onComplete}, exemptFromLimit={exemptFromLimit})");
         WebhookWorker worker = _worker;
         if (worker == null || !_serverActive)
         {
             RelayDiagnostics.Warning("Webhook worker is not running; " + label + " was not sent.");
-            return false;
+            { if (RuleLog.IsOn()) ModLog.Every("ServerRelay.EnqueueJson:141", 2d, $"ServerRelay.EnqueueJson: returns false (line 141) - inputs (webhookUrl={webhookUrl}, payloadJson={payloadJson}, label={label}, onComplete={onComplete}, exemptFromLimit={exemptFromLimit})"); return false; }
         }
 
-        return worker.EnqueueJson(webhookUrl, payloadJson, label, onComplete, exemptFromLimit);
+        { var returnedAt144 = worker.EnqueueJson(webhookUrl, payloadJson, label, onComplete, exemptFromLimit); if (RuleLog.IsOn()) ModLog.Every("ServerRelay.EnqueueJson:144", 2d, $"ServerRelay.EnqueueJson: returns {returnedAt144} (line 144)"); return returnedAt144; }
     }
 
     private static void OnClientChat(long sender, ZPackage package)
     {
+        if (RuleLog.IsOn()) ModLog.Verbose($"ServerRelay.OnClientChat(sender={sender}, package={package})");
         if (!ServerConfig.ChatOn)
-            return;
+            { if (RuleLog.IsOn()) ModLog.Verbose($"ServerRelay.OnClientChat: returns (line 151) - inputs (sender={sender}, package={package})"); return; }
 
         try
         {
             if (ZNet.instance == null || !ZNet.instance.IsServer())
-                return;
+                { if (RuleLog.IsOn()) ModLog.Verbose($"ServerRelay.OnClientChat: returns (line 156) - inputs (sender={sender}, package={package})"); return; }
 
             ZNetPeer peer = ZNet.instance.GetPeer(sender);
             if (peer == null)
             {
                 RelayDiagnostics.Warning("Rejected chat relay from unknown peer " + sender + ".");
-                return;
+                { if (RuleLog.IsOn()) ModLog.Verbose($"ServerRelay.OnClientChat: returns (line 162) - inputs (sender={sender}, package={package})"); return; }
             }
 
             // One player cannot flood the queue and push everybody else's messages out of it.
             if (!ChatRateLimiter.Allow(sender, peer.m_playerName))
-                return;
+                { if (RuleLog.IsOn()) ModLog.Verbose($"ServerRelay.OnClientChat: returns (line 167) - inputs (sender={sender}, package={package})"); return; }
 
             int version = package.ReadInt();
             if (version != RelayProtocol.ProtocolVersion)
             {
                 RelayDiagnostics.Warning("Rejected chat relay from " + sender + ": unsupported protocol " + version + ".");
-                return;
+                { if (RuleLog.IsOn()) ModLog.Verbose($"ServerRelay.OnClientChat: returns (line 173) - inputs (sender={sender}, package={package})"); return; }
             }
 
             int rawType = package.ReadInt();
             if (rawType != (int)Talker.Type.Normal && rawType != (int)Talker.Type.Shout)
             {
                 RelayDiagnostics.Warning("Rejected chat relay from " + sender + ": unsupported Talker.Type " + rawType + ".");
-                return;
+                { if (RuleLog.IsOn()) ModLog.Verbose($"ServerRelay.OnClientChat: returns (line 180) - inputs (sender={sender}, package={package})"); return; }
             }
 
             string text = RelayProtocol.ReadSafeString(package, RelayProtocol.MaxTextChars);
             if (string.IsNullOrWhiteSpace(text))
-                return;
+                { if (RuleLog.IsOn()) ModLog.Verbose($"ServerRelay.OnClientChat: returns (line 185) - inputs (sender={sender}, package={package})"); return; }
 
             string playerName = peer.m_playerName;
             string platformId = GetPlatformId(peer);
@@ -183,6 +190,7 @@ internal static class ServerRelay
         }
         catch (Exception ex)
         {
+            if (RuleLog.IsOn()) RuleLog.Verbose($"ServerRelay.191: caught {ex.GetType().FullName}: {ex.Message}");
             RelayDiagnostics.Error("Failed to process incoming chat relay.", ex);
         }
     }
@@ -197,19 +205,20 @@ internal static class ServerRelay
     /// <param name="text">The chat message text.</param>
     internal static void RelayHostChat(Talker.Type type, string text)
     {
+        if (RuleLog.IsOn()) ModLog.Every("ServerRelay.RelayHostChat", 2d, $"ServerRelay.RelayHostChat(type={type}, text={text})");
         if (!ServerConfig.ChatOn)
-            return;
+            { if (RuleLog.IsOn()) ModLog.Every("ServerRelay.RelayHostChat:210", 2d, $"ServerRelay.RelayHostChat: returns (line 210) - inputs (type={type}, text={text})"); return; }
 
         try
         {
             if (ZNet.instance == null || !ZNet.instance.IsServer())
-                return;
+                { if (RuleLog.IsOn()) ModLog.Every("ServerRelay.RelayHostChat:215", 2d, $"ServerRelay.RelayHostChat: returns (line 215) - inputs (type={type}, text={text})"); return; }
 
             if (type != Talker.Type.Normal && type != Talker.Type.Shout)
-                return;
+                { if (RuleLog.IsOn()) ModLog.Every("ServerRelay.RelayHostChat:218", 2d, $"ServerRelay.RelayHostChat: returns (line 218) - inputs (type={type}, text={text})"); return; }
 
             if (string.IsNullOrWhiteSpace(text))
-                return;
+                { if (RuleLog.IsOn()) ModLog.Every("ServerRelay.RelayHostChat:221", 2d, $"ServerRelay.RelayHostChat: returns (line 221) - inputs (type={type}, text={text})"); return; }
 
             string playerName = null;
             if (Player.m_localPlayer != null)
@@ -221,6 +230,7 @@ internal static class ServerRelay
         }
         catch (Exception ex)
         {
+            if (RuleLog.IsOn()) RuleLog.Verbose($"ServerRelay.231: caught {ex.GetType().FullName}: {ex.Message}");
             RelayDiagnostics.Error("Failed to relay the host's chat message.", ex);
         }
     }
@@ -231,6 +241,7 @@ internal static class ServerRelay
     /// </summary>
     private static void QueueChat(Talker.Type type, string text, string playerName, string platformId)
     {
+        if (RuleLog.IsOn()) ModLog.Every("ServerRelay.QueueChat", 2d, $"ServerRelay.QueueChat(type={type}, text={text}, playerName={playerName}, platformId={platformId})");
         if (text.Length > ServerConfig.MaxMessageLength.Value)
             text = text.Substring(0, ServerConfig.MaxMessageLength.Value);
 
@@ -273,12 +284,13 @@ internal static class ServerRelay
     /// <param name="eventName">One of "up", "restart" or "down".</param>
     internal static void NotifyServerLifecycle(string eventName)
     {
+        if (RuleLog.IsOn()) ModLog.Every("ServerRelay.NotifyServerLifecycle", 2d, $"ServerRelay.NotifyServerLifecycle(eventName={eventName})");
         if (!ServerConfig.ServerNotificationsOn || _worker == null || !_serverActive)
-            return;
+            { if (RuleLog.IsOn()) ModLog.Every("ServerRelay.NotifyServerLifecycle:288", 2d, $"ServerRelay.NotifyServerLifecycle: returns (line 288) - inputs (eventName={eventName})"); return; }
 
         string url = ServerConfig.ServerNotificationsWebhookUrl.Value;
         if (string.IsNullOrWhiteSpace(url))
-            return;
+            { if (RuleLog.IsOn()) ModLog.Every("ServerRelay.NotifyServerLifecycle:292", 2d, $"ServerRelay.NotifyServerLifecycle: returns (line 292) - inputs (eventName={eventName})"); return; }
 
         // The server name is always bold (markdown characters inside the name are escaped so they cannot break the bold).
         string boldName = BoldServerName(GetServerDisplayName());
@@ -302,7 +314,7 @@ internal static class ServerRelay
         }
 
         if (!enabled)
-            return;
+            { if (RuleLog.IsOn()) ModLog.Every("ServerRelay.NotifyServerLifecycle:316", 2d, $"ServerRelay.NotifyServerLifecycle: returns (line 316) - inputs (eventName={eventName})"); return; }
 
         // null username = Discord uses the name set on the webhook itself.
         string username = ServerConfig.UseDiscordWebhookName.Value
@@ -326,7 +338,8 @@ internal static class ServerRelay
     /// </summary>
     internal static string BoldServerName(string serverName)
     {
-        return "**" + BossCatalog.EscapeDiscordMarkdown(serverName) + "**";
+        if (RuleLog.IsOn()) ModLog.Every("ServerRelay.BoldServerName", 2d, $"ServerRelay.BoldServerName(serverName={serverName})");
+        { var returnedAt341 = "**" + BossCatalog.EscapeDiscordMarkdown(serverName) + "**"; if (RuleLog.IsOn()) ModLog.Every("ServerRelay.BoldServerName:341", 2d, $"ServerRelay.BoldServerName: returns {returnedAt341} (line 341)"); return returnedAt341; }
     }
 
     /// <summary>
@@ -343,14 +356,15 @@ internal static class ServerRelay
 
             string name = field != null ? field.GetValue(null) as string : null;
             if (!string.IsNullOrWhiteSpace(name))
-                return RelayUsernames.SanitizeUsername(name.Trim());
+                { var returnedAt359 = RelayUsernames.SanitizeUsername(name.Trim()); if (RuleLog.IsOn()) ModLog.Every("ServerRelay.GetServerDisplayName:359", 2d, $"ServerRelay.GetServerDisplayName: returns {returnedAt359} (line 359)"); return returnedAt359; }
         }
         catch (Exception ex)
         {
+            if (RuleLog.IsOn()) RuleLog.Verbose($"ServerRelay.361: caught {ex.GetType().FullName}: {ex.Message}");
             RelayDiagnostics.Warning("Could not read server name: " + ex.Message);
         }
 
-        return "Valheim Server";
+        { if (RuleLog.IsOn()) ModLog.Every("ServerRelay.GetServerDisplayName:366", 2d, $"ServerRelay.GetServerDisplayName: returns \"Valheim Server\" (line 366) - no usable server name (ZNet present={(ZNet.instance != null)})"); return "Valheim Server"; }
     }
 
     /// <summary>
@@ -364,7 +378,7 @@ internal static class ServerRelay
         try
         {
             if (string.IsNullOrWhiteSpace(_restartMarkerPath) || !File.Exists(_restartMarkerPath))
-                return false;
+                { if (RuleLog.IsOn()) ModLog.Every("ServerRelay.ConsumeCleanShutdownMarker:381", 2d, $"ServerRelay.ConsumeCleanShutdownMarker: returns false (line 381) - when string.IsNullOrWhiteSpace(_restartMarkerPath) || !File.Exists(_restartMarkerPath: _restartMarkerPath={(_restartMarkerPath)}"); return false; }
 
             string text = null;
             try
@@ -385,7 +399,7 @@ internal static class ServerRelay
                     out shutdownUtc))
             {
                 RelayDiagnostics.Warning("Clean-shutdown marker had no readable timestamp; reporting a normal startup.");
-                return false;
+                { if (RuleLog.IsOn()) ModLog.Every("ServerRelay.ConsumeCleanShutdownMarker:402", 2d, $"ServerRelay.ConsumeCleanShutdownMarker: returns false (line 402) - returns {(false)}"); return false; }
             }
 
             double downSeconds = (DateTime.UtcNow - shutdownUtc).TotalSeconds;
@@ -397,17 +411,19 @@ internal static class ServerRelay
                 "s after last clean shutdown (restart window " + windowSeconds + "s): " +
                 (isRestart ? "restart" : "normal startup") + ".");
 
-            return isRestart;
+            { var returnedAt414 = isRestart; if (RuleLog.IsOn()) ModLog.Every("ServerRelay.ConsumeCleanShutdownMarker:414", 2d, $"ServerRelay.ConsumeCleanShutdownMarker: returns {returnedAt414} (line 414)"); return returnedAt414; }
         }
         catch (Exception ex)
         {
+            if (RuleLog.IsOn()) RuleLog.Verbose($"ServerRelay.416: caught {ex.GetType().FullName}: {ex.Message}");
             RelayDiagnostics.Warning("Could not inspect clean-shutdown marker: " + ex.Message);
-            return false;
+            { if (RuleLog.IsOn()) ModLog.Every("ServerRelay.ConsumeCleanShutdownMarker:419", 2d, $"ServerRelay.ConsumeCleanShutdownMarker: returns false (line 419) - returns {(false)}"); return false; }
         }
     }
 
     internal static void WriteCleanShutdownMarker()
     {
+        if (RuleLog.IsOn()) ModLog.Every("ServerRelay.WriteCleanShutdownMarker", 2d, $"ServerRelay.WriteCleanShutdownMarker: _restartMarkerPath={(_restartMarkerPath)}");
         try
         {
             if (!string.IsNullOrWhiteSpace(_restartMarkerPath))
@@ -415,34 +431,38 @@ internal static class ServerRelay
         }
         catch (Exception ex)
         {
+            if (RuleLog.IsOn()) RuleLog.Verbose($"ServerRelay.432: caught {ex.GetType().FullName}: {ex.Message}");
             RelayDiagnostics.Warning("Could not write clean-shutdown marker: " + ex.Message);
         }
     }
 
     internal static string GetPlatformId(ZNetPeer peer)
     {
+        if (RuleLog.IsOn()) ModLog.Every("ServerRelay.GetPlatformId", 2d, $"ServerRelay.GetPlatformId(peer={peer})");
         try
         {
             if (peer != null && peer.m_socket != null)
             {
                 string hostName = peer.m_socket.GetHostName();
                 if (!string.IsNullOrWhiteSpace(hostName))
-                    return hostName.Trim();
+                    { var returnedAt446 = hostName.Trim(); if (RuleLog.IsOn()) ModLog.Every("ServerRelay.GetPlatformId:446", 2d, $"ServerRelay.GetPlatformId: returns {returnedAt446} (line 446)"); return returnedAt446; }
             }
         }
-        catch
+        catch (Exception caught)
         {
+            if (RuleLog.IsOn()) RuleLog.Verbose($"ServerRelay.451: caught {caught.GetType().FullName}: {caught.Message}");
         }
 
-        return peer != null ? peer.m_uid.ToString() : "unknown";
+        { var returnedAt453 = peer != null ? peer.m_uid.ToString() : "unknown"; if (RuleLog.IsOn()) ModLog.Every("ServerRelay.GetPlatformId:453", 2d, $"ServerRelay.GetPlatformId: returns {returnedAt453} (line 453)"); return returnedAt453; }
     }
 
     private static string GetWebhookUrl(string specificWebhook)
     {
+        if (RuleLog.IsOn()) ModLog.Every("ServerRelay.GetWebhookUrl", 2d, $"ServerRelay.GetWebhookUrl(specificWebhook={specificWebhook})");
         if (!string.IsNullOrWhiteSpace(specificWebhook))
-            return specificWebhook.Trim();
+            { var returnedAt460 = specificWebhook.Trim(); if (RuleLog.IsOn()) ModLog.Every("ServerRelay.GetWebhookUrl:460", 2d, $"ServerRelay.GetWebhookUrl: returns {returnedAt460} (line 460)"); return returnedAt460; }
 
-        return ServerConfig.WebhookUrl.Value != null ? ServerConfig.WebhookUrl.Value.Trim() : string.Empty;
+        { var returnedAt462 = ServerConfig.WebhookUrl.Value != null ? ServerConfig.WebhookUrl.Value.Trim() : string.Empty; if (RuleLog.IsOn()) ModLog.Every("ServerRelay.GetWebhookUrl:462", 2d, $"ServerRelay.GetWebhookUrl: returns {returnedAt462} (line 462)"); return returnedAt462; }
     }
 
 }

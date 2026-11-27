@@ -21,14 +21,14 @@ internal sealed class BossDeathFeature : IFeature
     public bool Start()
     {
         Running = true;
-        ModLog.Verbose("BossDeathFeature: started");
+        ModLog.Verbose($"BossDeathFeature.Start: started, running={Running}");
         return Running;
     }
 
     public bool Stop()
     {
         Running = false;
-        ModLog.Verbose("BossDeathFeature: stopped");
+        ModLog.Verbose($"BossDeathFeature.Stop: stopped, running={Running}");
         return !Running;
     }
 }

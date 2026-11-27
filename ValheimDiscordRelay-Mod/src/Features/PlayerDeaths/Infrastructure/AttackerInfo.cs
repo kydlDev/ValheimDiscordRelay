@@ -2,6 +2,8 @@ using System;
 using System.Text;
 using System.Text.RegularExpressions;
 using UnityEngine;
+using ValheimDiscordRelay.Core;
+using KydlCore.Common;
 
 namespace ValheimDiscordRelay.Client;
 
@@ -75,8 +77,9 @@ internal sealed class AttackerInfo
 
                 return ValheimDiscordRelay.Server.BossAnnouncer.MakeKey(AttackerId.UserID, (long)AttackerId.ID);
             }
-            catch
+            catch (Exception caught)
             {
+                if (RuleLog.IsOn()) RuleLog.Verbose($"AttackerInfo.80: caught {caught.GetType().FullName}: {caught.Message}");
                 return null;
             }
         }
@@ -104,8 +107,9 @@ internal sealed class AttackerInfo
     /// <returns>The snapshot, or null if the character has no usable name.</returns>
     internal static AttackerInfo FromCharacter(Character attacker, ZDOID attackerId)
     {
+        if (RuleLog.IsOn()) ModLog.Every("AttackerInfo.FromCharacter", 2d, $"AttackerInfo.FromCharacter(attacker={attacker}, attackerId={attackerId})");
         if (attacker == null)
-            return null;
+            { if (RuleLog.IsOn()) ModLog.Every("AttackerInfo.FromCharacter:111", 2d, $"AttackerInfo.FromCharacter: returns null (line 111) - inputs (attacker={attacker}, attackerId={attackerId})"); return null; }
 
         string raw;
         try
@@ -114,16 +118,17 @@ internal sealed class AttackerInfo
         }
         catch (Exception ex)
         {
+            if (RuleLog.IsOn()) RuleLog.Verbose($"AttackerInfo.119: caught {ex.GetType().FullName}: {ex.Message}");
             RelayDiagnostics.Debug("Could not read attacker name: " + ex.Message);
-            return null;
+            { if (RuleLog.IsOn()) ModLog.Every("AttackerInfo.FromCharacter:121", 2d, $"AttackerInfo.FromCharacter: returns null (line 121) - inputs (attacker={attacker}, attackerId={attackerId})"); return null; }
         }
 
         if (string.IsNullOrWhiteSpace(raw))
-            return null;
+            { if (RuleLog.IsOn()) ModLog.Every("AttackerInfo.FromCharacter:125", 2d, $"AttackerInfo.FromCharacter: returns null (line 125) - inputs (attacker={attacker}, attackerId={attackerId})"); return null; }
 
         string plain = StripTags(raw);
         if (string.IsNullOrWhiteSpace(plain))
-            return null;
+            { if (RuleLog.IsOn()) ModLog.Every("AttackerInfo.FromCharacter:129", 2d, $"AttackerInfo.FromCharacter: returns null (line 129) - inputs (attacker={attacker}, attackerId={attackerId})"); return null; }
 
         AttackerInfo info = new AttackerInfo();
         info.Name = plain;
@@ -138,6 +143,7 @@ internal sealed class AttackerInfo
         }
         catch (Exception ex)
         {
+            if (RuleLog.IsOn()) RuleLog.Verbose($"AttackerInfo.144: caught {ex.GetType().FullName}: {ex.Message}");
             RelayDiagnostics.Debug("Could not read attacker position: " + ex.Message);
         }
 
@@ -152,8 +158,9 @@ internal sealed class AttackerInfo
         {
             info.Level = Mathf.Max(1, attacker.GetLevel());
         }
-        catch
+        catch (Exception caught)
         {
+            if (RuleLog.IsOn()) RuleLog.Verbose($"AttackerInfo.161: caught {caught.GetType().FullName}: {caught.Message}");
             info.Level = 1;
         }
 
@@ -161,8 +168,9 @@ internal sealed class AttackerInfo
         {
             info.IsBoss = attacker.IsBoss();
         }
-        catch
+        catch (Exception caught)
         {
+            if (RuleLog.IsOn()) RuleLog.Verbose($"AttackerInfo.171: caught {caught.GetType().FullName}: {caught.Message}");
             info.IsBoss = false;
         }
 
@@ -179,6 +187,7 @@ internal sealed class AttackerInfo
         }
         catch (Exception ex)
         {
+            if (RuleLog.IsOn()) RuleLog.Verbose($"AttackerInfo.188: caught {ex.GetType().FullName}: {ex.Message}");
             RelayDiagnostics.Debug("Could not read attacker prefab name: " + ex.Message);
         }
 
@@ -190,26 +199,28 @@ internal sealed class AttackerInfo
             }
             catch (Exception ex)
             {
+                if (RuleLog.IsOn()) RuleLog.Verbose($"AttackerInfo.200: caught {ex.GetType().FullName}: {ex.Message}");
                 RelayDiagnostics.Debug("Could not read attacker name key: " + ex.Message);
             }
         }
 
         info.IsAnimal = !info.IsPlayer && !info.IsBoss && DeathQuotes.IsAnimalPrefab(info.PrefabName);
 
-        return info;
+        { var returnedAt202 = info; if (RuleLog.IsOn()) ModLog.Every("AttackerInfo.FromCharacter:202", 2d, $"AttackerInfo.FromCharacter: returns {returnedAt202} (line 202)"); return returnedAt202; }
     }
 
     /// <summary>Repeats <paramref name="glyph"/> once per star.</summary>
     internal string BuildStars(string glyph)
     {
+        if (RuleLog.IsOn()) ModLog.Every("AttackerInfo.BuildStars", 2d, $"AttackerInfo.BuildStars(glyph={glyph})");
         int count = StarCount;
         if (count <= 0)
-            return string.Empty;
+            { var returnedAt211 = string.Empty; if (RuleLog.IsOn()) ModLog.Every("AttackerInfo.BuildStars:211", 2d, $"AttackerInfo.BuildStars: returns {returnedAt211} (line 211)"); return returnedAt211; }
 
         StringBuilder sb = new StringBuilder(count * glyph.Length);
         for (int i = 0; i < count; i++)
             sb.Append(glyph);
-        return sb.ToString();
+        { var returnedAt216 = sb.ToString(); if (RuleLog.IsOn()) ModLog.Every("AttackerInfo.BuildStars:216", 2d, $"AttackerInfo.BuildStars: returns {returnedAt216} (line 216)"); return returnedAt216; }
     }
 
     /// <summary>
@@ -218,6 +229,7 @@ internal sealed class AttackerInfo
     /// </summary>
     private static string StripTags(string value)
     {
+        if (RuleLog.IsOn()) ModLog.Every("AttackerInfo.StripTags", 2d, $"AttackerInfo.StripTags(value={value})");
         string s = AnyTag.Replace(value, string.Empty)
             .Replace("\r", " ")
             .Replace("\n", " ")
@@ -227,6 +239,6 @@ internal sealed class AttackerInfo
         if (s.Length > 120)
             s = s.Substring(0, 119) + "…";
 
-        return s;
+        { var returnedAt235 = s; if (RuleLog.IsOn()) ModLog.Every("AttackerInfo.StripTags:235", 2d, $"AttackerInfo.StripTags: returns {returnedAt235} (line 235)"); return returnedAt235; }
     }
 }

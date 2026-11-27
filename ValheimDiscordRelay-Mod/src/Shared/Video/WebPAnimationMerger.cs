@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using ValheimDiscordRelay.Core;
 
 namespace ValheimDiscordRelay.Client;
 
@@ -16,12 +17,13 @@ internal static class WebPAnimationMerger
 
     internal static bool TryMerge(IList<string> parts, string output, out string error)
     {
+        if (RuleLog.IsOn()) RuleLog.Verbose($"WebPAnimationMerger.TryMerge(parts={parts}, output={output})");
         error = null;
 
         if (parts == null || parts.Count == 0)
         {
             error = "no parts were supplied";
-            return false;
+            { if (RuleLog.IsOn()) RuleLog.Verbose($"WebPAnimationMerger.TryMerge: returns false (line 26) - inputs (parts={parts}, output={output})"); return false; }
         }
 
         try
@@ -41,7 +43,7 @@ internal static class WebPAnimationMerger
                     data[8] != 'W' || data[9] != 'E' || data[10] != 'B' || data[11] != 'P')
                 {
                     error = "part " + p + " is not a RIFF/WebP file";
-                    return false;
+                    { if (RuleLog.IsOn()) RuleLog.Verbose($"WebPAnimationMerger.TryMerge: returns false (line 46) - inputs (parts={parts}, output={output})"); return false; }
                 }
 
                 long end = Math.Min((long)ReadUInt32(data, 4) + 8L, data.Length);
@@ -58,7 +60,7 @@ internal static class WebPAnimationMerger
                     if (payloadEnd > end)
                     {
                         error = "part " + p + " has a truncated chunk";
-                        return false;
+                        { if (RuleLog.IsOn()) RuleLog.Verbose($"WebPAnimationMerger.TryMerge: returns false (line 63) - inputs (parts={parts}, output={output})"); return false; }
                     }
 
                     string id = new string(new[]
@@ -71,14 +73,14 @@ internal static class WebPAnimationMerger
                         if (size < 10)
                         {
                             error = "part " + p + " has a malformed VP8X chunk";
-                            return false;
+                            { if (RuleLog.IsOn()) RuleLog.Verbose($"WebPAnimationMerger.TryMerge: returns false (line 76) - inputs (parts={parts}, output={output})"); return false; }
                         }
 
                         byte partFlags = data[payloadStart];
                         if ((partFlags & AnimationFlag) == 0)
                         {
                             error = "part " + p + " is not an animation";
-                            return false;
+                            { if (RuleLog.IsOn()) RuleLog.Verbose($"WebPAnimationMerger.TryMerge: returns false (line 83) - inputs (parts={parts}, output={output})"); return false; }
                         }
 
                         int width = 1 + ReadUInt24(data, (int)payloadStart + 4);
@@ -93,7 +95,7 @@ internal static class WebPAnimationMerger
                         {
                             error = "part " + p + " has a different canvas size (" + width + "x" + height +
                                     " instead of " + canvasWidth + "x" + canvasHeight + ")";
-                            return false;
+                            { if (RuleLog.IsOn()) RuleLog.Verbose($"WebPAnimationMerger.TryMerge: returns false (line 98) - inputs (parts={parts}, output={output})"); return false; }
                         }
 
                         flags |= partFlags;
@@ -124,20 +126,20 @@ internal static class WebPAnimationMerger
                 if (!sawHeader)
                 {
                     error = "part " + p + " has no VP8X header";
-                    return false;
+                    { if (RuleLog.IsOn()) RuleLog.Verbose($"WebPAnimationMerger.TryMerge: returns false (line 129) - inputs (parts={parts}, output={output})"); return false; }
                 }
 
                 if (framesInPart == 0)
                 {
                     error = "part " + p + " contains no frames";
-                    return false;
+                    { if (RuleLog.IsOn()) RuleLog.Verbose($"WebPAnimationMerger.TryMerge: returns false (line 135) - inputs (parts={parts}, output={output})"); return false; }
                 }
             }
 
             if (anim == null)
             {
                 error = "the first part has no ANIM chunk";
-                return false;
+                { if (RuleLog.IsOn()) RuleLog.Verbose($"WebPAnimationMerger.TryMerge: returns false (line 142) - inputs (parts={parts}, output={output})"); return false; }
             }
 
             long riffPayload = 4 + (8 + 10) + (8 + 6);
@@ -147,7 +149,7 @@ internal static class WebPAnimationMerger
             if (riffPayload > uint.MaxValue - 8)
             {
                 error = "the joined animation would exceed the WebP size limit";
-                return false;
+                { if (RuleLog.IsOn()) RuleLog.Verbose($"WebPAnimationMerger.TryMerge: returns false (line 152) - inputs (parts={parts}, output={output})"); return false; }
             }
 
             using (FileStream stream = new FileStream(output, FileMode.Create, FileAccess.Write, FileShare.None))
@@ -172,10 +174,11 @@ internal static class WebPAnimationMerger
                     stream.Write(chunk, 0, chunk.Length);
             }
 
-            return true;
+            { if (RuleLog.IsOn()) RuleLog.Verbose($"WebPAnimationMerger.TryMerge: returns true (line 177) - inputs (parts={parts}, output={output})"); return true; }
         }
         catch (Exception ex)
         {
+            if (RuleLog.IsOn()) RuleLog.Verbose($"WebPAnimationMerger.179: caught {ex.GetType().FullName}: {ex.Message}");
             error = ex.Message;
 
             try
@@ -183,26 +186,30 @@ internal static class WebPAnimationMerger
                 if (File.Exists(output))
                     File.Delete(output);
             }
-            catch
+            catch (Exception caught)
             {
+                if (RuleLog.IsOn()) RuleLog.Verbose($"WebPAnimationMerger.189: caught {caught.GetType().FullName}: {caught.Message}");
             }
 
-            return false;
+            { if (RuleLog.IsOn()) RuleLog.Verbose($"WebPAnimationMerger.TryMerge: returns false (line 192) - inputs (parts={parts}, output={output})"); return false; }
         }
     }
 
     internal static uint ReadUInt32(byte[] data, int offset)
     {
-        return (uint)(data[offset] | (data[offset + 1] << 8) | (data[offset + 2] << 16) | (data[offset + 3] << 24));
+        if (RuleLog.IsOn()) RuleLog.Verbose($"WebPAnimationMerger.ReadUInt32(data={data}, offset={offset})");
+        { var returnedAt199 = (uint)(data[offset] | (data[offset + 1] << 8) | (data[offset + 2] << 16) | (data[offset + 3] << 24)); if (RuleLog.IsOn()) RuleLog.Verbose($"WebPAnimationMerger.ReadUInt32: returns {returnedAt199} (line 199)"); return returnedAt199; }
     }
 
     internal static int ReadUInt24(byte[] data, int offset)
     {
-        return data[offset] | (data[offset + 1] << 8) | (data[offset + 2] << 16);
+        if (RuleLog.IsOn()) RuleLog.Verbose($"WebPAnimationMerger.ReadUInt24(data={data}, offset={offset})");
+        { var returnedAt205 = data[offset] | (data[offset + 1] << 8) | (data[offset + 2] << 16); if (RuleLog.IsOn()) RuleLog.Verbose($"WebPAnimationMerger.ReadUInt24: returns {returnedAt205} (line 205)"); return returnedAt205; }
     }
 
     private static void WriteUInt32(Stream stream, uint value)
     {
+        if (RuleLog.IsOn()) RuleLog.Verbose($"WebPAnimationMerger.WriteUInt32(stream={stream}, value={value})");
         stream.WriteByte((byte)(value & 0xFF));
         stream.WriteByte((byte)((value >> 8) & 0xFF));
         stream.WriteByte((byte)((value >> 16) & 0xFF));
@@ -211,6 +218,7 @@ internal static class WebPAnimationMerger
 
     private static void WriteUInt24(byte[] buffer, int offset, int value)
     {
+        if (RuleLog.IsOn()) RuleLog.Verbose($"WebPAnimationMerger.WriteUInt24(buffer={buffer}, offset={offset}, value={value})");
         buffer[offset] = (byte)(value & 0xFF);
         buffer[offset + 1] = (byte)((value >> 8) & 0xFF);
         buffer[offset + 2] = (byte)((value >> 16) & 0xFF);

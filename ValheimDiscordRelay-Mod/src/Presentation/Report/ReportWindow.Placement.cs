@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
@@ -6,6 +6,8 @@ using System.Text;
 using BepInEx.Configuration;
 using UnityEngine;
 using UnityEngine.UIElements;
+using ValheimDiscordRelay.Core;
+using KydlCore.Common;
 
 namespace ValheimDiscordRelay.Report;
 
@@ -19,6 +21,7 @@ public sealed partial class ReportWindow
     /// </summary>
     private void PositionWindow()
     {
+        if (RuleLog.IsOn()) ModLog.Every("ReportWindow.PositionWindow", 2d, $"ReportWindow.PositionWindow: _resizing={(_resizing)}, _dragging={(_dragging)}");
         LoadPreferredSize();
 
         float scale = GetScale();
@@ -47,6 +50,7 @@ public sealed partial class ReportWindow
     /// </summary>
     private void LoadPreferredSize()
     {
+        if (RuleLog.IsOn()) ModLog.Every("ReportWindow.LoadPreferredSize", 2d, $"ReportWindow.LoadPreferredSize: _prefWidth={(_prefWidth)}, _prefHeight={(_prefHeight)}");
         float width = ReportConfig.WindowWidth != null ? ReportConfig.WindowWidth.Value : 0f;
         float height = ReportConfig.WindowHeight != null ? ReportConfig.WindowHeight.Value : 0f;
 
@@ -64,13 +68,13 @@ public sealed partial class ReportWindow
             ConfigEntry<float> widthEntry = ReportConfig.WindowWidth;
             ConfigEntry<float> heightEntry = ReportConfig.WindowHeight;
             if (widthEntry == null || heightEntry == null)
-                return;
+                { if (RuleLog.IsOn()) ModLog.Every("ReportWindow.SavePreferredSize:72", 2d, $"ReportWindow.SavePreferredSize: returns (line 72) - when widthEntry == null || heightEntry == null: widthEntry={(widthEntry)}, heightEntry={(heightEntry)}"); return; }
 
             float width = Mathf.Round(_prefWidth);
             float height = Mathf.Round(_prefHeight);
 
             if (Mathf.Approximately(widthEntry.Value, width) && Mathf.Approximately(heightEntry.Value, height))
-                return;
+                { if (RuleLog.IsOn()) ModLog.Every("ReportWindow.SavePreferredSize:78", 2d, $"ReportWindow.SavePreferredSize: returns (line 78) - when Mathf.Approximately(widthEntry.Value, width) && Mathf.Approximately(heightEntry.: widthEntry.Value={(widthEntry.Value)}, width={(width)}, heightEntry.Value={(heightEntry.Value)}, height={(height)}"); return; }
 
             // One write to the file for both values.
             ConfigFile file = ModSettings.File;
@@ -91,6 +95,7 @@ public sealed partial class ReportWindow
         }
         catch (Exception ex)
         {
+            if (RuleLog.IsOn()) RuleLog.Verbose($"ReportWindow.Placement.96: caught {ex.GetType().FullName}: {ex.Message}");
             ReportFailure(ex);
         }
     }
@@ -101,7 +106,7 @@ public sealed partial class ReportWindow
     /// </summary>
     private bool TabIsRankings()
     {
-        return _tab == TabMobsKilled || _tab == TabKillerMobs || _tab == TabDeathCauses;
+        { var returnedAt110 = _tab == TabMobsKilled || _tab == TabKillerMobs || _tab == TabDeathCauses; if (RuleLog.IsOn()) ModLog.Every("ReportWindow.TabIsRankings:110", 2d, $"ReportWindow.TabIsRankings: returns {returnedAt110} (line 110)"); return returnedAt110; }
     }
 
     /// <summary>
@@ -110,27 +115,27 @@ public sealed partial class ReportWindow
     private float ContentHeight()
     {
         if (_data == null)
-            return 0f;
+            { if (RuleLog.IsOn()) ModLog.Every("ReportWindow.ContentHeight:120", 2d, $"ReportWindow.ContentHeight: returns 0f (line 120) - when _data == null: _data={(_data)}"); return 0f; }
 
         switch (_tab)
         {
             case TabBosses:
-                return _bossRows.Count * BossRowHeight;
+                { var returnedAt125 = _bossRows.Count * BossRowHeight; if (RuleLog.IsOn()) ModLog.Every("ReportWindow.ContentHeight:125", 2d, $"ReportWindow.ContentHeight: returns {returnedAt125} (line 125)"); return returnedAt125; }
 
             case TabMobsKilled:
-                return MobsKilledContentHeight();
+                { var returnedAt128 = MobsKilledContentHeight(); if (RuleLog.IsOn()) ModLog.Every("ReportWindow.ContentHeight:128", 2d, $"ReportWindow.ContentHeight: returns {returnedAt128} (line 128)"); return returnedAt128; }
 
             case TabKillerMobs:
-                return KillerMobsContentHeight();
+                { var returnedAt131 = KillerMobsContentHeight(); if (RuleLog.IsOn()) ModLog.Every("ReportWindow.ContentHeight:131", 2d, $"ReportWindow.ContentHeight: returns {returnedAt131} (line 131)"); return returnedAt131; }
 
             case TabDeathCauses:
-                return DeathCausesContentHeight();
+                { var returnedAt134 = DeathCausesContentHeight(); if (RuleLog.IsOn()) ModLog.Every("ReportWindow.ContentHeight:134", 2d, $"ReportWindow.ContentHeight: returns {returnedAt134} (line 134)"); return returnedAt134; }
 
             case TabHighestHits:
-                return _hitRows.Count * RowHeight;
+                { var returnedAt137 = _hitRows.Count * RowHeight; if (RuleLog.IsOn()) ModLog.Every("ReportWindow.ContentHeight:137", 2d, $"ReportWindow.ContentHeight: returns {returnedAt137} (line 137)"); return returnedAt137; }
 
             default:
-                return _rows.Count * RowHeight + (_data.HiddenPlayers > 0 ? RowHeight : 0f);
+                { var returnedAt140 = _rows.Count * RowHeight + (_data.HiddenPlayers > 0 ? RowHeight : 0f); if (RuleLog.IsOn()) ModLog.Every("ReportWindow.ContentHeight:140", 2d, $"ReportWindow.ContentHeight: returns {returnedAt140} (line 140)"); return returnedAt140; }
         }
     }
 
@@ -142,11 +147,11 @@ public sealed partial class ReportWindow
     private float RequiredHeight()
     {
         if (_data == null)
-            return EmptyBodyTop + EmptyBodyHeight + FooterHeight + 4f + 2f * Frame;
+            { var returnedAt153 = EmptyBodyTop + EmptyBodyHeight + FooterHeight + 4f + 2f * Frame; if (RuleLog.IsOn()) ModLog.Every("ReportWindow.RequiredHeight:153", 2d, $"ReportWindow.RequiredHeight: returns {returnedAt153} (line 153)"); return returnedAt153; }
 
         float top = TabIsRankings() ? HeaderTop : ListTop;
         float list = Mathf.Clamp(ContentHeight(), MinListHeight, MaxRequiredListHeight);
-        return top + list + FooterHeight + 4f + 2f * Frame;
+        { var returnedAt157 = top + list + FooterHeight + 4f + 2f * Frame; if (RuleLog.IsOn()) ModLog.Every("ReportWindow.RequiredHeight:157", 2d, $"ReportWindow.RequiredHeight: returns {returnedAt157} (line 157)"); return returnedAt157; }
     }
 
     /// <summary>
@@ -155,6 +160,7 @@ public sealed partial class ReportWindow
     /// </summary>
     private void ClampRect(float scale)
     {
+        if (RuleLog.IsOn()) ModLog.Every("ReportWindow.ClampRect", 2d, $"ReportWindow.ClampRect(scale={scale})");
         float availableWidth = Screen.width / scale;
         float availableHeight = Screen.height / scale;
         const float minVisible = 80f;
@@ -190,17 +196,18 @@ public sealed partial class ReportWindow
 
         // 0 = automatic: 1.0 at 1080p, bigger on taller screens so the text stays readable.
         if (configured <= 0.01f)
-            return Mathf.Clamp(Screen.height / 1080f, 0.85f, 2f);
+            { var returnedAt203 = Mathf.Clamp(Screen.height / 1080f, 0.85f, 2f); if (RuleLog.IsOn()) ModLog.Every("ReportWindow.GetScale:203", 2d, $"ReportWindow.GetScale: returns {returnedAt203} (line 203)"); return returnedAt203; }
 
-        return Mathf.Clamp(configured, 0.7f, 2f);
+        { var returnedAt205 = Mathf.Clamp(configured, 0.7f, 2f); if (RuleLog.IsOn()) ModLog.Every("ReportWindow.GetScale:205", 2d, $"ReportWindow.GetScale: returns {returnedAt205} (line 205)"); return returnedAt205; }
     }
 
     // ---------------------------------------------------------------- dragging and resizing
 
     private void OnTitlePointerDown(PointerDownEvent evt)
     {
+        if (RuleLog.IsOn()) ModLog.Verbose($"ReportWindow.OnTitlePointerDown(evt={evt})");
         if (evt.button != 0 || IsInsideButton(evt.target as VisualElement))
-            return;
+            { if (RuleLog.IsOn()) ModLog.Verbose($"ReportWindow.OnTitlePointerDown: returns (line 214) - inputs (evt={evt})"); return; }
 
         _dragging = true;
         _dragStartPointer = evt.position;
@@ -211,8 +218,9 @@ public sealed partial class ReportWindow
 
     private void OnTitlePointerMove(PointerMoveEvent evt)
     {
+        if (RuleLog.IsOn()) ModLog.Verbose($"ReportWindow.OnTitlePointerMove(evt={evt})");
         if (!_dragging || !_titleBar.HasPointerCapture(evt.pointerId))
-            return;
+            { if (RuleLog.IsOn()) ModLog.Verbose($"ReportWindow.OnTitlePointerMove: returns (line 227) - inputs (evt={evt})"); return; }
 
         Vector2 pointer = evt.position;
         _rect.x = _dragStartRect.x + (pointer.x - _dragStartPointer.x);
@@ -222,6 +230,7 @@ public sealed partial class ReportWindow
 
     private void OnTitlePointerUp(PointerUpEvent evt)
     {
+        if (RuleLog.IsOn()) ModLog.Verbose($"ReportWindow.OnTitlePointerUp(evt={evt})");
         if (_titleBar.HasPointerCapture(evt.pointerId))
             _titleBar.ReleasePointer(evt.pointerId);
 
@@ -230,22 +239,24 @@ public sealed partial class ReportWindow
 
     private bool IsInsideButton(VisualElement element)
     {
+        if (RuleLog.IsOn()) ModLog.Verbose($"ReportWindow.IsInsideButton(element={element})");
         while (element != null && element != _titleBar)
         {
             if (element is Button)
-                return true;
+                { if (RuleLog.IsOn()) ModLog.Verbose($"ReportWindow.IsInsideButton: returns true (line 250) - inputs (element={element})"); return true; }
 
             element = element.parent;
         }
 
-        return false;
+        { if (RuleLog.IsOn()) ModLog.Verbose($"ReportWindow.IsInsideButton: returns false (line 255) - inputs (element={element})"); return false; }
     }
 
     private void OnGripPointerDown(PointerDownEvent evt)
     {
+        if (RuleLog.IsOn()) ModLog.Verbose($"ReportWindow.OnGripPointerDown(evt={evt})");
         VisualElement grip = evt.currentTarget as VisualElement;
         if (evt.button != 0 || grip == null)
-            return;
+            { if (RuleLog.IsOn()) ModLog.Verbose($"ReportWindow.OnGripPointerDown: returns (line 263) - inputs (evt={evt})"); return; }
 
         _resizing = true;
         _resizeStartPointer = evt.position;
@@ -256,9 +267,10 @@ public sealed partial class ReportWindow
 
     private void OnGripPointerMove(PointerMoveEvent evt)
     {
+        if (RuleLog.IsOn()) ModLog.Verbose($"ReportWindow.OnGripPointerMove(evt={evt})");
         VisualElement grip = evt.currentTarget as VisualElement;
         if (!_resizing || grip == null || !grip.HasPointerCapture(evt.pointerId))
-            return;
+            { if (RuleLog.IsOn()) ModLog.Verbose($"ReportWindow.OnGripPointerMove: returns (line 277) - inputs (evt={evt})"); return; }
 
         // Pointer positions are in panel units, which are the units the window rectangle is in: no scaling needed.
         Vector2 pointer = evt.position;
@@ -282,6 +294,7 @@ public sealed partial class ReportWindow
 
     private void OnGripPointerUp(PointerUpEvent evt)
     {
+        if (RuleLog.IsOn()) ModLog.Verbose($"ReportWindow.OnGripPointerUp(evt={evt})");
         VisualElement grip = evt.currentTarget as VisualElement;
         if (grip != null && grip.HasPointerCapture(evt.pointerId))
             grip.ReleasePointer(evt.pointerId);
@@ -292,7 +305,7 @@ public sealed partial class ReportWindow
     private void FinishResize()
     {
         if (!_resizing)
-            return;
+            { if (RuleLog.IsOn()) ModLog.Every("ReportWindow.FinishResize:313", 2d, $"ReportWindow.FinishResize: returns (line 313) - when !_resizing: _resizing={(_resizing)}"); return; }
 
         _resizing = false;
 

@@ -4,6 +4,7 @@ using KydlCore.Common;
 using ValheimDiscordRelay.Client;
 using ValheimDiscordRelay.Report;
 using ValheimDiscordRelay.Server;
+using ValheimDiscordRelay.Core;
 
 namespace ValheimDiscordRelay;
 
@@ -14,6 +15,7 @@ internal static class PatchInstaller
     /// <param name="harmony">The Harmony instance of this mod.</param>
     internal static void ApplyRequired(Harmony harmony)
     {
+        if (RuleLog.IsOn()) ModLog.Verbose($"PatchInstaller.ApplyRequired(harmony={harmony})");
         // server side
         harmony.PatchAll(typeof(GameStartPatch));
         harmony.PatchAll(typeof(GameShutdownPatch));
@@ -44,6 +46,7 @@ internal static class PatchInstaller
     /// <param name="harmony">The Harmony instance of this mod.</param>
     internal static void ApplyOptional(Harmony harmony)
     {
+        if (RuleLog.IsOn()) ModLog.Verbose($"PatchInstaller.ApplyOptional(harmony={harmony})");
         Optional(harmony, typeof(ReportWindowRpcRegistrationPatch));
         Optional(harmony, typeof(ReportWindowBlockControllerPatch));
         Optional(harmony, typeof(ReportWindowBlockPlayerPatch));

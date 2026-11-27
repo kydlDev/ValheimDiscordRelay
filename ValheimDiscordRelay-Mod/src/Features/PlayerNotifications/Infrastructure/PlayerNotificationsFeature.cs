@@ -21,14 +21,14 @@ internal sealed class PlayerNotificationsFeature : IFeature
     public bool Start()
     {
         Running = true;
-        ModLog.Verbose("PlayerNotificationsFeature: started");
+        ModLog.Verbose($"PlayerNotificationsFeature.Start: started, running={Running}");
         return Running;
     }
 
     public bool Stop()
     {
         Running = false;
-        ModLog.Verbose("PlayerNotificationsFeature: stopped");
+        ModLog.Verbose($"PlayerNotificationsFeature.Stop: stopped, running={Running}");
         return !Running;
     }
 }

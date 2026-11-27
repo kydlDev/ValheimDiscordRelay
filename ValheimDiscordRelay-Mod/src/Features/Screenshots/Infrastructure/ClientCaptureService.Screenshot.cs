@@ -1,10 +1,12 @@
-﻿using System;
+using System;
 using System.Collections;
 using System.Globalization;
 using System.IO;
 using System.Reflection;
 using System.Threading;
 using UnityEngine;
+using ValheimDiscordRelay.Core;
+using KydlCore.Common;
 
 namespace ValheimDiscordRelay.Client;
 
@@ -106,6 +108,7 @@ internal sealed partial class ClientCaptureService
 
     private IEnumerator CaptureManualScreenshot()
     {
+        if (RuleLog.IsOn()) ModLog.Every("ScreenshotAttempt.CaptureManualScreenshot", 2d, $"ScreenshotAttempt.CaptureManualScreenshot: _screenshotIdleReleaseAt={(_screenshotIdleReleaseAt)}, _screenshotPipeline={(_screenshotPipeline)}");
         _screenshotInProgress = true;
         _screenshotIdleReleaseAt = 0f;
 

@@ -1,9 +1,11 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Net;
 using System.Text;
 using System.Threading;
+using ValheimDiscordRelay.Core;
+using KydlCore.Common;
 
 namespace ValheimDiscordRelay.Server;
 
@@ -57,6 +59,7 @@ internal sealed class WebhookWorker
 
     public void Start()
     {
+        if (RuleLog.IsOn()) ModLog.Every("Item.Start", 2d, $"Item.Start: _stopping={(_stopping)}, _draining={(_draining)}");
         _stopping = false;
         _draining = false; // a restart in the same process (a new server session) must accept and send messages again
         _thread = new Thread(Run)
@@ -73,6 +76,7 @@ internal sealed class WebhookWorker
     /// <param name="drainMs">How long, at most, to keep sending the queued messages before giving up. 0 = drop them at once.</param>
     public void Stop(int drainMs = 0)
     {
+        if (RuleLog.IsOn()) ModLog.Every("Item.Stop", 2d, $"Item.Stop(drainMs={drainMs})");
         Thread thread = _thread;
         bool alive = thread != null && thread.IsAlive;
 
@@ -106,22 +110,24 @@ internal sealed class WebhookWorker
 
     private static void Complete(Item item, bool success)
     {
+        if (RuleLog.IsOn()) ModLog.Every("Item.Complete", 2d, $"Item.Complete(item={item}, success={success})");
         Action<bool> callback = item.OnComplete;
         if (callback == null)
-            return;
+            { if (RuleLog.IsOn()) ModLog.Every("Item.Complete:116", 2d, $"Item.Complete: returns (line 116) - inputs (item={item}, success={success})"); return; }
 
         item.OnComplete = null;
 
         try { callback(success); }
-        catch (Exception ex) { RelayDiagnostics.Warning("A delivery callback failed: " + ex.Message); }
+        catch (Exception ex) { if (RuleLog.IsOn()) RuleLog.Verbose($"WebhookWorker.121: caught {ex.GetType().FullName}: {ex.Message}"); RelayDiagnostics.Warning("A delivery callback failed: " + ex.Message); }
     }
 
     public void Enqueue(string webhookUrl, string username, string content)
     {
+        if (RuleLog.IsOn()) ModLog.Every("Item.Enqueue", 2d, $"Item.Enqueue(webhookUrl={webhookUrl}, username={username}, content={content})");
         if (string.IsNullOrWhiteSpace(webhookUrl))
         {
             RelayDiagnostics.Warning("No webhook is configured for this chat type; message was not sent.");
-            return;
+            { if (RuleLog.IsOn()) ModLog.Every("Item.Enqueue:130", 2d, $"Item.Enqueue: returns (line 130) - inputs (webhookUrl={webhookUrl}, username={username}, content={content})"); return; }
         }
 
 
@@ -148,6 +154,7 @@ internal sealed class WebhookWorker
     /// </summary>
     private void MakeRoomLocked(ref List<Item> overflow)
     {
+        if (RuleLog.IsOn()) ModLog.Every("Item.MakeRoomLocked", 2d, $"Item.MakeRoomLocked(overflow={overflow})");
         int limit = ServerConfig.QueueLimit.Value;
 
         int limited = 0;
@@ -174,13 +181,15 @@ internal sealed class WebhookWorker
 
     private static bool IsLimited(Item item)
     {
-        return !item.ExemptFromLimit;
+        if (RuleLog.IsOn()) ModLog.Verbose($"Item.IsLimited(item={item})");
+        { var returnedAt185 = !item.ExemptFromLimit; if (RuleLog.IsOn()) ModLog.Verbose($"Item.IsLimited: returns {returnedAt185} (line 185)"); return returnedAt185; }
     }
 
     private static void CompleteAll(List<Item> items)
     {
+        if (RuleLog.IsOn()) ModLog.Every("Item.CompleteAll", 2d, $"Item.CompleteAll(items={items})");
         if (items == null)
-            return;
+            { if (RuleLog.IsOn()) ModLog.Every("Item.CompleteAll:192", 2d, $"Item.CompleteAll: returns (line 192) - inputs (items={items})"); return; }
 
         foreach (Item item in items)
             Complete(item, false);
@@ -200,10 +209,11 @@ internal sealed class WebhookWorker
     /// <returns>True if the payload was queued; false if no webhook URL was given.</returns>
     public bool EnqueueJson(string webhookUrl, string payloadJson, string label, Action<bool> onComplete = null, bool exemptFromLimit = false)
     {
+        if (RuleLog.IsOn()) ModLog.Every("Item.EnqueueJson", 2d, $"Item.EnqueueJson(webhookUrl={webhookUrl}, payloadJson={payloadJson}, label={label}, onComplete={onComplete}, exemptFromLimit={exemptFromLimit})");
         if (string.IsNullOrWhiteSpace(webhookUrl))
         {
             RelayDiagnostics.Warning("No webhook is configured for " + label + "; message was not sent.");
-            return false;
+            { if (RuleLog.IsOn()) ModLog.Every("Item.EnqueueJson:216", 2d, $"Item.EnqueueJson: returns false (line 216) - inputs (webhookUrl={webhookUrl}, payloadJson={payloadJson}, label={label}, onComplete={onComplete}, exemptFromLimit={exemptFromLimit})"); return false; }
         }
 
         List<Item> overflow = null;
@@ -225,7 +235,7 @@ internal sealed class WebhookWorker
 
         CompleteAll(overflow);
         _signal.Set();
-        return true;
+        { if (RuleLog.IsOn()) ModLog.Every("Item.EnqueueJson:238", 2d, $"Item.EnqueueJson: returns true (line 238) - inputs (webhookUrl={webhookUrl}, payloadJson={payloadJson}, label={label}, onComplete={onComplete}, exemptFromLimit={exemptFromLimit})"); return true; }
     }
 
     /// <summary>
@@ -237,6 +247,7 @@ internal sealed class WebhookWorker
     /// <returns>True if the queue was empty and nothing was being sent when the wait ended.</returns>
     public bool WaitUntilIdle(int timeoutMs)
     {
+        if (RuleLog.IsOn()) ModLog.Every("Item.WaitUntilIdle", 2d, $"Item.WaitUntilIdle(timeoutMs={timeoutMs})");
         int deadline = unchecked(Environment.TickCount + Math.Max(0, timeoutMs));
 
         while (true)
@@ -246,11 +257,11 @@ internal sealed class WebhookWorker
                 idle = _queue.Count == 0 && !_busy;
 
             if (idle)
-                return true;
+                { if (RuleLog.IsOn()) ModLog.Every("Item.WaitUntilIdle:260", 2d, $"Item.WaitUntilIdle: returns true (line 260) - inputs (timeoutMs={timeoutMs})"); return true; }
 
             Thread thread = _thread;
             if (thread == null || !thread.IsAlive || unchecked(Environment.TickCount - deadline) >= 0)
-                return false;
+                { if (RuleLog.IsOn()) ModLog.Every("Item.WaitUntilIdle:264", 2d, $"Item.WaitUntilIdle: returns false (line 264) - inputs (timeoutMs={timeoutMs})"); return false; }
 
             Thread.Sleep(25);
         }
@@ -258,6 +269,7 @@ internal sealed class WebhookWorker
 
     private void Run()
     {
+        if (RuleLog.IsOn()) ModLog.Verbose($"Item.Run: _stopping={(_stopping)}, _sync={(_sync)}");
         while (!_stopping)
         {
             Item item = null;
@@ -311,14 +323,15 @@ internal sealed class WebhookWorker
     private int DrainTimeLeftMs()
     {
         if (!_draining)
-            return int.MaxValue;
+            { var returnedAt327 = int.MaxValue; if (RuleLog.IsOn()) ModLog.Verbose($"Item.DrainTimeLeftMs: returns {returnedAt327} (line 327)"); return returnedAt327; }
 
-        return unchecked(_drainDeadline - Environment.TickCount);
+        { var returnedAt329 = unchecked(_drainDeadline - Environment.TickCount); if (RuleLog.IsOn()) ModLog.Verbose($"Item.DrainTimeLeftMs: returns {returnedAt329} (line 329)"); return returnedAt329; }
     }
 
     /// <returns>True only when Discord confirmed the message with a 2xx answer.</returns>
     private bool SendWithRetries(Item item)
     {
+        if (RuleLog.IsOn()) ModLog.Verbose($"Item.SendWithRetries(item={item})");
         const int maxAttempts = 5;
 
         for (int attempt = 1; attempt <= maxAttempts && !_stopping; attempt++)
@@ -329,31 +342,31 @@ internal sealed class WebhookWorker
             {
                 int left = DrainTimeLeftMs();
                 if (left <= 0)
-                    return false;
+                    { if (RuleLog.IsOn()) ModLog.Verbose($"Item.SendWithRetries: returns false (line 346) - inputs (item={item})"); return false; }
 
                 timeoutMs = Math.Max(1000, Math.Min(timeoutMs, left));
             }
 
             SendOutcome outcome = Send(item, timeoutMs);
             if (outcome.Success)
-                return true;
+                { if (RuleLog.IsOn()) ModLog.Verbose($"Item.SendWithRetries: returns true (line 353) - inputs (item={item})"); return true; }
 
             if (outcome.StopRetrying)
-                return false;
+                { if (RuleLog.IsOn()) ModLog.Verbose($"Item.SendWithRetries: returns false (line 356) - inputs (item={item})"); return false; }
 
             int delay = outcome.RetryDelayMs ?? Math.Min(30000, 1000 * (1 << Math.Min(attempt - 1, 4)));
             if (attempt < maxAttempts)
             {
                 // A wait that would use up the drain time is pointless: the message is given up on now.
                 if (_draining && delay >= DrainTimeLeftMs())
-                    return false;
+                    { if (RuleLog.IsOn()) ModLog.Verbose($"Item.SendWithRetries: returns false (line 363) - inputs (item={item})"); return false; }
 
                 RelayDiagnostics.Warning("Retrying Discord webhook delivery in " + delay + " ms.");
                 Thread.Sleep(delay);
             }
         }
 
-        return false;
+        { if (RuleLog.IsOn()) ModLog.Verbose($"Item.SendWithRetries: returns false (line 370) - inputs (item={item})"); return false; }
     }
 
     private struct SendOutcome
@@ -371,6 +384,7 @@ internal sealed class WebhookWorker
     /// <returns>The outcome: success, a retry delay, or a fatal stop.</returns>
     private SendOutcome Send(Item item, int timeoutMs)
     {
+        if (RuleLog.IsOn()) ModLog.Every("SendOutcome.Send", 2d, $"SendOutcome.Send(item={item}, timeoutMs={timeoutMs})");
         HttpWebResponse response = null;
         try
         {
@@ -400,14 +414,15 @@ internal sealed class WebhookWorker
                     RelayDiagnostics.Info(item.Label != null
                         ? "Relayed " + item.Label + " to Discord."
                         : "Relayed " + (string.IsNullOrEmpty(item.Username) ? "a" : item.Username) + " chat message to Discord.");
-                return new SendOutcome { Success = true };
+                { var returnedAt418 = new SendOutcome { Success = true }; if (RuleLog.IsOn()) ModLog.Every("SendOutcome.Send:418", 2d, $"SendOutcome.Send: returns {returnedAt418} (line 418)"); return returnedAt418; }
             }
 
             RelayDiagnostics.Warning("Discord webhook returned HTTP " + status + ".");
-            return new SendOutcome();
+            { var returnedAt422 = new SendOutcome(); if (RuleLog.IsOn()) ModLog.Every("SendOutcome.Send:422", 2d, $"SendOutcome.Send: returns {returnedAt422} (line 422)"); return returnedAt422; }
         }
         catch (WebException ex)
         {
+            if (RuleLog.IsOn()) RuleLog.Verbose($"WebhookWorker.423: caught {ex.GetType().FullName}: {ex.Message}");
             response = ex.Response as HttpWebResponse;
             int status = response != null ? (int)response.StatusCode : 0;
 
@@ -415,13 +430,13 @@ internal sealed class WebhookWorker
             {
                 int delay = GetRetryAfterMilliseconds(response);
                 RelayDiagnostics.Warning("Discord webhook rate limited the relay; waiting " + delay + " ms.");
-                return new SendOutcome { RetryDelayMs = delay };
+                { var returnedAt433 = new SendOutcome { RetryDelayMs = delay }; if (RuleLog.IsOn()) ModLog.Every("SendOutcome.Send:433", 2d, $"SendOutcome.Send: returns {returnedAt433} (line 433)"); return returnedAt433; }
             }
 
             if (status >= 500 && status <= 599)
             {
                 RelayDiagnostics.Warning("Discord webhook returned HTTP " + status + ".");
-                return new SendOutcome();
+                { var returnedAt439 = new SendOutcome(); if (RuleLog.IsOn()) ModLog.Every("SendOutcome.Send:439", 2d, $"SendOutcome.Send: returns {returnedAt439} (line 439)"); return returnedAt439; }
             }
 
             // HTTP 400 on a chat line: Discord refuses sender names that contain "discord" or "clyde". Resend once under a
@@ -434,23 +449,24 @@ internal sealed class WebhookWorker
                 item.NameFallbackUsed = true;
                 item.Username = fallbackName;
                 item.Content = fallbackContent;
-                return new SendOutcome { RetryDelayMs = 0 };
+                { var returnedAt452 = new SendOutcome { RetryDelayMs = 0 }; if (RuleLog.IsOn()) ModLog.Every("SendOutcome.Send:452", 2d, $"SendOutcome.Send: returns {returnedAt452} (line 452)"); return returnedAt452; }
             }
             // No HTTP answer at all (timeout, DNS failure, refused or dropped connection): a network blip, not a
             // rejection by Discord, so it is retried with the normal backoff instead of dropping the message.
             if (response == null && ex.Status != WebExceptionStatus.RequestCanceled)
             {
                 RelayDiagnostics.Warning("Discord webhook could not be reached (" + ex.Status + "): " + ex.Message);
-                return new SendOutcome();
+                { var returnedAt459 = new SendOutcome(); if (RuleLog.IsOn()) ModLog.Every("SendOutcome.Send:459", 2d, $"SendOutcome.Send: returns {returnedAt459} (line 459)"); return returnedAt459; }
             }
 
             RelayDiagnostics.Error("Discord webhook request failed.", ex);
-            return new SendOutcome { StopRetrying = true };
+            { var returnedAt463 = new SendOutcome { StopRetrying = true }; if (RuleLog.IsOn()) ModLog.Every("SendOutcome.Send:463", 2d, $"SendOutcome.Send: returns {returnedAt463} (line 463)"); return returnedAt463; }
         }
         catch (Exception ex)
         {
+            if (RuleLog.IsOn()) RuleLog.Verbose($"WebhookWorker.465: caught {ex.GetType().FullName}: {ex.Message}");
             RelayDiagnostics.Error("Discord webhook request failed.", ex);
-            return new SendOutcome { StopRetrying = true };
+            { var returnedAt468 = new SendOutcome { StopRetrying = true }; if (RuleLog.IsOn()) ModLog.Every("SendOutcome.Send:468", 2d, $"SendOutcome.Send: returns {returnedAt468} (line 468)"); return returnedAt468; }
         }
         finally
         {
@@ -461,8 +477,9 @@ internal sealed class WebhookWorker
 
     private static int GetRetryAfterMilliseconds(HttpWebResponse response)
     {
+        if (RuleLog.IsOn()) ModLog.Every("SendOutcome.GetRetryAfterMilliseconds", 2d, $"SendOutcome.GetRetryAfterMilliseconds(response={response})");
         if (response == null)
-            return 2000;
+            { if (RuleLog.IsOn()) ModLog.Every("SendOutcome.GetRetryAfterMilliseconds:481", 2d, $"SendOutcome.GetRetryAfterMilliseconds: returns 2000 (line 481) - inputs (response={response})"); return 2000; }
 
         string retryAfter = response.Headers["Retry-After"];
         double seconds;
@@ -471,9 +488,9 @@ internal sealed class WebhookWorker
             double.TryParse(retryAfter, System.Globalization.NumberStyles.Float,
                 System.Globalization.CultureInfo.InvariantCulture, out seconds))
         {
-            return Math.Max(500, Math.Min(30000, (int)(seconds * 1000.0)));
+            { var returnedAt490 = Math.Max(500, Math.Min(30000, (int)(seconds * 1000.0))); if (RuleLog.IsOn()) ModLog.Every("SendOutcome.GetRetryAfterMilliseconds:490", 2d, $"SendOutcome.GetRetryAfterMilliseconds: returns {returnedAt490} (line 490)"); return returnedAt490; }
         }
 
-        return 2000;
+        { if (RuleLog.IsOn()) ModLog.Every("SendOutcome.GetRetryAfterMilliseconds:493", 2d, $"SendOutcome.GetRetryAfterMilliseconds: returns 2000 (line 493) - inputs (response={response})"); return 2000; }
     }
 }

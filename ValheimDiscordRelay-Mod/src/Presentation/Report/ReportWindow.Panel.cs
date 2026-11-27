@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
@@ -6,6 +6,8 @@ using System.Text;
 using BepInEx.Configuration;
 using UnityEngine;
 using UnityEngine.UIElements;
+using ValheimDiscordRelay.Core;
+using KydlCore.Common;
 
 namespace ValheimDiscordRelay.Report;
 
@@ -16,7 +18,7 @@ public sealed partial class ReportWindow
     private void UpdateUi()
     {
         if (_window == null)
-            return;
+            { if (RuleLog.IsOn()) ModLog.Every("ReportWindow.UpdateUi:22", 2d, $"ReportWindow.UpdateUi: returns (line 22) - when _window == null: _window={(_window)}"); return; }
 
         float scale = GetScale();
         if (!Mathf.Approximately(scale, _appliedScale))
@@ -35,6 +37,7 @@ public sealed partial class ReportWindow
 
     private void ApplyRect()
     {
+        if (RuleLog.IsOn()) ModLog.Every("ReportWindow.ApplyRect", 2d, $"ReportWindow.ApplyRect: _window={(_window)}, _rect={(_rect)}");
         IStyle s = _window.style;
         s.left = _rect.x;
         s.top = _rect.y;
@@ -47,6 +50,7 @@ public sealed partial class ReportWindow
     /// </summary>
     private void UpdateChrome()
     {
+        if (RuleLog.IsOn()) ModLog.Every("ReportWindow.UpdateChrome", 2d, $"ReportWindow.UpdateChrome: _data={(_data)}, _emptyBody={(_emptyBody)}");
         bool hasData = _data != null;
 
         SetDisplay(_emptyBody, !hasData);
@@ -126,7 +130,7 @@ public sealed partial class ReportWindow
     private void UpdateToggleKeyHint()
     {
         if (_toggleKeyLabel == null || _toggleKeyGroup == null)
-            return;
+            { if (RuleLog.IsOn()) ModLog.Every("ReportWindow.UpdateToggleKeyHint:135", 2d, $"ReportWindow.UpdateToggleKeyHint: returns (line 135) - when _toggleKeyLabel == null || _toggleKeyGroup == null: _toggleKeyLabel={(_toggleKeyLabel)}, _toggleKeyGroup={(_toggleKeyGroup)}"); return; }
 
         KeyboardShortcut shortcut = ReportConfig.WindowKey != null ? ReportConfig.WindowKey.Value : KeyboardShortcut.Empty;
         bool hasKey = shortcut.MainKey != KeyCode.None;
@@ -138,6 +142,7 @@ public sealed partial class ReportWindow
 
     private static void SetDisplay(VisualElement element, bool visible)
     {
+        if (RuleLog.IsOn()) ModLog.Every("ReportWindow.SetDisplay", 2d, $"ReportWindow.SetDisplay(element={element}, visible={visible})");
         element.style.display = visible ? DisplayStyle.Flex : DisplayStyle.None;
     }
 
@@ -149,29 +154,31 @@ public sealed partial class ReportWindow
     private bool EnsureUi()
     {
         if (_window != null && _document != null)
-            return true;
+            { if (RuleLog.IsOn()) ModLog.Every("ReportWindow.EnsureUi:160", 2d, $"ReportWindow.EnsureUi: returns true (line 160) - when _window != null && _document != null: _window={(_window)}, _document={(_document)}"); return true; }
 
         try
         {
             BuildUi();
-            return true;
+            { if (RuleLog.IsOn()) ModLog.Every("ReportWindow.EnsureUi:165", 2d, $"ReportWindow.EnsureUi: returns true (line 165) - returns {(true)}"); return true; }
         }
         catch (Exception ex)
         {
+            if (RuleLog.IsOn()) RuleLog.Verbose($"ReportWindow.Panel.164: caught {ex.GetType().FullName}: {ex.Message}");
             RelayDiagnostics.Error("[Report] Could not create the weekly report window (UI Toolkit).", ex);
             DestroyUi();
-            return false;
+            { if (RuleLog.IsOn()) ModLog.Every("ReportWindow.EnsureUi:171", 2d, $"ReportWindow.EnsureUi: returns false (line 171) - returns {(false)}"); return false; }
         }
     }
 
     /// <summary>The look the player chose (Classic when the setting is not available yet).</summary>
     private static ReportWindowStyle CurrentStyle()
     {
-        return ReportConfig.WindowStyle != null ? ReportConfig.WindowStyle.Value : ReportWindowStyle.Classic;
+        { var returnedAt179 = ReportConfig.WindowStyle != null ? ReportConfig.WindowStyle.Value : ReportWindowStyle.Classic; if (RuleLog.IsOn()) ModLog.Every("ReportWindow.CurrentStyle:179", 2d, $"ReportWindow.CurrentStyle: returns {returnedAt179} (line 179)"); return returnedAt179; }
     }
 
     private void BuildUi()
     {
+        if (RuleLog.IsOn()) ModLog.Every("ReportWindow.BuildUi", 2d, $"ReportWindow.BuildUi: _builtStyle={(_builtStyle)}, _modern={(_modern)}");
         _builtStyle = CurrentStyle();
         _modern = _builtStyle == ReportWindowStyle.Modern;
 
@@ -215,6 +222,7 @@ public sealed partial class ReportWindow
 
     private void DestroyUi()
     {
+        if (RuleLog.IsOn()) ModLog.Every("ReportWindow.DestroyUi", 2d, $"ReportWindow.DestroyUi: _uiObject={(_uiObject)}, _panelSettings={(_panelSettings)}");
         if (_uiObject != null)
             Destroy(_uiObject);
 
@@ -248,8 +256,9 @@ public sealed partial class ReportWindow
         {
             font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
         }
-        catch (Exception)
+        catch (Exception caught)
         {
+            if (RuleLog.IsOn()) RuleLog.Verbose($"ReportWindow.Panel.259: caught {caught.GetType().FullName}: {caught.Message}");
             // Tried the next source below.
         }
 
@@ -259,13 +268,14 @@ public sealed partial class ReportWindow
             {
                 font = Font.CreateDynamicFontFromOSFont(new[] { "Segoe UI", "Arial", "Liberation Sans", "DejaVu Sans" }, 16);
             }
-            catch (Exception)
+            catch (Exception caught)
             {
+                if (RuleLog.IsOn()) RuleLog.Verbose($"ReportWindow.Panel.271: caught {caught.GetType().FullName}: {caught.Message}");
                 // Falls back to UI Toolkit's default font.
             }
         }
 
-        return font;
+        { var returnedAt280 = font; if (RuleLog.IsOn()) ModLog.Every("ReportWindow.LoadFont:280", 2d, $"ReportWindow.LoadFont: returns {returnedAt280} (line 280)"); return returnedAt280; }
     }
 
     // ---------------------------------------------------------------- style sheet
@@ -276,7 +286,7 @@ public sealed partial class ReportWindow
         string configFile = ModSettings.File != null ? ModSettings.File.ConfigFilePath : null;
         string directory = string.IsNullOrEmpty(configFile) ? null : Path.GetDirectoryName(configFile);
 
-        return string.IsNullOrEmpty(directory) ? null : Path.Combine(directory, ReportDefaultStyle.FileNameFor(_builtStyle));
+        { var returnedAt292 = string.IsNullOrEmpty(directory) ? null : Path.Combine(directory, ReportDefaultStyle.FileNameFor(_builtStyle)); if (RuleLog.IsOn()) ModLog.Every("ReportWindow.StylePath:292", 2d, $"ReportWindow.StylePath: returns {returnedAt292} (line 292)"); return returnedAt292; }
     }
 
     /// <summary>
@@ -285,6 +295,7 @@ public sealed partial class ReportWindow
     /// </summary>
     private void LoadStyles()
     {
+        if (RuleLog.IsOn()) ModLog.Every("ReportWindow.LoadStyles", 2d, $"ReportWindow.LoadStyles: _styleStamp={(_styleStamp)}, _builtStyle={(_builtStyle)}");
         ReportStyleSheet sheet = new ReportStyleSheet();
         _styleStamp = DateTime.MinValue;
 
@@ -297,6 +308,7 @@ public sealed partial class ReportWindow
         }
         catch (Exception ex)
         {
+            if (RuleLog.IsOn()) RuleLog.Verbose($"ReportWindow.Panel.309: caught {ex.GetType().FullName}: {ex.Message}");
             RelayDiagnostics.Error("[Report] The built-in style sheet could not be read.", ex);
         }
 
@@ -316,6 +328,7 @@ public sealed partial class ReportWindow
             }
             catch (Exception ex)
             {
+                if (RuleLog.IsOn()) RuleLog.Verbose($"ReportWindow.Panel.329: caught {ex.GetType().FullName}: {ex.Message}");
                 RelayDiagnostics.Warning("[Report] The style sheet " + path + " could not be used: " + ex.Message);
             }
         }
@@ -330,21 +343,21 @@ public sealed partial class ReportWindow
     private void ReloadStylesIfChanged()
     {
         if (_window == null)
-            return;
+            { if (RuleLog.IsOn()) ModLog.Every("ReportWindow.ReloadStylesIfChanged:348", 2d, $"ReportWindow.ReloadStylesIfChanged: returns (line 348) - when _window == null: _window={(_window)}"); return; }
 
         try
         {
             string path = StylePath();
             if (path == null)
-                return;
+                { if (RuleLog.IsOn()) ModLog.Every("ReportWindow.ReloadStylesIfChanged:354", 2d, $"ReportWindow.ReloadStylesIfChanged: returns (line 354) - when path == null: path={(path)}"); return; }
 
             DateTime stamp = File.Exists(path) ? File.GetLastWriteTimeUtc(path) : DateTime.MinValue;
             if (stamp == _styleStamp)
-                return;
+                { if (RuleLog.IsOn()) ModLog.Every("ReportWindow.ReloadStylesIfChanged:358", 2d, $"ReportWindow.ReloadStylesIfChanged: returns (line 358) - when stamp == _styleStamp: stamp={(stamp)}, _styleStamp={(_styleStamp)}"); return; }
         }
-        catch (Exception)
+        catch (Exception ex)
         {
-            return;
+            { if (RuleLog.IsOn()) ModLog.Every("ReportWindow.ReloadStylesIfChanged:362", 2d, $"ReportWindow.ReloadStylesIfChanged: returns (line 362) - {ex.GetType().FullName}: {ex.Message}"); return; }
         }
 
         LoadStyles();
@@ -355,13 +368,14 @@ public sealed partial class ReportWindow
     /// <summary>Applies the style sheet to an element and everything below it (new rows, a new header ...).</summary>
     private void SkinTree(VisualElement root)
     {
+        if (RuleLog.IsOn()) ModLog.Every("ReportWindow.SkinTree", 2d, $"ReportWindow.SkinTree(root={root})");
         if (root == null)
-            return;
+            { if (RuleLog.IsOn()) ModLog.Every("ReportWindow.SkinTree:375", 2d, $"ReportWindow.SkinTree: returns (line 375) - inputs (root={root})"); return; }
 
         if (_styles == null)
         {
             EmergencySkin(root);
-            return;
+            { if (RuleLog.IsOn()) ModLog.Every("ReportWindow.SkinTree:380", 2d, $"ReportWindow.SkinTree: returns (line 380) - inputs (root={root})"); return; }
         }
 
         try
@@ -370,6 +384,7 @@ public sealed partial class ReportWindow
         }
         catch (Exception ex)
         {
+            if (RuleLog.IsOn()) RuleLog.Verbose($"ReportWindow.Panel.385: caught {ex.GetType().FullName}: {ex.Message}");
             ReportFailure(ex);
         }
     }
@@ -377,8 +392,9 @@ public sealed partial class ReportWindow
     /// <summary>Applies the style sheet to one element again, after a class or its enabled state changed.</summary>
     private void SkinElement(VisualElement element)
     {
+        if (RuleLog.IsOn()) ModLog.Every("ReportWindow.SkinElement", 2d, $"ReportWindow.SkinElement(element={element})");
         if (_styles == null)
-            return;
+            { if (RuleLog.IsOn()) ModLog.Every("ReportWindow.SkinElement:398", 2d, $"ReportWindow.SkinElement: returns (line 398) - inputs (element={element})"); return; }
 
         try
         {
@@ -386,6 +402,7 @@ public sealed partial class ReportWindow
         }
         catch (Exception ex)
         {
+            if (RuleLog.IsOn()) RuleLog.Verbose($"ReportWindow.Panel.403: caught {ex.GetType().FullName}: {ex.Message}");
             ReportFailure(ex);
         }
     }
@@ -396,6 +413,7 @@ public sealed partial class ReportWindow
     /// </summary>
     private static void EmergencySkin(VisualElement element)
     {
+        if (RuleLog.IsOn()) ModLog.Every("ReportWindow.EmergencySkin", 2d, $"ReportWindow.EmergencySkin(element={element})");
         if (element.ClassListContains("vdr-window"))
         {
             element.style.backgroundColor = new Color(0.075f, 0.062f, 0.050f, 0.97f);

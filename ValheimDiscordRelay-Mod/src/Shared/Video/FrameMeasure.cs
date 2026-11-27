@@ -1,4 +1,5 @@
-﻿using UnityEngine;
+using UnityEngine;
+using ValheimDiscordRelay.Core;
 
 namespace ValheimDiscordRelay.Client;
 
@@ -27,7 +28,8 @@ internal static class FrameMeasure
 
         public override string ToString()
         {
-            return "max=" + Max + ", mean=" + Mean.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture);
+            if (RuleLog.IsOn()) RuleLog.Every("FrameStats.ToString", 2d, $"FrameStats.ToString: max={Max}, mean={Mean}");
+            { var returnedAt32 = "max=" + Max + ", mean=" + Mean.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture); if (RuleLog.IsOn()) RuleLog.Every("FrameStats.ToString:32", 2d, $"FrameStats.ToString: returns {returnedAt32} (line 32)"); return returnedAt32; }
         }
     }
 
@@ -42,6 +44,7 @@ internal static class FrameMeasure
     /// <returns>The sampled brightness summary.</returns>
     internal static FrameStats MeasureRgb24(byte[] rgb24)
     {
+        if (RuleLog.IsOn()) RuleLog.Every("FrameStats.MeasureRgb24", 2d, $"FrameStats.MeasureRgb24(rgb24={rgb24})");
         const int stride = 97;
         int max = 0;
         long sum = 0;
@@ -57,7 +60,7 @@ internal static class FrameMeasure
             count++;
         }
 
-        return new FrameStats { Max = max, Mean = count > 0 ? (double)sum / count : 0d };
+        { var returnedAt63 = new FrameStats { Max = max, Mean = count > 0 ? (double)sum / count : 0d }; if (RuleLog.IsOn()) RuleLog.Every("FrameStats.MeasureRgb24:63", 2d, $"FrameStats.MeasureRgb24: returns {returnedAt63} (line 63)"); return returnedAt63; }
     }
 
     /// <summary>
@@ -67,6 +70,7 @@ internal static class FrameMeasure
     /// <returns>The sampled brightness summary.</returns>
     internal static FrameStats MeasureColors(Color32[] pixels)
     {
+        if (RuleLog.IsOn()) RuleLog.Every("FrameStats.MeasureColors", 2d, $"FrameStats.MeasureColors(pixels={pixels})");
         const int stride = 31;
         int max = 0;
         long sum = 0;
@@ -86,6 +90,6 @@ internal static class FrameMeasure
             count++;
         }
 
-        return new FrameStats { Max = max, Mean = count > 0 ? sum / (3d * count) : 0d };
+        { var returnedAt93 = new FrameStats { Max = max, Mean = count > 0 ? sum / (3d * count) : 0d }; if (RuleLog.IsOn()) RuleLog.Every("FrameStats.MeasureColors:93", 2d, $"FrameStats.MeasureColors: returns {returnedAt93} (line 93)"); return returnedAt93; }
     }
 }

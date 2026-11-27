@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using ValheimDiscordRelay.Core;
 
 namespace ValheimDiscordRelay.Client;
 
@@ -21,11 +22,12 @@ internal sealed class RecentPicker
     /// <returns>An index from 0 to count - 1 that is not one of the last <see cref="Window"/> results; 0 for a list of one.</returns>
     internal int Next(int count, Random random)
     {
+        if (RuleLog.IsOn()) RuleLog.Every("RecentPicker.Next", 2d, $"RecentPicker.Next(count={count}, random={random})");
         if (count <= 0)
             throw new ArgumentOutOfRangeException(nameof(count), "A list needs at least one entry.");
 
         if (count == 1)
-            return 0;
+            { if (RuleLog.IsOn()) RuleLog.Every("RecentPicker.Next:30", 2d, $"RecentPicker.Next: returns 0 (line 30) - inputs (count={count}, random={random})"); return 0; }
 
         int keep = Math.Min(Window, count - 1);
         while (_recent.Count > keep)
@@ -43,6 +45,6 @@ internal sealed class RecentPicker
         while (_recent.Count > keep)
             _recent.Dequeue();
 
-        return index;
+        { var returnedAt48 = index; if (RuleLog.IsOn()) RuleLog.Every("RecentPicker.Next:48", 2d, $"RecentPicker.Next: returns {returnedAt48} (line 48)"); return returnedAt48; }
     }
 }

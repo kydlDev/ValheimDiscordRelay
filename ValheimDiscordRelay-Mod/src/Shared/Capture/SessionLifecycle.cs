@@ -1,4 +1,6 @@
 using System.Threading;
+using ValheimDiscordRelay.Core;
+using KydlCore.Common;
 
 namespace ValheimDiscordRelay.Client;
 
@@ -16,6 +18,7 @@ internal static class SessionLifecycle
 
     internal static void MarkTearingDown(string reason)
     {
+        if (RuleLog.IsOn()) ModLog.Every("SessionLifecycle.MarkTearingDown", 2d, $"SessionLifecycle.MarkTearingDown(reason={reason})");
         if (Interlocked.Exchange(ref _tearingDown, 1) == 0)
         {
             RelayDiagnostics.Debug(
@@ -26,6 +29,7 @@ internal static class SessionLifecycle
 
     internal static void ResetForNewSession()
     {
+        if (RuleLog.IsOn()) ModLog.Every("SessionLifecycle.ResetForNewSession", 2d, $"SessionLifecycle.ResetForNewSession: _tearingDown={(_tearingDown)}");
         if (Interlocked.Exchange(ref _tearingDown, 0) != 0)
             RelayDiagnostics.Debug("[DeathVideo] New local-player session detected; death detection re-enabled.");
     }

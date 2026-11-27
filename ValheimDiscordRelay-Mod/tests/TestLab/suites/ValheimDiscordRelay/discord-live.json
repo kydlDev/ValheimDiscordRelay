@@ -13,7 +13,11 @@
     { "do": "hook", "name": "valheimdiscordrelay.screenshot", "args": { "mode": 1 }, "expect": 1, "label": "no-HUD screenshot" },
     { "do": "wait", "seconds": 10 },
     { "do": "hook", "name": "valheimdiscordrelay.screenshot", "args": { "mode": 2 }, "expect": 1, "label": "no-HUD-no-player screenshot" },
-    { "do": "wait", "seconds": 10 }
+    { "do": "wait", "seconds": 10 },
+    {
+      "do": "console",
+      "command": "killall"
+    }
   ],
   "asserts": [ { "check": "noErrors", "source": "ValheimDiscordRelay" } ]
 }

@@ -2,6 +2,8 @@ using System;
 using System.Collections;
 using System.Threading;
 using UnityEngine;
+using ValheimDiscordRelay.Core;
+using KydlCore.Common;
 
 namespace ValheimDiscordRelay.Client;
 
@@ -16,8 +18,9 @@ internal sealed partial class ClientCaptureService
     /// <param name="hit">The hit data reported by Valheim.</param>
     internal void RecordLocalPlayerHit(HitData hit)
     {
+        if (RuleLog.IsOn()) ModLog.Every("ClientCaptureService.RecordLocalPlayerHit", 2d, $"ClientCaptureService.RecordLocalPlayerHit(hit={hit})");
         if (hit == null)
-            return;
+            { if (RuleLog.IsOn()) ModLog.Every("ClientCaptureService.RecordLocalPlayerHit:23", 2d, $"ClientCaptureService.RecordLocalPlayerHit: returns (line 23) - inputs (hit={hit})"); return; }
 
         _lastLocalPlayerHit = hit;
         _lastLocalPlayerHitTime = Time.unscaledTime;
@@ -40,14 +43,15 @@ internal sealed partial class ClientCaptureService
     /// <param name="hit">The hit data reported by Valheim.</param>
     private void CaptureAttackerSnapshot(HitData hit)
     {
+        if (RuleLog.IsOn()) ModLog.Every("ClientCaptureService.CaptureAttackerSnapshot", 2d, $"ClientCaptureService.CaptureAttackerSnapshot(hit={hit})");
         try
         {
             if (hit == null || !hit.HaveAttacker() || ZNetScene.instance == null)
-                return;
+                { if (RuleLog.IsOn()) ModLog.Every("ClientCaptureService.CaptureAttackerSnapshot:50", 2d, $"ClientCaptureService.CaptureAttackerSnapshot: returns (line 50) - inputs (hit={hit})"); return; }
 
             Character attacker = hit.GetAttacker();
             if (attacker == null || ReferenceEquals(attacker, Player.m_localPlayer))
-                return;
+                { if (RuleLog.IsOn()) ModLog.Every("ClientCaptureService.CaptureAttackerSnapshot:54", 2d, $"ClientCaptureService.CaptureAttackerSnapshot: returns (line 54) - inputs (hit={hit})"); return; }
 
             AttackerInfo info = AttackerInfo.FromCharacter(attacker, hit.m_attacker);
             if (info != null)
@@ -55,6 +59,7 @@ internal sealed partial class ClientCaptureService
         }
         catch (Exception ex)
         {
+            if (RuleLog.IsOn()) RuleLog.Verbose($"ClientCaptureService.DeathDetection.60: caught {ex.GetType().FullName}: {ex.Message}");
             RelayDiagnostics.Debug("Could not snapshot attacker: " + ex.Message);
         }
     }
@@ -69,20 +74,22 @@ internal sealed partial class ClientCaptureService
     /// </param>
     internal void CheckLocalPlayerDeath(Player player, bool fromOnDeathSignal = false)
     {
+        if (RuleLog.IsOn()) ModLog.Every("ClientCaptureService.CheckLocalPlayerDeath", 2d, $"ClientCaptureService.CheckLocalPlayerDeath(player={player}, fromOnDeathSignal={fromOnDeathSignal})");
         if (SessionLifecycle.IsTearingDown)
-            return;
+            { if (RuleLog.IsOn()) ModLog.Every("ClientCaptureService.CheckLocalPlayerDeath:78", 2d, $"ClientCaptureService.CheckLocalPlayerDeath: returns (line 78) - inputs (player={player}, fromOnDeathSignal={fromOnDeathSignal})"); return; }
 
         if (player == null || player != Player.m_localPlayer || _deathEventHandledForCurrentPlayer)
-            return;
+            { if (RuleLog.IsOn()) ModLog.Every("ClientCaptureService.CheckLocalPlayerDeath:81", 2d, $"ClientCaptureService.CheckLocalPlayerDeath: returns (line 81) - inputs (player={player}, fromOnDeathSignal={fromOnDeathSignal})"); return; }
 
         try
         {
             if (player.GetHealth() > 0f)
-                return;
+                { if (RuleLog.IsOn()) ModLog.Every("ClientCaptureService.CheckLocalPlayerDeath:86", 2d, $"ClientCaptureService.CheckLocalPlayerDeath: returns (line 86) - inputs (player={player}, fromOnDeathSignal={fromOnDeathSignal})"); return; }
         }
-        catch
+        catch (Exception caught)
         {
-            return;
+            if (RuleLog.IsOn()) RuleLog.Verbose($"ClientCaptureService.DeathDetection.89: caught {caught.GetType().FullName}: {caught.Message}");
+            { if (RuleLog.IsOn()) ModLog.Every("ClientCaptureService.CheckLocalPlayerDeath:90", 2d, $"ClientCaptureService.CheckLocalPlayerDeath: returns (line 90) - inputs (player={player}, fromOnDeathSignal={fromOnDeathSignal})"); return; }
         }
 
         if (!fromOnDeathSignal)
@@ -91,11 +98,11 @@ internal sealed partial class ClientCaptureService
             if (_pendingDeathFrame < 0)
             {
                 _pendingDeathFrame = frame;
-                return;
+                { if (RuleLog.IsOn()) ModLog.Every("ClientCaptureService.CheckLocalPlayerDeath:99", 2d, $"ClientCaptureService.CheckLocalPlayerDeath: returns (line 99) - inputs (player={player}, fromOnDeathSignal={fromOnDeathSignal})"); return; }
             }
 
             if (frame <= _pendingDeathFrame)
-                return;
+                { if (RuleLog.IsOn()) ModLog.Every("ClientCaptureService.CheckLocalPlayerDeath:103", 2d, $"ClientCaptureService.CheckLocalPlayerDeath: returns (line 103) - inputs (player={player}, fromOnDeathSignal={fromOnDeathSignal})"); return; }
         }
 
         HandleDeathIndependentOfHitData(player);
@@ -117,20 +124,21 @@ internal sealed partial class ClientCaptureService
                 gameStillShuttingDown =
                     Game.instance != null && Game.instance.IsShuttingDown();
             }
-            catch
+            catch (Exception caught)
             {
+                if (RuleLog.IsOn()) RuleLog.Verbose($"ClientCaptureService.DeathDetection.127: caught {caught.GetType().FullName}: {caught.Message}");
             }
 
             if (current == null || gameStillShuttingDown)
             {
                 _haveKnownLocalPlayer = false;
-                return;
+                { if (RuleLog.IsOn()) ModLog.Every("ClientCaptureService.CheckLocalPlayerLifecycle:133", 2d, $"ClientCaptureService.CheckLocalPlayerLifecycle: returns (line 133) - when current == null || gameStillShuttingDown: current={(current)}, gameStillShuttingDown={(gameStillShuttingDown)}"); return; }
             }
 
             if (ReferenceEquals(current, _lastKnownLocalPlayer))
             {
                 _haveKnownLocalPlayer = false;
-                return;
+                { if (RuleLog.IsOn()) ModLog.Every("ClientCaptureService.CheckLocalPlayerLifecycle:139", 2d, $"ClientCaptureService.CheckLocalPlayerLifecycle: returns (line 139) - when ReferenceEquals(current, _lastKnownLocalPlayer): current={(current)}, _lastKnownLocalPlayer={(_lastKnownLocalPlayer)}"); return; }
             }
 
             SessionLifecycle.ResetForNewSession();
@@ -157,14 +165,14 @@ internal sealed partial class ClientCaptureService
             }
 
             CheckLocalPlayerDeath(current);
-            return;
+            { if (RuleLog.IsOn()) ModLog.Every("ClientCaptureService.CheckLocalPlayerLifecycle:166", 2d, $"ClientCaptureService.CheckLocalPlayerLifecycle: returns (line 166) - when current != null: current={(current)}"); return; }
         }
 
         if (Game.instance != null && Game.instance.IsShuttingDown())
         {
             _haveKnownLocalPlayer = false;
             SessionLifecycle.MarkTearingDown("Game.IsShuttingDown");
-            return;
+            { if (RuleLog.IsOn()) ModLog.Every("ClientCaptureService.CheckLocalPlayerLifecycle:173", 2d, $"ClientCaptureService.CheckLocalPlayerLifecycle: returns (line 173) - when Game.instance != null && Game.instance.IsShuttingDown(): Game.instance={(Game.instance)}"); return; }
         }
 
         if (_haveKnownLocalPlayer && !_deathEventHandledForCurrentPlayer)
@@ -180,8 +188,9 @@ internal sealed partial class ClientCaptureService
     /// <param name="player">The player who died, or null if already torn down.</param>
     private void HandleDeathIndependentOfHitData(Player player)
     {
+        if (RuleLog.IsOn()) ModLog.Every("ClientCaptureService.HandleDeathIndependentOfHitData", 2d, $"ClientCaptureService.HandleDeathIndependentOfHitData(player={player})");
         if (_deathEventHandledForCurrentPlayer)
-            return;
+            { if (RuleLog.IsOn()) ModLog.Every("ClientCaptureService.HandleDeathIndependentOfHitData:191", 2d, $"ClientCaptureService.HandleDeathIndependentOfHitData: returns (line 191) - inputs (player={player})"); return; }
 
         _deathEventHandledForCurrentPlayer = true;
 
@@ -208,11 +217,13 @@ internal sealed partial class ClientCaptureService
     /// <param name="gameText">The text to say.</param>
     internal void ScheduleGameChatShout(string gameText)
     {
+        if (RuleLog.IsOn()) ModLog.Every("ClientCaptureService.ScheduleGameChatShout", 2d, $"ClientCaptureService.ScheduleGameChatShout(gameText={gameText})");
         _host.StartCoroutine(SendDeathShoutDelayed(gameText));
     }
 
     private IEnumerator SendDeathShoutDelayed(string gameText)
     {
+        if (RuleLog.IsOn()) ModLog.Every("ClientCaptureService.SendDeathShoutDelayed", 2d, $"ClientCaptureService.SendDeathShoutDelayed(gameText={gameText})");
         float sendAt = Time.unscaledTime + DeathShoutDelaySeconds;
 
         while (Time.unscaledTime < sendAt)
@@ -233,6 +244,7 @@ internal sealed partial class ClientCaptureService
 
     private static string DescribeForTests(DeathMessage message)
     {
+        if (RuleLog.IsOn()) ModLog.Every("ClientCaptureService.DescribeForTests", 2d, $"ClientCaptureService.DescribeForTests(message={message})");
         AttackerInfo killer = message == null ? null : message.Killer;
         return "killer=" + (killer == null ? "none" : killer.PrefabName ?? killer.Name) +
                ";level=" + (killer == null ? 0 : killer.Level) +
@@ -248,6 +260,7 @@ internal sealed partial class ClientCaptureService
     /// <param name="message">The generated death-cause message (in-game and Discord forms).</param>
     internal void NotifyDeath(string playerName, DeathMessage message)
     {
+        if (RuleLog.IsOn()) ModLog.Every("ClientCaptureService.NotifyDeath", 2d, $"ClientCaptureService.NotifyDeath(playerName={playerName}, message={message})");
         string gameText = message == null ? null : message.Game;
         string deathMessage = DeathMessageBuilder.WrapForDiscord(message == null ? null : message.Discord);
 
@@ -256,7 +269,7 @@ internal sealed partial class ClientCaptureService
             RelayDiagnostics.Debug(
                 "[DeathVideo] Suppressed death notification during session teardown. " +
                 "Player='" + playerName + "'.");
-            return;
+            { if (RuleLog.IsOn()) ModLog.Every("ClientCaptureService.NotifyDeath:270", 2d, $"ClientCaptureService.NotifyDeath: returns (line 270) - inputs (playerName={playerName}, message={message})"); return; }
         }
 
         RelayDiagnostics.Info(
@@ -285,7 +298,7 @@ internal sealed partial class ClientCaptureService
         {
             RelayDiagnostics.Info(
                 "Death detected, but [Player Deaths] Server - Enabled or Client - Enabled is turned off; no shout, message or video will be sent.");
-            return;
+            { if (RuleLog.IsOn()) ModLog.Every("ClientCaptureService.NotifyDeath:299", 2d, $"ClientCaptureService.NotifyDeath: returns (line 299) - inputs (playerName={playerName}, message={message})"); return; }
         }
 
         _host.StartCoroutine(SendDeathShoutDelayed(gameText));
@@ -294,7 +307,7 @@ internal sealed partial class ClientCaptureService
         {
             RelayDiagnostics.Warning(
                 "Death detected, but [Player Deaths] Server - Webhook URL is empty; no video or message will be sent.");
-            return;
+            { if (RuleLog.IsOn()) ModLog.Every("ClientCaptureService.NotifyDeath:308", 2d, $"ClientCaptureService.NotifyDeath: returns (line 308) - inputs (playerName={playerName}, message={message})"); return; }
         }
 
         if (!ClientConfig.DeathVideoEnabled.Value)
@@ -307,7 +320,7 @@ internal sealed partial class ClientCaptureService
 
             RelayDiagnostics.Info("[Player Deaths] Client - Video Enabled is off; sending the death message without a video.");
             SendDeathMessageOnly(messageOnlyPlayer, messageOnlyText);
-            return;
+            { if (RuleLog.IsOn()) ModLog.Every("ClientCaptureService.NotifyDeath:321", 2d, $"ClientCaptureService.NotifyDeath: returns (line 321) - inputs (playerName={playerName}, message={message})"); return; }
         }
 
         float now = Time.unscaledTime;
@@ -332,7 +345,7 @@ internal sealed partial class ClientCaptureService
 
             RelayDiagnostics.Info("Repeat death detected within the 30-second death-video window; sending message only.");
             SendDeathMessageOnly(playerName, DeathMessageBuilder.WrapForDiscord(repeatMessage));
-            return;
+            { if (RuleLog.IsOn()) ModLog.Every("ClientCaptureService.NotifyDeath:346", 2d, $"ClientCaptureService.NotifyDeath: returns (line 346) - inputs (playerName={playerName}, message={message})"); return; }
         }
 
         DebugLog("Death detected. Player='" + playerName + "', Message='" + gameText + "'.");

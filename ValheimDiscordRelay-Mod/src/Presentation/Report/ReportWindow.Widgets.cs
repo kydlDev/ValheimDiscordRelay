@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
@@ -6,6 +6,8 @@ using System.Text;
 using BepInEx.Configuration;
 using UnityEngine;
 using UnityEngine.UIElements;
+using ValheimDiscordRelay.Core;
+using KydlCore.Common;
 
 namespace ValheimDiscordRelay.Report;
 
@@ -25,6 +27,7 @@ public sealed partial class ReportWindow
 
         public Btn(Action onClick, params string[] classes)
         {
+            if (RuleLog.IsOn()) ModLog.Every("Btn.Btn", 2d, $"Btn.Btn(onClick={onClick})");
             Element = new Button();
             ResetBox(Element);
 
@@ -44,12 +47,13 @@ public sealed partial class ReportWindow
         /// <summary>Enables or disables the button. True when that changed it (the caller then restyles the button for :disabled).</summary>
         public bool SetEnabled(bool enabled)
         {
+            if (RuleLog.IsOn()) ModLog.Every("Btn.SetEnabled", 2d, $"Btn.SetEnabled(enabled={enabled})");
             if (_enabled == enabled)
-                return false;
+                { if (RuleLog.IsOn()) ModLog.Every("Btn.SetEnabled:52", 2d, $"Btn.SetEnabled: returns false (line 52) - inputs (enabled={enabled})"); return false; }
 
             _enabled = enabled;
             Element.SetEnabled(enabled);
-            return true;
+            { if (RuleLog.IsOn()) ModLog.Every("Btn.SetEnabled:56", 2d, $"Btn.SetEnabled: returns true (line 56) - inputs (enabled={enabled})"); return true; }
         }
     }
 
@@ -83,6 +87,7 @@ public sealed partial class ReportWindow
 
         public ScrollPane()
         {
+            if (RuleLog.IsOn()) ModLog.Every("ScrollPane.ScrollPane", 2d, $"ScrollPane.ScrollPane: _viewport={(_viewport)}, _track={(_track)}");
             ResetBox(this);
             style.flexDirection = FlexDirection.Row;
 
@@ -148,10 +153,11 @@ public sealed partial class ReportWindow
 
         private void OnWheel(WheelEvent evt)
         {
+            if (RuleLog.IsOn()) ModLog.Verbose($"ScrollPane.OnWheel(evt={evt})");
             // Only the direction counts: how big a "step" is differs between mice, touchpads and input back ends.
             float direction = Mathf.Clamp(evt.delta.y, -1f, 1f);
             if (Mathf.Abs(direction) < 0.001f)
-                return;
+                { if (RuleLog.IsOn()) ModLog.Verbose($"ScrollPane.OnWheel: returns (line 160) - inputs (evt={evt})"); return; }
 
             Offset = _offset + direction * WheelStep;
             evt.StopPropagation();
@@ -159,9 +165,10 @@ public sealed partial class ReportWindow
 
         private void OnTrackPointerDown(PointerDownEvent evt)
         {
+            if (RuleLog.IsOn()) ModLog.Verbose($"ScrollPane.OnTrackPointerDown(evt={evt})");
             // Clicks on the thumb are the thumb's; this is the empty track above or below it.
             if (evt.button != 0 || evt.target != _track)
-                return;
+                { if (RuleLog.IsOn()) ModLog.Verbose($"ScrollPane.OnTrackPointerDown: returns (line 171) - inputs (evt={evt})"); return; }
 
             float page = Mathf.Max(RowHeight, _viewport.layout.height * 0.9f);
             float clickY = ((Vector3)evt.localPosition).y;
@@ -171,8 +178,9 @@ public sealed partial class ReportWindow
 
         private void OnThumbPointerDown(PointerDownEvent evt)
         {
+            if (RuleLog.IsOn()) ModLog.Verbose($"ScrollPane.OnThumbPointerDown(evt={evt})");
             if (evt.button != 0)
-                return;
+                { if (RuleLog.IsOn()) ModLog.Verbose($"ScrollPane.OnThumbPointerDown: returns (line 183) - inputs (evt={evt})"); return; }
 
             _thumbDown = true;
             _downPointerY = ((Vector3)evt.position).y;
@@ -183,13 +191,14 @@ public sealed partial class ReportWindow
 
         private void OnThumbPointerMove(PointerMoveEvent evt)
         {
+            if (RuleLog.IsOn()) ModLog.Verbose($"ScrollPane.OnThumbPointerMove(evt={evt})");
             if (!_thumbDown || !_thumb.HasPointerCapture(evt.pointerId))
-                return;
+                { if (RuleLog.IsOn()) ModLog.Verbose($"ScrollPane.OnThumbPointerMove: returns (line 196) - inputs (evt={evt})"); return; }
 
             float travel = _track.layout.height - _thumb.layout.height;
             float max = Content.layout.height - _viewport.layout.height;
             if (float.IsNaN(travel) || float.IsNaN(max) || travel <= 0.5f || max <= 0.5f)
-                return;
+                { if (RuleLog.IsOn()) ModLog.Verbose($"ScrollPane.OnThumbPointerMove: returns (line 201) - inputs (evt={evt})"); return; }
 
             float dy = ((Vector3)evt.position).y - _downPointerY;
             Offset = _downOffset + dy * max / travel;
@@ -198,6 +207,7 @@ public sealed partial class ReportWindow
 
         private void OnThumbPointerUp(PointerUpEvent evt)
         {
+            if (RuleLog.IsOn()) ModLog.Verbose($"ScrollPane.OnThumbPointerUp(evt={evt})");
             if (_thumb.HasPointerCapture(evt.pointerId))
                 _thumb.ReleasePointer(evt.pointerId);
 
@@ -210,6 +220,7 @@ public sealed partial class ReportWindow
         /// </summary>
         private void Refresh()
         {
+            if (RuleLog.IsOn()) ModLog.Every("ScrollPane.Refresh", 2d, $"ScrollPane.Refresh: _viewport={(_viewport)}, _offset={(_offset)}");
             float viewHeight = _viewport.layout.height;
             float contentHeight = Content.layout.height;
             bool known = !float.IsNaN(viewHeight) && !float.IsNaN(contentHeight) && viewHeight > 0f;
@@ -223,7 +234,7 @@ public sealed partial class ReportWindow
             if (!known || max <= 0.5f)
             {
                 _thumb.style.display = DisplayStyle.None;
-                return;
+                { if (RuleLog.IsOn()) ModLog.Every("ScrollPane.Refresh:237", 2d, $"ScrollPane.Refresh: returns (line 237) - when !known || max <= 0.5f: known={(known)}, max={(max)}"); return; }
             }
 
             float trackHeight = _track.layout.height;

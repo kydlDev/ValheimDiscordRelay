@@ -2,6 +2,8 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 using ValheimDiscordRelay.Client;
+using ValheimDiscordRelay.Core;
+using KydlCore.Common;
 
 namespace ValheimDiscordRelay.Report;
 
@@ -77,24 +79,26 @@ internal static partial class ReportTracker
     /// </summary>
     internal static void BeginDamage(Character character, HitData hit)
     {
+        if (RuleLog.IsOn()) ModLog.Every("ReportTracker.BeginDamage", 2d, $"ReportTracker.BeginDamage(character={character}, hit={hit})");
         _current = null;
 
         if (character == null || character is Player || !Collecting())
-            return;
+            { if (RuleLog.IsOn()) ModLog.Every("ReportTracker.BeginDamage:86", 2d, $"ReportTracker.BeginDamage: returns (line 86) - inputs (character={character}, hit={hit})"); return; }
 
         try
         {
             if (!character.IsOwner() || character.IsDead() || character.IsTamed())
-                return;
+                { if (RuleLog.IsOn()) ModLog.Every("ReportTracker.BeginDamage:91", 2d, $"ReportTracker.BeginDamage: returns (line 91) - inputs (character={character}, hit={hit})"); return; }
         }
-        catch
+        catch (Exception caught)
         {
-            return;
+            if (RuleLog.IsOn()) RuleLog.Verbose($"ReportTracker.93: caught {caught.GetType().FullName}: {caught.Message}");
+            { if (RuleLog.IsOn()) ModLog.Every("ReportTracker.BeginDamage:95", 2d, $"ReportTracker.BeginDamage: returns (line 95) - inputs (character={character}, hit={hit})"); return; }
         }
 
         string attacker = BossKillTracker.ResolvePlayerAttacker(hit);
         if (attacker == null)
-            return;
+            { if (RuleLog.IsOn()) ModLog.Every("ReportTracker.BeginDamage:100", 2d, $"ReportTracker.BeginDamage: returns (line 100) - inputs (character={character}, hit={hit})"); return; }
 
         HitState state = new HitState
         {
@@ -107,11 +111,11 @@ internal static partial class ReportTracker
         };
 
         try { state.IsBoss = character.IsBoss(); }
-        catch { state.IsBoss = false; }
+        catch (Exception caught) { if (RuleLog.IsOn()) RuleLog.Verbose($"ReportTracker.114: caught {caught.GetType().FullName}: {caught.Message}"); state.IsBoss = false; }
 
         // Read everything about the creature now: killing it can destroy the object before the postfix runs.
         try { state.Prefab = BossCatalog.CleanPrefabName(character.gameObject.name); }
-        catch { state.Prefab = BossCatalog.CleanPrefabName(character.name); }
+        catch (Exception caught) { if (RuleLog.IsOn()) RuleLog.Verbose($"ReportTracker.118: caught {caught.GetType().FullName}: {caught.Message}"); state.Prefab = BossCatalog.CleanPrefabName(character.name); }
 
         if (state.IsBoss)
         {
@@ -142,17 +146,19 @@ internal static partial class ReportTracker
     /// </summary>
     private static string ResolveEnemyName(Character character, string prefab)
     {
+        if (RuleLog.IsOn()) ModLog.Every("ReportTracker.ResolveEnemyName", 2d, $"ReportTracker.ResolveEnemyName(character={character}, prefab={prefab})");
         try
         {
             BossInfo boss;
             if (BossCatalog.TryGet(prefab, out boss))
-                return boss.DisplayName;
+                { var returnedAt153 = boss.DisplayName; if (RuleLog.IsOn()) ModLog.Every("ReportTracker.ResolveEnemyName:153", 2d, $"ReportTracker.ResolveEnemyName: returns {returnedAt153} (line 153)"); return returnedAt153; }
 
-            return EnglishNames.CreatureFromGame(character.m_name, prefab);
+            { var returnedAt155 = EnglishNames.CreatureFromGame(character.m_name, prefab); if (RuleLog.IsOn()) ModLog.Every("ReportTracker.ResolveEnemyName:155", 2d, $"ReportTracker.ResolveEnemyName: returns {returnedAt155} (line 155)"); return returnedAt155; }
         }
-        catch
+        catch (Exception caught)
         {
-            return EnglishNames.CreatureFromGame(null, prefab);
+            if (RuleLog.IsOn()) RuleLog.Verbose($"ReportTracker.158: caught {caught.GetType().FullName}: {caught.Message}");
+            { var returnedAt159 = EnglishNames.CreatureFromGame(null, prefab); if (RuleLog.IsOn()) ModLog.Every("ReportTracker.ResolveEnemyName:159", 2d, $"ReportTracker.ResolveEnemyName: returns {returnedAt159} (line 159)"); return returnedAt159; }
         }
     }
 
@@ -161,17 +167,18 @@ internal static partial class ReportTracker
     /// </summary>
     internal static void EndDamage(Character character)
     {
+        if (RuleLog.IsOn()) ModLog.Every("ReportTracker.EndDamage", 2d, $"ReportTracker.EndDamage(character={character})");
         HitState state = _current;
         _current = null;
 
         if (state == null || state.Finalized || !ReferenceEquals(state.Target, character))
-            return;
+            { if (RuleLog.IsOn()) ModLog.Every("ReportTracker.EndDamage:173", 2d, $"ReportTracker.EndDamage: returns (line 173) - inputs (character={character})"); return; }
 
         state.Finalized = true;
 
         // A creature that died was already handled by OnNativeDeath; one that vanished some other way is not credited.
         if (state.Target == null)
-            return;
+            { if (RuleLog.IsOn()) ModLog.Every("ReportTracker.EndDamage:179", 2d, $"ReportTracker.EndDamage: returns (line 179) - inputs (character={character})"); return; }
 
         Process(state, false);
     }
@@ -182,12 +189,13 @@ internal static partial class ReportTracker
     /// </summary>
     internal static void OnNativeDeath(Character character)
     {
+        if (RuleLog.IsOn()) ModLog.Every("ReportTracker.OnNativeDeath", 2d, $"ReportTracker.OnNativeDeath(character={character})");
         if (character == null || character is Player)
-            return;
+            { if (RuleLog.IsOn()) ModLog.Every("ReportTracker.OnNativeDeath:192", 2d, $"ReportTracker.OnNativeDeath: returns (line 192) - inputs (character={character})"); return; }
 
         HitState state = _current;
         if (state == null || state.Finalized || !ReferenceEquals(state.Target, character) || state.Frame != Time.frameCount)
-            return;
+            { if (RuleLog.IsOn()) ModLog.Every("ReportTracker.OnNativeDeath:196", 2d, $"ReportTracker.OnNativeDeath: returns (line 196) - inputs (character={character})"); return; }
 
         state.Finalized = true;
         Process(state, true);
@@ -199,6 +207,7 @@ internal static partial class ReportTracker
     /// <param name="death">What is known about the death (see <see cref="DeathReport"/>).</param>
     internal static void OnLocalPlayerDeath(DeathReport death)
     {
+        if (RuleLog.IsOn()) ModLog.Every("ReportTracker.OnLocalPlayerDeath", 2d, $"ReportTracker.OnLocalPlayerDeath(death={death})");
         string playerName = death.PlayerName, killerPrefab = death.KillerPrefab, killerNameKey = death.KillerNameKey, deathText = death.DeathText;
         bool killedByPlayer = death.KilledByPlayer;
         string killerObjectKey = death.KillerObjectKey, finishingType = death.FinishingType, environmentCause = death.EnvironmentCause;
@@ -207,7 +216,7 @@ internal static partial class ReportTracker
         try
         {
             if (!Collecting())
-                return;
+                { if (RuleLog.IsOn()) ModLog.Every("ReportTracker.OnLocalPlayerDeath:217", 2d, $"ReportTracker.OnLocalPlayerDeath: returns (line 217) - inputs (death={death})"); return; }
 
             if (killedByPlayer)
             {
@@ -231,7 +240,7 @@ internal static partial class ReportTracker
                 if (!string.IsNullOrWhiteSpace(killerObjectKey))
                     ReportStats.RecordBossPlayerKill(killerPrefab, killerObjectKey);
 
-                return;
+                { if (RuleLog.IsOn()) ModLog.Every("ReportTracker.OnLocalPlayerDeath:241", 2d, $"ReportTracker.OnLocalPlayerDeath: returns (line 241) - inputs (death={death})"); return; }
             }
 
             // The last field is the killer's object key for a boss death (empty otherwise); a server of an older build ignores it.
@@ -244,6 +253,7 @@ internal static partial class ReportTracker
         }
         catch (Exception ex)
         {
+            if (RuleLog.IsOn()) RuleLog.Verbose($"ReportTracker.254: caught {ex.GetType().FullName}: {ex.Message}");
             RelayDiagnostics.Error("[Report] Could not report the player's death.", ex);
         }
     }
@@ -256,28 +266,29 @@ internal static partial class ReportTracker
     /// </summary>
     private static string ResolveDeathCause(string killerName, string deathText, string environmentCause, string playerName)
     {
+        if (RuleLog.IsOn()) ModLog.Every("ReportTracker.ResolveDeathCause", 2d, $"ReportTracker.ResolveDeathCause(killerName={killerName}, deathText={deathText}, environmentCause={environmentCause}, playerName={playerName})");
         string mob = BossCatalog.StripTags(killerName ?? string.Empty).Trim();
         if (mob.Length > 0)
-            return BossCatalog.CapitalizeFirst(mob);
+            { var returnedAt269 = BossCatalog.CapitalizeFirst(mob); if (RuleLog.IsOn()) ModLog.Every("ReportTracker.ResolveDeathCause:269", 2d, $"ReportTracker.ResolveDeathCause: returns {returnedAt269} (line 269)"); return returnedAt269; }
 
         string environment = BossCatalog.StripTags(environmentCause ?? string.Empty).Trim();
         if (environment.Length > 0)
-            return BossCatalog.CapitalizeFirst(environment);
+            { var returnedAt273 = BossCatalog.CapitalizeFirst(environment); if (RuleLog.IsOn()) ModLog.Every("ReportTracker.ResolveDeathCause:273", 2d, $"ReportTracker.ResolveDeathCause: returns {returnedAt273} (line 273)"); return returnedAt273; }
 
         string text = deathText ?? string.Empty;
         if (!string.IsNullOrWhiteSpace(playerName))
             text = text.Replace(playerName, " ");
         text = text.ToLowerInvariant();
 
-        if (text.Contains("drown")) return "Drowning";
-        if (text.Contains("tree")) return "Falling tree";
-        if (text.Contains("fall") || text.Contains("fell")) return "Fall damage";
-        if (text.Contains("poison")) return "Poison";
-        if (text.Contains("burn") || text.Contains("fire")) return "Burning";
-        if (text.Contains("smoke")) return "Smoke";
-        if (text.Contains("freez") || text.Contains("frost")) return "Freezing";
-        if (text.Contains("starv")) return "Starvation";
-        if (text.Contains("impact")) return "Impact damage";
-        return "Unknown / environment";
+        if (text.Contains("drown")) { if (RuleLog.IsOn()) ModLog.Every("ReportTracker.ResolveDeathCause:280", 2d, $"ReportTracker.ResolveDeathCause: returns \"Drowning\" (line 280) - inputs (killerName={killerName}, deathText={deathText}, environmentCause={environmentCause}, playerName={playerName})"); return "Drowning"; }
+        if (text.Contains("tree")) { if (RuleLog.IsOn()) ModLog.Every("ReportTracker.ResolveDeathCause:281", 2d, $"ReportTracker.ResolveDeathCause: returns \"Falling tree\" (line 281) - inputs (killerName={killerName}, deathText={deathText}, environmentCause={environmentCause}, playerName={playerName})"); return "Falling tree"; }
+        if (text.Contains("fall") || text.Contains("fell")) { if (RuleLog.IsOn()) ModLog.Every("ReportTracker.ResolveDeathCause:282", 2d, $"ReportTracker.ResolveDeathCause: returns \"Fall damage\" (line 282) - inputs (killerName={killerName}, deathText={deathText}, environmentCause={environmentCause}, playerName={playerName})"); return "Fall damage"; }
+        if (text.Contains("poison")) { if (RuleLog.IsOn()) ModLog.Every("ReportTracker.ResolveDeathCause:283", 2d, $"ReportTracker.ResolveDeathCause: returns \"Poison\" (line 283) - inputs (killerName={killerName}, deathText={deathText}, environmentCause={environmentCause}, playerName={playerName})"); return "Poison"; }
+        if (text.Contains("burn") || text.Contains("fire")) { if (RuleLog.IsOn()) ModLog.Every("ReportTracker.ResolveDeathCause:284", 2d, $"ReportTracker.ResolveDeathCause: returns \"Burning\" (line 284) - inputs (killerName={killerName}, deathText={deathText}, environmentCause={environmentCause}, playerName={playerName})"); return "Burning"; }
+        if (text.Contains("smoke")) { if (RuleLog.IsOn()) ModLog.Every("ReportTracker.ResolveDeathCause:285", 2d, $"ReportTracker.ResolveDeathCause: returns \"Smoke\" (line 285) - inputs (killerName={killerName}, deathText={deathText}, environmentCause={environmentCause}, playerName={playerName})"); return "Smoke"; }
+        if (text.Contains("freez") || text.Contains("frost")) { if (RuleLog.IsOn()) ModLog.Every("ReportTracker.ResolveDeathCause:286", 2d, $"ReportTracker.ResolveDeathCause: returns \"Freezing\" (line 286) - inputs (killerName={killerName}, deathText={deathText}, environmentCause={environmentCause}, playerName={playerName})"); return "Freezing"; }
+        if (text.Contains("starv")) { if (RuleLog.IsOn()) ModLog.Every("ReportTracker.ResolveDeathCause:287", 2d, $"ReportTracker.ResolveDeathCause: returns \"Starvation\" (line 287) - inputs (killerName={killerName}, deathText={deathText}, environmentCause={environmentCause}, playerName={playerName})"); return "Starvation"; }
+        if (text.Contains("impact")) { if (RuleLog.IsOn()) ModLog.Every("ReportTracker.ResolveDeathCause:288", 2d, $"ReportTracker.ResolveDeathCause: returns \"Impact damage\" (line 288) - inputs (killerName={killerName}, deathText={deathText}, environmentCause={environmentCause}, playerName={playerName})"); return "Impact damage"; }
+        { if (RuleLog.IsOn()) ModLog.Every("ReportTracker.ResolveDeathCause:289", 2d, $"ReportTracker.ResolveDeathCause: returns \"Unknown / environment\" (line 289) - inputs (killerName={killerName}, deathText={deathText}, environmentCause={environmentCause}, playerName={playerName})"); return "Unknown / environment"; }
     }
 }

@@ -1,8 +1,9 @@
-﻿using BepInEx.Configuration;
+using BepInEx.Configuration;
 using KydlCore.Common;
 using KydlCore.Core;
 using ValheimDiscordRelay.Client;
 using ValheimDiscordRelay.Presentation.Hub.Registration;
+using ValheimDiscordRelay.Core;
 
 namespace ValheimDiscordRelay.Bootstrap;
 
@@ -52,7 +53,7 @@ internal sealed class ModInstaller
             }
         }
 
-        return page && added && Refresh();
+        { var returnedAt56 = page && added && Refresh(); if (RuleLog.IsOn()) ModLog.Verbose($"ModInstaller.Install: returns {returnedAt56} (line 56)"); return returnedAt56; }
     }
 
     internal bool Refresh()
@@ -67,7 +68,7 @@ internal sealed class ModInstaller
             ModLog.Verbose("ModInstaller: refresh - " + r);
         }
 
-        return r.IsSuccess;
+        { var returnedAt71 = r.IsSuccess; if (RuleLog.IsOn()) ModLog.Every("ModInstaller.Refresh:71", 2d, $"ModInstaller.Refresh: returns {returnedAt71} (line 71)"); return returnedAt71; }
     }
 
     internal bool Uninstall()
@@ -79,6 +80,6 @@ internal sealed class ModInstaller
             Current = null;
         }
 
-        return r.IsSuccess && gone;
+        { var returnedAt84 = r.IsSuccess && gone; if (RuleLog.IsOn()) ModLog.Verbose($"ModInstaller.Uninstall: returns {returnedAt84} (line 84)"); return returnedAt84; }
     }
 }

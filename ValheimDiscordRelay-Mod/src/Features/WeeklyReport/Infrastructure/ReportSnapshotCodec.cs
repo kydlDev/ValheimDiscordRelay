@@ -1,6 +1,8 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using ValheimDiscordRelay.Server;
+using ValheimDiscordRelay.Core;
+using KydlCore.Common;
 
 namespace ValheimDiscordRelay.Report;
 
@@ -59,17 +61,17 @@ internal static partial class ReportSnapshotCodec
         if (!ReportConfig.On)
         {
             data.Status = ReportProtocol.SnapshotStatusReportDisabled;
-            return data;
+            { var returnedAt65 = data; if (RuleLog.IsOn()) ModLog.Every("ReportSnapshotCodec.BuildCurrent:65", 2d, $"ReportSnapshotCodec.BuildCurrent: returns {returnedAt65} (line 65)"); return returnedAt65; }
         }
 
         if (!ReportConfig.WindowOn)
         {
             data.Status = ReportProtocol.SnapshotStatusWindowDisabled;
-            return data;
+            { var returnedAt71 = data; if (RuleLog.IsOn()) ModLog.Every("ReportSnapshotCodec.BuildCurrent:71", 2d, $"ReportSnapshotCodec.BuildCurrent: returns {returnedAt71} (line 71)"); return returnedAt71; }
         }
 
         ReportSnapshot snapshot = ReportStats.Snapshot();
-        return FromSnapshot(snapshot, ServerRelay.GetServerDisplayName(), ReportScheduler.NextDueUtc(snapshot.StartUtc));
+        { var returnedAt75 = FromSnapshot(snapshot, ServerRelay.GetServerDisplayName(), ReportScheduler.NextDueUtc(snapshot.StartUtc)); if (RuleLog.IsOn()) ModLog.Every("ReportSnapshotCodec.BuildCurrent:75", 2d, $"ReportSnapshotCodec.BuildCurrent: returns {returnedAt75} (line 75)"); return returnedAt75; }
     }
 
     /// <summary>
@@ -77,6 +79,7 @@ internal static partial class ReportSnapshotCodec
     /// </summary>
     internal static ReportWindowData FromSnapshot(ReportSnapshot snapshot, string serverName, DateTime nextDueUtc)
     {
+        if (RuleLog.IsOn()) ModLog.Every("ReportSnapshotCodec.FromSnapshot", 2d, $"ReportSnapshotCodec.FromSnapshot(snapshot={snapshot}, serverName={serverName}, nextDueUtc={nextDueUtc})");
         ReportWindowData data = new ReportWindowData();
         data.Status = ReportProtocol.SnapshotStatusOk;
         data.ServerName = serverName ?? string.Empty;
@@ -112,13 +115,13 @@ internal static partial class ReportSnapshotCodec
         {
             int byKills = b.MobKills.CompareTo(a.MobKills);
             if (byKills != 0)
-                return byKills;
+                { var returnedAt119 = byKills; if (RuleLog.IsOn()) ModLog.Every("ReportSnapshotCodec.FromSnapshot:119", 2d, $"ReportSnapshotCodec.FromSnapshot: returns {returnedAt119} (line 119)"); return returnedAt119; }
 
             int byDeaths = b.Deaths.CompareTo(a.Deaths);
             if (byDeaths != 0)
-                return byDeaths;
+                { var returnedAt123 = byDeaths; if (RuleLog.IsOn()) ModLog.Every("ReportSnapshotCodec.FromSnapshot:123", 2d, $"ReportSnapshotCodec.FromSnapshot: returns {returnedAt123} (line 123)"); return returnedAt123; }
 
-            return string.Compare(a.Name, b.Name, StringComparison.OrdinalIgnoreCase);
+            { var returnedAt125 = string.Compare(a.Name, b.Name, StringComparison.OrdinalIgnoreCase); if (RuleLog.IsOn()) ModLog.Every("ReportSnapshotCodec.FromSnapshot:125", 2d, $"ReportSnapshotCodec.FromSnapshot: returns {returnedAt125} (line 125)"); return returnedAt125; }
         });
 
         if (rows.Count > ReportProtocol.MaxSnapshotPlayers)
@@ -238,7 +241,7 @@ internal static partial class ReportSnapshotCodec
         for (int i = skip; i < snapshot.BossKills.Count; i++)
             data.BossKills.Add(snapshot.BossKills[i]);
 
-        return data;
+        { var returnedAt245 = data; if (RuleLog.IsOn()) ModLog.Every("ReportSnapshotCodec.FromSnapshot:245", 2d, $"ReportSnapshotCodec.FromSnapshot: returns {returnedAt245} (line 245)"); return returnedAt245; }
     }
 
     /// <summary>
@@ -249,6 +252,7 @@ internal static partial class ReportSnapshotCodec
     /// </summary>
     internal static string MostDeathsBy(List<ReportPlayer> players, string mob, Func<ReportPlayer, Dictionary<string, int>> counts)
     {
+        if (RuleLog.IsOn()) ModLog.Every("ReportSnapshotCodec.MostDeathsBy", 2d, $"ReportSnapshotCodec.MostDeathsBy(players={players}, mob={mob}, counts={counts})");
         int best = 0;
         List<string> names = new List<string>();
         foreach (ReportPlayer player in players)
@@ -268,7 +272,7 @@ internal static partial class ReportSnapshotCodec
         }
 
         if (names.Count == 0)
-            return string.Empty;
+            { var returnedAt276 = string.Empty; if (RuleLog.IsOn()) ModLog.Every("ReportSnapshotCodec.MostDeathsBy:276", 2d, $"ReportSnapshotCodec.MostDeathsBy: returns {returnedAt276} (line 276)"); return returnedAt276; }
 
         names.Sort(StringComparer.OrdinalIgnoreCase);
 
@@ -277,22 +281,25 @@ internal static partial class ReportSnapshotCodec
         if (names.Count > shown)
             text += " +" + (names.Count - shown).ToString(System.Globalization.CultureInfo.InvariantCulture) + " more";
 
-        return text.Length > ReportProtocol.MaxMostDeathsChars ? text.Substring(0, ReportProtocol.MaxMostDeathsChars) : text;
+        { var returnedAt285 = text.Length > ReportProtocol.MaxMostDeathsChars ? text.Substring(0, ReportProtocol.MaxMostDeathsChars) : text; if (RuleLog.IsOn()) ModLog.Every("ReportSnapshotCodec.MostDeathsBy:285", 2d, $"ReportSnapshotCodec.MostDeathsBy: returns {returnedAt285} (line 285)"); return returnedAt285; }
     }
 
     internal static Dictionary<string, int> DeathsByMobOf(ReportPlayer player)
     {
-        return player.DeathsByMob;
+        if (RuleLog.IsOn()) ModLog.Verbose($"ReportSnapshotCodec.DeathsByMobOf(player={player})");
+        { var returnedAt291 = player.DeathsByMob; if (RuleLog.IsOn()) ModLog.Verbose($"ReportSnapshotCodec.DeathsByMobOf: returns {returnedAt291} (line 291)"); return returnedAt291; }
     }
 
     internal static Dictionary<string, int> DeathCausesOf(ReportPlayer player)
     {
-        return player.DeathCauses;
+        if (RuleLog.IsOn()) ModLog.Verbose($"ReportSnapshotCodec.DeathCausesOf(player={player})");
+        { var returnedAt297 = player.DeathCauses; if (RuleLog.IsOn()) ModLog.Verbose($"ReportSnapshotCodec.DeathCausesOf: returns {returnedAt297} (line 297)"); return returnedAt297; }
     }
 
     /// <summary>Adds every entry of <paramref name="from"/> to <paramref name="into"/>.</summary>
     private static void AddAll(Dictionary<string, int> into, Dictionary<string, int> from)
     {
+        if (RuleLog.IsOn()) ModLog.Every("ReportSnapshotCodec.AddAll", 2d, $"ReportSnapshotCodec.AddAll(into={into}, from={from})");
         foreach (KeyValuePair<string, int> entry in from)
         {
             int n;
@@ -307,14 +314,15 @@ internal static partial class ReportSnapshotCodec
     /// </summary>
     private static void CopyTop(Dictionary<string, int> from, Dictionary<string, int> into)
     {
+        if (RuleLog.IsOn()) ModLog.Every("ReportSnapshotCodec.CopyTop", 2d, $"ReportSnapshotCodec.CopyTop(from={from}, into={into})");
         if (from.Count == 0)
-            return;
+            { if (RuleLog.IsOn()) ModLog.Every("ReportSnapshotCodec.CopyTop:320", 2d, $"ReportSnapshotCodec.CopyTop: returns (line 320) - inputs (from={from}, into={into})"); return; }
 
         List<KeyValuePair<string, int>> entries = new List<KeyValuePair<string, int>>(from);
         entries.Sort(delegate (KeyValuePair<string, int> a, KeyValuePair<string, int> b)
         {
             int byCount = b.Value.CompareTo(a.Value);
-            return byCount != 0 ? byCount : string.Compare(a.Key, b.Key, StringComparison.OrdinalIgnoreCase);
+            { var returnedAt326 = byCount != 0 ? byCount : string.Compare(a.Key, b.Key, StringComparison.OrdinalIgnoreCase); if (RuleLog.IsOn()) ModLog.Every("ReportSnapshotCodec.CopyTop:326", 2d, $"ReportSnapshotCodec.CopyTop: returns {returnedAt326} (line 326)"); return returnedAt326; }
         });
 
         int keep = Math.Min(ReportProtocol.MaxSnapshotRankEntries, entries.Count);
@@ -326,12 +334,14 @@ internal static partial class ReportSnapshotCodec
 
     private static void WriteCounts(ZPackage package, Dictionary<string, int> counts)
     {
+        if (RuleLog.IsOn()) ModLog.Every("ReportSnapshotCodec.WriteCounts", 2d, $"ReportSnapshotCodec.WriteCounts(package={package}, counts={counts})");
         package.Write(counts.Count);
         foreach (KeyValuePair<string, int> entry in counts) { package.Write(entry.Key ?? string.Empty); package.Write(entry.Value); }
     }
 
     private static void ReadCounts(ZPackage package, Dictionary<string, int> counts)
     {
+        if (RuleLog.IsOn()) ModLog.Every("ReportSnapshotCodec.ReadCounts", 2d, $"ReportSnapshotCodec.ReadCounts(package={package}, counts={counts})");
         int count = package.ReadInt();
         // A server of this build sends at most MaxSnapshotRankEntries; the reader allows far more so a reply from a build that
         // did not cut its tables is still understood (the window shows only the top entries), but still bounds the allocation.
@@ -341,22 +351,25 @@ internal static partial class ReportSnapshotCodec
 
     private static DateTime TicksToUtc(long ticks)
     {
+        if (RuleLog.IsOn()) ModLog.Every("ReportSnapshotCodec.TicksToUtc", 2d, $"ReportSnapshotCodec.TicksToUtc(ticks={ticks})");
         if (ticks < DateTime.MinValue.Ticks || ticks > DateTime.MaxValue.Ticks)
-            return DateTime.UtcNow;
+            { var returnedAt357 = DateTime.UtcNow; if (RuleLog.IsOn()) ModLog.Every("ReportSnapshotCodec.TicksToUtc:357", 2d, $"ReportSnapshotCodec.TicksToUtc: returns {returnedAt357} (line 357)"); return returnedAt357; }
 
-        return new DateTime(ticks, DateTimeKind.Utc);
+        { var returnedAt359 = new DateTime(ticks, DateTimeKind.Utc); if (RuleLog.IsOn()) ModLog.Every("ReportSnapshotCodec.TicksToUtc:359", 2d, $"ReportSnapshotCodec.TicksToUtc: returns {returnedAt359} (line 359)"); return returnedAt359; }
     }
 
     private static int ClampCount(int value)
     {
-        return Math.Max(0, value);
+        if (RuleLog.IsOn()) ModLog.Every("ReportSnapshotCodec.ClampCount", 2d, $"ReportSnapshotCodec.ClampCount(value={value})");
+        { var returnedAt365 = Math.Max(0, value); if (RuleLog.IsOn()) ModLog.Every("ReportSnapshotCodec.ClampCount:365", 2d, $"ReportSnapshotCodec.ClampCount: returns {returnedAt365} (line 365)"); return returnedAt365; }
     }
 
     private static double ClampDamage(double value)
     {
+        if (RuleLog.IsOn()) ModLog.Every("ReportSnapshotCodec.ClampDamage", 2d, $"ReportSnapshotCodec.ClampDamage(value={value})");
         if (double.IsNaN(value) || double.IsInfinity(value) || value < 0.0)
-            return 0.0;
+            { if (RuleLog.IsOn()) ModLog.Every("ReportSnapshotCodec.ClampDamage:372", 2d, $"ReportSnapshotCodec.ClampDamage: returns 0.0 (line 372) - inputs (value={value})"); return 0.0; }
 
-        return value;
+        { var returnedAt374 = value; if (RuleLog.IsOn()) ModLog.Every("ReportSnapshotCodec.ClampDamage:374", 2d, $"ReportSnapshotCodec.ClampDamage: returns {returnedAt374} (line 374)"); return returnedAt374; }
     }
 }

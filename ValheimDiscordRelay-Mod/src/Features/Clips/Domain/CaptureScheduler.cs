@@ -1,4 +1,5 @@
 using System;
+using ValheimDiscordRelay.Core;
 
 namespace ValheimDiscordRelay.Client;
 
@@ -35,6 +36,7 @@ internal sealed class CaptureScheduler
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="maxInFlight"/> is below 1.</exception>
     internal CaptureScheduler(int maxInFlight = DefaultMaxInFlight)
     {
+        if (RuleLog.IsOn()) RuleLog.Verbose($"CaptureScheduler.CaptureScheduler(maxInFlight={maxInFlight})");
         if (maxInFlight < 1)
             throw new ArgumentOutOfRangeException(nameof(maxInFlight), maxInFlight, "At least one capture must be allowed.");
 
@@ -53,13 +55,14 @@ internal sealed class CaptureScheduler
     /// <returns>True when a capture should be started now.</returns>
     internal bool TryBegin(double nowSeconds, int targetFps)
     {
+        if (RuleLog.IsOn()) RuleLog.Every("CaptureScheduler.TryBegin", 2d, $"CaptureScheduler.TryBegin(nowSeconds={nowSeconds}, targetFps={targetFps})");
         if (_inFlight >= _maxInFlight)
-            return false;
+            { if (RuleLog.IsOn()) RuleLog.Every("CaptureScheduler.TryBegin:60", 2d, $"CaptureScheduler.TryBegin: returns false (line 60) - inputs (nowSeconds={nowSeconds}, targetFps={targetFps})"); return false; }
 
         double interval = 1d / Math.Max(1, targetFps);
 
         if (_started && nowSeconds < _nextDueSeconds - SlotToleranceSeconds)
-            return false;
+            { if (RuleLog.IsOn()) RuleLog.Every("CaptureScheduler.TryBegin:65", 2d, $"CaptureScheduler.TryBegin: returns false (line 65) - inputs (nowSeconds={nowSeconds}, targetFps={targetFps})"); return false; }
 
         // First capture, or a whole slot was missed (a hitch, or capture was switched off for a while): start over from
         // now instead of firing a burst of captures to catch up.
@@ -69,7 +72,7 @@ internal sealed class CaptureScheduler
         _started = true;
         _nextDueSeconds += interval;
         _inFlight++;
-        return true;
+        { if (RuleLog.IsOn()) RuleLog.Every("CaptureScheduler.TryBegin:75", 2d, $"CaptureScheduler.TryBegin: returns true (line 75) - inputs (nowSeconds={nowSeconds}, targetFps={targetFps})"); return true; }
     }
 
     /// <summary>
@@ -78,6 +81,7 @@ internal sealed class CaptureScheduler
     /// </summary>
     internal void End()
     {
+        if (RuleLog.IsOn()) RuleLog.Every("CaptureScheduler.End", 2d, $"CaptureScheduler.End: _inFlight={(_inFlight)}");
         if (_inFlight > 0)
             _inFlight--;
     }
@@ -87,6 +91,7 @@ internal sealed class CaptureScheduler
     /// </summary>
     internal void Restart()
     {
+        if (RuleLog.IsOn()) RuleLog.Verbose($"CaptureScheduler.Restart: _started={(_started)}");
         _started = false;
     }
 }

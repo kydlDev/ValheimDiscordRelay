@@ -1,10 +1,12 @@
-﻿using System;
+using System;
 using System.Collections;
 using System.Globalization;
 using System.IO;
 using System.Reflection;
 using System.Threading;
 using UnityEngine;
+using ValheimDiscordRelay.Core;
+using KydlCore.Common;
 
 namespace ValheimDiscordRelay.Client;
 
@@ -21,6 +23,7 @@ internal sealed partial class ClientCaptureService
     /// </summary>
     private string DescribeScreenshotContext()
     {
+        if (RuleLog.IsOn()) ModLog.Every("ClientCaptureService.DescribeScreenshotContext", 2d, $"ClientCaptureService.DescribeScreenshotContext: local player present={(Player.m_localPlayer != null)}");
         string player;
         try
         {
@@ -31,16 +34,17 @@ internal sealed partial class ClientCaptureService
         }
         catch (Exception ex)
         {
+            if (RuleLog.IsOn()) RuleLog.Verbose($"ClientCaptureService.ScreenshotContext.35: caught {ex.GetType().FullName}: {ex.Message}");
             player = "unknown (" + ex.GetType().Name + ")";
         }
 
         string world;
         try { world = ZNetScene.instance != null ? "loaded" : "not loaded"; }
-        catch (Exception) { world = "unknown"; }
+        catch (Exception caught) { if (RuleLog.IsOn()) RuleLog.Verbose($"ClientCaptureService.ScreenshotContext.43: caught {caught.GetType().FullName}: {caught.Message}"); world = "unknown"; }
 
         string paused;
         try { paused = Game.IsPaused().ToString(); }
-        catch (Exception) { paused = "unknown"; }
+        catch (Exception caught) { if (RuleLog.IsOn()) RuleLog.Verbose($"ClientCaptureService.ScreenshotContext.47: caught {caught.GetType().FullName}: {caught.Message}"); paused = "unknown"; }
 
         float bufferedAge;
         FrameEntry buffered = GetNewestBufferedFrame(out bufferedAge);
@@ -67,7 +71,7 @@ internal sealed partial class ClientCaptureService
         {
             Type hudType = typeof(Player).Assembly.GetType("Hud");
             if (hudType == null)
-                return "unknown";
+                { if (RuleLog.IsOn()) ModLog.Every("ClientCaptureService.DescribeLoadingScreen:74", 2d, $"ClientCaptureService.DescribeLoadingScreen: returns \"unknown\" (line 74) - when hudType == null: hudType={(hudType)}"); return "unknown"; }
 
             const BindingFlags AnyStatic = BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static;
             const BindingFlags AnyInstance = BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance;
@@ -75,12 +79,12 @@ internal sealed partial class ClientCaptureService
             FieldInfo instanceField = hudType.GetField("instance", AnyStatic);
             object hud = instanceField != null ? instanceField.GetValue(null) : null;
             if (hud == null)
-                return "no HUD";
+                { if (RuleLog.IsOn()) ModLog.Every("ClientCaptureService.DescribeLoadingScreen:82", 2d, $"ClientCaptureService.DescribeLoadingScreen: returns \"no HUD\" (line 82) - when hud == null: hud={(hud)}"); return "no HUD"; }
 
             FieldInfo screenField = hudType.GetField("m_loadingScreen", AnyInstance);
             object screen = screenField != null ? screenField.GetValue(hud) : null;
             if (screen == null)
-                return "unknown";
+                { if (RuleLog.IsOn()) ModLog.Every("ClientCaptureService.DescribeLoadingScreen:87", 2d, $"ClientCaptureService.DescribeLoadingScreen: returns \"unknown\" (line 87) - when screen == null: screen={(screen)}"); return "unknown"; }
 
             GameObject go = screen as GameObject;
             if (go == null)
@@ -91,7 +95,7 @@ internal sealed partial class ClientCaptureService
             }
 
             if (go == null)
-                return "unknown";
+                { if (RuleLog.IsOn()) ModLog.Every("ClientCaptureService.DescribeLoadingScreen:98", 2d, $"ClientCaptureService.DescribeLoadingScreen: returns \"unknown\" (line 98) - when go == null: go={(go)}"); return "unknown"; }
 
             string state = go.activeInHierarchy ? "showing" : "hidden";
 
@@ -99,11 +103,11 @@ internal sealed partial class ClientCaptureService
             if (alpha != null && alpha.PropertyType == typeof(float))
                 state += " (alpha " + ((float)alpha.GetValue(screen, null)).ToString("0.00", CultureInfo.InvariantCulture) + ")";
 
-            return state;
+            { var returnedAt106 = state; if (RuleLog.IsOn()) ModLog.Every("ClientCaptureService.DescribeLoadingScreen:106", 2d, $"ClientCaptureService.DescribeLoadingScreen: returns {returnedAt106} (line 106)"); return returnedAt106; }
         }
-        catch (Exception)
+        catch (Exception ex)
         {
-            return "unknown";
+            { if (RuleLog.IsOn()) ModLog.Every("ClientCaptureService.DescribeLoadingScreen:110", 2d, $"ClientCaptureService.DescribeLoadingScreen: returns \"unknown\" (line 110) - {ex.GetType().FullName}: {ex.Message}"); return "unknown"; }
         }
     }
 }

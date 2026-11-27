@@ -1,10 +1,12 @@
-﻿using System;
+using System;
 using System.Collections;
 using System.Globalization;
 using System.IO;
 using System.Reflection;
 using System.Threading;
 using UnityEngine;
+using ValheimDiscordRelay.Core;
+using KydlCore.Common;
 
 namespace ValheimDiscordRelay.Client;
 
@@ -20,12 +22,13 @@ internal sealed partial class ClientCaptureService
     /// <param name="encodeEvenIfBlack">Encode a PNG even when the frame is black (used for the last real capture attempt).</param>
     private void StartScreenshotAttempt(ScreenshotStrategy strategy, ScreenshotAttempt attempt, bool encodeEvenIfBlack)
     {
+        if (RuleLog.IsOn()) ModLog.Every("ClientCaptureService.StartScreenshotAttempt", 2d, $"ClientCaptureService.StartScreenshotAttempt(strategy={strategy}, attempt={attempt}, encodeEvenIfBlack={encodeEvenIfBlack})");
         try
         {
             if (strategy == ScreenshotStrategy.Synchronous)
             {
                 CaptureScreenshotSynchronously(attempt, encodeEvenIfBlack);
-                return;
+                { if (RuleLog.IsOn()) ModLog.Every("ClientCaptureService.StartScreenshotAttempt:31", 2d, $"ClientCaptureService.StartScreenshotAttempt: returns (line 31) - inputs (strategy={strategy}, attempt={attempt}, encodeEvenIfBlack={encodeEvenIfBlack})"); return; }
             }
 
             if (strategy == ScreenshotStrategy.BufferedFrame)
@@ -36,11 +39,11 @@ internal sealed partial class ClientCaptureService
                     attempt.Failed = true;
                     attempt.Note = "buffered frames are not used for HUD-free screenshots";
                     attempt.Done = true;
-                    return;
+                    { if (RuleLog.IsOn()) ModLog.Every("ClientCaptureService.StartScreenshotAttempt:42", 2d, $"ClientCaptureService.StartScreenshotAttempt: returns (line 42) - inputs (strategy={strategy}, attempt={attempt}, encodeEvenIfBlack={encodeEvenIfBlack})"); return; }
                 }
 
                 CaptureScreenshotFromBufferedFrame(attempt);
-                return;
+                { if (RuleLog.IsOn()) ModLog.Every("ClientCaptureService.StartScreenshotAttempt:46", 2d, $"ClientCaptureService.StartScreenshotAttempt: returns (line 46) - inputs (strategy={strategy}, attempt={attempt}, encodeEvenIfBlack={encodeEvenIfBlack})"); return; }
             }
 
             if (_screenshotPipeline == null)
@@ -61,6 +64,7 @@ internal sealed partial class ClientCaptureService
         }
         catch (Exception ex)
         {
+            if (RuleLog.IsOn()) RuleLog.Verbose($"ClientCaptureService.Screenshot.Part2.65: caught {ex.GetType().FullName}: {ex.Message}");
             RelayDiagnostics.Error("Screenshot attempt (" + strategy + ") could not start.", ex);
             attempt.Failed = true;
             attempt.Done = true;
@@ -72,8 +76,9 @@ internal sealed partial class ClientCaptureService
     /// </summary>
     private void OnScreenshotAttemptCaptured(ScreenshotAttempt attempt, byte[] rgb24, int width, int height, bool encodeEvenIfBlack)
     {
+        if (RuleLog.IsOn()) ModLog.Every("ClientCaptureService.OnScreenshotAttemptCaptured", 2d, $"ClientCaptureService.OnScreenshotAttemptCaptured(attempt={attempt}, rgb24={rgb24}, width={width}, height={height}, encodeEvenIfBlack={encodeEvenIfBlack})");
         if (attempt.Abandoned)
-            return;
+            { if (RuleLog.IsOn()) ModLog.Every("ClientCaptureService.OnScreenshotAttemptCaptured:80", 2d, $"ClientCaptureService.OnScreenshotAttemptCaptured: returns (line 80) - inputs (attempt={attempt}, rgb24={rgb24}, width={width}, height={height}, encodeEvenIfBlack={encodeEvenIfBlack})"); return; }
 
         try
         {
@@ -87,6 +92,7 @@ internal sealed partial class ClientCaptureService
         }
         catch (Exception ex)
         {
+            if (RuleLog.IsOn()) RuleLog.Verbose($"ClientCaptureService.Screenshot.Part2.93: caught {ex.GetType().FullName}: {ex.Message}");
             RelayDiagnostics.Error("Manual screenshot capture failed.", ex);
             attempt.Failed = true;
         }
@@ -102,6 +108,7 @@ internal sealed partial class ClientCaptureService
     /// </summary>
     private void CaptureScreenshotSynchronously(ScreenshotAttempt attempt, bool encodeEvenIfBlack)
     {
+        if (RuleLog.IsOn()) ModLog.Every("ClientCaptureService.CaptureScreenshotSynchronously", 2d, $"ClientCaptureService.CaptureScreenshotSynchronously(attempt={attempt}, encodeEvenIfBlack={encodeEvenIfBlack})");
         Texture2D captured = null;
         Texture2D opaque = null;
 
@@ -111,7 +118,7 @@ internal sealed partial class ClientCaptureService
             if (captured == null)
             {
                 attempt.Failed = true;
-                return;
+                { if (RuleLog.IsOn()) ModLog.Every("ClientCaptureService.CaptureScreenshotSynchronously:119", 2d, $"ClientCaptureService.CaptureScreenshotSynchronously: returns (line 119) - inputs (attempt={attempt}, encodeEvenIfBlack={encodeEvenIfBlack})"); return; }
             }
 
             attempt.Width = captured.width;
@@ -122,7 +129,7 @@ internal sealed partial class ClientCaptureService
             attempt.Black = attempt.Stats.IsBlack;
 
             if (attempt.Black && !encodeEvenIfBlack)
-                return;
+                { if (RuleLog.IsOn()) ModLog.Every("ClientCaptureService.CaptureScreenshotSynchronously:130", 2d, $"ClientCaptureService.CaptureScreenshotSynchronously: returns (line 130) - inputs (attempt={attempt}, encodeEvenIfBlack={encodeEvenIfBlack})"); return; }
 
             // Rebuilt as RGB24 so the PNG can never carry a (possibly zero) alpha channel, which Discord would
             // show as transparent.
@@ -138,6 +145,7 @@ internal sealed partial class ClientCaptureService
         }
         catch (Exception ex)
         {
+            if (RuleLog.IsOn()) RuleLog.Verbose($"ClientCaptureService.Screenshot.Part2.146: caught {ex.GetType().FullName}: {ex.Message}");
             RelayDiagnostics.Error("Synchronous screenshot capture failed.", ex);
             attempt.Failed = true;
         }
@@ -160,6 +168,7 @@ internal sealed partial class ClientCaptureService
     /// </summary>
     private void CaptureScreenshotFromBufferedFrame(ScreenshotAttempt attempt)
     {
+        if (RuleLog.IsOn()) ModLog.Every("ClientCaptureService.CaptureScreenshotFromBufferedFrame", 2d, $"ClientCaptureService.CaptureScreenshotFromBufferedFrame(attempt={attempt})");
         Texture2D decoded = null;
 
         try
@@ -171,14 +180,14 @@ internal sealed partial class ClientCaptureService
             {
                 attempt.Failed = true;
                 attempt.Note = "no buffered death-video frame (death-video recording is off or has not captured yet)";
-                return;
+                { if (RuleLog.IsOn()) ModLog.Every("ClientCaptureService.CaptureScreenshotFromBufferedFrame:180", 2d, $"ClientCaptureService.CaptureScreenshotFromBufferedFrame: returns (line 180) - inputs (attempt={attempt})"); return; }
             }
 
             if (age > BufferedFrameMaxAgeSeconds)
             {
                 attempt.Failed = true;
                 attempt.Note = "the newest buffered frame is " + age.ToString("0.0", CultureInfo.InvariantCulture) + " s old";
-                return;
+                { if (RuleLog.IsOn()) ModLog.Every("ClientCaptureService.CaptureScreenshotFromBufferedFrame:187", 2d, $"ClientCaptureService.CaptureScreenshotFromBufferedFrame: returns (line 187) - inputs (attempt={attempt})"); return; }
             }
 
             decoded = new Texture2D(2, 2, TextureFormat.RGB24, false);
@@ -186,7 +195,7 @@ internal sealed partial class ClientCaptureService
             {
                 attempt.Failed = true;
                 attempt.Note = "the buffered frame could not be decoded";
-                return;
+                { if (RuleLog.IsOn()) ModLog.Every("ClientCaptureService.CaptureScreenshotFromBufferedFrame:195", 2d, $"ClientCaptureService.CaptureScreenshotFromBufferedFrame: returns (line 195) - inputs (attempt={attempt})"); return; }
             }
 
             attempt.Width = decoded.width;
@@ -195,7 +204,7 @@ internal sealed partial class ClientCaptureService
             attempt.Black = attempt.Stats.IsBlack;
 
             if (attempt.Black)
-                return;
+                { if (RuleLog.IsOn()) ModLog.Every("ClientCaptureService.CaptureScreenshotFromBufferedFrame:204", 2d, $"ClientCaptureService.CaptureScreenshotFromBufferedFrame: returns (line 204) - inputs (attempt={attempt})"); return; }
 
             attempt.Image = newest.Data;
             attempt.Extension = "jpg";
@@ -204,6 +213,7 @@ internal sealed partial class ClientCaptureService
         }
         catch (Exception ex)
         {
+            if (RuleLog.IsOn()) RuleLog.Verbose($"ClientCaptureService.Screenshot.Part2.214: caught {ex.GetType().FullName}: {ex.Message}");
             RelayDiagnostics.Error("Buffered-frame screenshot fallback failed.", ex);
             attempt.Failed = true;
         }
@@ -237,7 +247,7 @@ internal sealed partial class ClientCaptureService
             if (newest != null)
                 ageSeconds = Time.unscaledTime - newest.Time;
 
-            return newest;
+            { var returnedAt247 = newest; if (RuleLog.IsOn()) ModLog.Every("ClientCaptureService.GetNewestBufferedFrame:247", 2d, $"ClientCaptureService.GetNewestBufferedFrame: returns {returnedAt247} (line 247)"); return returnedAt247; }
         }
     }
 }

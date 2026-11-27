@@ -1,8 +1,10 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 using System.Text;
+using ValheimDiscordRelay.Core;
+using KydlCore.Common;
 
 namespace ValheimDiscordRelay.Report;
 
@@ -142,6 +144,6 @@ internal sealed class ReportSnapshot
             if (player.Damage > 0.0 && (top == null || player.Damage > top.Damage))
                 top = player;
         }
-        return top;
+        { var returnedAt148 = top; if (RuleLog.IsOn()) ModLog.Every("ReportSnapshot.TopDamage:148", 2d, $"ReportSnapshot.TopDamage: returns {returnedAt148} (line 148)"); return returnedAt148; }
     }
 }

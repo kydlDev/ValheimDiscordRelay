@@ -10,7 +10,11 @@
     { "do": "hook", "name": "valheimdiscordrelay.clipBusy", "expect": 0, "label": "clip finished" },
     { "do": "hook", "name": "valheimdiscordrelay.videoCaptureRate", "contains": "target", "label": "capture rate was measured" },
     { "do": "hook", "name": "valheimdiscordrelay.videoPlaysInRealTime", "expect": 1, "label": "clip plays in real time" },
-    { "do": "hook", "name": "valheimdiscordrelay.videoCaptureRateOk", "expect": 1, "label": "capture kept 75 percent of the configured rate" }
+    { "do": "hook", "name": "valheimdiscordrelay.videoCaptureRateOk", "expect": 1, "label": "capture kept 75 percent of the configured rate" },
+    {
+      "do": "console",
+      "command": "killall"
+    }
   ],
   "asserts": [ { "check": "noErrors", "source": "ValheimDiscordRelay" } ]
 }

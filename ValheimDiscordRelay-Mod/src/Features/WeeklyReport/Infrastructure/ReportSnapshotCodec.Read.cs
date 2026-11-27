@@ -1,6 +1,8 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using ValheimDiscordRelay.Server;
+using ValheimDiscordRelay.Core;
+using KydlCore.Common;
 
 namespace ValheimDiscordRelay.Report;
 
@@ -13,14 +15,15 @@ internal static partial class ReportSnapshotCodec
     /// </summary>
     internal static ReportWindowData Read(ZPackage package)
     {
+        if (RuleLog.IsOn()) ModLog.Every("ReportSnapshotCodec.Read", 2d, $"ReportSnapshotCodec.Read(package={package})");
         if (package.ReadInt() != ReportProtocol.ProtocolVersion)
-            return null;
+            { if (RuleLog.IsOn()) ModLog.Every("ReportSnapshotCodec.Read:20", 2d, $"ReportSnapshotCodec.Read: returns null (line 20) - inputs (package={package})"); return null; }
 
         ReportWindowData data = new ReportWindowData();
         data.Status = package.ReadInt();
 
         if (data.Status != ReportProtocol.SnapshotStatusOk)
-            return data;
+            { var returnedAt26 = data; if (RuleLog.IsOn()) ModLog.Every("ReportSnapshotCodec.Read:26", 2d, $"ReportSnapshotCodec.Read: returns {returnedAt26} (line 26)"); return returnedAt26; }
 
         data.ServerName = RelayProtocol.ReadSafeString(package, ReportProtocol.MaxServerNameChars);
         data.StartUtc = TicksToUtc(package.ReadLong());
@@ -38,7 +41,7 @@ internal static partial class ReportSnapshotCodec
 
         int playerCount = package.ReadInt();
         if (playerCount < 0 || playerCount > ReportProtocol.MaxSnapshotPlayers)
-            return null;
+            { if (RuleLog.IsOn()) ModLog.Every("ReportSnapshotCodec.Read:44", 2d, $"ReportSnapshotCodec.Read: returns null (line 44) - inputs (package={package})"); return null; }
 
         for (int i = 0; i < playerCount; i++)
         {
@@ -62,7 +65,7 @@ internal static partial class ReportSnapshotCodec
 
         int bossCount = package.ReadInt();
         if (bossCount < 0 || bossCount > ReportProtocol.MaxSnapshotBossKills)
-            return null;
+            { if (RuleLog.IsOn()) ModLog.Every("ReportSnapshotCodec.Read:68", 2d, $"ReportSnapshotCodec.Read: returns null (line 68) - inputs (package={package})"); return null; }
 
         for (int i = 0; i < bossCount; i++)
         {
@@ -77,7 +80,7 @@ internal static partial class ReportSnapshotCodec
         if (ReadExtension(package, data) && ReadMobHitExtension(package, data) && ReadKillerMobExtension(package, data))
             ReadDeathCauseExtension(package, data);
 
-        return data;
+        { var returnedAt83 = data; if (RuleLog.IsOn()) ModLog.Every("ReportSnapshotCodec.Read:83", 2d, $"ReportSnapshotCodec.Read: returns {returnedAt83} (line 83)"); return returnedAt83; }
     }
 
     /// <summary>
@@ -87,10 +90,11 @@ internal static partial class ReportSnapshotCodec
     /// </summary>
     private static bool ReadExtension(ZPackage package, ReportWindowData data)
     {
+        if (RuleLog.IsOn()) ModLog.Every("ReportSnapshotCodec.ReadExtension", 2d, $"ReportSnapshotCodec.ReadExtension(package={package}, data={data})");
         try
         {
             if (package.ReadInt() != ReportProtocol.SnapshotExtensionVersion)
-                return false;
+                { if (RuleLog.IsOn()) ModLog.Every("ReportSnapshotCodec.ReadExtension:97", 2d, $"ReportSnapshotCodec.ReadExtension: returns false (line 97) - inputs (package={package}, data={data})"); return false; }
 
             int[] bossesKilled = new int[data.Players.Count];
             for (int i = 0; i < bossesKilled.Length; i++)
@@ -122,12 +126,13 @@ internal static partial class ReportSnapshotCodec
             }
 
             data.HasBossDetails = true;
-            return true;
+            { if (RuleLog.IsOn()) ModLog.Every("ReportSnapshotCodec.ReadExtension:129", 2d, $"ReportSnapshotCodec.ReadExtension: returns true (line 129) - inputs (package={package}, data={data})"); return true; }
         }
-        catch (Exception)
+        catch (Exception caught)
         {
+            if (RuleLog.IsOn()) RuleLog.Verbose($"ReportSnapshotCodec.Read.131: caught {caught.GetType().FullName}: {caught.Message}");
             RelayDiagnostics.Debug("[Report] The report reply has no per-boss numbers (the server is an older build).");
-            return false;
+            { if (RuleLog.IsOn()) ModLog.Every("ReportSnapshotCodec.ReadExtension:134", 2d, $"ReportSnapshotCodec.ReadExtension: returns false (line 134) - inputs (package={package}, data={data})"); return false; }
         }
     }
 
@@ -137,10 +142,11 @@ internal static partial class ReportSnapshotCodec
     /// </summary>
     private static bool ReadMobHitExtension(ZPackage package, ReportWindowData data)
     {
+        if (RuleLog.IsOn()) ModLog.Every("ReportSnapshotCodec.ReadMobHitExtension", 2d, $"ReportSnapshotCodec.ReadMobHitExtension(package={package}, data={data})");
         try
         {
             if (package.ReadInt() != ReportProtocol.SnapshotMobHitExtensionVersion)
-                return false;
+                { if (RuleLog.IsOn()) ModLog.Every("ReportSnapshotCodec.ReadMobHitExtension:148", 2d, $"ReportSnapshotCodec.ReadMobHitExtension: returns false (line 148) - inputs (package={package}, data={data})"); return false; }
 
             Dictionary<string, double>[] perPlayer = new Dictionary<string, double>[data.Players.Count];
             for (int i = 0; i < perPlayer.Length; i++)
@@ -149,7 +155,7 @@ internal static partial class ReportSnapshotCodec
 
                 int count = package.ReadInt();
                 if (count < 0 || count > MaxReadRankEntries)
-                    return false;
+                    { if (RuleLog.IsOn()) ModLog.Every("ReportSnapshotCodec.ReadMobHitExtension:157", 2d, $"ReportSnapshotCodec.ReadMobHitExtension: returns false (line 157) - inputs (package={package}, data={data})"); return false; }
 
                 for (int j = 0; j < count; j++)
                 {
@@ -163,7 +169,7 @@ internal static partial class ReportSnapshotCodec
             Dictionary<string, ReportMobHit> combined = new Dictionary<string, ReportMobHit>(StringComparer.OrdinalIgnoreCase);
             int combinedCount = package.ReadInt();
             if (combinedCount < 0 || combinedCount > MaxReadRankEntries)
-                return false;
+                { if (RuleLog.IsOn()) ModLog.Every("ReportSnapshotCodec.ReadMobHitExtension:171", 2d, $"ReportSnapshotCodec.ReadMobHitExtension: returns false (line 171) - inputs (package={package}, data={data})"); return false; }
 
             for (int j = 0; j < combinedCount; j++)
             {
@@ -184,12 +190,13 @@ internal static partial class ReportSnapshotCodec
                 data.MobBestHits[hit.Key] = hit.Value;
 
             data.HasMobHitDetails = true;
-            return true;
+            { if (RuleLog.IsOn()) ModLog.Every("ReportSnapshotCodec.ReadMobHitExtension:192", 2d, $"ReportSnapshotCodec.ReadMobHitExtension: returns true (line 192) - inputs (package={package}, data={data})"); return true; }
         }
-        catch (Exception)
+        catch (Exception caught)
         {
+            if (RuleLog.IsOn()) RuleLog.Verbose($"ReportSnapshotCodec.Read.195: caught {caught.GetType().FullName}: {caught.Message}");
             RelayDiagnostics.Debug("[Report] The report reply has no per-mob hits (the server is an older build).");
-            return false;
+            { if (RuleLog.IsOn()) ModLog.Every("ReportSnapshotCodec.ReadMobHitExtension:197", 2d, $"ReportSnapshotCodec.ReadMobHitExtension: returns false (line 197) - inputs (package={package}, data={data})"); return false; }
         }
     }
 
@@ -199,14 +206,15 @@ internal static partial class ReportSnapshotCodec
     /// </summary>
     private static bool ReadKillerMobExtension(ZPackage package, ReportWindowData data)
     {
+        if (RuleLog.IsOn()) ModLog.Every("ReportSnapshotCodec.ReadKillerMobExtension", 2d, $"ReportSnapshotCodec.ReadKillerMobExtension(package={package}, data={data})");
         try
         {
             if (package.ReadInt() != ReportProtocol.SnapshotKillerMobExtensionVersion)
-                return false;
+                { if (RuleLog.IsOn()) ModLog.Every("ReportSnapshotCodec.ReadKillerMobExtension:211", 2d, $"ReportSnapshotCodec.ReadKillerMobExtension: returns false (line 211) - inputs (package={package}, data={data})"); return false; }
 
             int count = package.ReadInt();
             if (count < 0 || count > MaxReadRankEntries)
-                return false;
+                { if (RuleLog.IsOn()) ModLog.Every("ReportSnapshotCodec.ReadKillerMobExtension:215", 2d, $"ReportSnapshotCodec.ReadKillerMobExtension: returns false (line 215) - inputs (package={package}, data={data})"); return false; }
 
             Dictionary<string, string> mostDeaths = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
             for (int i = 0; i < count; i++)
@@ -221,12 +229,13 @@ internal static partial class ReportSnapshotCodec
                 data.MobMostDeaths[entry.Key] = entry.Value;
 
             data.HasKillerMobDetails = true;
-            return true;
+            { if (RuleLog.IsOn()) ModLog.Every("ReportSnapshotCodec.ReadKillerMobExtension:230", 2d, $"ReportSnapshotCodec.ReadKillerMobExtension: returns true (line 230) - inputs (package={package}, data={data})"); return true; }
         }
-        catch (Exception)
+        catch (Exception caught)
         {
+            if (RuleLog.IsOn()) RuleLog.Verbose($"ReportSnapshotCodec.Read.234: caught {caught.GetType().FullName}: {caught.Message}");
             RelayDiagnostics.Debug("[Report] The report reply has no \"most deaths by whom\" (the server is an older build).");
-            return false;
+            { if (RuleLog.IsOn()) ModLog.Every("ReportSnapshotCodec.ReadKillerMobExtension:235", 2d, $"ReportSnapshotCodec.ReadKillerMobExtension: returns false (line 235) - inputs (package={package}, data={data})"); return false; }
         }
     }
 
@@ -236,26 +245,27 @@ internal static partial class ReportSnapshotCodec
     /// </summary>
     private static void ReadDeathCauseExtension(ZPackage package, ReportWindowData data)
     {
+        if (RuleLog.IsOn()) ModLog.Every("ReportSnapshotCodec.ReadDeathCauseExtension", 2d, $"ReportSnapshotCodec.ReadDeathCauseExtension(package={package}, data={data})");
         try
         {
             if (package.ReadInt() != ReportProtocol.SnapshotDeathCauseExtensionVersion)
-                return;
+                { if (RuleLog.IsOn()) ModLog.Every("ReportSnapshotCodec.ReadDeathCauseExtension:249", 2d, $"ReportSnapshotCodec.ReadDeathCauseExtension: returns (line 249) - inputs (package={package}, data={data})"); return; }
 
             Dictionary<string, ReportDeathHit>[] perPlayer = new Dictionary<string, ReportDeathHit>[data.Players.Count];
             for (int i = 0; i < perPlayer.Length; i++)
             {
                 perPlayer[i] = ReadDeathHits(package);
                 if (perPlayer[i] == null)
-                    return;
+                    { if (RuleLog.IsOn()) ModLog.Every("ReportSnapshotCodec.ReadDeathCauseExtension:256", 2d, $"ReportSnapshotCodec.ReadDeathCauseExtension: returns (line 256) - inputs (package={package}, data={data})"); return; }
             }
 
             Dictionary<string, ReportDeathHit> combined = ReadDeathHits(package);
             if (combined == null)
-                return;
+                { if (RuleLog.IsOn()) ModLog.Every("ReportSnapshotCodec.ReadDeathCauseExtension:261", 2d, $"ReportSnapshotCodec.ReadDeathCauseExtension: returns (line 261) - inputs (package={package}, data={data})"); return; }
 
             int count = package.ReadInt();
             if (count < 0 || count > MaxReadRankEntries)
-                return;
+                { if (RuleLog.IsOn()) ModLog.Every("ReportSnapshotCodec.ReadDeathCauseExtension:265", 2d, $"ReportSnapshotCodec.ReadDeathCauseExtension: returns (line 265) - inputs (package={package}, data={data})"); return; }
 
             Dictionary<string, string> mostBy = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
             for (int i = 0; i < count; i++)
@@ -280,8 +290,9 @@ internal static partial class ReportSnapshotCodec
 
             data.HasDeathCauseDetails = true;
         }
-        catch (Exception)
+        catch (Exception caught)
         {
+            if (RuleLog.IsOn()) RuleLog.Verbose($"ReportSnapshotCodec.Read.293: caught {caught.GetType().FullName}: {caught.Message}");
             RelayDiagnostics.Debug("[Report] The report reply has no finishing hits (the server is an older build).");
         }
     }
@@ -289,9 +300,10 @@ internal static partial class ReportSnapshotCodec
     /// <summary>Reads one list of finishing hits; null when its count is not believable.</summary>
     private static Dictionary<string, ReportDeathHit> ReadDeathHits(ZPackage package)
     {
+        if (RuleLog.IsOn()) ModLog.Every("ReportSnapshotCodec.ReadDeathHits", 2d, $"ReportSnapshotCodec.ReadDeathHits(package={package})");
         int count = package.ReadInt();
         if (count < 0 || count > MaxReadRankEntries)
-            return null;
+            { if (RuleLog.IsOn()) ModLog.Every("ReportSnapshotCodec.ReadDeathHits:302", 2d, $"ReportSnapshotCodec.ReadDeathHits: returns null (line 302) - inputs (package={package})"); return null; }
 
         Dictionary<string, ReportDeathHit> hits = new Dictionary<string, ReportDeathHit>(StringComparer.OrdinalIgnoreCase);
         for (int i = 0; i < count; i++)
@@ -303,6 +315,6 @@ internal static partial class ReportSnapshotCodec
                 hits[cause] = new ReportDeathHit { Damage = damage, Type = type ?? string.Empty };
         }
 
-        return hits;
+        { var returnedAt314 = hits; if (RuleLog.IsOn()) ModLog.Every("ReportSnapshotCodec.ReadDeathHits:314", 2d, $"ReportSnapshotCodec.ReadDeathHits: returns {returnedAt314} (line 314)"); return returnedAt314; }
     }
 }

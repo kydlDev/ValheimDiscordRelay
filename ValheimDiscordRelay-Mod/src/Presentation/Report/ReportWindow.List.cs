@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
@@ -6,6 +6,8 @@ using System.Text;
 using BepInEx.Configuration;
 using UnityEngine;
 using UnityEngine.UIElements;
+using ValheimDiscordRelay.Core;
+using KydlCore.Common;
 
 namespace ValheimDiscordRelay.Report;
 
@@ -18,6 +20,7 @@ public sealed partial class ReportWindow
     /// </summary>
     private void RebuildList()
     {
+        if (RuleLog.IsOn()) ModLog.Every("ReportWindow.RebuildList", 2d, $"ReportWindow.RebuildList: _listDirty={(_listDirty)}, _builtTab={(_builtTab)}");
         _listDirty = false;
 
         if (_builtTab >= 0)
@@ -92,7 +95,7 @@ public sealed partial class ReportWindow
 
         int count = _rows.Count;
         if (count == 0)
-            return false;
+            { if (RuleLog.IsOn()) ModLog.Every("ReportWindow.BuildPlayersTab:99", 2d, $"ReportWindow.BuildPlayersTab: returns false (line 99) - when count == 0: count={(count)}"); return false; }
 
         for (int i = 0; i < count; i++)
             _scroll.Content.Add(MakePlayerRow(i, _rows[i]));
@@ -105,11 +108,12 @@ public sealed partial class ReportWindow
             _scroll.Content.Add(more);
         }
 
-        return true;
+        { if (RuleLog.IsOn()) ModLog.Every("ReportWindow.BuildPlayersTab:112", 2d, $"ReportWindow.BuildPlayersTab: returns true (line 112) - returns {(true)}"); return true; }
     }
 
     private VisualElement MakePlayerRow(int index, ReportPlayer player)
     {
+        if (RuleLog.IsOn()) ModLog.Every("ReportWindow.MakePlayerRow", 2d, $"ReportWindow.MakePlayerRow(index={index}, player={player})");
         bool isYou = IsYou(player.Name);
         bool isOnline = _online.Contains(player.Name);
 
@@ -124,7 +128,7 @@ public sealed partial class ReportWindow
         row.Add(RowCell(BossesKilledBy(player.Name).ToString("N0", Inv), "vdr-cell", true, ColBossesWidth, false, null));
         row.Add(RowCell(player.Deaths.ToString("N0", Inv), "vdr-cell", true, ColDeathsWidth, false, player.Deaths > 0 ? "vdr-death" : null));
         row.Add(RowCell(Math.Round(player.Damage).ToString("N0", Inv), "vdr-cell", true, ColDamageWidth, false, null));
-        return row;
+        { var returnedAt132 = row; if (RuleLog.IsOn()) ModLog.Every("ReportWindow.MakePlayerRow:132", 2d, $"ReportWindow.MakePlayerRow: returns {returnedAt132} (line 132)"); return returnedAt132; }
     }
 
     /// <summary>
@@ -145,7 +149,7 @@ public sealed partial class ReportWindow
 
         int count = _bossRows.Count;
         if (count == 0)
-            return false;
+            { if (RuleLog.IsOn()) ModLog.Every("ReportWindow.BuildBossesTab:154", 2d, $"ReportWindow.BuildBossesTab: returns false (line 154) - when count == 0: count={(count)}"); return false; }
 
         bool details = _data != null && _data.HasBossDetails;
 
@@ -170,29 +174,30 @@ public sealed partial class ReportWindow
             _scroll.Content.Add(row);
         }
 
-        return true;
+        { if (RuleLog.IsOn()) ModLog.Every("ReportWindow.BuildBossesTab:179", 2d, $"ReportWindow.BuildBossesTab: returns true (line 179) - returns {(true)}"); return true; }
     }
 
     /// <summary>"4,210 - Astrid (Iron sword)": the damage, then who landed the hit and with what. "-" when it is not known.</summary>
     private static string FormatBossHit(ReportBossKill kill)
     {
+        if (RuleLog.IsOn()) ModLog.Every("ReportWindow.FormatBossHit", 2d, $"ReportWindow.FormatBossHit(kill={kill})");
         if (kill.HighestHit <= 0.0)
-            return "-";
+            { if (RuleLog.IsOn()) ModLog.Every("ReportWindow.FormatBossHit:187", 2d, $"ReportWindow.FormatBossHit: returns \"-\" (line 187) - inputs (kill={kill})"); return "-"; }
 
         string text = Math.Round(kill.HighestHit).ToString("N0", Inv);
         bool hasPlayer = !string.IsNullOrEmpty(kill.HighestHitBy);
         bool hasWeapon = !string.IsNullOrEmpty(kill.HighestHitWeapon);
 
         if (hasPlayer && hasWeapon)
-            return text + " \u2014 " + kill.HighestHitBy + " (" + kill.HighestHitWeapon + ")";
+            { var returnedAt194 = text + " \u2014 " + kill.HighestHitBy + " (" + kill.HighestHitWeapon + ")"; if (RuleLog.IsOn()) ModLog.Every("ReportWindow.FormatBossHit:194", 2d, $"ReportWindow.FormatBossHit: returns {returnedAt194} (line 194)"); return returnedAt194; }
 
         if (hasPlayer)
-            return text + " \u2014 " + kill.HighestHitBy;
+            { var returnedAt197 = text + " \u2014 " + kill.HighestHitBy; if (RuleLog.IsOn()) ModLog.Every("ReportWindow.FormatBossHit:197", 2d, $"ReportWindow.FormatBossHit: returns {returnedAt197} (line 197)"); return returnedAt197; }
 
         if (hasWeapon)
-            return text + " (" + kill.HighestHitWeapon + ")";
+            { var returnedAt200 = text + " (" + kill.HighestHitWeapon + ")"; if (RuleLog.IsOn()) ModLog.Every("ReportWindow.FormatBossHit:200", 2d, $"ReportWindow.FormatBossHit: returns {returnedAt200} (line 200)"); return returnedAt200; }
 
-        return text;
+        { var returnedAt202 = text; if (RuleLog.IsOn()) ModLog.Every("ReportWindow.FormatBossHit:202", 2d, $"ReportWindow.FormatBossHit: returns {returnedAt202} (line 202)"); return returnedAt202; }
     }
 
     /// <summary>
@@ -213,7 +218,7 @@ public sealed partial class ReportWindow
 
         int count = _hitRows.Count;
         if (count == 0)
-            return false;
+            { if (RuleLog.IsOn()) ModLog.Every("ReportWindow.BuildHighestHits:224", 2d, $"ReportWindow.BuildHighestHits: returns false (line 224) - when count == 0: count={(count)}"); return false; }
 
         for (int i = 0; i < count; i++)
         {
@@ -233,6 +238,6 @@ public sealed partial class ReportWindow
             _scroll.Content.Add(row);
         }
 
-        return true;
+        { if (RuleLog.IsOn()) ModLog.Every("ReportWindow.BuildHighestHits:244", 2d, $"ReportWindow.BuildHighestHits: returns true (line 244) - returns {(true)}"); return true; }
     }
 }

@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using ValheimDiscordRelay.Core;
 
 namespace ValheimDiscordRelay.Client;
 
@@ -16,11 +17,12 @@ internal static class WebPAnimationCheck
     /// <summary>The planned length of a clip: the sum of its frames' durations, in milliseconds.</summary>
     internal static long TotalDurationMs(IReadOnlyList<StagedFrame> frames)
     {
+        if (RuleLog.IsOn()) RuleLog.Verbose($"WebPAnimationCheck.TotalDurationMs(frames={frames})");
         long total = 0;
         for (int i = 0; i < frames.Count; i++)
             total += frames[i].DurationMs;
 
-        return total;
+        { var returnedAt25 = total; if (RuleLog.IsOn()) RuleLog.Verbose($"WebPAnimationCheck.TotalDurationMs: returns {returnedAt25} (line 25)"); return returnedAt25; }
     }
 
     /// <summary>
@@ -32,6 +34,7 @@ internal static class WebPAnimationCheck
     /// <returns>True when the animation is as long as planned.</returns>
     internal static bool CheckLength(string output, IReadOnlyList<StagedFrame> frames)
     {
+        if (RuleLog.IsOn()) RuleLog.Verbose($"WebPAnimationCheck.CheckLength(output={output}, frames={frames})");
         bool confirmed = false;
         long expectedMs = TotalDurationMs(frames);
 
@@ -52,13 +55,15 @@ internal static class WebPAnimationCheck
         }
         catch (IOException ex)
         {
+            if (RuleLog.IsOn()) RuleLog.Verbose($"WebPAnimationCheck.56: caught {ex.GetType().FullName}: {ex.Message}");
             RelayDiagnostics.Warning($"Could not read the WebP animation back to check its length: {ex.Message}");
         }
         catch (UnauthorizedAccessException ex)
         {
+            if (RuleLog.IsOn()) RuleLog.Verbose($"WebPAnimationCheck.61: caught {ex.GetType().FullName}: {ex.Message}");
             RelayDiagnostics.Warning($"Could not open the WebP animation to check its length: {ex.Message}");
         }
 
-        return confirmed;
+        { var returnedAt65 = confirmed; if (RuleLog.IsOn()) RuleLog.Verbose($"WebPAnimationCheck.CheckLength: returns {returnedAt65} (line 65)"); return returnedAt65; }
     }
 }

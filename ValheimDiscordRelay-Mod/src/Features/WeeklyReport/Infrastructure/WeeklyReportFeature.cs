@@ -21,14 +21,14 @@ internal sealed class WeeklyReportFeature : IFeature
     public bool Start()
     {
         Running = true;
-        ModLog.Verbose("WeeklyReportFeature: started");
+        ModLog.Verbose($"WeeklyReportFeature.Start: started, running={Running}");
         return Running;
     }
 
     public bool Stop()
     {
         Running = false;
-        ModLog.Verbose("WeeklyReportFeature: stopped");
+        ModLog.Verbose($"WeeklyReportFeature.Stop: stopped, running={Running}");
         return !Running;
     }
 }

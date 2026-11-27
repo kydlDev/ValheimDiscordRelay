@@ -1,6 +1,7 @@
-﻿using BepInEx.Configuration;
+using BepInEx.Configuration;
 using KydlCore.Common;
 using ValheimDiscordRelay.Client;
+using ValheimDiscordRelay.Core;
 
 namespace ValheimDiscordRelay.Presentation.Hub.Registration;
 
@@ -23,6 +24,6 @@ internal static class HubTabs
     {
         global::KydlCore.Features.Hub.Contracts.KyHub.RemoveGroupPanel(ValheimDiscordRelayPlugin.ModGuid, ScreenshotHubPage.ScreenshotsGroup);
         global::KydlCore.Features.Hub.Contracts.KyHub.RemoveTab(ValheimDiscordRelayPlugin.ModGuid, SettingsId);
-        return !global::KydlCore.Features.Hub.Contracts.KyHub.HasTab(ValheimDiscordRelayPlugin.ModGuid, SettingsId);
+        { var returnedAt28 = !global::KydlCore.Features.Hub.Contracts.KyHub.HasTab(ValheimDiscordRelayPlugin.ModGuid, SettingsId); if (RuleLog.IsOn()) ModLog.Verbose($"HubTabs.UnregisterModPage: returns {returnedAt28} (line 28)"); return returnedAt28; }
     }
 }

@@ -1,4 +1,5 @@
 using System;
+using ValheimDiscordRelay.Core;
 
 namespace ValheimDiscordRelay.Client;
 
@@ -15,6 +16,7 @@ internal readonly struct PlaybackReport
     /// <param name="playbackMs">How long the finished video plays, in milliseconds.</param>
     internal PlaybackReport(CaptureRate rate, long playbackMs)
     {
+        if (RuleLog.IsOn()) RuleLog.Every("PlaybackReport.PlaybackReport", 2d, $"PlaybackReport.PlaybackReport(rate={rate}, playbackMs={playbackMs})");
         Rate = rate;
         PlaybackMs = playbackMs;
     }
@@ -38,8 +40,9 @@ internal readonly struct PlaybackReport
     /// <returns>True when the playing time is within the tolerance of the footage length.</returns>
     internal bool PlaysInRealTime(double tolerance)
     {
+        if (RuleLog.IsOn()) RuleLog.Verbose($"PlaybackReport.PlaysInRealTime(tolerance={tolerance})");
         double ratio = PlaybackToFootageRatio;
-        return ratio > 0d && Math.Abs(ratio - 1d) <= tolerance;
+        { var returnedAt45 = ratio > 0d && Math.Abs(ratio - 1d) <= tolerance; if (RuleLog.IsOn()) RuleLog.Verbose($"PlaybackReport.PlaysInRealTime: returns {returnedAt45} (line 45)"); return returnedAt45; }
     }
 
     /// <summary>
@@ -49,6 +52,7 @@ internal readonly struct PlaybackReport
     /// <returns>True when the captured rate is high enough.</returns>
     internal bool CapturedAtLeast(double minimumShare)
     {
-        return Rate.ShareOfTarget >= minimumShare;
+        if (RuleLog.IsOn()) RuleLog.Verbose($"PlaybackReport.CapturedAtLeast(minimumShare={minimumShare})");
+        { var returnedAt56 = Rate.ShareOfTarget >= minimumShare; if (RuleLog.IsOn()) RuleLog.Verbose($"PlaybackReport.CapturedAtLeast: returns {returnedAt56} (line 56)"); return returnedAt56; }
     }
 }

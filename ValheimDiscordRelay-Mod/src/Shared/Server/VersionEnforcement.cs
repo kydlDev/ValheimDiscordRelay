@@ -1,4 +1,6 @@
 using System;
+using ValheimDiscordRelay.Core;
+using KydlCore.Common;
 
 namespace ValheimDiscordRelay.Server;
 
@@ -21,6 +23,7 @@ internal static class VersionEnforcement
 
     internal static void Initialize()
     {
+        if (RuleLog.IsOn()) ModLog.Verbose($"VersionEnforcement.Initialize: Require Same Version={AdminConfig.RequireSameVersion.Value}");
         // Takes effect for the next player to connect; players already inside are not affected.
         AdminConfig.RequireSameVersion.SettingChanged += delegate
         {
@@ -32,6 +35,7 @@ internal static class VersionEnforcement
             }
             catch (Exception ex)
             {
+                if (RuleLog.IsOn()) RuleLog.Verbose($"VersionEnforcement.36: caught {ex.GetType().FullName}: {ex.Message}");
                 RelayDiagnostics.Warning("Could not apply 'Server - Require Same Version': " + ex.Message);
             }
         };
@@ -43,17 +47,18 @@ internal static class VersionEnforcement
     /// <param name="isServer">True when this game is the server (dedicated or hosted from the menu).</param>
     internal static void Apply(bool isServer)
     {
+        if (RuleLog.IsOn()) ModLog.Every("VersionEnforcement.Apply", 2d, $"VersionEnforcement.Apply(isServer={isServer})");
         bool strict = isServer && ModSettings.On && AdminConfig.RequireSameVersion.Value;
         SyncedConfig.Sync.RequireExactVersion = strict;
 
         if (!isServer)
-            return;
+            { if (RuleLog.IsOn()) ModLog.Every("VersionEnforcement.Apply:54", 2d, $"VersionEnforcement.Apply: returns (line 54) - inputs (isServer={isServer})"); return; }
 
         if (!strict)
         {
             RelayDiagnostics.Info("Version check is OFF ('Server - Require Same Version' is false): players without this mod, or with another version of it, can join.");
             _reported = false;
-            return;
+            { if (RuleLog.IsOn()) ModLog.Every("VersionEnforcement.Apply:60", 2d, $"VersionEnforcement.Apply: returns (line 60) - inputs (isServer={isServer})"); return; }
         }
 
         // Once per server start is enough; the setting can be flipped again later and is then reported again.

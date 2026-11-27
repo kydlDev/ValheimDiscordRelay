@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using ValheimDiscordRelay.Core;
+using KydlCore.Common;
 
 namespace ValheimDiscordRelay;
 
@@ -29,6 +31,7 @@ internal sealed class RememberedKeys
     /// <param name="maxAge">Keys older than this are not loaded back from disk.</param>
     internal RememberedKeys(int capacity, TimeSpan maxAge)
     {
+        if (RuleLog.IsOn()) ModLog.Verbose($"RememberedKeys.RememberedKeys(capacity={capacity}, maxAge={maxAge})");
         _capacity = Math.Max(1, capacity);
         _maxAge = maxAge;
     }
@@ -41,30 +44,34 @@ internal sealed class RememberedKeys
 
     internal bool Contains(string key)
     {
-        return key != null && _keys.Contains(key);
+        if (RuleLog.IsOn()) ModLog.Every("RememberedKeys.Contains", 2d, $"RememberedKeys.Contains(key={key})");
+        { var returnedAt48 = key != null && _keys.Contains(key); if (RuleLog.IsOn()) ModLog.Every("RememberedKeys.Contains:48", 2d, $"RememberedKeys.Contains: returns {returnedAt48} (line 48)"); return returnedAt48; }
     }
 
     /// <summary>Remembers a key as of now.</summary>
     /// <returns>True if the key was new; false if it was already remembered (the caller should then do nothing).</returns>
     internal bool Add(string key)
     {
-        return Add(key, DateTime.UtcNow);
+        if (RuleLog.IsOn()) ModLog.Every("RememberedKeys.Add", 2d, $"RememberedKeys.Add(key={key})");
+        { var returnedAt56 = Add(key, DateTime.UtcNow); if (RuleLog.IsOn()) ModLog.Every("RememberedKeys.Add:56", 2d, $"RememberedKeys.Add: returns {returnedAt56} (line 56)"); return returnedAt56; }
     }
 
     private bool Add(string key, DateTime whenUtc)
     {
+        if (RuleLog.IsOn()) ModLog.Every("RememberedKeys.Add", 2d, $"RememberedKeys.Add(key={key}, whenUtc={whenUtc})");
         if (string.IsNullOrEmpty(key) || !_keys.Add(key))
-            return false;
+            { if (RuleLog.IsOn()) ModLog.Every("RememberedKeys.Add:63", 2d, $"RememberedKeys.Add: returns false (line 63) - inputs (key={key}, whenUtc={whenUtc})"); return false; }
 
         _order.Enqueue(new KeyValuePair<string, DateTime>(key, whenUtc));
         while (_order.Count > _capacity)
             _keys.Remove(_order.Dequeue().Key);
 
-        return true;
+        { if (RuleLog.IsOn()) ModLog.Every("RememberedKeys.Add:69", 2d, $"RememberedKeys.Add: returns true (line 69) - inputs (key={key}, whenUtc={whenUtc})"); return true; }
     }
 
     internal void Clear()
     {
+        if (RuleLog.IsOn()) ModLog.Every("RememberedKeys.Clear", 2d, $"RememberedKeys.Clear: _keys={(_keys)}, _order={(_order)}");
         _keys.Clear();
         _order.Clear();
     }
@@ -77,8 +84,9 @@ internal sealed class RememberedKeys
     /// <returns>True if the entry was loaded; false if it is empty, too long, unreadable, too old, or already known.</returns>
     internal bool TryLoad(string key, string timeText)
     {
+        if (RuleLog.IsOn()) ModLog.Verbose($"RememberedKeys.TryLoad(key={key}, timeText={timeText})");
         if (string.IsNullOrEmpty(key) || key.Length > MaxKeyChars)
-            return false;
+            { if (RuleLog.IsOn()) ModLog.Verbose($"RememberedKeys.TryLoad: returns false (line 89) - inputs (key={key}, timeText={timeText})"); return false; }
 
         DateTime when;
         if (!DateTime.TryParse(
@@ -87,7 +95,7 @@ internal sealed class RememberedKeys
                 DateTimeStyles.AssumeUniversal | DateTimeStyles.AdjustToUniversal,
                 out when))
         {
-            return false;
+            { if (RuleLog.IsOn()) ModLog.Verbose($"RememberedKeys.TryLoad: returns false (line 98) - inputs (key={key}, timeText={timeText})"); return false; }
         }
 
         DateTime now = DateTime.UtcNow;
@@ -95,14 +103,15 @@ internal sealed class RememberedKeys
             when = now; // the clock went back: count the entry as added now
 
         if (now - when > _maxAge)
-            return false;
+            { if (RuleLog.IsOn()) ModLog.Verbose($"RememberedKeys.TryLoad: returns false (line 106) - inputs (key={key}, timeText={timeText})"); return false; }
 
-        return Add(key, when);
+        { var returnedAt108 = Add(key, when); if (RuleLog.IsOn()) ModLog.Verbose($"RememberedKeys.TryLoad: returns {returnedAt108} (line 108)"); return returnedAt108; }
     }
 
     /// <summary>The text written to disk for a time, read back by <see cref="TryLoad"/>.</summary>
     internal static string FormatTime(DateTime whenUtc)
     {
-        return whenUtc.ToString("O", CultureInfo.InvariantCulture);
+        if (RuleLog.IsOn()) ModLog.Every("RememberedKeys.FormatTime", 2d, $"RememberedKeys.FormatTime(whenUtc={whenUtc})");
+        { var returnedAt115 = whenUtc.ToString("O", CultureInfo.InvariantCulture); if (RuleLog.IsOn()) ModLog.Every("RememberedKeys.FormatTime:115", 2d, $"RememberedKeys.FormatTime: returns {returnedAt115} (line 115)"); return returnedAt115; }
     }
 }

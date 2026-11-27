@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Text;
 using System.Text.RegularExpressions;
+using ValheimDiscordRelay.Core;
 
 namespace ValheimDiscordRelay;
 
@@ -21,6 +22,7 @@ internal sealed class BossInfo
 
     internal BossInfo(string prefab, string displayName, string avatarUrl, string photoUrl)
     {
+        if (RuleLog.IsOn()) RuleLog.Every("BossInfo.BossInfo", 2d, $"BossInfo.BossInfo(prefab={prefab}, displayName={displayName}, avatarUrl={avatarUrl}, photoUrl={photoUrl})");
         Prefab = prefab;
         DisplayName = displayName;
         AvatarUrl = avatarUrl;
@@ -40,6 +42,7 @@ internal static class BossCatalog
 
     static BossCatalog()
     {
+        if (RuleLog.IsOn()) RuleLog.Verbose($"BossCatalog.BossCatalog: filling the catalog on thread {System.Threading.Thread.CurrentThread.ManagedThreadId}");
         Add("Eikthyr", "Eikthyr",
             "https://valheim.weirdgloop.org/images/Boss1Eikthyr_unlocked.jpg?44822",
             "https://www.valheim.tools/renders/creatures/Eikthyr.png");
@@ -77,6 +80,7 @@ internal static class BossCatalog
 
     private static void Add(string prefab, string displayName, string avatarUrl, string photoUrl)
     {
+        if (RuleLog.IsOn()) RuleLog.Every("BossCatalog.Add", 2d, $"BossCatalog.Add(prefab={prefab}, displayName={displayName}, avatarUrl={avatarUrl}, photoUrl={photoUrl})");
         ByPrefab[prefab] = new BossInfo(prefab, displayName, avatarUrl, photoUrl);
     }
 
@@ -96,8 +100,9 @@ internal static class BossCatalog
     /// <param name="photoUrl">The boss's original render URL.</param>
     internal static string CenteredPhotoUrl(string photoUrl)
     {
+        if (RuleLog.IsOn()) RuleLog.Every("BossCatalog.CenteredPhotoUrl", 2d, $"BossCatalog.CenteredPhotoUrl(photoUrl={photoUrl})");
         if (!CenterPhoto || string.IsNullOrEmpty(photoUrl))
-            return photoUrl;
+            { var returnedAt105 = photoUrl; if (RuleLog.IsOn()) RuleLog.Every("BossCatalog.CenteredPhotoUrl:105", 2d, $"BossCatalog.CenteredPhotoUrl: returns {returnedAt105} (line 105)"); return returnedAt105; }
 
         return "https://wsrv.nl/?url=" + Uri.EscapeDataString(photoUrl) + CenterPhotoOptions;
     }
@@ -124,8 +129,9 @@ internal static class BossCatalog
     /// <param name="objectKey">The key of the boss object (BossAnnouncer.MakeKey).</param>
     internal static string InstanceKey(string prefab, string objectKey)
     {
+        if (RuleLog.IsOn()) RuleLog.Every("BossCatalog.InstanceKey", 2d, $"BossCatalog.InstanceKey(prefab={prefab}, objectKey={objectKey})");
         string family = PhaseFamilyOfPrefab(prefab);
-        return family == null ? objectKey : FightKeyPrefix + family.ToLowerInvariant();
+        { var returnedAt134 = family == null ? objectKey : FightKeyPrefix + family.ToLowerInvariant(); if (RuleLog.IsOn()) RuleLog.Every("BossCatalog.InstanceKey:134", 2d, $"BossCatalog.InstanceKey: returns {returnedAt134} (line 134)"); return returnedAt134; }
     }
 
     /// <summary>
@@ -134,36 +140,38 @@ internal static class BossCatalog
     /// </summary>
     internal static string InstanceKeyForName(string bossDisplayName, string objectKey)
     {
+        if (RuleLog.IsOn()) RuleLog.Every("BossCatalog.InstanceKeyForName", 2d, $"BossCatalog.InstanceKeyForName(bossDisplayName={bossDisplayName}, objectKey={objectKey})");
         string name = StripTags(bossDisplayName);
         if (name.Length == 0)
-            return objectKey;
+            { var returnedAt146 = objectKey; if (RuleLog.IsOn()) RuleLog.Every("BossCatalog.InstanceKeyForName:146", 2d, $"BossCatalog.InstanceKeyForName: returns {returnedAt146} (line 146)"); return returnedAt146; }
 
         foreach (KeyValuePair<string, string> boss in MultiPhaseBosses)
         {
             BossInfo info;
             if (ByPrefab.TryGetValue(boss.Value, out info) &&
                 string.Equals(info.DisplayName, name, StringComparison.OrdinalIgnoreCase))
-                return FightKeyPrefix + boss.Key.ToLowerInvariant();
+                { var returnedAt153 = FightKeyPrefix + boss.Key.ToLowerInvariant(); if (RuleLog.IsOn()) RuleLog.Every("BossCatalog.InstanceKeyForName:153", 2d, $"BossCatalog.InstanceKeyForName: returns {returnedAt153} (line 153)"); return returnedAt153; }
         }
 
-        return objectKey;
+        { var returnedAt156 = objectKey; if (RuleLog.IsOn()) RuleLog.Every("BossCatalog.InstanceKeyForName:156", 2d, $"BossCatalog.InstanceKeyForName: returns {returnedAt156} (line 156)"); return returnedAt156; }
     }
 
     private const string FightKeyPrefix = "fight:";
 
     private static string PhaseFamilyOfPrefab(string prefab)
     {
+        if (RuleLog.IsOn()) RuleLog.Every("BossCatalog.PhaseFamilyOfPrefab", 2d, $"BossCatalog.PhaseFamilyOfPrefab(prefab={prefab})");
         if (string.IsNullOrWhiteSpace(prefab))
-            return null;
+            { if (RuleLog.IsOn()) RuleLog.Every("BossCatalog.PhaseFamilyOfPrefab:165", 2d, $"BossCatalog.PhaseFamilyOfPrefab: returns null (line 165) - inputs (prefab={prefab})"); return null; }
 
         string name = CleanPrefabName(prefab);
         foreach (string prefix in MultiPhaseBosses.Keys)
         {
             if (name.StartsWith(prefix, StringComparison.OrdinalIgnoreCase))
-                return prefix;
+                { var returnedAt171 = prefix; if (RuleLog.IsOn()) RuleLog.Every("BossCatalog.PhaseFamilyOfPrefab:171", 2d, $"BossCatalog.PhaseFamilyOfPrefab: returns {returnedAt171} (line 171)"); return returnedAt171; }
         }
 
-        return null;
+        { if (RuleLog.IsOn()) RuleLog.Every("BossCatalog.PhaseFamilyOfPrefab:174", 2d, $"BossCatalog.PhaseFamilyOfPrefab: returns null (line 174) - inputs (prefab={prefab})"); return null; }
     }
 
     /// <summary>
@@ -172,18 +180,19 @@ internal static class BossCatalog
     /// </summary>
     internal static bool IsIntermediatePhase(string prefab)
     {
+        if (RuleLog.IsOn()) RuleLog.Every("BossCatalog.IsIntermediatePhase", 2d, $"BossCatalog.IsIntermediatePhase(prefab={prefab})");
         if (string.IsNullOrWhiteSpace(prefab))
-            return false;
+            { if (RuleLog.IsOn()) RuleLog.Every("BossCatalog.IsIntermediatePhase:185", 2d, $"BossCatalog.IsIntermediatePhase: returns false (line 185) - inputs (prefab={prefab})"); return false; }
 
         string name = CleanPrefabName(prefab);
         foreach (KeyValuePair<string, string> boss in MultiPhaseBosses)
         {
             if (name.StartsWith(boss.Key, StringComparison.OrdinalIgnoreCase) &&
                 !string.Equals(name, boss.Value, StringComparison.OrdinalIgnoreCase))
-                return true;
+                { if (RuleLog.IsOn()) RuleLog.Every("BossCatalog.IsIntermediatePhase:192", 2d, $"BossCatalog.IsIntermediatePhase: returns true (line 192) - inputs (prefab={prefab})"); return true; }
         }
 
-        return false;
+        { if (RuleLog.IsOn()) RuleLog.Every("BossCatalog.IsIntermediatePhase:195", 2d, $"BossCatalog.IsIntermediatePhase: returns false (line 195) - inputs (prefab={prefab})"); return false; }
     }
 
     /// <summary>
@@ -191,9 +200,10 @@ internal static class BossCatalog
     /// </summary>
     internal static bool IsSamePhaseFamily(string prefabA, string prefabB)
     {
+        if (RuleLog.IsOn()) RuleLog.Every("BossCatalog.IsSamePhaseFamily", 2d, $"BossCatalog.IsSamePhaseFamily(prefabA={prefabA}, prefabB={prefabB})");
         // Stryker disable once Logical : a blank prefab cleans to "" which matches no phase family, so && and || both return false (equivalent mutant)
         if (string.IsNullOrWhiteSpace(prefabA) || string.IsNullOrWhiteSpace(prefabB))
-            return false;
+            { if (RuleLog.IsOn()) RuleLog.Every("BossCatalog.IsSamePhaseFamily:206", 2d, $"BossCatalog.IsSamePhaseFamily: returns false (line 206) - inputs (prefabA={prefabA}, prefabB={prefabB})"); return false; }
 
         string a = CleanPrefabName(prefabA);
         string b = CleanPrefabName(prefabB);
@@ -201,19 +211,20 @@ internal static class BossCatalog
         {
             if (a.StartsWith(prefix, StringComparison.OrdinalIgnoreCase) &&
                 b.StartsWith(prefix, StringComparison.OrdinalIgnoreCase))
-                return true;
+                { if (RuleLog.IsOn()) RuleLog.Every("BossCatalog.IsSamePhaseFamily:214", 2d, $"BossCatalog.IsSamePhaseFamily: returns true (line 214) - inputs (prefabA={prefabA}, prefabB={prefabB})"); return true; }
         }
 
-        return false;
+        { if (RuleLog.IsOn()) RuleLog.Every("BossCatalog.IsSamePhaseFamily:217", 2d, $"BossCatalog.IsSamePhaseFamily: returns false (line 217) - inputs (prefabA={prefabA}, prefabB={prefabB})"); return false; }
     }
 
     internal static bool TryGet(string prefab, out BossInfo info)
     {
+        if (RuleLog.IsOn()) RuleLog.Every("BossCatalog.TryGet", 2d, $"BossCatalog.TryGet(prefab={prefab})");
         info = null;
         if (string.IsNullOrWhiteSpace(prefab))
-            return false;
+            { if (RuleLog.IsOn()) RuleLog.Every("BossCatalog.TryGet:225", 2d, $"BossCatalog.TryGet: returns false (line 225) - inputs (prefab={prefab})"); return false; }
 
-        return ByPrefab.TryGetValue(CleanPrefabName(prefab), out info);
+        { var returnedAt227 = ByPrefab.TryGetValue(CleanPrefabName(prefab), out info); if (RuleLog.IsOn()) RuleLog.Every("BossCatalog.TryGet:227", 2d, $"BossCatalog.TryGet: returns {returnedAt227} (line 227)"); return returnedAt227; }
     }
 
     /// <summary>
@@ -221,14 +232,15 @@ internal static class BossCatalog
     /// </summary>
     internal static string CleanPrefabName(string name)
     {
+        if (RuleLog.IsOn()) RuleLog.Every("BossCatalog.CleanPrefabName", 2d, $"BossCatalog.CleanPrefabName(name={name})");
         if (string.IsNullOrEmpty(name))
-            return string.Empty;
+            { var returnedAt237 = string.Empty; if (RuleLog.IsOn()) RuleLog.Every("BossCatalog.CleanPrefabName:237", 2d, $"BossCatalog.CleanPrefabName: returns {returnedAt237} (line 237)"); return returnedAt237; }
 
         int index = name.IndexOf("(Clone)", StringComparison.OrdinalIgnoreCase);
         if (index >= 0)
             name = name.Substring(0, index);
 
-        return name.Trim();
+        { var returnedAt243 = name.Trim(); if (RuleLog.IsOn()) RuleLog.Every("BossCatalog.CleanPrefabName:243", 2d, $"BossCatalog.CleanPrefabName: returns {returnedAt243} (line 243)"); return returnedAt243; }
     }
 
     /// <summary>
@@ -236,8 +248,9 @@ internal static class BossCatalog
     /// </summary>
     internal static string StripTags(string value)
     {
+        if (RuleLog.IsOn()) RuleLog.Every("BossCatalog.StripTags", 2d, $"BossCatalog.StripTags(value={value})");
         if (string.IsNullOrEmpty(value))
-            return string.Empty;
+            { var returnedAt253 = string.Empty; if (RuleLog.IsOn()) RuleLog.Every("BossCatalog.StripTags:253", 2d, $"BossCatalog.StripTags: returns {returnedAt253} (line 253)"); return returnedAt253; }
 
         return AnyTag.Replace(value, string.Empty)
             .Replace("\r", " ")
@@ -251,11 +264,12 @@ internal static class BossCatalog
     /// </summary>
     internal static string CapitalizeFirst(string value)
     {
+        if (RuleLog.IsOn()) RuleLog.Every("BossCatalog.CapitalizeFirst", 2d, $"BossCatalog.CapitalizeFirst(value={value})");
         if (string.IsNullOrWhiteSpace(value))
-            return string.Empty;
+            { var returnedAt269 = string.Empty; if (RuleLog.IsOn()) RuleLog.Every("BossCatalog.CapitalizeFirst:269", 2d, $"BossCatalog.CapitalizeFirst: returns {returnedAt269} (line 269)"); return returnedAt269; }
 
         value = value.Trim();
-        return char.ToUpperInvariant(value[0]) + value.Substring(1);
+        { var returnedAt272 = char.ToUpperInvariant(value[0]) + value.Substring(1); if (RuleLog.IsOn()) RuleLog.Every("BossCatalog.CapitalizeFirst:272", 2d, $"BossCatalog.CapitalizeFirst: returns {returnedAt272} (line 272)"); return returnedAt272; }
     }
 
     /// <summary>
@@ -267,8 +281,9 @@ internal static class BossCatalog
     /// </summary>
     internal static string EscapeDiscordMarkdown(string value)
     {
+        if (RuleLog.IsOn()) RuleLog.Every("BossCatalog.EscapeDiscordMarkdown", 2d, $"BossCatalog.EscapeDiscordMarkdown(value={value})");
         if (string.IsNullOrEmpty(value))
-            return string.Empty;
+            { var returnedAt286 = string.Empty; if (RuleLog.IsOn()) RuleLog.Every("BossCatalog.EscapeDiscordMarkdown:286", 2d, $"BossCatalog.EscapeDiscordMarkdown: returns {returnedAt286} (line 286)"); return returnedAt286; }
 
         StringBuilder sb = new StringBuilder(value.Length + 8);
         bool atLineStart = true;   // only blanks seen since the start of the text or of the last line
@@ -332,6 +347,6 @@ internal static class BossCatalog
             }
             sb.Append(c);
         }
-        return sb.ToString();
+        { var returnedAt350 = sb.ToString(); if (RuleLog.IsOn()) RuleLog.Every("BossCatalog.EscapeDiscordMarkdown:350", 2d, $"BossCatalog.EscapeDiscordMarkdown: returns {returnedAt350} (line 350)"); return returnedAt350; }
     }
 }

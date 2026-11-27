@@ -1,8 +1,10 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 using System.Text;
+using ValheimDiscordRelay.Core;
+using KydlCore.Common;
 
 namespace ValheimDiscordRelay.Report;
 
@@ -99,13 +101,14 @@ internal static partial class ReportStats
     /// </summary>
     internal static void Initialize()
     {
+        if (RuleLog.IsOn()) ModLog.Verbose($"BossFight.Initialize: _path={(_path)}, _periodStartUtc={(_periodStartUtc)}");
         lock (Sync)
         {
             // BepInEx/cache, next to the clean-shutdown marker: it is runtime data, not configuration.
             _path = Path.Combine(BepInEx.Paths.CachePath, FileName);
 
             try { Directory.CreateDirectory(BepInEx.Paths.CachePath); }
-            catch (Exception ex) { RelayDiagnostics.Warning("[Report] Could not create '" + BepInEx.Paths.CachePath + "': " + ex.Message); }
+            catch (Exception ex) { if (RuleLog.IsOn()) RuleLog.Verbose($"ReportStats.111: caught {ex.GetType().FullName}: {ex.Message}"); RelayDiagnostics.Warning("[Report] Could not create '" + BepInEx.Paths.CachePath + "': " + ex.Message); }
 
             if (Load())
             {
@@ -144,6 +147,7 @@ internal static partial class ReportStats
     /// <summary>Writes the totals to disk if anything changed since the last write.</summary>
     internal static void SaveIfDirty()
     {
+        if (RuleLog.IsOn()) ModLog.Every("BossFight.SaveIfDirty", 2d, $"BossFight.SaveIfDirty: _dirty={(_dirty)}");
         lock (Sync)
         {
             if (_dirty)
@@ -159,10 +163,11 @@ internal static partial class ReportStats
     /// </summary>
     internal static void MarkReportDelivered(DateTime periodStartUtc)
     {
+        if (RuleLog.IsOn()) ModLog.Every("BossFight.MarkReportDelivered", 2d, $"BossFight.MarkReportDelivered(periodStartUtc={periodStartUtc})");
         lock (Sync)
         {
             if (periodStartUtc != _periodStartUtc)
-                return;
+                { if (RuleLog.IsOn()) ModLog.Every("BossFight.MarkReportDelivered:170", 2d, $"BossFight.MarkReportDelivered: returns (line 170) - inputs (periodStartUtc={periodStartUtc})"); return; }
 
             _deliveredPeriodStartUtc = periodStartUtc;
             _dirty = true;
@@ -255,7 +260,7 @@ internal static partial class ReportStats
                 });
             }
 
-            return snapshot;
+            { var returnedAt264 = snapshot; if (RuleLog.IsOn()) ModLog.Every("BossFight.Snapshot:264", 2d, $"BossFight.Snapshot: returns {returnedAt264} (line 264)"); return returnedAt264; }
         }
     }
 
@@ -266,6 +271,7 @@ internal static partial class ReportStats
     /// <param name="onlineNames">Names of the players online right now.</param>
     internal static void RestartPeriod(IEnumerable<string> onlineNames)
     {
+        if (RuleLog.IsOn()) ModLog.Every("BossFight.RestartPeriod", 2d, $"BossFight.RestartPeriod(onlineNames={onlineNames})");
         lock (Sync)
             StartNewPeriodLocked(onlineNames);
 
@@ -278,6 +284,7 @@ internal static partial class ReportStats
     /// <summary>Clears the totals, starts a period now and saves. Caller must hold Sync. Sends nothing.</summary>
     private static void StartNewPeriodLocked(IEnumerable<string> onlineNames)
     {
+        if (RuleLog.IsOn()) ModLog.Every("BossFight.StartNewPeriodLocked", 2d, $"BossFight.StartNewPeriodLocked(onlineNames={onlineNames})");
         Players.Clear();
         BossKills.Clear();
 
@@ -308,7 +315,7 @@ internal static partial class ReportStats
 
     private static bool Collecting()
     {
-        return ReportConfig.On;
+        { var returnedAt320 = ReportConfig.On; if (RuleLog.IsOn()) ModLog.Every("BossFight.Collecting:320", 2d, $"BossFight.Collecting: returns {returnedAt320} (line 320)"); return returnedAt320; }
     }
 
     /// <summary>
@@ -317,14 +324,15 @@ internal static partial class ReportStats
     /// </summary>
     internal static string NormalizeName(string raw)
     {
+        if (RuleLog.IsOn()) ModLog.Every("BossFight.NormalizeName", 2d, $"BossFight.NormalizeName(raw={raw})");
         string name = BossCatalog.StripTags(raw).Replace("\u200b", string.Empty).Trim();
         if (name.Length == 0)
-            return null;
+            { if (RuleLog.IsOn()) ModLog.Every("BossFight.NormalizeName:332", 2d, $"BossFight.NormalizeName: returns null (line 332) - inputs (raw={raw})"); return null; }
 
         if (name.Length > ReportProtocol.MaxNameChars)
             name = name.Substring(0, ReportProtocol.MaxNameChars);
 
-        return name;
+        { var returnedAt337 = name; if (RuleLog.IsOn()) ModLog.Every("BossFight.NormalizeName:337", 2d, $"BossFight.NormalizeName: returns {returnedAt337} (line 337)"); return returnedAt337; }
     }
 
     /// <summary>
@@ -335,13 +343,15 @@ internal static partial class ReportStats
     /// <param name="fallback">What to return when there is nothing to name (may be null).</param>
     private static string CreatureLabel(string name, string prefab, string fallback)
     {
+        if (RuleLog.IsOn()) ModLog.Every("BossFight.CreatureLabel", 2d, $"BossFight.CreatureLabel(name={name}, prefab={prefab}, fallback={fallback})");
         string source = string.IsNullOrWhiteSpace(name) ? prefab : name;
         string label = NormalizeName(EnglishNames.CreatureToEnglish(source, prefab));
-        return label == null ? fallback : BossCatalog.CapitalizeFirst(label);
+        { var returnedAt351 = label == null ? fallback : BossCatalog.CapitalizeFirst(label); if (RuleLog.IsOn()) ModLog.Every("BossFight.CreatureLabel:351", 2d, $"BossFight.CreatureLabel: returns {returnedAt351} (line 351)"); return returnedAt351; }
     }
 
     private static void AddCount(Dictionary<string, int> counts, string key, int amount)
     {
+        if (RuleLog.IsOn()) ModLog.Every("BossFight.AddCount", 2d, $"BossFight.AddCount(counts={counts}, key={key}, amount={amount})");
         int count;
         counts.TryGetValue(key, out count);
         counts[key] = count + amount;
@@ -350,16 +360,17 @@ internal static partial class ReportStats
     /// <summary>Returns the player's row, creating it if there is room. Caller must hold Sync.</summary>
     private static ReportPlayer GetOrAddLocked(string cleanName)
     {
+        if (RuleLog.IsOn()) ModLog.Every("BossFight.GetOrAddLocked", 2d, $"BossFight.GetOrAddLocked(cleanName={cleanName})");
         ReportPlayer player;
         if (Players.TryGetValue(cleanName, out player))
-            return player;
+            { var returnedAt368 = player; if (RuleLog.IsOn()) ModLog.Every("BossFight.GetOrAddLocked:368", 2d, $"BossFight.GetOrAddLocked: returns {returnedAt368} (line 368)"); return returnedAt368; }
 
         if (Players.Count >= MaxPlayers)
-            return null;
+            { if (RuleLog.IsOn()) ModLog.Every("BossFight.GetOrAddLocked:371", 2d, $"BossFight.GetOrAddLocked: returns null (line 371) - inputs (cleanName={cleanName})"); return null; }
 
         player = new ReportPlayer { Name = cleanName };
         Players[cleanName] = player;
-        return player;
+        { var returnedAt375 = player; if (RuleLog.IsOn()) ModLog.Every("BossFight.GetOrAddLocked:375", 2d, $"BossFight.GetOrAddLocked: returns {returnedAt375} (line 375)"); return returnedAt375; }
     }
 
 }

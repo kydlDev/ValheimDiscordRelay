@@ -1,5 +1,7 @@
 using System;
 using HarmonyLib;
+using ValheimDiscordRelay.Core;
+using KydlCore.Common;
 
 namespace ValheimDiscordRelay.Client;
 
@@ -17,8 +19,9 @@ internal static class ArrivalTextDetector
     /// <returns>True if this is the native arrival shout.</returns>
     internal static bool IsPlayerArrivedShout(Talker.Type type, string text)
     {
+        if (RuleLog.IsOn()) ModLog.Every("ArrivalTextDetector.IsPlayerArrivedShout", 2d, $"ArrivalTextDetector.IsPlayerArrivedShout(type={type}, text={text})");
         if (type != Talker.Type.Shout || string.IsNullOrWhiteSpace(text))
-            return false;
+            { if (RuleLog.IsOn()) ModLog.Every("ArrivalTextDetector.IsPlayerArrivedShout:24", 2d, $"ArrivalTextDetector.IsPlayerArrivedShout: returns false (line 24) - inputs (type={type}, text={text})"); return false; }
 
         string expected = text;
         try
@@ -30,11 +33,12 @@ internal static class ArrivalTextDetector
                     expected = localized;
             }
         }
-        catch
+        catch (Exception caught)
         {
+            if (RuleLog.IsOn()) RuleLog.Verbose($"ChatRelayPatches.36: caught {caught.GetType().FullName}: {caught.Message}");
         }
 
-        return string.Equals(text.Trim(), expected.Trim(), StringComparison.Ordinal);
+        { var returnedAt40 = string.Equals(text.Trim(), expected.Trim(), StringComparison.Ordinal); if (RuleLog.IsOn()) ModLog.Every("ArrivalTextDetector.IsPlayerArrivedShout:40", 2d, $"ArrivalTextDetector.IsPlayerArrivedShout: returns {returnedAt40} (line 40)"); return returnedAt40; }
     }
 }
 
@@ -55,42 +59,43 @@ internal static class ChatSendTextPatch
     /// <param name="text">The chat message text.</param>
     private static void Prefix(Talker.Type type, string text)
     {
+        if (RuleLog.IsOn()) ModLog.Every("ChatSendTextPatch.Prefix", 2d, $"ChatSendTextPatch.Prefix(type={type}, text={text})");
         try
         {
             if (ValheimDiscordRelayPlugin.SuppressChatRelay)
-                return;
+                { if (RuleLog.IsOn()) ModLog.Every("ChatSendTextPatch.Prefix:65", 2d, $"ChatSendTextPatch.Prefix: returns (line 65) - inputs (type={type}, text={text})"); return; }
 
             if (!ClientConfig.ChatOn)
-                return;
+                { if (RuleLog.IsOn()) ModLog.Every("ChatSendTextPatch.Prefix:68", 2d, $"ChatSendTextPatch.Prefix: returns (line 68) - inputs (type={type}, text={text})"); return; }
 
             if (!RelayProtocol.IsRelayedType(type))
-                return;
+                { if (RuleLog.IsOn()) ModLog.Every("ChatSendTextPatch.Prefix:71", 2d, $"ChatSendTextPatch.Prefix: returns (line 71) - inputs (type={type}, text={text})"); return; }
 
             if (string.IsNullOrEmpty(text))
-                return;
+                { if (RuleLog.IsOn()) ModLog.Every("ChatSendTextPatch.Prefix:74", 2d, $"ChatSendTextPatch.Prefix: returns (line 74) - inputs (type={type}, text={text})"); return; }
 
             // Valheim's own arrival shout: with Player Notifications on, ignore it (the server announces the join itself).
             // With it off, fall through and relay it as a normal shout.
             if (PlayerNotificationConfig.On && ArrivalTextDetector.IsPlayerArrivedShout(type, text))
-                return;
+                { if (RuleLog.IsOn()) ModLog.Every("ChatSendTextPatch.Prefix:79", 2d, $"ChatSendTextPatch.Prefix: returns (line 79) - inputs (type={type}, text={text})"); return; }
 
             if (ZNet.instance == null)
-                return;
+                { if (RuleLog.IsOn()) ModLog.Every("ChatSendTextPatch.Prefix:82", 2d, $"ChatSendTextPatch.Prefix: returns (line 82) - inputs (type={type}, text={text})"); return; }
 
             // A world hosted from Valheim's own menu: this game is the server, so there is no server peer to
             // send an RPC to (and the host is not in the peer list). Hand the message straight to the relay.
             if (ZNet.instance.IsServer())
             {
                 ValheimDiscordRelay.Server.ServerRelay.RelayHostChat(type, text);
-                return;
+                { if (RuleLog.IsOn()) ModLog.Every("ChatSendTextPatch.Prefix:89", 2d, $"ChatSendTextPatch.Prefix: returns (line 89) - inputs (type={type}, text={text})"); return; }
             }
 
             if (ZRoutedRpc.instance == null)
-                return;
+                { if (RuleLog.IsOn()) ModLog.Every("ChatSendTextPatch.Prefix:93", 2d, $"ChatSendTextPatch.Prefix: returns (line 93) - inputs (type={type}, text={text})"); return; }
 
             ZNetPeer serverPeer = ZNet.instance.GetServerPeer();
             if (serverPeer == null)
-                return;
+                { if (RuleLog.IsOn()) ModLog.Every("ChatSendTextPatch.Prefix:97", 2d, $"ChatSendTextPatch.Prefix: returns (line 97) - inputs (type={type}, text={text})"); return; }
 
             string safeText = text;
             int max = ClientConfig.ChatMaxMessageLength.Value;
@@ -109,6 +114,7 @@ internal static class ChatSendTextPatch
         }
         catch (Exception ex)
         {
+            if (RuleLog.IsOn()) RuleLog.Verbose($"ChatRelayPatches.115: caught {ex.GetType().FullName}: {ex.Message}");
             RelayDiagnostics.Error("Could not relay chat message.", ex);
         }
     }

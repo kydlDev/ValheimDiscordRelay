@@ -1,5 +1,6 @@
 using System;
 using System.Text.RegularExpressions;
+using ValheimDiscordRelay.Core;
 
 namespace ValheimDiscordRelay.Server;
 
@@ -94,11 +95,12 @@ internal static class BossQuotes
     /// <param name="damage">The damage the player dealt, formatted.</param>
     internal static string PickSolo(string boss, string player, string damage)
     {
+        if (RuleLog.IsOn()) RuleLog.Every("BossQuotes.PickSolo", 2d, $"BossQuotes.PickSolo(boss={boss}, player={player}, damage={damage})");
         string template;
         lock (RngLock)
             template = Pick(Solo, RecentSolo);
 
-        return Fill(template, boss, player, damage);
+        { var returnedAt103 = Fill(template, boss, player, damage); if (RuleLog.IsOn()) RuleLog.Every("BossQuotes.PickSolo:103", 2d, $"BossQuotes.PickSolo: returns {returnedAt103} (line 103)"); return returnedAt103; }
     }
 
     /// <summary>
@@ -109,11 +111,12 @@ internal static class BossQuotes
     /// <param name="damage">The top damage dealer's damage, formatted.</param>
     internal static string PickParty(string boss, string player, string damage)
     {
+        if (RuleLog.IsOn()) RuleLog.Every("BossQuotes.PickParty", 2d, $"BossQuotes.PickParty(boss={boss}, player={player}, damage={damage})");
         string template;
         lock (RngLock)
             template = Pick(Party, RecentParty);
 
-        return Fill(template, boss, player, damage);
+        { var returnedAt119 = Fill(template, boss, player, damage); if (RuleLog.IsOn()) RuleLog.Every("BossQuotes.PickParty:119", 2d, $"BossQuotes.PickParty: returns {returnedAt119} (line 119)"); return returnedAt119; }
     }
 
     /// <summary>
@@ -121,18 +124,20 @@ internal static class BossQuotes
     /// </summary>
     private static string Pick(string[] quotes, Client.RecentPicker recent)
     {
-        return quotes[recent.Next(quotes.Length, Rng)];
+        if (RuleLog.IsOn()) RuleLog.Every("BossQuotes.Pick", 2d, $"BossQuotes.Pick(quotes={quotes}, recent={recent})");
+        { var returnedAt128 = quotes[recent.Next(quotes.Length, Rng)]; if (RuleLog.IsOn()) RuleLog.Every("BossQuotes.Pick:128", 2d, $"BossQuotes.Pick: returns {returnedAt128} (line 128)"); return returnedAt128; }
     }
 
     private static string Fill(string template, string boss, string player, string damage)
     {
+        if (RuleLog.IsOn()) RuleLog.Every("BossQuotes.Fill", 2d, $"BossQuotes.Fill(template={template}, boss={boss}, player={player}, damage={damage})");
         return Token.Replace(template, delegate (Match match)
         {
             switch (match.Groups[1].Value)
             {
-                case "Boss": return boss;
-                case "Player": return player;
-                default: return damage;
+                case "Boss": { var returnedAt138 = boss; if (RuleLog.IsOn()) RuleLog.Every("BossQuotes.Fill:138", 2d, $"BossQuotes.Fill: returns {returnedAt138} (line 138)"); return returnedAt138; }
+                case "Player": { var returnedAt139 = player; if (RuleLog.IsOn()) RuleLog.Every("BossQuotes.Fill:139", 2d, $"BossQuotes.Fill: returns {returnedAt139} (line 139)"); return returnedAt139; }
+                default: { var returnedAt140 = damage; if (RuleLog.IsOn()) RuleLog.Every("BossQuotes.Fill:140", 2d, $"BossQuotes.Fill: returns {returnedAt140} (line 140)"); return returnedAt140; }
             }
         });
     }

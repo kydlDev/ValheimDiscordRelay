@@ -1,7 +1,9 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Text;
+using ValheimDiscordRelay.Core;
+using KydlCore.Common;
 
 namespace ValheimDiscordRelay.Report;
 
@@ -14,6 +16,7 @@ internal static partial class ReportEmbedBuilder
     /// </summary>
     private static void AddTable(TabContent tab, string title, Column[] columns, List<string[]> rows)
     {
+        if (RuleLog.IsOn()) ModLog.Every("ReportEmbedBuilder.AddTable", 2d, $"ReportEmbedBuilder.AddTable(tab={tab}, title={title}, columns={columns}, rows={rows})");
         List<string> chunks = RenderTable(columns, rows);
         for (int i = 0; i < chunks.Count; i++)
             tab.Fields.Add(new EmbedField(i == 0 ? title : title + " (cont.)", chunks[i], false));
@@ -26,6 +29,7 @@ internal static partial class ReportEmbedBuilder
     /// <returns>One fenced block per field; several when the rows do not fit in one field.</returns>
     private static List<string> RenderTable(Column[] columns, List<string[]> rows)
     {
+        if (RuleLog.IsOn()) ModLog.Every("ReportEmbedBuilder.RenderTable", 2d, $"ReportEmbedBuilder.RenderTable(columns={columns}, rows={rows})");
         List<string> chunks = new List<string>();
 
         int totalWidth = 2 * (columns.Length - 1);
@@ -55,21 +59,23 @@ internal static partial class ReportEmbedBuilder
         }
 
         chunks.Add(Fence(current.ToString()));
-        return chunks;
+        { var returnedAt62 = chunks; if (RuleLog.IsOn()) ModLog.Every("ReportEmbedBuilder.RenderTable:62", 2d, $"ReportEmbedBuilder.RenderTable: returns {returnedAt62} (line 62)"); return returnedAt62; }
     }
 
     private static string[] HeaderCells(Column[] columns)
     {
+        if (RuleLog.IsOn()) ModLog.Every("ReportEmbedBuilder.HeaderCells", 2d, $"ReportEmbedBuilder.HeaderCells(columns={columns})");
         string[] cells = new string[columns.Length];
         for (int i = 0; i < columns.Length; i++)
             cells[i] = columns[i].Header;
 
-        return cells;
+        { var returnedAt72 = cells; if (RuleLog.IsOn()) ModLog.Every("ReportEmbedBuilder.HeaderCells:72", 2d, $"ReportEmbedBuilder.HeaderCells: returns {returnedAt72} (line 72)"); return returnedAt72; }
     }
 
     /// <summary>One table row: as many lines as its tallest (wrapped) cell needs, columns separated by two spaces.</summary>
     private static string RenderRow(Column[] columns, string[] cells)
     {
+        if (RuleLog.IsOn()) ModLog.Every("ReportEmbedBuilder.RenderRow", 2d, $"ReportEmbedBuilder.RenderRow(columns={columns}, cells={cells})");
         List<string>[] wrapped = new List<string>[columns.Length];
         int height = 1;
         for (int c = 0; c < columns.Length; c++)
@@ -97,7 +103,7 @@ internal static partial class ReportEmbedBuilder
             sb.Append(text.ToString().TrimEnd());
         }
 
-        return sb.ToString();
+        { var returnedAt106 = sb.ToString(); if (RuleLog.IsOn()) ModLog.Every("ReportEmbedBuilder.RenderRow:106", 2d, $"ReportEmbedBuilder.RenderRow: returns {returnedAt106} (line 106)"); return returnedAt106; }
     }
 
     /// <summary>
@@ -106,6 +112,7 @@ internal static partial class ReportEmbedBuilder
     /// </summary>
     internal static List<string> WrapCell(string text, int width)
     {
+        if (RuleLog.IsOn()) ModLog.Every("ReportEmbedBuilder.WrapCell", 2d, $"ReportEmbedBuilder.WrapCell(text={text}, width={width})");
         List<string> lines = new List<string>();
         width = Math.Max(1, width);
 
@@ -157,7 +164,7 @@ internal static partial class ReportEmbedBuilder
         if (lines.Count == 0)
             lines.Add(string.Empty);
 
-        return lines;
+        { var returnedAt167 = lines; if (RuleLog.IsOn()) ModLog.Every("ReportEmbedBuilder.WrapCell:167", 2d, $"ReportEmbedBuilder.WrapCell: returns {returnedAt167} (line 167)"); return returnedAt167; }
     }
 
     /// <summary>
@@ -166,11 +173,12 @@ internal static partial class ReportEmbedBuilder
     /// </summary>
     private static int FitWidth(int min, int max, List<string> texts)
     {
+        if (RuleLog.IsOn()) ModLog.Every("ReportEmbedBuilder.FitWidth", 2d, $"ReportEmbedBuilder.FitWidth(min={min}, max={max}, texts={texts})");
         int width = min;
         foreach (string text in texts)
             width = Math.Max(width, TableText(text).Length);
 
-        return Math.Min(width, max);
+        { var returnedAt181 = Math.Min(width, max); if (RuleLog.IsOn()) ModLog.Every("ReportEmbedBuilder.FitWidth:181", 2d, $"ReportEmbedBuilder.FitWidth: returns {returnedAt181} (line 181)"); return returnedAt181; }
     }
 
     /// <summary>
@@ -178,8 +186,9 @@ internal static partial class ReportEmbedBuilder
     /// </summary>
     private static string TableText(string text)
     {
+        if (RuleLog.IsOn()) ModLog.Every("ReportEmbedBuilder.TableText", 2d, $"ReportEmbedBuilder.TableText(text={text})");
         if (string.IsNullOrEmpty(text))
-            return string.Empty;
+            { var returnedAt191 = string.Empty; if (RuleLog.IsOn()) ModLog.Every("ReportEmbedBuilder.TableText:191", 2d, $"ReportEmbedBuilder.TableText: returns {returnedAt191} (line 191)"); return returnedAt191; }
 
         StringBuilder sb = new StringBuilder(text.Length);
         foreach (char c in text)
@@ -193,28 +202,32 @@ internal static partial class ReportEmbedBuilder
         }
 
         // "a  b" would make an empty word; the table is one space between words.
-        return sb.ToString().Trim();
+        { var returnedAt205 = sb.ToString().Trim(); if (RuleLog.IsOn()) ModLog.Every("ReportEmbedBuilder.TableText:205", 2d, $"ReportEmbedBuilder.TableText: returns {returnedAt205} (line 205)"); return returnedAt205; }
     }
 
     private static string Fence(string body)
     {
-        return "```\n" + body + "\n```";
+        if (RuleLog.IsOn()) ModLog.Every("ReportEmbedBuilder.Fence", 2d, $"ReportEmbedBuilder.Fence(body={body})");
+        { var returnedAt211 = "```\n" + body + "\n```"; if (RuleLog.IsOn()) ModLog.Every("ReportEmbedBuilder.Fence:211", 2d, $"ReportEmbedBuilder.Fence: returns {returnedAt211} (line 211)"); return returnedAt211; }
     }
 
     private static string Number(double value)
     {
-        return value.ToString("N0", CultureInfo.InvariantCulture);
+        if (RuleLog.IsOn()) ModLog.Every("ReportEmbedBuilder.Number", 2d, $"ReportEmbedBuilder.Number(value={value})");
+        { var returnedAt217 = value.ToString("N0", CultureInfo.InvariantCulture); if (RuleLog.IsOn()) ModLog.Every("ReportEmbedBuilder.Number:217", 2d, $"ReportEmbedBuilder.Number: returns {returnedAt217} (line 217)"); return returnedAt217; }
     }
 
     private static string Number(int value)
     {
-        return value.ToString("N0", CultureInfo.InvariantCulture);
+        if (RuleLog.IsOn()) ModLog.Every("ReportEmbedBuilder.Number", 2d, $"ReportEmbedBuilder.Number(value={value})");
+        { var returnedAt223 = value.ToString("N0", CultureInfo.InvariantCulture); if (RuleLog.IsOn()) ModLog.Every("ReportEmbedBuilder.Number:223", 2d, $"ReportEmbedBuilder.Number: returns {returnedAt223} (line 223)"); return returnedAt223; }
     }
 
     // ---------------------------------------------------------------- JSON helpers
 
     private static void AppendField(StringBuilder sb, ref bool first, string name, string value, bool inline)
     {
+        if (RuleLog.IsOn()) ModLog.Every("ReportEmbedBuilder.AppendField", 2d, $"ReportEmbedBuilder.AppendField(sb={sb}, first={first}, name={name}, value={value}, inline={inline})");
         if (!first)
             sb.Append(',');
 
@@ -227,6 +240,7 @@ internal static partial class ReportEmbedBuilder
 
     private static string Esc(string value)
     {
-        return DiscordFormatting.JsonEscape(value);
+        if (RuleLog.IsOn()) ModLog.Every("ReportEmbedBuilder.Esc", 2d, $"ReportEmbedBuilder.Esc(value={value})");
+        { var returnedAt244 = DiscordFormatting.JsonEscape(value); if (RuleLog.IsOn()) ModLog.Every("ReportEmbedBuilder.Esc:244", 2d, $"ReportEmbedBuilder.Esc: returns {returnedAt244} (line 244)"); return returnedAt244; }
     }
 }

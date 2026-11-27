@@ -1,6 +1,8 @@
 using System;
 using System.IO;
 using System.Text;
+using ValheimDiscordRelay.Core;
+using KydlCore.Common;
 
 namespace ValheimDiscordRelay.Client;
 
@@ -18,49 +20,51 @@ internal static class ClientTextUtils
         try
         {
             if (Chat.instance != null && Chat.instance.HasFocus())
-                return true;
+                { if (RuleLog.IsOn()) ModLog.Every("ClientTextUtils.IsTypingInGame:24", 2d, $"ClientTextUtils.IsTypingInGame: returns true (line 24) - when Chat.instance != null && Chat.instance.HasFocus(): Chat.instance={(Chat.instance)}"); return true; }
 
             if (global::Console.IsVisible())
-                return true;
+                { if (RuleLog.IsOn()) ModLog.Every("ClientTextUtils.IsTypingInGame:27", 2d, $"ClientTextUtils.IsTypingInGame: returns true (line 27) - returns {(true)}"); return true; }
 
             if (TextInput.IsVisible())
-                return true;
+                { if (RuleLog.IsOn()) ModLog.Every("ClientTextUtils.IsTypingInGame:30", 2d, $"ClientTextUtils.IsTypingInGame: returns true (line 30) - returns {(true)}"); return true; }
         }
-        catch
+        catch (Exception caught)
         {
+            if (RuleLog.IsOn()) RuleLog.Verbose($"ClientTextUtils.31: caught {caught.GetType().FullName}: {caught.Message}");
             // If the game cannot say, do not block the hotkey.
         }
 
-        return false;
+        { if (RuleLog.IsOn()) ModLog.Every("ClientTextUtils.IsTypingInGame:37", 2d, $"ClientTextUtils.IsTypingInGame: returns false (line 37) - returns {(false)}"); return false; }
     }
 
     internal static string GetLocalPlayerName()
     {
         if (Player.m_localPlayer == null)
-            return "Valheim Player";
+            { if (RuleLog.IsOn()) ModLog.Every("ClientTextUtils.GetLocalPlayerName:44", 2d, $"ClientTextUtils.GetLocalPlayerName: returns \"Valheim Player\" (line 44) - when Player.m_localPlayer == null: Player.m_localPlayer={(Player.m_localPlayer)}"); return "Valheim Player"; }
 
         try
         {
             string value = Player.m_localPlayer.GetPlayerName();
             if (!string.IsNullOrWhiteSpace(value))
-                return SanitizeUsername(value);
+                { var returnedAt50 = SanitizeUsername(value); if (RuleLog.IsOn()) ModLog.Every("ClientTextUtils.GetLocalPlayerName:50", 2d, $"ClientTextUtils.GetLocalPlayerName: returns {returnedAt50} (line 50)"); return returnedAt50; }
         }
-        catch { }
+        catch (Exception ex) { if (RuleLog.IsOn()) ModLog.Every("ClientTextUtils.GetLocalPlayerName:catch", 2d, $"ClientTextUtils.GetLocalPlayerName: name not readable: {ex.GetType().FullName}: {ex.Message}"); }
 
-        return "Valheim Player";
+        { if (RuleLog.IsOn()) ModLog.Every("ClientTextUtils.GetLocalPlayerName:54", 2d, $"ClientTextUtils.GetLocalPlayerName: returns \"Valheim Player\" (line 54) - the name was empty or not readable (player present={(Player.m_localPlayer != null)})"); return "Valheim Player"; }
     }
 
     internal static string SanitizeUsername(string value)
     {
+        if (RuleLog.IsOn()) ModLog.Every("ClientTextUtils.SanitizeUsername", 2d, $"ClientTextUtils.SanitizeUsername(value={value})");
         if (string.IsNullOrWhiteSpace(value))
-            return "Valheim Player";
+            { if (RuleLog.IsOn()) ModLog.Every("ClientTextUtils.SanitizeUsername:61", 2d, $"ClientTextUtils.SanitizeUsername: returns \"Valheim Player\" (line 61) - inputs (value={value})"); return "Valheim Player"; }
 
         string s = value.Replace("\r", " ").Replace("\n", " ");
         s = s.Replace("@everyone", "@\u200beveryone")
              .Replace("@here", "@\u200bhere")
              .Trim();
         s = TextLimit.WithEllipsis(s, 80);
-        return s;
+        { var returnedAt68 = s; if (RuleLog.IsOn()) ModLog.Every("ClientTextUtils.SanitizeUsername:68", 2d, $"ClientTextUtils.SanitizeUsername: returns {returnedAt68} (line 68)"); return returnedAt68; }
     }
 
     /// <summary>
@@ -73,8 +77,9 @@ internal static class ClientTextUtils
     /// <param name="maxChars">The most characters to keep.</param>
     internal static string SafeFileNamePart(string value, string fallback, int maxChars)
     {
+        if (RuleLog.IsOn()) ModLog.Every("ClientTextUtils.SafeFileNamePart", 2d, $"ClientTextUtils.SafeFileNamePart(value={value}, fallback={fallback}, maxChars={maxChars})");
         if (string.IsNullOrWhiteSpace(value))
-            return fallback;
+            { var returnedAt83 = fallback; if (RuleLog.IsOn()) ModLog.Every("ClientTextUtils.SafeFileNamePart:83", 2d, $"ClientTextUtils.SafeFileNamePart: returns {returnedAt83} (line 83)"); return returnedAt83; }
 
         value = value.Trim();
 
@@ -97,7 +102,7 @@ internal static class ClientTextUtils
             sb.Length--;
 
         string result = sb.ToString().Trim().TrimEnd('.', ' ');
-        return result.Trim('_').Length == 0 ? fallback : result;
+        { var returnedAt106 = result.Trim('_').Length == 0 ? fallback : result; if (RuleLog.IsOn()) ModLog.Every("ClientTextUtils.SafeFileNamePart:106", 2d, $"ClientTextUtils.SafeFileNamePart: returns {returnedAt106} (line 106)"); return returnedAt106; }
     }
 
 }

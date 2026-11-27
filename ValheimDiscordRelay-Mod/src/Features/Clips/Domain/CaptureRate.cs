@@ -1,5 +1,6 @@
 using System;
 using System.Globalization;
+using ValheimDiscordRelay.Core;
 
 namespace ValheimDiscordRelay.Client;
 
@@ -10,6 +11,7 @@ internal readonly struct CaptureRate
 {
     internal CaptureRate(int frameCount, double spanSeconds, int targetFps)
     {
+        if (RuleLog.IsOn()) RuleLog.Every("CaptureRate.CaptureRate", 2d, $"CaptureRate.CaptureRate(frameCount={frameCount}, spanSeconds={spanSeconds}, targetFps={targetFps})");
         FrameCount = Math.Max(0, frameCount);
         SpanSeconds = Math.Max(0d, spanSeconds);
         TargetFps = targetFps;
@@ -32,6 +34,7 @@ internal readonly struct CaptureRate
 
     public override string ToString()
     {
+        if (RuleLog.IsOn()) RuleLog.Every("CaptureRate.ToString", 2d, $"CaptureRate.ToString: {FrameCount} frame(s) over {SpanSeconds} s");
         return string.Format(
             CultureInfo.InvariantCulture,
             "{0} frames over {1:0.00} s = {2:0.0} fps (target {3} fps)",

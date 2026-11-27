@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using ValheimDiscordRelay.Core;
 
 namespace ValheimDiscordRelay.Client;
 
@@ -19,6 +20,7 @@ internal sealed class QuotePool
     /// <param name="quotes">The templates, with the placeholders their list documents. At least one.</param>
     internal QuotePool(params string[] quotes)
     {
+        if (RuleLog.IsOn()) RuleLog.Verbose($"QuotePool.QuotePool: _quotes={(_quotes)}");
         if (quotes == null || quotes.Length == 0)
             throw new ArgumentException("A quote pool needs at least one quote.", nameof(quotes));
 
@@ -33,7 +35,8 @@ internal sealed class QuotePool
     /// </summary>
     internal string Pick()
     {
+        if (RuleLog.IsOn()) RuleLog.Every("QuotePool.Pick", 2d, $"QuotePool.Pick: _quotes={(_quotes)}, _recent={(_recent)}");
         lock (RngLock)
-            return _quotes[_recent.Next(_quotes.Length, Rng)];
+            { var returnedAt40 = _quotes[_recent.Next(_quotes.Length, Rng)]; if (RuleLog.IsOn()) RuleLog.Every("QuotePool.Pick:40", 2d, $"QuotePool.Pick: returns {returnedAt40} (line 40)"); return returnedAt40; }
     }
 }

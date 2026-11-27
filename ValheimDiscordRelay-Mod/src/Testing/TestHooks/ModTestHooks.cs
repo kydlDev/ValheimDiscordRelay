@@ -2,6 +2,7 @@ using System.Linq;
 using BepInEx.Bootstrap;
 using KydlCore.Common;
 using ValheimDiscordRelay.Bootstrap;
+using ValheimDiscordRelay.Core;
 
 namespace ValheimDiscordRelay.Testing;
 
@@ -193,6 +194,7 @@ internal static class ModTestHooks
         }
         catch (System.Exception ex)
         {
+            if (RuleLog.IsOn()) RuleLog.Verbose($"ModTestHooks.194: caught {ex.GetType().FullName}: {ex.Message}");
             return "error: " + ex.Message;
         }
     }

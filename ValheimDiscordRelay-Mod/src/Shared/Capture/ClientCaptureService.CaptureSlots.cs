@@ -1,4 +1,6 @@
 using System;
+using ValheimDiscordRelay.Core;
+using KydlCore.Common;
 
 namespace ValheimDiscordRelay.Client;
 
@@ -16,12 +18,13 @@ internal sealed partial class ClientCaptureService
     /// <returns>A callback that frees the slot once.</returns>
     private static Action CreateSlotRelease(CaptureScheduler scheduler)
     {
+        if (RuleLog.IsOn()) ModLog.Every("ClientCaptureService.CreateSlotRelease", 2d, $"ClientCaptureService.CreateSlotRelease(scheduler={scheduler})");
         bool released = false;
 
         return () =>
         {
             if (released)
-                return;
+                { if (RuleLog.IsOn()) ModLog.Every("ClientCaptureService.CreateSlotRelease:27", 2d, $"ClientCaptureService.CreateSlotRelease: returns (line 27) - inputs (scheduler={scheduler})"); return; }
 
             released = true;
             scheduler.End();

@@ -2,6 +2,8 @@ using System;
 using System.Collections.Generic;
 using System.Reflection;
 using UnityEngine;
+using ValheimDiscordRelay.Core;
+using KydlCore.Common;
 
 namespace ValheimDiscordRelay.Client;
 
@@ -41,15 +43,16 @@ internal sealed class ScreenshotSceneHider
     /// </summary>
     internal bool Apply(ScreenshotMode mode)
     {
+        if (RuleLog.IsOn()) ModLog.Every("ScreenshotSceneHider.Apply", 2d, $"ScreenshotSceneHider.Apply(mode={mode})");
         Restore();
 
         if (mode == ScreenshotMode.Normal)
-            return true;
+            { if (RuleLog.IsOn()) ModLog.Every("ScreenshotSceneHider.Apply:50", 2d, $"ScreenshotSceneHider.Apply: returns true (line 50) - inputs (mode={mode})"); return true; }
 
         try
         {
             if (Hud.instance == null || UserHiddenField == null)
-                return false;
+                { if (RuleLog.IsOn()) ModLog.Every("ScreenshotSceneHider.Apply:55", 2d, $"ScreenshotSceneHider.Apply: returns false (line 55) - inputs (mode={mode})"); return false; }
 
             _hudWasUserHidden = (bool)UserHiddenField.GetValue(Hud.instance);
             UserHiddenField.SetValue(Hud.instance, true);
@@ -59,13 +62,14 @@ internal sealed class ScreenshotSceneHider
             if (mode == ScreenshotMode.HudAndPlayerHidden)
                 HidePlayer();
 
-            return true;
+            { if (RuleLog.IsOn()) ModLog.Every("ScreenshotSceneHider.Apply:65", 2d, $"ScreenshotSceneHider.Apply: returns true (line 65) - inputs (mode={mode})"); return true; }
         }
         catch (Exception ex)
         {
+            if (RuleLog.IsOn()) RuleLog.Verbose($"ScreenshotSceneHider.67: caught {ex.GetType().FullName}: {ex.Message}");
             RelayDiagnostics.Error("Could not hide the HUD for a screenshot.", ex);
             Restore();
-            return false;
+            { if (RuleLog.IsOn()) ModLog.Every("ScreenshotSceneHider.Apply:71", 2d, $"ScreenshotSceneHider.Apply: returns false (line 71) - inputs (mode={mode})"); return false; }
         }
     }
 
@@ -73,7 +77,7 @@ internal sealed class ScreenshotSceneHider
     internal void Restore()
     {
         if (!Active && !_hudChanged && _hiddenRenderers.Count == 0)
-            return;
+            { if (RuleLog.IsOn()) ModLog.Every("ScreenshotSceneHider.Restore:80", 2d, $"ScreenshotSceneHider.Restore: returns (line 80) - when !Active && !_hudChanged && _hiddenRenderers.Count == 0: Active={(Active)}, _hudChanged={(_hudChanged)}, _hiddenRenderers.Count={(_hiddenRenderers.Count)}"); return; }
 
         try
         {
@@ -82,6 +86,7 @@ internal sealed class ScreenshotSceneHider
         }
         catch (Exception ex)
         {
+            if (RuleLog.IsOn()) RuleLog.Verbose($"ScreenshotSceneHider.87: caught {ex.GetType().FullName}: {ex.Message}");
             RelayDiagnostics.Error("Could not bring the HUD back after a screenshot.", ex);
         }
 
@@ -101,7 +106,7 @@ internal sealed class ScreenshotSceneHider
     {
         Player player = Player.m_localPlayer;
         if (player == null)
-            return;
+            { if (RuleLog.IsOn()) ModLog.Every("ScreenshotSceneHider.HidePlayer:109", 2d, $"ScreenshotSceneHider.HidePlayer: returns (line 109) - when player == null: player={(player)}"); return; }
 
         foreach (Renderer renderer in player.GetComponentsInChildren<Renderer>(false))
         {

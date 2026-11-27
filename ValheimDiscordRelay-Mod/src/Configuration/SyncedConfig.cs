@@ -1,5 +1,7 @@
 using BepInEx.Configuration;
 using ServerSync;
+using ValheimDiscordRelay.Core;
+using KydlCore.Common;
 
 namespace ValheimDiscordRelay;
 
@@ -43,22 +45,25 @@ internal static class SyncedConfig
     // upload to are bound here on purpose: the admin sets them once on the server and every client receives them.)
     internal static ConfigEntry<T> Bind<T>(string section, string key, T defaultValue, ConfigDescription description)
     {
+        if (RuleLog.IsOn()) ModLog.Verbose($"SyncedConfig.Bind(section={section}, key={key}, defaultValue={defaultValue}, description={description})");
         ConfigEntry<T> entry = ModSettings.File.Bind(section, key, defaultValue, description);
         Sync.AddConfigEntry(entry);
-        return entry;
+        { var returnedAt51 = entry; if (RuleLog.IsOn()) ModLog.Verbose($"SyncedConfig.Bind: returns {returnedAt51} (line 51)"); return returnedAt51; }
     }
 
     internal static ConfigEntry<T> Bind<T>(string section, string key, T defaultValue, string description)
     {
-        return Bind(section, key, defaultValue, new ConfigDescription(description));
+        if (RuleLog.IsOn()) ModLog.Verbose($"SyncedConfig.Bind(section={section}, key={key}, defaultValue={defaultValue}, description={description})");
+        { var returnedAt57 = Bind(section, key, defaultValue, new ConfigDescription(description)); if (RuleLog.IsOn()) ModLog.Verbose($"SyncedConfig.Bind: returns {returnedAt57} (line 57)"); return returnedAt57; }
     }
 
     // Like Bind, but this setting controls whether the synced settings are admin-only.
     // ServerSync allows exactly one such entry.
     internal static ConfigEntry<bool> BindLock(string section, string key, bool defaultValue, string description)
     {
+        if (RuleLog.IsOn()) ModLog.Verbose($"SyncedConfig.BindLock(section={section}, key={key}, defaultValue={defaultValue}, description={description})");
         ConfigEntry<bool> entry = ModSettings.File.Bind(section, key, defaultValue, new ConfigDescription(description));
         Sync.AddLockingConfigEntry(entry);
-        return entry;
+        { var returnedAt67 = entry; if (RuleLog.IsOn()) ModLog.Verbose($"SyncedConfig.BindLock: returns {returnedAt67} (line 67)"); return returnedAt67; }
     }
 }

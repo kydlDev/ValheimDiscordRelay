@@ -1,5 +1,7 @@
-﻿using BepInEx.Configuration;
+using BepInEx.Configuration;
 using UnityEngine;
+using ValheimDiscordRelay.Core;
+using KydlCore.Common;
 
 namespace ValheimDiscordRelay.Client;
 
@@ -69,14 +71,15 @@ internal static class ClientConfig
     /// </summary>
     internal static string ScreenshotWebhookFor(ScreenshotMode mode)
     {
+        if (RuleLog.IsOn()) ModLog.Every("ClientConfig.ScreenshotWebhookFor", 2d, $"ClientConfig.ScreenshotWebhookFor(mode={mode})");
         ConfigEntry<string> own = mode == ScreenshotMode.HudHidden ? ScreenshotHudHiddenWebhookUrl
             : mode == ScreenshotMode.HudAndPlayerHidden ? ScreenshotHudPlayerHiddenWebhookUrl
             : null;
 
         if (own != null && !string.IsNullOrWhiteSpace(own.Value))
-            return own.Value.Trim();
+            { var returnedAt80 = own.Value.Trim(); if (RuleLog.IsOn()) ModLog.Every("ClientConfig.ScreenshotWebhookFor:80", 2d, $"ClientConfig.ScreenshotWebhookFor: returns {returnedAt80} (line 80)"); return returnedAt80; }
 
-        return (ScreenshotWebhookUrl.Value ?? string.Empty).Trim();
+        { var returnedAt82 = (ScreenshotWebhookUrl.Value ?? string.Empty).Trim(); if (RuleLog.IsOn()) ModLog.Every("ClientConfig.ScreenshotWebhookFor:82", 2d, $"ClientConfig.ScreenshotWebhookFor: returns {returnedAt82} (line 82)"); return returnedAt82; }
     }
 
     /// <summary>
@@ -85,14 +88,15 @@ internal static class ClientConfig
     /// </summary>
     internal static bool ScreenshotKindActive(ScreenshotMode mode)
     {
+        if (RuleLog.IsOn()) ModLog.Every("ClientConfig.ScreenshotKindActive", 2d, $"ClientConfig.ScreenshotKindActive(mode={mode})");
         if (!ScreenshotsActive)
-            return false;
+            { if (RuleLog.IsOn()) ModLog.Every("ClientConfig.ScreenshotKindActive:93", 2d, $"ClientConfig.ScreenshotKindActive: returns false (line 93) - inputs (mode={mode})"); return false; }
 
         ConfigEntry<bool> kind = mode == ScreenshotMode.HudHidden ? ScreenshotHudHiddenEnabled
             : mode == ScreenshotMode.HudAndPlayerHidden ? ScreenshotHudPlayerHiddenEnabled
             : ScreenshotNormalEnabled;
 
-        return kind.Value && ScreenshotWebhookFor(mode).Length > 0;
+        { var returnedAt99 = kind.Value && ScreenshotWebhookFor(mode).Length > 0; if (RuleLog.IsOn()) ModLog.Every("ClientConfig.ScreenshotKindActive:99", 2d, $"ClientConfig.ScreenshotKindActive: returns {returnedAt99} (line 99)"); return returnedAt99; }
     }
 
     /// <summary>True when the in-game death shout and the Discord death message are on for this player.</summary>
@@ -119,11 +123,11 @@ internal static class ClientConfig
         height = 540;
 
         string value = DeathVideoResolution.Value;
-        if (value == "480x270") { width = 480; height = 270; return true; }
-        if (value == "640x360") { width = 640; height = 360; return true; }
-        if (value == "960x540") { width = 960; height = 540; return true; }
+        if (value == "480x270") { width = 480; height = 270; { if (RuleLog.IsOn()) ModLog.Every("ClientConfig.TryGetDeathResolution:127", 2d, $"ClientConfig.TryGetDeathResolution: returns true (line 127) - when value == '480x270': value={(value)}"); return true; } }
+        if (value == "640x360") { width = 640; height = 360; { if (RuleLog.IsOn()) ModLog.Every("ClientConfig.TryGetDeathResolution:128", 2d, $"ClientConfig.TryGetDeathResolution: returns true (line 128) - when value == '640x360': value={(value)}"); return true; } }
+        if (value == "960x540") { width = 960; height = 540; { if (RuleLog.IsOn()) ModLog.Every("ClientConfig.TryGetDeathResolution:129", 2d, $"ClientConfig.TryGetDeathResolution: returns true (line 129) - when value == '960x540': value={(value)}"); return true; } }
 
         RelayDiagnostics.Warning("Unknown [Player Deaths] Client - Video Resolution '" + value + "'; using 960x540.");
-        return true;
+        { if (RuleLog.IsOn()) ModLog.Every("ClientConfig.TryGetDeathResolution:132", 2d, $"ClientConfig.TryGetDeathResolution: returns true (line 132) - returns {(true)}"); return true; }
     }
 }

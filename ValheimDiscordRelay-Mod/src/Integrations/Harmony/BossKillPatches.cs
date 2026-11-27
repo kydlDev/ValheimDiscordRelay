@@ -1,9 +1,11 @@
-﻿using System;
+using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using HarmonyLib;
 using UnityEngine;
 using ValheimDiscordRelay.Server;
+using ValheimDiscordRelay.Core;
+using KydlCore.Common;
 
 namespace ValheimDiscordRelay.Client;
 
@@ -16,24 +18,28 @@ internal static class BossDamagePatch
 {
     private static void Prefix(Character __instance, HitData hit)
     {
+        if (RuleLog.IsOn()) ModLog.Every("BossDamagePatch.Prefix", 2d, $"BossDamagePatch.Prefix(__instance={__instance}, hit={hit})");
         try
         {
             BossKillTracker.BeginDamage(__instance, hit);
         }
         catch (Exception ex)
         {
+            if (RuleLog.IsOn()) RuleLog.Verbose($"BossKillPatches.26: caught {ex.GetType().FullName}: {ex.Message}");
             RelayDiagnostics.Error("Could not start boss damage tracking.", ex);
         }
     }
 
     private static void Postfix(Character __instance)
     {
+        if (RuleLog.IsOn()) ModLog.Every("BossDamagePatch.Postfix", 2d, $"BossDamagePatch.Postfix(__instance={__instance})");
         try
         {
             BossKillTracker.EndDamage(__instance);
         }
         catch (Exception ex)
         {
+            if (RuleLog.IsOn()) RuleLog.Verbose($"BossKillPatches.40: caught {ex.GetType().FullName}: {ex.Message}");
             RelayDiagnostics.Error("Could not track boss damage.", ex);
         }
     }
@@ -47,12 +53,14 @@ internal static class BossOnDeathPatch
 {
     private static void Prefix(Character __instance)
     {
+        if (RuleLog.IsOn()) ModLog.Every("BossOnDeathPatch.Prefix", 2d, $"BossOnDeathPatch.Prefix(__instance={__instance})");
         try
         {
             BossKillTracker.OnNativeDeath(__instance);
         }
         catch (Exception ex)
         {
+            if (RuleLog.IsOn()) RuleLog.Verbose($"BossKillPatches.61: caught {ex.GetType().FullName}: {ex.Message}");
             RelayDiagnostics.Error("Could not process boss death.", ex);
         }
     }

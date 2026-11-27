@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using ValheimDiscordRelay.Core;
 
 namespace ValheimDiscordRelay.Client;
 
@@ -37,13 +38,14 @@ internal static class FrameTiming
     /// <returns>One duration in milliseconds per frame; the last frame is shown as long as the one before it.</returns>
     internal static int[] ComputeDurationsMs(IReadOnlyList<float> captureTimes, int targetFps)
     {
+        if (RuleLog.IsOn()) RuleLog.Every("FrameTiming.ComputeDurationsMs", 2d, $"FrameTiming.ComputeDurationsMs(captureTimes={captureTimes}, targetFps={targetFps})");
         if (captureTimes == null)
             throw new ArgumentNullException(nameof(captureTimes));
 
         int count = captureTimes.Count;
         int[] durations = new int[count];
         if (count == 0)
-            return durations;
+            { var returnedAt48 = durations; if (RuleLog.IsOn()) RuleLog.Every("FrameTiming.ComputeDurationsMs:48", 2d, $"FrameTiming.ComputeDurationsMs: returns {returnedAt48} (line 48)"); return returnedAt48; }
 
         int last = count - 1;
         double carry = 0d;
@@ -61,20 +63,22 @@ internal static class FrameTiming
         }
 
         durations[last] = count > 1 ? durations[last - 1] : FallbackDurationMs(targetFps);
-        return durations;
+        { var returnedAt66 = durations; if (RuleLog.IsOn()) RuleLog.Every("FrameTiming.ComputeDurationsMs:66", 2d, $"FrameTiming.ComputeDurationsMs: returns {returnedAt66} (line 66)"); return returnedAt66; }
     }
 
     /// <summary>How long a frame is shown when nothing else is known: one frame at the configured rate.</summary>
     internal static int FallbackDurationMs(int targetFps)
     {
+        if (RuleLog.IsOn()) RuleLog.Every("FrameTiming.FallbackDurationMs", 2d, $"FrameTiming.FallbackDurationMs(targetFps={targetFps})");
         int fps = Math.Max(1, targetFps);
-        return ClampDurationMs((int)Math.Round(MillisecondsPerSecond / fps, MidpointRounding.AwayFromZero));
+        { var returnedAt74 = ClampDurationMs((int)Math.Round(MillisecondsPerSecond / fps, MidpointRounding.AwayFromZero)); if (RuleLog.IsOn()) RuleLog.Every("FrameTiming.FallbackDurationMs:74", 2d, $"FrameTiming.FallbackDurationMs: returns {returnedAt74} (line 74)"); return returnedAt74; }
     }
 
     /// <summary>Keeps a frame duration inside <see cref="MinFrameDurationMs"/> and <see cref="MaxFrameDurationMs"/>.</summary>
     internal static int ClampDurationMs(int durationMs)
     {
-        return Math.Min(MaxFrameDurationMs, Math.Max(MinFrameDurationMs, durationMs));
+        if (RuleLog.IsOn()) RuleLog.Every("FrameTiming.ClampDurationMs", 2d, $"FrameTiming.ClampDurationMs(durationMs={durationMs})");
+        { var returnedAt81 = Math.Min(MaxFrameDurationMs, Math.Max(MinFrameDurationMs, durationMs)); if (RuleLog.IsOn()) RuleLog.Every("FrameTiming.ClampDurationMs:81", 2d, $"FrameTiming.ClampDurationMs: returns {returnedAt81} (line 81)"); return returnedAt81; }
     }
 
     /// <summary>How fast the frames were really captured.</summary>
@@ -82,6 +86,7 @@ internal static class FrameTiming
     /// <param name="targetFps">The configured frame rate.</param>
     internal static CaptureRate MeasureRate(IReadOnlyList<float> captureTimes, int targetFps)
     {
+        if (RuleLog.IsOn()) RuleLog.Every("FrameTiming.MeasureRate", 2d, $"FrameTiming.MeasureRate(captureTimes={captureTimes}, targetFps={targetFps})");
         if (captureTimes == null)
             throw new ArgumentNullException(nameof(captureTimes));
 
@@ -90,13 +95,14 @@ internal static class FrameTiming
             ? GapMilliseconds(captureTimes[0], captureTimes[count - 1]) / MillisecondsPerSecond
             : 0d;
 
-        return new CaptureRate(count, spanSeconds, targetFps);
+        { var returnedAt98 = new CaptureRate(count, spanSeconds, targetFps); if (RuleLog.IsOn()) RuleLog.Every("FrameTiming.MeasureRate:98", 2d, $"FrameTiming.MeasureRate: returns {returnedAt98} (line 98)"); return returnedAt98; }
     }
 
     /// <summary>Time from one capture to the next in milliseconds; never negative, and 0 for a value that is not a number.</summary>
     private static double GapMilliseconds(float earlier, float later)
     {
+        if (RuleLog.IsOn()) RuleLog.Every("FrameTiming.GapMilliseconds", 2d, $"FrameTiming.GapMilliseconds(earlier={earlier}, later={later})");
         double gap = ((double)later - earlier) * MillisecondsPerSecond;
-        return gap > 0d ? gap : 0d;
+        { var returnedAt106 = gap > 0d ? gap : 0d; if (RuleLog.IsOn()) RuleLog.Every("FrameTiming.GapMilliseconds:106", 2d, $"FrameTiming.GapMilliseconds: returns {returnedAt106} (line 106)"); return returnedAt106; }
     }
 }

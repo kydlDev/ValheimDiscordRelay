@@ -3,6 +3,8 @@ using System.IO;
 using System.Threading;
 using BepInEx.Configuration;
 using UnityEngine;
+using ValheimDiscordRelay.Core;
+using KydlCore.Common;
 
 namespace ValheimDiscordRelay.Client;
 
@@ -87,11 +89,13 @@ internal sealed partial class ClientCaptureService : IDisposable
 
     internal ClientCaptureService(MonoBehaviour host)
     {
+        if (RuleLog.IsOn()) ModLog.Verbose($"ClientCaptureService.ClientCaptureService(host={host})");
         _host = host;
     }
 
     internal void Initialize()
     {
+        if (RuleLog.IsOn()) ModLog.Verbose($"ClientCaptureService.Initialize: _rootDirectory={(_rootDirectory)}, _encodingRootDirectory={(_encodingRootDirectory)}");
         DebugLog("=== ValheimDiscordRelay death-video logger started ===");
         DebugLog("Plugin version: " + ValheimDiscordRelayPlugin.ModVersion + " (" + ValheimDiscordRelayPlugin.DescribeBuild() + ")");
 
@@ -108,6 +112,7 @@ internal sealed partial class ClientCaptureService : IDisposable
         }
         catch (Exception ex)
         {
+            if (RuleLog.IsOn()) RuleLog.Verbose($"ClientCaptureService.113: caught {ex.GetType().FullName}: {ex.Message}");
             RelayDiagnostics.Error("Could not initialize capture cache.", ex);
         }
 
@@ -126,7 +131,7 @@ internal sealed partial class ClientCaptureService : IDisposable
             ThreadPool.QueueUserWorkItem(delegate
             {
                 try { CleanupOldFiles(); }
-                catch (Exception ex) { RelayDiagnostics.Error("Background cleanup failed.", ex); }
+                catch (Exception ex) { if (RuleLog.IsOn()) RuleLog.Verbose($"ClientCaptureService.134: caught {ex.GetType().FullName}: {ex.Message}"); RelayDiagnostics.Error("Background cleanup failed.", ex); }
                 finally { _cleanupInProgress = false; }
             });
         }
@@ -148,7 +153,7 @@ internal sealed partial class ClientCaptureService : IDisposable
         // has fresh frames to cut its clip from. Only the "recording" flags pause pruning, never capture.
         // It runs for death videos, and also when manual clips are ready (see RollingBufferWanted).
         if (!RollingBufferWanted)
-            return;
+            { if (RuleLog.IsOn()) ModLog.Every("ClientCaptureService.Tick:156", 2d, $"ClientCaptureService.Tick: returns (line 156) - when !RollingBufferWanted: RollingBufferWanted={(RollingBufferWanted)}"); return; }
 
         int fps = Mathf.Clamp(ClientConfig.DeathVideoFps.Value, 20, 30);
 
@@ -159,7 +164,7 @@ internal sealed partial class ClientCaptureService : IDisposable
     private void CleanupOldFiles()
     {
         if (string.IsNullOrWhiteSpace(_rootDirectory) || !Directory.Exists(_rootDirectory))
-            return;
+            { if (RuleLog.IsOn()) ModLog.Every("ClientCaptureService.CleanupOldFiles:168", 2d, $"ClientCaptureService.CleanupOldFiles: returns (line 168) - when string.IsNullOrWhiteSpace(_rootDirectory) || !Directory.Exists(_rootDirectory): _rootDirectory={(_rootDirectory)}"); return; }
 
         try
         {
@@ -176,6 +181,7 @@ internal sealed partial class ClientCaptureService : IDisposable
                     }
                     catch (Exception ex)
                     {
+                        if (RuleLog.IsOn()) RuleLog.Verbose($"ClientCaptureService.182: caught {ex.GetType().FullName}: {ex.Message}");
                         RelayDiagnostics.Error("Could not clean old death frame '" + file + "'.", ex);
                     }
                 }
@@ -193,6 +199,7 @@ internal sealed partial class ClientCaptureService : IDisposable
                     }
                     catch (Exception ex)
                     {
+                        if (RuleLog.IsOn()) RuleLog.Verbose($"ClientCaptureService.200: caught {ex.GetType().FullName}: {ex.Message}");
                         RelayDiagnostics.Error("Could not clean old death encoding directory '" + directory + "'.", ex);
                     }
                 }
@@ -207,20 +214,23 @@ internal sealed partial class ClientCaptureService : IDisposable
                 }
                 catch (Exception ex)
                 {
+                    if (RuleLog.IsOn()) RuleLog.Verbose($"ClientCaptureService.215: caught {ex.GetType().FullName}: {ex.Message}");
                     RelayDiagnostics.Error("Could not clean old WebP output '" + file + "'.", ex);
                 }
             }
         }
         catch (Exception ex)
         {
+            if (RuleLog.IsOn()) RuleLog.Verbose($"ClientCaptureService.222: caught {ex.GetType().FullName}: {ex.Message}");
             RelayDiagnostics.Error("Death cache cleanup failed.", ex);
         }
     }
 
     private static void SafeDelete(string file)
     {
+        if (RuleLog.IsOn()) ModLog.Every("ClientCaptureService.SafeDelete", 2d, $"ClientCaptureService.SafeDelete(file={file})");
         if (string.IsNullOrWhiteSpace(file))
-            return;
+            { if (RuleLog.IsOn()) ModLog.Every("ClientCaptureService.SafeDelete:230", 2d, $"ClientCaptureService.SafeDelete: returns (line 230) - inputs (file={file})"); return; }
 
         try
         {
@@ -229,6 +239,7 @@ internal sealed partial class ClientCaptureService : IDisposable
         }
         catch (Exception ex)
         {
+            if (RuleLog.IsOn()) RuleLog.Verbose($"ClientCaptureService.240: caught {ex.GetType().FullName}: {ex.Message}");
             RelayDiagnostics.Error("Could not delete file '" + file + "'.", ex);
         }
     }
@@ -239,11 +250,13 @@ internal sealed partial class ClientCaptureService : IDisposable
     /// <param name="message">The message to log.</param>
     private void DebugLog(string message)
     {
+        if (RuleLog.IsOn()) ModLog.Every("ClientCaptureService.DebugLog", 2d, $"ClientCaptureService.DebugLog(message={message})");
         RelayDiagnostics.Debug("[DeathVideo] " + message);
     }
 
     public void Dispose()
     {
+        if (RuleLog.IsOn()) ModLog.Every("ClientCaptureService.Dispose", 2d, $"ClientCaptureService.Dispose: _deathRecording={(_deathRecording)}, _deathProcessing={(_deathProcessing)}");
         DebugLog("Capture service disposing.");
         _deathRecording = false;
         _deathProcessing = false;

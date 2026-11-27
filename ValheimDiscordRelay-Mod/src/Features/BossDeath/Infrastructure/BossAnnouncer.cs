@@ -1,8 +1,10 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 using System.Text;
+using ValheimDiscordRelay.Core;
+using KydlCore.Common;
 
 namespace ValheimDiscordRelay.Server;
 
@@ -47,7 +49,8 @@ internal static class BossAnnouncer
 
     internal static string MakeKey(long user, long id)
     {
-        return user.ToString(CultureInfo.InvariantCulture) + ":" + id.ToString(CultureInfo.InvariantCulture);
+        if (RuleLog.IsOn()) ModLog.Every("Fight.MakeKey", 2d, $"Fight.MakeKey(user={user}, id={id})");
+        { var returnedAt53 = user.ToString(CultureInfo.InvariantCulture) + ":" + id.ToString(CultureInfo.InvariantCulture); if (RuleLog.IsOn()) ModLog.Every("Fight.MakeKey:53", 2d, $"Fight.MakeKey: returns {returnedAt53} (line 53)"); return returnedAt53; }
     }
 
     /// <summary>
@@ -55,6 +58,7 @@ internal static class BossAnnouncer
     /// </summary>
     internal static void Initialize()
     {
+        if (RuleLog.IsOn()) ModLog.Verbose($"Fight.Initialize: _announcedPath={(_announcedPath)}");
         lock (Sync)
         {
             try
@@ -64,6 +68,7 @@ internal static class BossAnnouncer
             }
             catch (Exception ex)
             {
+                if (RuleLog.IsOn()) RuleLog.Verbose($"BossAnnouncer.69: caught {ex.GetType().FullName}: {ex.Message}");
                 RelayDiagnostics.Warning("[Boss] Could not read the list of announced bosses: " + ex.Message);
             }
         }
@@ -71,6 +76,7 @@ internal static class BossAnnouncer
 
     internal static void Register(ZRoutedRpc rpc)
     {
+        if (RuleLog.IsOn()) ModLog.Every("Fight.Register", 2d, $"Fight.Register(rpc={rpc})");
         rpc.Register<ZPackage>(RelayProtocol.BossDamageRpcName, OnBossDamageRpc);
         rpc.Register<ZPackage>(RelayProtocol.BossDeathRpcName, OnBossDeathRpc);
         RelayDiagnostics.Info("Registered RPC " + RelayProtocol.BossDamageRpcName);
@@ -81,22 +87,23 @@ internal static class BossAnnouncer
 
     private static void OnBossDamageRpc(long sender, ZPackage package)
     {
+        if (RuleLog.IsOn()) ModLog.Verbose($"Fight.OnBossDamageRpc(sender={sender}, package={package})");
         if (!BossConfig.On)
-            return;
+            { if (RuleLog.IsOn()) ModLog.Verbose($"Fight.OnBossDamageRpc: returns (line 91) - inputs (sender={sender}, package={package})"); return; }
 
         try
         {
             if (ZNet.instance == null || !ZNet.instance.IsServer())
-                return;
+                { if (RuleLog.IsOn()) ModLog.Verbose($"Fight.OnBossDamageRpc: returns (line 96) - inputs (sender={sender}, package={package})"); return; }
 
             if (ZNet.instance.GetPeer(sender) == null)
             {
                 RelayDiagnostics.Warning("Rejected boss damage report from unknown peer " + sender + ".");
-                return;
+                { if (RuleLog.IsOn()) ModLog.Verbose($"Fight.OnBossDamageRpc: returns (line 101) - inputs (sender={sender}, package={package})"); return; }
             }
 
             if (package.ReadInt() != RelayProtocol.ProtocolVersion)
-                return;
+                { if (RuleLog.IsOn()) ModLog.Verbose($"Fight.OnBossDamageRpc: returns (line 105) - inputs (sender={sender}, package={package})"); return; }
 
             long user = package.ReadLong();
             long id = package.ReadLong();
@@ -106,7 +113,7 @@ internal static class BossAnnouncer
             if (count < 0 || count > MaxEntriesPerMessage)
             {
                 RelayDiagnostics.Warning("Rejected boss damage report from " + sender + ": bad entry count " + count + ".");
-                return;
+                { if (RuleLog.IsOn()) ModLog.Verbose($"Fight.OnBossDamageRpc: returns (line 115) - inputs (sender={sender}, package={package})"); return; }
             }
 
             string key = MakeKey(user, id);
@@ -119,28 +126,30 @@ internal static class BossAnnouncer
         }
         catch (Exception ex)
         {
+            if (RuleLog.IsOn()) RuleLog.Verbose($"BossAnnouncer.127: caught {ex.GetType().FullName}: {ex.Message}");
             RelayDiagnostics.Error("Failed to process boss damage report.", ex);
         }
     }
 
     private static void OnBossDeathRpc(long sender, ZPackage package)
     {
+        if (RuleLog.IsOn()) ModLog.Verbose($"Fight.OnBossDeathRpc(sender={sender}, package={package})");
         if (!BossConfig.On)
-            return;
+            { if (RuleLog.IsOn()) ModLog.Verbose($"Fight.OnBossDeathRpc: returns (line 136) - inputs (sender={sender}, package={package})"); return; }
 
         try
         {
             if (ZNet.instance == null || !ZNet.instance.IsServer())
-                return;
+                { if (RuleLog.IsOn()) ModLog.Verbose($"Fight.OnBossDeathRpc: returns (line 141) - inputs (sender={sender}, package={package})"); return; }
 
             if (ZNet.instance.GetPeer(sender) == null)
             {
                 RelayDiagnostics.Warning("Rejected boss death report from unknown peer " + sender + ".");
-                return;
+                { if (RuleLog.IsOn()) ModLog.Verbose($"Fight.OnBossDeathRpc: returns (line 146) - inputs (sender={sender}, package={package})"); return; }
             }
 
             if (package.ReadInt() != RelayProtocol.ProtocolVersion)
-                return;
+                { if (RuleLog.IsOn()) ModLog.Verbose($"Fight.OnBossDeathRpc: returns (line 150) - inputs (sender={sender}, package={package})"); return; }
 
             long user = package.ReadLong();
             long id = package.ReadLong();
@@ -151,6 +160,7 @@ internal static class BossAnnouncer
         }
         catch (Exception ex)
         {
+            if (RuleLog.IsOn()) RuleLog.Verbose($"BossAnnouncer.161: caught {ex.GetType().FullName}: {ex.Message}");
             RelayDiagnostics.Error("Failed to process boss death report.", ex);
         }
     }
@@ -162,23 +172,24 @@ internal static class BossAnnouncer
     /// </summary>
     internal static void AddDamage(string key, string prefab, string player, float damage)
     {
+        if (RuleLog.IsOn()) ModLog.Every("Fight.AddDamage", 2d, $"Fight.AddDamage(key={key}, prefab={prefab}, player={player}, damage={damage})");
         if (string.IsNullOrWhiteSpace(key) || string.IsNullOrWhiteSpace(player))
-            return;
+            { if (RuleLog.IsOn()) ModLog.Every("Fight.AddDamage:174", 2d, $"Fight.AddDamage: returns (line 174) - inputs (key={key}, prefab={prefab}, player={player}, damage={damage})"); return; }
 
         if (float.IsNaN(damage) || float.IsInfinity(damage) || damage <= 0f)
-            return;
+            { if (RuleLog.IsOn()) ModLog.Every("Fight.AddDamage:177", 2d, $"Fight.AddDamage: returns (line 177) - inputs (key={key}, prefab={prefab}, player={player}, damage={damage})"); return; }
 
         if (damage > MaxDamagePerEntry)
             damage = MaxDamagePerEntry;
 
         player = BossCatalog.StripTags(player);
         if (player.Length == 0)
-            return;
+            { if (RuleLog.IsOn()) ModLog.Every("Fight.AddDamage:184", 2d, $"Fight.AddDamage: returns (line 184) - inputs (key={key}, prefab={prefab}, player={player}, damage={damage})"); return; }
 
         lock (Sync)
         {
             if (Announced.Contains(key))
-                return;
+                { if (RuleLog.IsOn()) ModLog.Every("Fight.AddDamage:189", 2d, $"Fight.AddDamage: returns (line 189) - inputs (key={key}, prefab={prefab}, player={player}, damage={damage})"); return; }
 
             PurgeStaleFightsLocked();
 
@@ -186,7 +197,7 @@ internal static class BossAnnouncer
             if (!Fights.TryGetValue(key, out fight))
             {
                 if (Fights.Count >= MaxFights)
-                    return;
+                    { if (RuleLog.IsOn()) ModLog.Every("Fight.AddDamage:197", 2d, $"Fight.AddDamage: returns (line 197) - inputs (key={key}, prefab={prefab}, player={player}, damage={damage})"); return; }
 
                 fight = new Fight();
                 Fights[key] = fight;
@@ -215,15 +226,16 @@ internal static class BossAnnouncer
     /// <param name="hoverName">The game's display name, used only when the boss is not in the catalog.</param>
     internal static void HandleDeath(string key, string prefab, string hoverName)
     {
+        if (RuleLog.IsOn()) ModLog.Every("Fight.HandleDeath", 2d, $"Fight.HandleDeath(key={key}, prefab={prefab}, hoverName={hoverName})");
         if (!BossConfig.On || string.IsNullOrWhiteSpace(key))
-            return;
+            { if (RuleLog.IsOn()) ModLog.Every("Fight.HandleDeath:228", 2d, $"Fight.HandleDeath: returns (line 228) - inputs (key={key}, prefab={prefab}, hoverName={hoverName})"); return; }
 
         // A non-final phase of a multi-phase boss (Kall Fimbulbringer) is not a kill. Its damage stays in Fights
         // and is merged into the announcement of the final phase. Also guards against clients that still report it.
         if (BossCatalog.IsIntermediatePhase(prefab))
         {
             RelayDiagnostics.Info("Boss phase ended (prefab '" + prefab + "'); waiting for the final phase before announcing.");
-            return;
+            { if (RuleLog.IsOn()) ModLog.Every("Fight.HandleDeath:235", 2d, $"Fight.HandleDeath: returns (line 235) - inputs (key={key}, prefab={prefab}, hoverName={hoverName})"); return; }
         }
 
         Dictionary<string, float> merged = new Dictionary<string, float>(StringComparer.Ordinal);
@@ -231,7 +243,7 @@ internal static class BossAnnouncer
         lock (Sync)
         {
             if (!Announced.Add(key))
-                return;
+                { if (RuleLog.IsOn()) ModLog.Every("Fight.HandleDeath:243", 2d, $"Fight.HandleDeath: returns (line 243) - inputs (key={key}, prefab={prefab}, hoverName={hoverName})"); return; }
 
             // Written at once: a boss death is rare, and a crash right after must not forget it.
             SaveAnnouncedLocked();
@@ -271,7 +283,7 @@ internal static class BossAnnouncer
         if (url.Length == 0)
         {
             RelayDiagnostics.Warning("Boss death detected ('" + prefab + "'), but [Boss Death] Server - Webhook URL is empty on the server; nothing was sent.");
-            return;
+            { if (RuleLog.IsOn()) ModLog.Every("Fight.HandleDeath:283", 2d, $"Fight.HandleDeath: returns (line 283) - inputs (key={key}, prefab={prefab}, hoverName={hoverName})"); return; }
         }
 
         BossInfo info;
@@ -312,6 +324,7 @@ internal static class BossAnnouncer
 
     private static void MergeDamage(Dictionary<string, float> target, Dictionary<string, float> source)
     {
+        if (RuleLog.IsOn()) ModLog.Every("Fight.MergeDamage", 2d, $"Fight.MergeDamage(target={target}, source={source})");
         foreach (KeyValuePair<string, float> entry in source)
         {
             float existing;
@@ -328,6 +341,7 @@ internal static class BossAnnouncer
     /// </summary>
     private static string BuildDescription(string bossName, List<KeyValuePair<string, float>> players)
     {
+        if (RuleLog.IsOn()) ModLog.Every("Fight.BuildDescription", 2d, $"Fight.BuildDescription(bossName={bossName}, players={players})");
         string boss = BossCatalog.EscapeDiscordMarkdown(BossCatalog.CapitalizeFirst(bossName));
 
         if (players.Count >= 2)
@@ -340,21 +354,22 @@ internal static class BossAnnouncer
             }
 
             string name = BossCatalog.EscapeDiscordMarkdown(BossCatalog.CapitalizeFirst(top.Key));
-            return BossQuotes.PickParty(boss, name, FormatDamage(top.Value));
+            { var returnedAt354 = BossQuotes.PickParty(boss, name, FormatDamage(top.Value)); if (RuleLog.IsOn()) ModLog.Every("Fight.BuildDescription:354", 2d, $"Fight.BuildDescription: returns {returnedAt354} (line 354)"); return returnedAt354; }
         }
 
         if (players.Count == 1)
         {
             string name = BossCatalog.EscapeDiscordMarkdown(BossCatalog.CapitalizeFirst(players[0].Key));
-            return BossQuotes.PickSolo(boss, name, FormatDamage(players[0].Value));
+            { var returnedAt360 = BossQuotes.PickSolo(boss, name, FormatDamage(players[0].Value)); if (RuleLog.IsOn()) ModLog.Every("Fight.BuildDescription:360", 2d, $"Fight.BuildDescription: returns {returnedAt360} (line 360)"); return returnedAt360; }
         }
 
-        return boss + " has been defeated.";
+        { var returnedAt363 = boss + " has been defeated."; if (RuleLog.IsOn()) ModLog.Every("Fight.BuildDescription:363", 2d, $"Fight.BuildDescription: returns {returnedAt363} (line 363)"); return returnedAt363; }
     }
 
     private static string FormatDamage(float damage)
     {
-        return Math.Round(damage).ToString("N0", CultureInfo.InvariantCulture);
+        if (RuleLog.IsOn()) ModLog.Every("Fight.FormatDamage", 2d, $"Fight.FormatDamage(damage={damage})");
+        { var returnedAt369 = Math.Round(damage).ToString("N0", CultureInfo.InvariantCulture); if (RuleLog.IsOn()) ModLog.Every("Fight.FormatDamage:369", 2d, $"Fight.FormatDamage: returns {returnedAt369} (line 369)"); return returnedAt369; }
     }
 
     // ---------------------------------------------------------------- persistence of the announced bosses
@@ -366,13 +381,13 @@ internal static class BossAnnouncer
     private static void LoadAnnouncedLocked()
     {
         if (string.IsNullOrEmpty(_announcedPath) || !File.Exists(_announcedPath))
-            return;
+            { if (RuleLog.IsOn()) ModLog.Verbose($"Fight.LoadAnnouncedLocked: returns (line 382) - when string.IsNullOrEmpty(_announcedPath) || !File.Exists(_announcedPath): _announcedPath={(_announcedPath)}"); return; }
 
         string[] lines = File.ReadAllLines(_announcedPath, Encoding.UTF8);
         if (lines.Length == 0 || !string.Equals(lines[0].Trim(), AnnouncedFileHeader, StringComparison.Ordinal))
         {
             RelayDiagnostics.Warning("[Boss] '" + _announcedPath + "' is not a list of announced bosses; ignoring it.");
-            return;
+            { if (RuleLog.IsOn()) ModLog.Verbose($"Fight.LoadAnnouncedLocked: returns (line 388) - when lines.Length == 0 || !string.Equals(lines[0].Trim(), AnnouncedFileHeader, String: lines.Length={(lines.Length)}, lines={(lines)}, AnnouncedFileHeader={(AnnouncedFileHeader)}, StringComparison.Ordinal={(StringComparison.Ordinal)}"); return; }
         }
 
         Announced.Clear();
@@ -392,7 +407,7 @@ internal static class BossAnnouncer
     private static void SaveAnnouncedLocked()
     {
         if (string.IsNullOrEmpty(_announcedPath))
-            return;
+            { if (RuleLog.IsOn()) ModLog.Every("Fight.SaveAnnouncedLocked:409", 2d, $"Fight.SaveAnnouncedLocked: returns (line 409) - when string.IsNullOrEmpty(_announcedPath): _announcedPath={(_announcedPath)}"); return; }
 
         try
         {
@@ -414,6 +429,7 @@ internal static class BossAnnouncer
         }
         catch (Exception ex)
         {
+            if (RuleLog.IsOn()) RuleLog.Verbose($"BossAnnouncer.430: caught {ex.GetType().FullName}: {ex.Message}");
             RelayDiagnostics.Warning("[Boss] Could not save the list of announced bosses: " + ex.Message);
         }
     }
@@ -421,7 +437,7 @@ internal static class BossAnnouncer
     private static void PurgeStaleFightsLocked()
     {
         if (Fights.Count == 0)
-            return;
+            { if (RuleLog.IsOn()) ModLog.Every("Fight.PurgeStaleFightsLocked:439", 2d, $"Fight.PurgeStaleFightsLocked: returns (line 439) - when Fights.Count == 0: Fights.Count={(Fights.Count)}"); return; }
 
         DateTime cutoff = DateTime.UtcNow - StaleFightAge;
         List<string> stale = null;
@@ -437,7 +453,7 @@ internal static class BossAnnouncer
         }
 
         if (stale == null)
-            return;
+            { if (RuleLog.IsOn()) ModLog.Every("Fight.PurgeStaleFightsLocked:455", 2d, $"Fight.PurgeStaleFightsLocked: returns (line 455) - when stale == null: stale={(stale)}"); return; }
 
         foreach (string key in stale)
             Fights.Remove(key);

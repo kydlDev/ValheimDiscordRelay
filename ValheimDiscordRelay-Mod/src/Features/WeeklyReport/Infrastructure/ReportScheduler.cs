@@ -3,6 +3,8 @@ using System.Collections.Generic;
 using System.Globalization;
 using UnityEngine;
 using ValheimDiscordRelay.Server;
+using ValheimDiscordRelay.Core;
+using KydlCore.Common;
 
 namespace ValheimDiscordRelay.Report;
 
@@ -73,6 +75,7 @@ internal static class ReportScheduler
     /// </summary>
     internal static void Initialize()
     {
+        if (RuleLog.IsOn()) ModLog.Verbose($"DeliveryBatch.Initialize: _testRequested={(_testRequested)}");
         ReportStats.Initialize();
 
         ReportConfig.SendTestReport.SettingChanged += OnTestSettingChanged;
@@ -87,6 +90,7 @@ internal static class ReportScheduler
     /// </summary>
     internal static void Shutdown()
     {
+        if (RuleLog.IsOn()) ModLog.Verbose($"DeliveryBatch.Shutdown: test setting present={(ReportConfig.SendTestReport != null)}");
         if (ReportConfig.SendTestReport != null)
             ReportConfig.SendTestReport.SettingChanged -= OnTestSettingChanged;
 
@@ -98,6 +102,7 @@ internal static class ReportScheduler
     /// </summary>
     internal static void OnServerShutdown()
     {
+        if (RuleLog.IsOn()) ModLog.Every("DeliveryBatch.OnServerShutdown", 2d, $"DeliveryBatch.OnServerShutdown: reports on={ReportConfig.On}");
         ReportStats.SaveIfDirty();
     }
 
@@ -106,6 +111,7 @@ internal static class ReportScheduler
     /// </summary>
     private static void OnTestSettingChanged(object sender, EventArgs args)
     {
+        if (RuleLog.IsOn()) ModLog.Verbose($"DeliveryBatch.OnTestSettingChanged(sender={sender}, args={args})");
         if (ReportConfig.SendTestReport.Value)
             _testRequested = true;
     }
@@ -123,11 +129,11 @@ internal static class ReportScheduler
             if (znet != null && !znet.IsServer())
             {
                 _testRequested = false;
-                return;
+                { if (RuleLog.IsOn()) ModLog.Every("DeliveryBatch.Tick:133", 2d, $"DeliveryBatch.Tick: returns (line 133) - when znet != null && !znet.IsServer(): znet={(znet)}"); return; }
             }
 
             if (znet == null || !ServerRelay.IsActive)
-                return;
+                { if (RuleLog.IsOn()) ModLog.Every("DeliveryBatch.Tick:137", 2d, $"DeliveryBatch.Tick: returns (line 137) - when znet == null || !ServerRelay.IsActive: znet={(znet)}, ServerRelay.IsActive={(ServerRelay.IsActive)}"); return; }
 
             if (_testRequested)
             {
@@ -138,7 +144,7 @@ internal static class ReportScheduler
 
             float now = Time.unscaledTime;
             if (now < _nextCheckTime)
-                return;
+                { if (RuleLog.IsOn()) ModLog.Every("DeliveryBatch.Tick:148", 2d, $"DeliveryBatch.Tick: returns (line 148) - when now < _nextCheckTime: now={(now)}, _nextCheckTime={(_nextCheckTime)}"); return; }
 
             _nextCheckTime = now + CheckIntervalSeconds;
 
@@ -148,7 +154,7 @@ internal static class ReportScheduler
             {
                 // Nothing is collected while off, so when it is switched on again the period must start fresh.
                 _wasDisabled = true;
-                return;
+                { if (RuleLog.IsOn()) ModLog.Every("DeliveryBatch.Tick:158", 2d, $"DeliveryBatch.Tick: returns (line 158) - when !ReportConfig.On: ReportConfig.On={(ReportConfig.On)}"); return; }
             }
 
             if (_wasDisabled)
@@ -156,13 +162,13 @@ internal static class ReportScheduler
                 _wasDisabled = false;
                 ForgetDelivery();
                 ReportStats.RestartPeriod(PlayerNotifications.GetOnlineNames());
-                return;
+                { if (RuleLog.IsOn()) ModLog.Every("DeliveryBatch.Tick:166", 2d, $"DeliveryBatch.Tick: returns (line 166) - when _wasDisabled: _wasDisabled={(_wasDisabled)}"); return; }
             }
 
             if (_delivering)
             {
                 HandleDeliveryResult();
-                return;
+                { if (RuleLog.IsOn()) ModLog.Every("DeliveryBatch.Tick:172", 2d, $"DeliveryBatch.Tick: returns (line 172) - when _delivering: _delivering={(_delivering)}"); return; }
             }
 
             DateTime nowUtc = DateTime.UtcNow;
@@ -171,6 +177,7 @@ internal static class ReportScheduler
         }
         catch (Exception ex)
         {
+            if (RuleLog.IsOn()) RuleLog.Verbose($"ReportScheduler.178: caught {ex.GetType().FullName}: {ex.Message}");
             RelayDiagnostics.Error("[Report] Weekly report update failed.", ex);
         }
     }
@@ -181,6 +188,7 @@ internal static class ReportScheduler
     /// </summary>
     internal static DateTime NextDueUtc(DateTime periodStartUtc)
     {
+        if (RuleLog.IsOn()) ModLog.Every("DeliveryBatch.NextDueUtc", 2d, $"DeliveryBatch.NextDueUtc(periodStartUtc={periodStartUtc})");
         TimeSpan timeOfDay = ReportConfig.GetReportTime();
         DayOfWeek day = ReportConfig.ReportDay.Value;
         DateTime startLocal = periodStartUtc.ToLocalTime();
@@ -193,10 +201,10 @@ internal static class ReportScheduler
 
             DateTime candidate = date + timeOfDay;
             if (candidate > startLocal)
-                return candidate.ToUniversalTime();
+                { var returnedAt204 = candidate.ToUniversalTime(); if (RuleLog.IsOn()) ModLog.Every("DeliveryBatch.NextDueUtc:204", 2d, $"DeliveryBatch.NextDueUtc: returns {returnedAt204} (line 204)"); return returnedAt204; }
         }
 
-        return periodStartUtc.AddDays(7);
+        { var returnedAt207 = periodStartUtc.AddDays(7); if (RuleLog.IsOn()) ModLog.Every("DeliveryBatch.NextDueUtc:207", 2d, $"DeliveryBatch.NextDueUtc: returns {returnedAt207} (line 207)"); return returnedAt207; }
     }
 
     // ---------------------------------------------------------------- delivery bookkeeping
@@ -207,13 +215,14 @@ internal static class ReportScheduler
     /// </summary>
     private static void OnDeliveryComplete(int deliveryId, bool delivered, DateTime periodStartUtc)
     {
+        if (RuleLog.IsOn()) ModLog.Every("DeliveryBatch.OnDeliveryComplete", 2d, $"DeliveryBatch.OnDeliveryComplete(deliveryId={deliveryId}, delivered={delivered}, periodStartUtc={periodStartUtc})");
         // First of all, before the main thread has a chance to act on the answer: write down that Discord has this
         // week's report, so a server that stops right now does not post it a second time after the restart. (Done
         // whatever the delivery id: Discord does have the report; it is ignored if that period is already over.)
         if (delivered)
         {
             try { ReportStats.MarkReportDelivered(periodStartUtc); }
-            catch (Exception ex) { RelayDiagnostics.Warning("[Report] Could not record that the weekly report was delivered: " + ex.Message); }
+            catch (Exception ex) { if (RuleLog.IsOn()) RuleLog.Verbose($"ReportScheduler.225: caught {ex.GetType().FullName}: {ex.Message}"); RelayDiagnostics.Warning("[Report] Could not record that the weekly report was delivered: " + ex.Message); }
         }
 
         if (deliveryId == _deliveryId)
@@ -222,6 +231,7 @@ internal static class ReportScheduler
 
     private static void ForgetParts()
     {
+        if (RuleLog.IsOn()) ModLog.Every("DeliveryBatch.ForgetParts", 2d, $"DeliveryBatch.ForgetParts: _parts={(_parts)}, _partDelivered={(_partDelivered)}");
         lock (PartsSync)
         {
             _parts = null;
@@ -232,6 +242,7 @@ internal static class ReportScheduler
 
     private static void ForgetDelivery()
     {
+        if (RuleLog.IsOn()) ModLog.Every("DeliveryBatch.ForgetDelivery", 2d, $"DeliveryBatch.ForgetDelivery: _deliveryId={(_deliveryId)}, _deliveryResult={(_deliveryResult)}");
         ForgetParts();
         _deliveryId++;
         _deliveryResult = DeliveryWaiting;
@@ -247,7 +258,7 @@ internal static class ReportScheduler
     {
         int result = _deliveryResult;
         if (result == DeliveryWaiting)
-            return;
+            { if (RuleLog.IsOn()) ModLog.Every("DeliveryBatch.HandleDeliveryResult:262", 2d, $"DeliveryBatch.HandleDeliveryResult: returns (line 262) - when result == DeliveryWaiting: result={(result)}, DeliveryWaiting={(DeliveryWaiting)}"); return; }
 
         _delivering = false;
         _deliveryResult = DeliveryWaiting;
@@ -259,7 +270,7 @@ internal static class ReportScheduler
             _nextAttemptUtc = DateTime.MinValue;
             RelayDiagnostics.Info("[Report] Weekly report delivered to Discord; starting a new statistics period.");
             ReportStats.RestartPeriod(PlayerNotifications.GetOnlineNames());
-            return;
+            { if (RuleLog.IsOn()) ModLog.Every("DeliveryBatch.HandleDeliveryResult:274", 2d, $"DeliveryBatch.HandleDeliveryResult: returns (line 274) - when result == DeliveryDelivered: result={(result)}, DeliveryDelivered={(DeliveryDelivered)}"); return; }
         }
 
         if (_deliveryAttempts >= MaxDeliveryAttempts)
@@ -271,7 +282,7 @@ internal static class ReportScheduler
             _deliveryAttempts = 0;
             _nextAttemptUtc = DateTime.MinValue;
             ReportStats.RestartPeriod(PlayerNotifications.GetOnlineNames());
-            return;
+            { if (RuleLog.IsOn()) ModLog.Every("DeliveryBatch.HandleDeliveryResult:286", 2d, $"DeliveryBatch.HandleDeliveryResult: returns (line 286) - when _deliveryAttempts >= MaxDeliveryAttempts: _deliveryAttempts={(_deliveryAttempts)}, MaxDeliveryAttempts={(MaxDeliveryAttempts)}"); return; }
         }
 
         _nextAttemptUtc = DateTime.UtcNow + DeliveryRetryDelay;
@@ -284,6 +295,7 @@ internal static class ReportScheduler
 
     private static void Send(bool isTest)
     {
+        if (RuleLog.IsOn()) ModLog.Every("DeliveryBatch.Send", 2d, $"DeliveryBatch.Send(isTest={isTest})");
         string url = ReportConfig.WebhookUrl.Value == null ? string.Empty : ReportConfig.WebhookUrl.Value.Trim();
         if (url.Length == 0)
         {
@@ -295,7 +307,7 @@ internal static class ReportScheduler
                 RelayDiagnostics.Warning("[Report] The weekly report is due, but [Weekly Report] Server - Webhook URL is empty; " +
                                          "nothing was sent, and a new statistics period has started.");
                 ReportStats.RestartPeriod(PlayerNotifications.GetOnlineNames());
-                return;
+                { if (RuleLog.IsOn()) ModLog.Every("DeliveryBatch.Send:311", 2d, $"DeliveryBatch.Send: returns (line 311) - inputs (isTest={isTest})"); return; }
             }
 
             // Hourly at most, so a missing webhook does not flood the log.
@@ -306,7 +318,7 @@ internal static class ReportScheduler
                 RelayDiagnostics.Warning("[Report] Test report is ready, but [Weekly Report] Server - Webhook URL is empty; nothing was sent.");
             }
 
-            return;
+            { if (RuleLog.IsOn()) ModLog.Every("DeliveryBatch.Send:322", 2d, $"DeliveryBatch.Send: returns (line 322) - inputs (isTest={isTest})"); return; }
         }
 
         ReportSnapshot snapshot = ReportStats.Snapshot();
@@ -321,7 +333,7 @@ internal static class ReportScheduler
                 ServerRelay.EnqueueJson(url, testMessages[i], "weekly report (test, message " + (i + 1) + " of " + testMessages.Count + ")",
                     exemptFromLimit: true);
 
-            return;
+            { if (RuleLog.IsOn()) ModLog.Every("DeliveryBatch.Send:337", 2d, $"DeliveryBatch.Send: returns (line 337) - inputs (isTest={isTest})"); return; }
         }
 
         // A retry after a partial delivery sends only what Discord has not accepted yet, from the messages built the first time
@@ -366,7 +378,7 @@ internal static class ReportScheduler
         {
             // Discord already has every message (the last answer was lost on the way): nothing is left to wait for.
             OnDeliveryComplete(deliveryId, true, periodStartUtc);
-            return;
+            { if (RuleLog.IsOn()) ModLog.Every("DeliveryBatch.Send:382", 2d, $"DeliveryBatch.Send: returns (line 382) - inputs (isTest={isTest})"); return; }
         }
 
         for (int i = 0; i < messages.Count; i++)
@@ -392,7 +404,7 @@ internal static class ReportScheduler
                 _delivering = false;
                 _deliveryAttempts--;
                 _nextAttemptUtc = DateTime.UtcNow + TimeSpan.FromMinutes(5);
-                return;
+                { if (RuleLog.IsOn()) ModLog.Every("DeliveryBatch.Send:408", 2d, $"DeliveryBatch.Send: returns (line 408) - inputs (isTest={isTest})"); return; }
             }
 
             // A later message could not be queued: it counts as not accepted, and the report is retried for it.
@@ -402,17 +414,19 @@ internal static class ReportScheduler
 
     private static bool AnyTrue(bool[] values)
     {
+        if (RuleLog.IsOn()) ModLog.Every("DeliveryBatch.AnyTrue", 2d, $"DeliveryBatch.AnyTrue(values={values})");
         foreach (bool value in values)
         {
             if (value)
-                return true;
+                { if (RuleLog.IsOn()) ModLog.Every("DeliveryBatch.AnyTrue:422", 2d, $"DeliveryBatch.AnyTrue: returns true (line 422) - inputs (values={values})"); return true; }
         }
 
-        return false;
+        { if (RuleLog.IsOn()) ModLog.Every("DeliveryBatch.AnyTrue:425", 2d, $"DeliveryBatch.AnyTrue: returns false (line 425) - inputs (values={values})"); return false; }
     }
 
     private static void LogReportSummary(ReportSnapshot snapshot, bool isTest, int messageCount)
     {
+        if (RuleLog.IsOn()) ModLog.Every("DeliveryBatch.LogReportSummary", 2d, $"DeliveryBatch.LogReportSummary(snapshot={snapshot}, isTest={isTest}, messageCount={messageCount})");
         RelayDiagnostics.Info("[Report] " + (isTest ? "Test report" : "Weekly report") + ": " +
                               snapshot.JoinedCount + " player(s) joined, " +
                               snapshot.TotalMobKills + " mob kill(s), " +
@@ -429,6 +443,7 @@ internal static class ReportScheduler
     /// </summary>
     private static void OnPartComplete(DeliveryBatch batch, bool[] delivered, int index, bool accepted, int deliveryId, DateTime periodStartUtc)
     {
+        if (RuleLog.IsOn()) ModLog.Every("DeliveryBatch.OnPartComplete", 2d, $"DeliveryBatch.OnPartComplete(batch={batch}, delivered={delivered}, index={index}, accepted={accepted}, deliveryId={deliveryId}, periodStartUtc={periodStartUtc})");
         bool finished;
         bool allAccepted;
 
@@ -451,6 +466,7 @@ internal static class ReportScheduler
 
     private static void ClearTestSetting()
     {
+        if (RuleLog.IsOn()) ModLog.Every("DeliveryBatch.ClearTestSetting", 2d, $"DeliveryBatch.ClearTestSetting: test setting present={(ReportConfig.SendTestReport != null)}");
         try
         {
             if (ReportConfig.SendTestReport.Value)
@@ -458,6 +474,7 @@ internal static class ReportScheduler
         }
         catch (Exception ex)
         {
+            if (RuleLog.IsOn()) RuleLog.Verbose($"ReportScheduler.475: caught {ex.GetType().FullName}: {ex.Message}");
             RelayDiagnostics.Warning("[Report] Could not reset 'Send Test Report': " + ex.Message);
         }
     }

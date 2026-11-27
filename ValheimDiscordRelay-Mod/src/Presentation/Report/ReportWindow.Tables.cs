@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
@@ -6,6 +6,8 @@ using System.Text;
 using BepInEx.Configuration;
 using UnityEngine;
 using UnityEngine.UIElements;
+using ValheimDiscordRelay.Core;
+using KydlCore.Common;
 
 namespace ValheimDiscordRelay.Report;
 
@@ -35,7 +37,7 @@ public sealed partial class ReportWindow
             AddMobsKilledTable(content, title, GetTopFive(player.MobKillsByType), hits, false, details);
         }
 
-        return true;
+        { if (RuleLog.IsOn()) ModLog.Every("ReportWindow.BuildMobsKilled:41", 2d, $"ReportWindow.BuildMobsKilled: returns true (line 41) - returns {(true)}"); return true; }
     }
 
     private void AddMobsKilledTable(VisualElement content, string title, KeyValuePair<string, int>[] top,
@@ -103,17 +105,19 @@ public sealed partial class ReportWindow
         foreach (ReportPlayer player in _killPlayers)
             height += MobsTableHeight(GetTopFive(player.MobKillsByType).Length);
 
-        return height;
+        { var returnedAt110 = height; if (RuleLog.IsOn()) ModLog.Every("ReportWindow.MobsKilledContentHeight:110", 2d, $"ReportWindow.MobsKilledContentHeight: returns {returnedAt110} (line 110)"); return returnedAt110; }
     }
 
     private static float MobsTableHeight(int rows)
     {
-        return TableHeadingHeight + HeaderHeight + Mathf.Max(1, rows) * RowHeight + TableGap;
+        if (RuleLog.IsOn()) ModLog.Every("ReportWindow.MobsTableHeight", 2d, $"ReportWindow.MobsTableHeight(rows={rows})");
+        { var returnedAt116 = TableHeadingHeight + HeaderHeight + Mathf.Max(1, rows) * RowHeight + TableGap; if (RuleLog.IsOn()) ModLog.Every("ReportWindow.MobsTableHeight:116", 2d, $"ReportWindow.MobsTableHeight: returns {returnedAt116} (line 116)"); return returnedAt116; }
     }
 
     private static float EstimateTextWidth(string text)
     {
-        return (text == null ? 0 : text.Length) * EstimatedCharWidth + EstimatedCellPadding;
+        if (RuleLog.IsOn()) ModLog.Every("ReportWindow.EstimateTextWidth", 2d, $"ReportWindow.EstimateTextWidth(text={text})");
+        { var returnedAt122 = (text == null ? 0 : text.Length) * EstimatedCharWidth + EstimatedCellPadding; if (RuleLog.IsOn()) ModLog.Every("ReportWindow.EstimateTextWidth:122", 2d, $"ReportWindow.EstimateTextWidth: returns {returnedAt122} (line 122)"); return returnedAt122; }
     }
 
     /// <summary>
@@ -134,11 +138,12 @@ public sealed partial class ReportWindow
             AddKillerMobsTable(content, title, GetTopFive(player.DeathsByMob), false);
         }
 
-        return true;
+        { if (RuleLog.IsOn()) ModLog.Every("ReportWindow.BuildKillerMobs:144", 2d, $"ReportWindow.BuildKillerMobs: returns true (line 144) - returns {(true)}"); return true; }
     }
 
     private void AddKillerMobsTable(VisualElement content, string title, KeyValuePair<string, int>[] top, bool serverTable)
     {
+        if (RuleLog.IsOn()) ModLog.Every("ReportWindow.AddKillerMobsTable", 2d, $"ReportWindow.AddKillerMobsTable(content={content}, title={title}, top={top}, serverTable={serverTable})");
         // The title wraps (a player's name can be long); it is at least one line high.
         Label heading = MakeHeading(title);
         heading.style.whiteSpace = WhiteSpace.Normal;
@@ -195,7 +200,7 @@ public sealed partial class ReportWindow
         foreach (ReportPlayer player in _killerPlayers)
             height += MobsTableHeight(GetTopFive(player.DeathsByMob).Length);
 
-        return height;
+        { var returnedAt207 = height; if (RuleLog.IsOn()) ModLog.Every("ReportWindow.KillerMobsContentHeight:207", 2d, $"ReportWindow.KillerMobsContentHeight: returns {returnedAt207} (line 207)"); return returnedAt207; }
     }
 
     /// <summary>
@@ -216,7 +221,7 @@ public sealed partial class ReportWindow
             AddDeathCausesTable(content, title, GetTopFive(player.DeathCauses), player.DeathCauseHits, false);
         }
 
-        return true;
+        { if (RuleLog.IsOn()) ModLog.Every("ReportWindow.BuildDeathCauses:229", 2d, $"ReportWindow.BuildDeathCauses: returns true (line 229) - returns {(true)}"); return true; }
     }
 
     private void AddDeathCausesTable(VisualElement content, string title, KeyValuePair<string, int>[] top,
@@ -284,12 +289,13 @@ public sealed partial class ReportWindow
         foreach (ReportPlayer player in _deathPlayers)
             height += MobsTableHeight(GetTopFive(player.DeathCauses).Length);
 
-        return height;
+        { var returnedAt298 = height; if (RuleLog.IsOn()) ModLog.Every("ReportWindow.DeathCausesContentHeight:298", 2d, $"ReportWindow.DeathCausesContentHeight: returns {returnedAt298} (line 298)"); return returnedAt298; }
     }
 
     private static Label MakeHeading(string text)
     {
-        return MakeLabel(text, "vdr-heading");
+        if (RuleLog.IsOn()) ModLog.Every("ReportWindow.MakeHeading", 2d, $"ReportWindow.MakeHeading(text={text})");
+        { var returnedAt304 = MakeLabel(text, "vdr-heading"); if (RuleLog.IsOn()) ModLog.Every("ReportWindow.MakeHeading:304", 2d, $"ReportWindow.MakeHeading: returns {returnedAt304} (line 304)"); return returnedAt304; }
     }
 
     private KeyValuePair<string, int>[] GetTopFive(Dictionary<string, int> counts)
@@ -315,17 +321,20 @@ public sealed partial class ReportWindow
 
     private int BossesKilledBy(string name)
     {
+        if (RuleLog.IsOn()) ModLog.Every("ReportWindow.BossesKilledBy", 2d, $"ReportWindow.BossesKilledBy(name={name})");
         int count;
-        return name != null && _bossKillsByPlayer.TryGetValue(name, out count) ? count : 0;
+        { var returnedAt332 = name != null && _bossKillsByPlayer.TryGetValue(name, out count) ? count : 0; if (RuleLog.IsOn()) ModLog.Every("ReportWindow.BossesKilledBy:332", 2d, $"ReportWindow.BossesKilledBy: returns {returnedAt332} (line 332)"); return returnedAt332; }
     }
 
     private bool IsYou(string name)
     {
-        return _localName.Length > 0 && string.Equals(name, _localName, StringComparison.OrdinalIgnoreCase);
+        if (RuleLog.IsOn()) ModLog.Every("ReportWindow.IsYou", 2d, $"ReportWindow.IsYou(name={name})");
+        { var returnedAt338 = _localName.Length > 0 && string.Equals(name, _localName, StringComparison.OrdinalIgnoreCase); if (RuleLog.IsOn()) ModLog.Every("ReportWindow.IsYou:338", 2d, $"ReportWindow.IsYou: returns {returnedAt338} (line 338)"); return returnedAt338; }
     }
 
     private VisualElement MakeSortHeader(string text, int column, bool right, float width)
     {
+        if (RuleLog.IsOn()) ModLog.Every("ReportWindow.MakeSortHeader", 2d, $"ReportWindow.MakeSortHeader(text={text}, column={column}, right={right}, width={width})");
         Btn button = new Btn(delegate { Guard(delegate { OnSortClicked(column); }); }, "vdr-sort-btn");
         button.Element.text = text;
 
@@ -346,6 +355,6 @@ public sealed partial class ReportWindow
             s.minWidth = 0f;
         }
 
-        return button.Element;
+        { var returnedAt364 = button.Element; if (RuleLog.IsOn()) ModLog.Every("ReportWindow.MakeSortHeader:364", 2d, $"ReportWindow.MakeSortHeader: returns {returnedAt364} (line 364)"); return returnedAt364; }
     }
 }
