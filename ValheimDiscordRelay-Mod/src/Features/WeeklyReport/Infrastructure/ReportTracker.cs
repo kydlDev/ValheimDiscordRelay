@@ -96,7 +96,7 @@ internal static partial class ReportTracker
             { if (RuleLog.IsOn()) ModLog.Every("ReportTracker.BeginDamage:95", 2d, $"ReportTracker.BeginDamage: returns (line 95) - inputs (character={character}, hit={hit})"); return; }
         }
 
-        string attacker = BossKillTracker.ResolvePlayerAttacker(hit);
+        string attacker = BossIdentity.ResolvePlayerAttacker(hit);
         if (attacker == null)
             { if (RuleLog.IsOn()) ModLog.Every("ReportTracker.BeginDamage:100", 2d, $"ReportTracker.BeginDamage: returns (line 100) - inputs (character={character}, hit={hit})"); return; }
 
@@ -122,7 +122,7 @@ internal static partial class ReportTracker
             long user;
             long id;
             string prefab;
-            if (BossKillTracker.TryGetIdentity(character, out state.Key, out user, out id, out prefab))
+            if (BossIdentity.TryGetIdentity(character, out state.Key, out user, out id, out prefab))
             {
                 state.Prefab = prefab;
                 state.InstanceKey = BossCatalog.InstanceKey(prefab, state.Key);

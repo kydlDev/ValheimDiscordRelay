@@ -68,7 +68,7 @@ public class SettingsTests
         using (Assert.EnterMultipleScope())
         {
             Assert.That(first.Success && first.Groups["k"].Value == "Enable Mod", Is.True, "the first [General] entry bound must be 'Enable Mod'");
-            Assert.That(Regex.IsMatch(src, @"""Enable Mod""\s*,\s*Old\([^)]*\)\s*,\s*ConfigOrder\.First\("), Is.True, "'Enable Mod' carries the F1 order tag (ConfigOrder.First)");
+            Assert.That(Regex.IsMatch(src, @"""Enable Mod""\s*,\s*(?:ConfigMigration\.)?Old\([^)]*\)\s*,\s*ConfigOrder\.First\("), Is.True, "'Enable Mod' carries the F1 order tag (ConfigOrder.First)");
         }
     }
     [Test]

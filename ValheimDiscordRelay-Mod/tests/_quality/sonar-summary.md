@@ -1,16 +1,16 @@
 ﻿# SonarQube ValheimDiscordRelay - OK (Medium/High impact issues: 0; Sonar server gate: ERROR)
 
-Run 2026-11-17 10:11:19, http://localhost:9000/dashboard?id=ValheimDiscordRelay
+Run 2026-11-27 22:23:54, http://localhost:9000/dashboard?id=ValheimDiscordRelay
 
 | Measure | Value |
 |---|---|
-| branch_coverage | 98.2 |
+| branch_coverage | 75.6 |
 | bugs | 0 |
 | code_smells | 11 |
-| coverage | 98.5 |
-| duplicated_lines_density | 0.6 |
-| line_coverage | 98.6 |
-| ncloc | 18671 |
+| coverage | 87.7 |
+| duplicated_lines_density | 1.2 |
+| line_coverage | 98.3 |
+| ncloc | 19690 |
 | reliability_rating | 1.0 |
 | security_hotspots | 0 |
 | security_rating | 2.0 |
@@ -19,12 +19,12 @@ Run 2026-11-17 10:11:19, http://localhost:9000/dashboard?id=ValheimDiscordRelay
 
 ## Open issues (17), most severe first
 
+- [MINOR VULNERABILITY] ValheimDiscordRelay-Mod/src/Features/PlayerDeaths/Infrastructure/AttackerInfo.cs :20 - Pass a timeout to limit the execution time. (csharpsquid:S6444)
+- [MINOR VULNERABILITY] ValheimDiscordRelay-Mod/src/Features/PlayerDeaths/Infrastructure/DeathQuotes.cs :201 - Pass a timeout to limit the execution time. (csharpsquid:S6444)
+- [MINOR VULNERABILITY] ValheimDiscordRelay-Mod/src/Shared/EnglishNames.cs :44 - Pass a timeout to limit the execution time. (csharpsquid:S6444)
 - [MINOR VULNERABILITY] ValheimDiscordRelay-Mod/src/Features/PlayerDeaths/Infrastructure/AttackerInfo.cs :18 - Pass a timeout to limit the execution time. (csharpsquid:S6444)
-- [MINOR VULNERABILITY] ValheimDiscordRelay-Mod/src/Features/PlayerDeaths/Infrastructure/DeathQuotes.cs :199 - Pass a timeout to limit the execution time. (csharpsquid:S6444)
-- [MINOR VULNERABILITY] ValheimDiscordRelay-Mod/src/Shared/EnglishNames.cs :42 - Pass a timeout to limit the execution time. (csharpsquid:S6444)
-- [MINOR VULNERABILITY] ValheimDiscordRelay-Mod/src/Features/PlayerDeaths/Infrastructure/AttackerInfo.cs :16 - Pass a timeout to limit the execution time. (csharpsquid:S6444)
-- [MINOR VULNERABILITY] ValheimDiscordRelay-Mod/src/Features/BossDeath/Infrastructure/BossQuotes.cs :82 - Pass a timeout to limit the execution time. (csharpsquid:S6444)
-- [MINOR VULNERABILITY] ValheimDiscordRelay-Mod/src/Features/BossDeath/Domain/BossCatalog.cs :37 - Pass a timeout to limit the execution time. (csharpsquid:S6444)
+- [MINOR VULNERABILITY] ValheimDiscordRelay-Mod/src/Features/BossDeath/Infrastructure/BossQuotes.cs :83 - Pass a timeout to limit the execution time. (csharpsquid:S6444)
+- [MINOR VULNERABILITY] ValheimDiscordRelay-Mod/src/Features/BossDeath/Domain/BossCatalog.cs :39 - Pass a timeout to limit the execution time. (csharpsquid:S6444)
 - [INFO CODE_SMELL] ValheimDiscordRelay-Mod/tests/Unit/CaptureSchedulerTests.cs :126 - Call independent Assert statements from inside an Assert.Multiple (external_roslyn:NUnit2045)
 - [INFO CODE_SMELL] ValheimDiscordRelay-Mod/tests/Unit/PlaybackReportTests.cs :41 - Call independent Assert statements from inside an Assert.Multiple (external_roslyn:NUnit2045)
 - [INFO CODE_SMELL] ValheimDiscordRelay-Mod/tests/Unit/BossCatalogTests.cs :43 - Call independent Assert statements from inside an Assert.Multiple (external_roslyn:NUnit2045)

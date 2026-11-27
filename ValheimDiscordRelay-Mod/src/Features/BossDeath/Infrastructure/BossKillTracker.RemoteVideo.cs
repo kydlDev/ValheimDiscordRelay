@@ -336,7 +336,7 @@ internal static partial class BossKillTracker
     private static void AnnounceDeath(string key, long user, long id, string prefab, string hoverName)
     {
         if (RuleLog.IsOn()) ModLog.Every("BossKillTracker.AnnounceDeath", 2d, $"BossKillTracker.AnnounceDeath(key={key}, user={user}, id={id}, prefab={prefab}, hoverName={hoverName})");
-        if (IsServerProcess())
+        if (BossIdentity.IsServerProcess())
         {
             BossAnnouncer.HandleDeath(key, prefab, hoverName);
             { if (RuleLog.IsOn()) ModLog.Every("BossKillTracker.AnnounceDeath:344", 2d, $"BossKillTracker.AnnounceDeath: returns (line 344) - inputs (key={key}, user={user}, id={id}, prefab={prefab}, hoverName={hoverName})"); return; }

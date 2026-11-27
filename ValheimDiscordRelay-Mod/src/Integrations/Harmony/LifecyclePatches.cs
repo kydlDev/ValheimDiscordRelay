@@ -19,7 +19,7 @@ internal static class GameStartPatch
                 { if (RuleLog.IsOn()) ModLog.Every("GameStartPatch.Postfix:20", 2d, $"GameStartPatch.Postfix: returns (line 20) - when ZNet.instance == null || !ZNet.instance.IsServer(): ZNet.instance={(ZNet.instance)}"); return; }
 
             ServerRelay.RegisterRpc();
-            ServerRelay.NotifyServerLifecycle(ServerRelay.ConsumeCleanShutdownMarker() ? "restart" : "up");
+            ServerRelay.NotifyServerLifecycle(ServerIdentity.ConsumeCleanShutdownMarker() ? "restart" : "up");
         }
         catch (Exception ex)
         {
@@ -56,7 +56,7 @@ internal static class GameShutdownPatch
                 ReportScheduler.OnServerShutdown();
 
                 ServerRelay.NotifyServerLifecycle("down");
-                ServerRelay.WriteCleanShutdownMarker();
+                ServerIdentity.WriteCleanShutdownMarker();
             }
         }
         catch (Exception ex)

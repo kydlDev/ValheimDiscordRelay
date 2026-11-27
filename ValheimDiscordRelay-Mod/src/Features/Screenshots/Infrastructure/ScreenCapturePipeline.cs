@@ -129,7 +129,7 @@ internal sealed class ScreenCapturePipeline : IDisposable
             }
 
             int fitWidth, fitHeight;
-            ComputeAspectFit(fullWidth, fullHeight, targetWidth, targetHeight, out fitWidth, out fitHeight);
+            PixelOps.ComputeAspectFit(fullWidth, fullHeight, targetWidth, targetHeight, out fitWidth, out fitHeight);
 
             EnsureFitTexture(fitWidth, fitHeight);
             Graphics.Blit(_fullResTexture, _fitTexture);
@@ -198,16 +198,16 @@ internal sealed class ScreenCapturePipeline : IDisposable
                         { if (RuleLog.IsOn()) ModLog.Every("ScreenCapturePipeline.RequestReadback:198", 2d, $"ScreenCapturePipeline.RequestReadback: returns (line 198) - inputs (source={source}, width={width}, height={height}, onComplete={onComplete}, onFailure={onFailure}, nativeRgba={nativeRgba})"); return; }
                     }
 
-                    byte[] rgba = GetBuffer(ref _rgbaBuffer, data.Length);
+                    byte[] rgba = PixelOps.GetBuffer(ref _rgbaBuffer, data.Length);
                     data.CopyTo(rgba);
 
-                    byte[] rgb = GetBuffer(ref _readbackBuffer, width * height * 3);
-                    ConvertRgba32ToRgb24(rgba, width, height, SystemInfo.graphicsUVStartsAtTop, rgb);
+                    byte[] rgb = PixelOps.GetBuffer(ref _readbackBuffer, width * height * 3);
+                    PixelOps.ConvertRgba32ToRgb24(rgba, width, height, SystemInfo.graphicsUVStartsAtTop, rgb);
                     onComplete(rgb, width, height);
                     { if (RuleLog.IsOn()) ModLog.Every("ScreenCapturePipeline.RequestReadback:207", 2d, $"ScreenCapturePipeline.RequestReadback: returns (line 207) - inputs (source={source}, width={width}, height={height}, onComplete={onComplete}, onFailure={onFailure}, nativeRgba={nativeRgba})"); return; }
                 }
 
-                byte[] managed = GetBuffer(ref _readbackBuffer, data.Length);
+                byte[] managed = PixelOps.GetBuffer(ref _readbackBuffer, data.Length);
                 data.CopyTo(managed);
 
                 if (SystemInfo.graphicsUVStartsAtTop)
@@ -218,35 +218,7 @@ internal sealed class ScreenCapturePipeline : IDisposable
         }
         else
         {
-            ReadSynchronously(source, width, height, onComplete);
-        }
-    }
-
-    /// <summary>
-    /// Converts tightly-packed RGBA32 to tightly-packed RGB24, dropping alpha, optionally reversing the row order.
-    /// </summary>
-    /// <param name="rgba">Source pixels, 4 bytes each.</param>
-    /// <param name="width">Image width in pixels.</param>
-    /// <param name="height">Image height in pixels.</param>
-    /// <param name="flipRows">Write the rows in reverse order (the same correction FlipRowsVertically applies).</param>
-    /// <param name="rgb">Destination, exactly width * height * 3 bytes.</param>
-    private static void ConvertRgba32ToRgb24(byte[] rgba, int width, int height, bool flipRows, byte[] rgb)
-    {
-        if (RuleLog.IsOn()) ModLog.Every("ScreenCapturePipeline.ConvertRgba32ToRgb24", 2d, $"ScreenCapturePipeline.ConvertRgba32ToRgb24(rgba={rgba}, width={width}, height={height}, flipRows={flipRows}, rgb={rgb})");
-        for (int row = 0; row < height; row++)
-        {
-            int sourceRow = flipRows ? height - 1 - row : row;
-            int s = sourceRow * width * 4;
-            int d = row * width * 3;
-
-            for (int x = 0; x < width; x++)
-            {
-                rgb[d] = rgba[s];
-                rgb[d + 1] = rgba[s + 1];
-                rgb[d + 2] = rgba[s + 2];
-                d += 3;
-                s += 4;
-            }
+            PixelOps.ReadSynchronously(source, width, height, onComplete);
         }
     }
 
@@ -261,7 +233,7 @@ internal sealed class ScreenCapturePipeline : IDisposable
     {
         if (RuleLog.IsOn()) ModLog.Every("ScreenCapturePipeline.FlipRowsVertically", 2d, $"ScreenCapturePipeline.FlipRowsVertically(data={data}, width={width}, height={height})");
         int rowBytes = width * 3;
-        byte[] flipped = GetBuffer(ref _flipBuffer, data.Length);
+        byte[] flipped = PixelOps.GetBuffer(ref _flipBuffer, data.Length);
 
         for (int row = 0; row < height; row++)
         {
@@ -288,7 +260,7 @@ internal sealed class ScreenCapturePipeline : IDisposable
     private byte[] Letterbox(byte[] fitBytes, int fitWidth, int fitHeight, int targetWidth, int targetHeight, int offsetX, int offsetY)
     {
         if (RuleLog.IsOn()) ModLog.Every("ScreenCapturePipeline.Letterbox", 2d, $"ScreenCapturePipeline.Letterbox(fitBytes={fitBytes}, fitWidth={fitWidth}, fitHeight={fitHeight}, targetWidth={targetWidth}, targetHeight={targetHeight}, offsetX={offsetX}, offsetY={offsetY})");
-        byte[] result = GetBuffer(ref _letterboxBuffer, targetWidth * targetHeight * 3);
+        byte[] result = PixelOps.GetBuffer(ref _letterboxBuffer, targetWidth * targetHeight * 3);
 
         // A reused buffer still holds the previous frame; the borders have to be black again.
         Array.Clear(result, 0, result.Length);
@@ -309,69 +281,6 @@ internal sealed class ScreenCapturePipeline : IDisposable
     }
 
 
-    /// <summary>
-    /// Computes the largest size that fits inside the target box while preserving aspect ratio.
-    /// </summary>
-    /// <param name="sourceWidth">Source image width in pixels.</param>
-    /// <param name="sourceHeight">Source image height in pixels.</param>
-    /// <param name="targetWidth">Target box width in pixels.</param>
-    /// <param name="targetHeight">Target box height in pixels.</param>
-    /// <param name="fitWidth">Resulting width that fits within the target box.</param>
-    /// <param name="fitHeight">Resulting height that fits within the target box.</param>
-    private static void ComputeAspectFit(int sourceWidth, int sourceHeight, int targetWidth, int targetHeight, out int fitWidth, out int fitHeight)
-    {
-        if (RuleLog.IsOn()) ModLog.Every("ScreenCapturePipeline.ComputeAspectFit", 2d, $"ScreenCapturePipeline.ComputeAspectFit(sourceWidth={sourceWidth}, sourceHeight={sourceHeight}, targetWidth={targetWidth}, targetHeight={targetHeight})");
-        float sourceAspect = (float)sourceWidth / sourceHeight;
-        float targetAspect = (float)targetWidth / targetHeight;
-
-        if (sourceAspect > targetAspect)
-        {
-            fitWidth = targetWidth;
-            fitHeight = Mathf.Clamp(Mathf.RoundToInt(targetWidth / sourceAspect), 1, targetHeight);
-        }
-        else
-        {
-            fitHeight = targetHeight;
-            fitWidth = Mathf.Clamp(Mathf.RoundToInt(targetHeight * sourceAspect), 1, targetWidth);
-        }
-    }
-
-    private static void ReadSynchronously(RenderTexture source, int width, int height, Action<byte[], int, int> onComplete)
-    {
-        if (RuleLog.IsOn()) ModLog.Every("ScreenCapturePipeline.ReadSynchronously", 2d, $"ScreenCapturePipeline.ReadSynchronously(source={source}, width={width}, height={height}, onComplete={onComplete})");
-        Texture2D temp = null;
-        RenderTexture previous = RenderTexture.active;
-
-        try
-        {
-            temp = new Texture2D(width, height, TextureFormat.RGB24, false);
-            RenderTexture.active = source;
-            temp.ReadPixels(new Rect(0, 0, width, height), 0, 0, false);
-            temp.Apply(false, false);
-
-            onComplete(temp.GetRawTextureData(), width, height);
-        }
-        finally
-        {
-            RenderTexture.active = previous;
-            if (temp != null)
-                UnityEngine.Object.Destroy(temp);
-        }
-    }
-
-    /// <summary>
-    /// Returns <paramref name="buffer"/> if it is exactly <paramref name="length"/> bytes (Texture2D.LoadRawTextureData
-    /// requires an exact size), otherwise replaces it with a new array of that size.
-    /// </summary>
-    private static byte[] GetBuffer(ref byte[] buffer, int length)
-    {
-        if (RuleLog.IsOn()) ModLog.Every("ScreenCapturePipeline.GetBuffer", 2d, $"ScreenCapturePipeline.GetBuffer(buffer={buffer}, length={length})");
-        if (buffer == null || buffer.Length != length)
-            buffer = new byte[length];
-
-        { var returnedAt372 = buffer; if (RuleLog.IsOn()) ModLog.Every("ScreenCapturePipeline.GetBuffer:372", 2d, $"ScreenCapturePipeline.GetBuffer: returns {returnedAt372} (line 372)"); return returnedAt372; }
-    }
-
     private void EnsureFullResTexture()
     {
         int width = Mathf.Max(1, Screen.width);
@@ -380,7 +289,7 @@ internal sealed class ScreenCapturePipeline : IDisposable
         if (_fullResTexture != null && _fullResTexture.width == width && _fullResTexture.height == height)
             { if (RuleLog.IsOn()) ModLog.Every("ScreenCapturePipeline.EnsureFullResTexture:382", 2d, $"ScreenCapturePipeline.EnsureFullResTexture: returns (line 382) - when _fullResTexture != null && _fullResTexture.width == width && _fullResTexture.hei: _fullResTexture={(_fullResTexture)}, width={(width)}, height={(height)}"); return; }
 
-        ReleaseTexture(ref _fullResTexture);
+        PixelOps.ReleaseTexture(ref _fullResTexture);
 
         _fullResTexture = new RenderTexture(width, height, 0, RenderTextureFormat.ARGB32);
         _fullResTexture.Create();
@@ -392,23 +301,12 @@ internal sealed class ScreenCapturePipeline : IDisposable
         if (_fitTexture != null && _fitWidth == width && _fitHeight == height)
             { if (RuleLog.IsOn()) ModLog.Every("ScreenCapturePipeline.EnsureFitTexture:394", 2d, $"ScreenCapturePipeline.EnsureFitTexture: returns (line 394) - inputs (width={width}, height={height})"); return; }
 
-        ReleaseTexture(ref _fitTexture);
+        PixelOps.ReleaseTexture(ref _fitTexture);
 
         _fitTexture = new RenderTexture(width, height, 0, RenderTextureFormat.ARGB32);
         _fitTexture.Create();
         _fitWidth = width;
         _fitHeight = height;
-    }
-
-    private static void ReleaseTexture(ref RenderTexture texture)
-    {
-        if (RuleLog.IsOn()) ModLog.Every("ScreenCapturePipeline.ReleaseTexture", 2d, $"ScreenCapturePipeline.ReleaseTexture(texture={texture})");
-        if (texture == null)
-            { if (RuleLog.IsOn()) ModLog.Every("ScreenCapturePipeline.ReleaseTexture:408", 2d, $"ScreenCapturePipeline.ReleaseTexture: returns (line 408) - inputs (texture={texture})"); return; }
-
-        texture.Release();
-        UnityEngine.Object.Destroy(texture);
-        texture = null;
     }
 
     /// <summary>True while the capture render texture exists (so the next capture is not the first use of a fresh texture).</summary>
@@ -487,8 +385,8 @@ internal sealed class ScreenCapturePipeline : IDisposable
     internal void ReleaseResources()
     {
         if (RuleLog.IsOn()) ModLog.Every("ScreenCapturePipeline.ReleaseResources", 2d, $"ScreenCapturePipeline.ReleaseResources: _fullResTexture={(_fullResTexture)}, _fitTexture={(_fitTexture)}");
-        ReleaseTexture(ref _fullResTexture);
-        ReleaseTexture(ref _fitTexture);
+        PixelOps.ReleaseTexture(ref _fullResTexture);
+        PixelOps.ReleaseTexture(ref _fitTexture);
         _fitWidth = 0;
         _fitHeight = 0;
         ReleaseScratchBuffers();
