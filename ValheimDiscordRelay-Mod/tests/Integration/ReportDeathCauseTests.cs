@@ -153,7 +153,7 @@ public class ReportDeathCauseTests
     [Test]
     public void EveryHitType_HasANameOrIsACreatureHit()
     {
-        Type builder = ModAssembly.Type("ValheimDiscordRelay.Client.DeathMessageBuilder");
+        Type builder = ModAssembly.Type("ValheimDiscordRelay.Client.DeathCauseNames");
         MethodInfo m = builder.GetMethod("EnvironmentalCauseName", All);
         foreach (object t in Enum.GetValues(GameType("HitData+HitType")))
             Assert.DoesNotThrow(() => m.Invoke(null, new object[] { t }), t.ToString());

@@ -51,7 +51,7 @@ The mod has no chat or console commands; everything is configuration, hotkeys an
 
 - Valheim 1.0.30
 - BepInEx 5.4.2351 (BepInEx 5.4.23.5)
-- [Jotunn](https://thunderstore.io/c/valheim/p/ValheimModding/Jotunn/) and **KydlCore** (the KydlDev shared runtime: the KY hub window, the Settings tab and the shared log). Both are installed with the mod by a mod manager, and are needed on the dedicated server as well.
+- **KydlCore** 1.2.0 (the KydlDev shared runtime: the KY hub window, the Settings tab and the shared log). It is installed with the mod by a mod manager, and is needed on the dedicated server as well. Jotunn is no longer required.
 - Install the mod on the dedicated server **and on every player's game, all with exactly the same version.** The server refuses players who have no mod, an older version or a newer version (see [Version check](#version-check)).
 - Worlds hosted from Valheim's own menu (no dedicated server) work too: install the mod on the host and set the webhook URLs in the host's config. The same version check applies to the players who join the host.
 - Death videos, boss videos and clips are encoded with a bundled **Windows program** (libwebp's `img2webp.exe`). A game that cannot run it still sends the death and boss messages, without the video; a clip then fails with a notice in game.
@@ -81,7 +81,7 @@ Setting names tell you who they belong to:
 - **`Server - ...`** — set by the server admin. Either **synced** to every player, or **server only** (used by the server and never sent anywhere).
 - **`Client - ...`** — each player's own setting, never synced.
 
-Every category has an `Enable` switch (admin, affects everyone) and most have a `Client - Enabled` switch (the player opting out). **A feature that has both runs only when both are on.** `[General] EnableAll` (on by default) is the master switch: while it is off the whole mod is inert on that machine, and the same is true of a category whose `Enable` is off.
+Every category has an `Enable` switch (admin, affects everyone) and most have a `Client - Enabled` switch (the player opting out). **A feature that has both runs only when both are on.** `[General] Enable Mod` (on by default) is the master switch: while it is off the whole mod is inert on that machine, and the same is true of a category whose `Enable` is off.
 
 ### What is synced
 
@@ -95,7 +95,7 @@ The mod uses ServerSync for the shared settings and a small admin-only channel f
 
 | Setting | Default | |
 | --- | --- | --- |
-| `EnableAll` | `true` | Master switch of this mod on this machine. Off = nothing is relayed, captured or measured. |
+| `Enable Mod` | `true` | Master switch of this mod on this machine. Off = nothing is relayed, captured or measured. |
 | `Server - Lock Configuration` | `true` | Synced. Only players in the server's `adminlist.txt` can change synced settings from their game. If `false`, **any** connected player can change them, webhook URLs included. Leave it on for a public server. |
 | `Server - Require Same Version` | `true` | Server only. The server refuses players who do not have exactly the server's version of this mod, including players without it. See [Version check](#version-check). |
 | `Server - Log Successful Sends` | `false` | Synced. Log every successful Discord delivery (the server logs its own, each player's game logs its own uploads). |
@@ -352,7 +352,6 @@ The server lets a player in only when they run **exactly the same version of thi
 | `BepInEx/config/com.kydldev.ValheimDiscordRelay.cfg` | All settings. |
 | `BepInEx/config/ValheimDiscordRelay.report.uss` | Style sheet of the in-game report window, Classic style (created on first use). |
 | `BepInEx/config/ValheimDiscordRelay.report.modern.uss` | The same for the Modern style (created the first time that style is used). |
-| `BepInEx/cache/ValheimDiscordRelay.log` | The mod's own log, kept for 24 hours. |
 | `BepInEx/cache/ValheimDiscordRelay.WeeklyReport.txt` | Weekly statistics and the counted boss kills (server). |
 | `BepInEx/cache/ValheimDiscordRelay.BossAnnounced.txt` | Boss deaths already announced (server). |
 | `BepInEx/cache/ValheimDiscordRelay.clean-shutdown` | Marks a clean shutdown so the next start can be told apart as a restart (server). |
@@ -371,7 +370,7 @@ The server lets a player in only when they run **exactly the same version of thi
 
 ## Logs and troubleshooting
 
-Everything is written to `BepInEx/cache/ValheimDiscordRelay.log` (kept for 24 hours), and important lines also go to the BepInEx log. If nothing arrives in Discord:
+Everything is written to the BepInEx log, `BepInEx/LogOutput.log`, under the source name ValheimDiscordRelay (the mod keeps no log file of its own). If nothing arrives in Discord:
 
 - **The webhook is empty.** Screenshots, clips and videos need their webhook set in the **server's** config.
 - **A switch is off:** the category's `Enable`, or `Client - Enabled` on that player's game.
