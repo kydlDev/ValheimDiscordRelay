@@ -2,10 +2,26 @@
 
 ## 2.1.2
 
-- Changed: needs KydlCore 1.2.0 or newer; Jotunn is no longer needed (the mod's own server version check ([Admin] Server - Require Same Version, on by default) stays as it was; the extra Jotunn version check is gone).
-- Changed: much more detailed debug log (`[DebugLog] Enable`): every step says what it did and with which values, every early stop says why, and frequent lines are throttled so the log stays readable.
-- Docs: the FAQ has 11 questions.
-- Testing: full TestLab suite (15 tests) green on 2026-11-27, run t116-vdr-full.
+### New
+- Gamepad support
+  - Hold LT + LB and press D-pad up for the normal screenshot, D-pad right (no HUD), D-pad left (no HUD and no player), D-pad down for the clip, Select / Back for the report window.
+  - Settings: `Client - Pad`, `Client - HUD Hidden Pad`, `Client - HUD And Player Hidden Pad` in `[Screenshots]`, `Client - Pad` in `[Clips]`, `Client - Window Pad` in `[Weekly Report]`; changeable, `None` = off.
+  - Controller support is offered, but it has not been tested with a real controller yet (only with simulated button presses in the test lab).
+
+### Changed
+- Needs KydlCore 1.2.0 or newer; Jotunn is no longer needed (the version check on joining a server comes from KydlCore, as before: only when both sides have the mod the versions must match).
+- Debug log (`[DebugLog] Enable`): much more detailed. Every step says what it did and with which values, every early stop says why, and frequent lines are throttled so the log stays readable.
+
+### Docs
+- The FAQ has 12 questions (new: gamepad); the README lists the gamepad settings.
+
+### Testing
+- Unit tests: 327 passed. Integration tests: 85 passed.
+- Property-based tests (FsCheck, included in the unit tests above): 3 property checks with generated inputs.
+- Coverage of the testable code: 98.3%. Mutation testing (Stryker): 97.4% of the mutants are caught by the tests.
+- Performance benchmarks (BenchmarkDotNet): 4.
+- Static analysis (SonarQube): no Medium or High issues.
+- In game with DrakesTestLab: the full suite of 16 tests per run, run 3 times in a row on the release build, all green (the release requirement).
 
 ## 2.1.1
 

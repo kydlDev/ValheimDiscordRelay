@@ -46,6 +46,8 @@ internal static class ReportConfig
     internal static ConfigEntry<bool> SendTestReport;
     internal static ConfigEntry<bool> WindowEnabled;
     internal static ConfigEntry<KeyboardShortcut> WindowKey;
+    /// Gamepad combo (KydlCore D-177) that opens and closes the report window.
+    internal static KyPadCombo WindowPad;
     internal static ConfigEntry<float> WindowScale;
     internal static ConfigEntry<ReportWindowStyle> WindowStyle;
     internal static ConfigEntry<float> WindowWidth;

@@ -45,8 +45,6 @@ The plugin is a single DLL. It contains a server part and a client part; each si
 | **Version check** | The server can refuse players whose copy of the mod is missing or is not exactly the server's version. |
 | **Admin controls** | Webhooks and settings are set once on the server and synced to players; settings can be locked to admins. Every feature has its own switch. |
 
-The mod has no chat or console commands; everything is configuration, hotkeys and automatic events.
-
 ## Requirements
 
 - Valheim 1.0.30
@@ -81,7 +79,7 @@ Setting names tell you who they belong to:
 - **`Server - ...`** — set by the server admin. Either **synced** to every player, or **server only** (used by the server and never sent anywhere).
 - **`Client - ...`** — each player's own setting, never synced.
 
-Every category has an `Enable` switch (admin, affects everyone) and most have a `Client - Enabled` switch (the player opting out). **A feature that has both runs only when both are on.** `[General] Enable Mod` (on by default) is the master switch: while it is off the whole mod is inert on that machine, and the same is true of a category whose `Enable` is off.
+Every category has an `Enable <Category>` switch in `[General]` (admin, affects everyone) and most have a `Client - Enabled` switch (the player opting out). **A feature that has both runs only when both are on.** `[General] Enable Mod` (on by default) is the master switch: while it is off the whole mod is inert on that machine, and the same is true of a category whose `Enable` is off.
 
 ### What is synced
 
@@ -97,6 +95,14 @@ The mod uses ServerSync for the shared settings and a small admin-only channel f
 | --- | --- | --- |
 | `Enable Mod` | `true` | Master switch of this mod on this machine. Off = nothing is relayed, captured or measured. |
 | `Server - Lock Configuration` | `true` | Synced. Only players in the server's `adminlist.txt` can change synced settings from their game. If `false`, **any** connected player can change them, webhook URLs included. Leave it on for a public server. |
+| `Enable Chat` | `true` | Synced. Enable the chat relay. |
+| `Enable Screenshots` | `true` | Synced. Turn off to disable screenshots for every player. |
+| `Enable Clips` | `true` | Synced. Turn off to disable clips for every player. |
+| `Enable Player Deaths` | `true` | Synced. Turn off to disable death messages, shouts and videos for every player. |
+| `Enable Boss Death` | `true` | Synced. Announce boss deaths. |
+| `Enable Server Notifications` | `true` | Admin only. Enable the feature. |
+| `Enable Player Notifications` | `true` | Synced. On: the mod posts its own join / leave messages and Valheim's "I have arrived!" shout is not relayed. Off: nothing is posted here, and the arrival shout is relayed as a normal shout. |
+| `Enable Weekly Report` | `true` | Synced. Collect the statistics and post the report. Turning it off also stops games from collecting. |
 | `Server - Require Same Version` | `true` | Server only. The server refuses players who do not have exactly the server's version of this mod, including players without it. See [Version check](#version-check). |
 | `Server - Log Successful Sends` | `false` | Synced. Log every successful Discord delivery (the server logs its own, each player's game logs its own uploads). |
 
@@ -104,7 +110,6 @@ The mod uses ServerSync for the shared settings and a small admin-only channel f
 
 | Setting | Default | |
 | --- | --- | --- |
-| `Enable` | `true` | Synced. Enable the chat relay. |
 | `Server - Webhook URL` | empty | Server only. Fallback, used when the Normal / Shout webhook is empty. |
 | `Server - Normal Webhook URL`, `Server - Shout Webhook URL` | empty | Server only. Webhooks for normal chat and for shouts. |
 | `Server - Max Message Length` | `1800` | Synced. Longest text sent to Discord (100–1900). |
@@ -119,7 +124,6 @@ The mod uses ServerSync for the shared settings and a small admin-only channel f
 
 | Setting | Default | |
 | --- | --- | --- |
-| `Enable` | `true` | Synced. Turn off to disable screenshots for every player. |
 | `Server - Webhook URL` | empty | Synced. The GLOBAL screenshot webhook: normal screenshots go here, and so do the other two kinds when their own webhook is empty. |
 | `Server - HUD Hidden Webhook URL` | empty | Synced. Webhook of the screenshots without HUD. Empty = the global webhook. |
 | `Server - HUD And Player Hidden Webhook URL` | empty | Synced. Webhook of the screenshots without HUD and without the player. Empty = the global webhook. |
@@ -130,16 +134,19 @@ The mod uses ServerSync for the shared settings and a small admin-only channel f
 | `Client - Key` | `PageUp` | Normal screenshot (HUD on). `None` disables it. Works while other keys (walking, Shift) are held. |
 | `Client - HUD Hidden Key` | `P` | Screenshot without HUD (like Ctrl+F3). `None` disables it. Not while typing. |
 | `Client - HUD And Player Hidden Key` | `Alt + P` | Screenshot without HUD and without your own character. `None` disables it. Not while typing. |
+| `Client - Pad` | `LT + LB + D-pad up` | Gamepad combo for the normal screenshot. `None` disables it. |
+| `Client - HUD Hidden Pad` | `LT + LB + D-pad right` | Gamepad combo for the screenshot without HUD. `None` disables it. |
+| `Client - HUD And Player Hidden Pad` | `LT + LB + D-pad left` | Gamepad combo for the screenshot without HUD and player. `None` disables it. |
 | `Client - Include Player Name` | `true` | Use your character name as the Discord sender (otherwise `Valheim Player`). |
 
 ### `[Clips]`
 
 | Setting | Default | |
 | --- | --- | --- |
-| `Enable` | `true` | Synced. Turn off to disable clips for every player. |
 | `Server - Webhook URL` | empty | Synced. The clips webhook. |
 | `Client - Enabled` | `true` | Allow the clip key in this game. |
 | `Client - Key` | `PageDown` | `None` disables it. For two keys together write both, e.g. `F9 + LeftControl`: hold both, in any order; other keys held at the same time are ignored. |
+| `Client - Pad` | `LT + LB + D-pad down` | Gamepad combo for the clip. `None` disables it. |
 | `Client - Include Player Name` | `true` | Add the line `<name> saved a clip.` to the message that carries the clip. The Discord sender is always `ValheimRelay Clips`. |
 | `Client - Pre Duration`, `Client - Post Duration` | `4`, `4` | Seconds before / after the key press (2–4 each). |
 
@@ -149,7 +156,6 @@ Clips use the frame rate and resolution of `[Player Deaths] Client - Video FPS` 
 
 | Setting | Default | |
 | --- | --- | --- |
-| `Enable` | `true` | Synced. Turn off to disable death messages, shouts and videos for every player. |
 | `Server - Webhook URL` | empty | Synced. Webhook for death messages and videos. |
 | `Client - Enabled` | `true` | Announce this player's deaths (in-game shout and Discord message). |
 | `Client - Video Enabled` | `true` | Record a death video. **Turn it off to send only the death message, with no video** (for players who cannot or do not want to record). It also keeps the frame buffer that boss videos and clips reuse. |
@@ -164,7 +170,6 @@ Clips use the frame rate and resolution of `[Player Deaths] Client - Video FPS` 
 
 | Setting | Default | |
 | --- | --- | --- |
-| `Enable` | `true` | Synced. Announce boss deaths. |
 | `Server - Webhook URL` | empty | Synced. Used for both the embed and the video. |
 | `Server - Webhook Username` | `Boss Death Announcement!` | Synced. Sender name of the embed and the video. |
 | `Server - Video Source` | `Boss Owner` | Synced. Whose game records the boss video: `Boss Owner` or `Last Attacker`. |
@@ -178,7 +183,6 @@ Clips use the frame rate and resolution of `[Player Deaths] Client - Video FPS` 
 
 | Setting | Default | |
 | --- | --- | --- |
-| `Enable` | `true` | Admin only. Enable the feature. |
 | `Server - Webhook URL` | empty | Server only. |
 | `Server - Use Discord Webhook Name` | `false` | Synced. Off: messages are sent as **Server notifications**. On: Discord shows the name set on the webhook itself. |
 | `Server - Up Notification`, `Server - Down Notification`, `Server - Restart Notification` | `true` | Server only. Turn each message on or off. |
@@ -188,7 +192,6 @@ Clips use the frame rate and resolution of `[Player Deaths] Client - Video FPS` 
 
 | Setting | Default | |
 | --- | --- | --- |
-| `Enable` | `true` | Synced. On: the mod posts its own join / leave messages and Valheim's "I have arrived!" shout is not relayed. Off: nothing is posted here, and the arrival shout is relayed as a normal shout. |
 | `Server - Webhook URL` | empty | Server only. |
 | `Server - Arrival Avatar URL`, `Server - Leave Avatar URL` | empty | Synced. Optional `http(s)` image URLs used as the webhook icon for join / leave messages. Anything else is ignored with one warning. |
 
@@ -196,7 +199,6 @@ Clips use the frame rate and resolution of `[Player Deaths] Client - Video FPS` 
 
 | Setting | Default | |
 | --- | --- | --- |
-| `Enable` | `true` | Synced. Collect the statistics and post the report. Turning it off also stops games from collecting. |
 | `Server - Webhook URL` | empty | Server only. |
 | `Server - Report Day` | `Sunday` | Synced. Day the report is posted. |
 | `Server - Report Time` | `20:00` | Synced. `HH:mm`, in the **server's** time zone. An invalid value falls back to `20:00` with a warning. |
@@ -204,6 +206,7 @@ Clips use the frame rate and resolution of `[Player Deaths] Client - Video FPS` 
 | `Server - Window Enabled` | `true` | Synced. Let players open the in-game report window. Does not affect the Discord report or what is collected. |
 | `Client - Enabled` | `true` | Include this player in the report (this game measures your kills and damage and reports your deaths). |
 | `Client - Window Key` | `Home` | Opens and closes the window; `None` disables it. Two keys together are allowed, e.g. `F8 + LeftControl`. |
+| `Client - Window Pad` | `LT + LB + Select / Back` | Gamepad combo that opens and closes the window. `None` disables it. |
 | `Client - Window Style` | `Classic` | Look of the window: `Classic` (the original flat look) or `Modern` (rounded cards, pill tabs, gold primary button, key hints, Valheim's rune font for the title). Only the look changes. Applies the next time the window opens. |
 | `Client - Window Scale` | `0` | `0` follows your screen height (normal size at 1080p, larger on taller screens), or `0.7`–`2.0` to set it yourself. |
 | `Client - Window Width`, `Client - Window Height` | `0`, `0` | The size you gave the window by dragging its bottom-right corner. Saved automatically, so there is normally no need to edit them. `0` = the default size. |
@@ -240,7 +243,7 @@ When the local player dies, the game works out what killed them from Valheim's h
 1. **shouts it in game chat** 5 seconds after the death (so it never ends up in the video), and
 2. **sends it to Discord** through `[Player Deaths] Server - Webhook URL`, in a code block, together with the death video. With `Client - Video Enabled` off, only the message is sent (for players who cannot or do not want to record).
 
-Both need `[Player Deaths] Enable` and `Client - Enabled` on. Without a webhook the shout still happens and the log says why nothing went to Discord. Logging out or quitting is never counted as a death.
+Both need `[General] Enable Player Deaths` and `Client - Enabled` on. Without a webhook the shout still happens and the log says why nothing went to Discord. Logging out or quitting is never counted as a death.
 
 **Which message.** Every kind of death has its own list, and one line is picked at random. **A line is never used again within the last 7 deaths of the same kind** (for a list shorter than 8 lines, as late as possible).
 

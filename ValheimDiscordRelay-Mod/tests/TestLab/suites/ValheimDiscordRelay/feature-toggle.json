@@ -1,1097 +1,1102 @@
 {
-    "name":  "feature-toggle",
-    "description":  "Enable Mod off stops all eight features; each Enable switch stops only its own feature; on starts them again. The hub tabs stay.",
-    "timeout":  120,
-    "steps":  [
-                  {
-                      "do":  "hook",
-                      "name":  "valheimdiscordrelay.arena",
-                      "contains":  "arena at",
-                      "label":  "start on the arena spot"
-                  },
-                  {
-                      "do":  "hook",
-                      "name":  "valheimdiscordrelay.featureRunning",
-                      "args":  {
-                                   "id":  "chat"
-                               },
-                      "expect":  true,
-                      "label":  "chat running at start"
-                  },
-                  {
-                      "do":  "hook",
-                      "name":  "valheimdiscordrelay.featureRunning",
-                      "args":  {
-                                   "id":  "screenshots"
-                               },
-                      "expect":  true,
-                      "label":  "screenshots running at start"
-                  },
-                  {
-                      "do":  "hook",
-                      "name":  "valheimdiscordrelay.featureRunning",
-                      "args":  {
-                                   "id":  "clips"
-                               },
-                      "expect":  true,
-                      "label":  "clips running at start"
-                  },
-                  {
-                      "do":  "hook",
-                      "name":  "valheimdiscordrelay.featureRunning",
-                      "args":  {
-                                   "id":  "playerdeaths"
-                               },
-                      "expect":  true,
-                      "label":  "playerdeaths running at start"
-                  },
-                  {
-                      "do":  "hook",
-                      "name":  "valheimdiscordrelay.featureRunning",
-                      "args":  {
-                                   "id":  "bossdeath"
-                               },
-                      "expect":  true,
-                      "label":  "bossdeath running at start"
-                  },
-                  {
-                      "do":  "hook",
-                      "name":  "valheimdiscordrelay.featureRunning",
-                      "args":  {
-                                   "id":  "servernotifications"
-                               },
-                      "expect":  true,
-                      "label":  "servernotifications running at start"
-                  },
-                  {
-                      "do":  "hook",
-                      "name":  "valheimdiscordrelay.featureRunning",
-                      "args":  {
-                                   "id":  "playernotifications"
-                               },
-                      "expect":  true,
-                      "label":  "playernotifications running at start"
-                  },
-                  {
-                      "do":  "hook",
-                      "name":  "valheimdiscordrelay.featureRunning",
-                      "args":  {
-                                   "id":  "weeklyreport"
-                               },
-                      "expect":  true,
-                      "label":  "weeklyreport running at start"
-                  },
-                  {
-                      "do":  "hook",
-                      "name":  "valheimdiscordrelay.tabRegistered",
-                      "args":  {
-                                   "id":  "settings"
-                               },
-                      "expect":  true,
-                      "label":  "settings tab registered"
-                  },
-                  {
-                      "do":  "setConfig",
-                      "values":  {
-                                     "General/Enable Chat":  false
-                                 }
-                  },
-                  {
-                      "do":  "wait",
-                      "until":  {
-                                    "check":  "hook",
-                                    "name":  "valheimdiscordrelay.featureRunning",
-                                    "args":  {
-                                                 "id":  "chat"
-                                             },
-                                    "expect":  false
-                                },
-                      "timeout":  5
-                  },
-                  {
-                      "do":  "hook",
-                      "name":  "valheimdiscordrelay.featureRunning",
-                      "args":  {
-                                   "id":  "screenshots"
-                               },
-                      "expect":  true,
-                      "label":  "General/Enable screenshots unaffected by Chat"
-                  },
-                  {
-                      "do":  "hook",
-                      "name":  "valheimdiscordrelay.featureRunning",
-                      "args":  {
-                                   "id":  "clips"
-                               },
-                      "expect":  true,
-                      "label":  "General/Enable clips unaffected by Chat"
-                  },
-                  {
-                      "do":  "hook",
-                      "name":  "valheimdiscordrelay.featureRunning",
-                      "args":  {
-                                   "id":  "playerdeaths"
-                               },
-                      "expect":  true,
-                      "label":  "General/Enable playerdeaths unaffected by Chat"
-                  },
-                  {
-                      "do":  "hook",
-                      "name":  "valheimdiscordrelay.featureRunning",
-                      "args":  {
-                                   "id":  "bossdeath"
-                               },
-                      "expect":  true,
-                      "label":  "General/Enable bossdeath unaffected by Chat"
-                  },
-                  {
-                      "do":  "hook",
-                      "name":  "valheimdiscordrelay.featureRunning",
-                      "args":  {
-                                   "id":  "servernotifications"
-                               },
-                      "expect":  true,
-                      "label":  "General/Enable servernotifications unaffected by Chat"
-                  },
-                  {
-                      "do":  "hook",
-                      "name":  "valheimdiscordrelay.featureRunning",
-                      "args":  {
-                                   "id":  "playernotifications"
-                               },
-                      "expect":  true,
-                      "label":  "General/Enable playernotifications unaffected by Chat"
-                  },
-                  {
-                      "do":  "hook",
-                      "name":  "valheimdiscordrelay.featureRunning",
-                      "args":  {
-                                   "id":  "weeklyreport"
-                               },
-                      "expect":  true,
-                      "label":  "General/Enable weeklyreport unaffected by Chat"
-                  },
-                  {
-                      "do":  "setConfig",
-                      "values":  {
-                                     "General/Enable Chat":  true
-                                 }
-                  },
-                  {
-                      "do":  "wait",
-                      "until":  {
-                                    "check":  "hook",
-                                    "name":  "valheimdiscordrelay.featureRunning",
-                                    "args":  {
-                                                 "id":  "chat"
-                                             },
-                                    "expect":  true
-                                },
-                      "timeout":  5
-                  },
-                  {
-                      "do":  "setConfig",
-                      "values":  {
-                                     "General/Enable Screenshots":  false
-                                 }
-                  },
-                  {
-                      "do":  "wait",
-                      "until":  {
-                                    "check":  "hook",
-                                    "name":  "valheimdiscordrelay.featureRunning",
-                                    "args":  {
-                                                 "id":  "screenshots"
-                                             },
-                                    "expect":  false
-                                },
-                      "timeout":  5
-                  },
-                  {
-                      "do":  "hook",
-                      "name":  "valheimdiscordrelay.featureRunning",
-                      "args":  {
-                                   "id":  "chat"
-                               },
-                      "expect":  true,
-                      "label":  "General/Enable chat unaffected by Screenshots"
-                  },
-                  {
-                      "do":  "hook",
-                      "name":  "valheimdiscordrelay.featureRunning",
-                      "args":  {
-                                   "id":  "clips"
-                               },
-                      "expect":  true,
-                      "label":  "General/Enable clips unaffected by Screenshots"
-                  },
-                  {
-                      "do":  "hook",
-                      "name":  "valheimdiscordrelay.featureRunning",
-                      "args":  {
-                                   "id":  "playerdeaths"
-                               },
-                      "expect":  true,
-                      "label":  "General/Enable playerdeaths unaffected by Screenshots"
-                  },
-                  {
-                      "do":  "hook",
-                      "name":  "valheimdiscordrelay.featureRunning",
-                      "args":  {
-                                   "id":  "bossdeath"
-                               },
-                      "expect":  true,
-                      "label":  "General/Enable bossdeath unaffected by Screenshots"
-                  },
-                  {
-                      "do":  "hook",
-                      "name":  "valheimdiscordrelay.featureRunning",
-                      "args":  {
-                                   "id":  "servernotifications"
-                               },
-                      "expect":  true,
-                      "label":  "General/Enable servernotifications unaffected by Screenshots"
-                  },
-                  {
-                      "do":  "hook",
-                      "name":  "valheimdiscordrelay.featureRunning",
-                      "args":  {
-                                   "id":  "playernotifications"
-                               },
-                      "expect":  true,
-                      "label":  "General/Enable playernotifications unaffected by Screenshots"
-                  },
-                  {
-                      "do":  "hook",
-                      "name":  "valheimdiscordrelay.featureRunning",
-                      "args":  {
-                                   "id":  "weeklyreport"
-                               },
-                      "expect":  true,
-                      "label":  "General/Enable weeklyreport unaffected by Screenshots"
-                  },
-                  {
-                      "do":  "setConfig",
-                      "values":  {
-                                     "General/Enable Screenshots":  true
-                                 }
-                  },
-                  {
-                      "do":  "wait",
-                      "until":  {
-                                    "check":  "hook",
-                                    "name":  "valheimdiscordrelay.featureRunning",
-                                    "args":  {
-                                                 "id":  "screenshots"
-                                             },
-                                    "expect":  true
-                                },
-                      "timeout":  5
-                  },
-                  {
-                      "do":  "setConfig",
-                      "values":  {
-                                     "General/Enable Clips":  false
-                                 }
-                  },
-                  {
-                      "do":  "wait",
-                      "until":  {
-                                    "check":  "hook",
-                                    "name":  "valheimdiscordrelay.featureRunning",
-                                    "args":  {
-                                                 "id":  "clips"
-                                             },
-                                    "expect":  false
-                                },
-                      "timeout":  5
-                  },
-                  {
-                      "do":  "hook",
-                      "name":  "valheimdiscordrelay.featureRunning",
-                      "args":  {
-                                   "id":  "chat"
-                               },
-                      "expect":  true,
-                      "label":  "General/Enable chat unaffected by Clips"
-                  },
-                  {
-                      "do":  "hook",
-                      "name":  "valheimdiscordrelay.featureRunning",
-                      "args":  {
-                                   "id":  "screenshots"
-                               },
-                      "expect":  true,
-                      "label":  "General/Enable screenshots unaffected by Clips"
-                  },
-                  {
-                      "do":  "hook",
-                      "name":  "valheimdiscordrelay.featureRunning",
-                      "args":  {
-                                   "id":  "playerdeaths"
-                               },
-                      "expect":  true,
-                      "label":  "General/Enable playerdeaths unaffected by Clips"
-                  },
-                  {
-                      "do":  "hook",
-                      "name":  "valheimdiscordrelay.featureRunning",
-                      "args":  {
-                                   "id":  "bossdeath"
-                               },
-                      "expect":  true,
-                      "label":  "General/Enable bossdeath unaffected by Clips"
-                  },
-                  {
-                      "do":  "hook",
-                      "name":  "valheimdiscordrelay.featureRunning",
-                      "args":  {
-                                   "id":  "servernotifications"
-                               },
-                      "expect":  true,
-                      "label":  "General/Enable servernotifications unaffected by Clips"
-                  },
-                  {
-                      "do":  "hook",
-                      "name":  "valheimdiscordrelay.featureRunning",
-                      "args":  {
-                                   "id":  "playernotifications"
-                               },
-                      "expect":  true,
-                      "label":  "General/Enable playernotifications unaffected by Clips"
-                  },
-                  {
-                      "do":  "hook",
-                      "name":  "valheimdiscordrelay.featureRunning",
-                      "args":  {
-                                   "id":  "weeklyreport"
-                               },
-                      "expect":  true,
-                      "label":  "General/Enable weeklyreport unaffected by Clips"
-                  },
-                  {
-                      "do":  "setConfig",
-                      "values":  {
-                                     "General/Enable Clips":  true
-                                 }
-                  },
-                  {
-                      "do":  "wait",
-                      "until":  {
-                                    "check":  "hook",
-                                    "name":  "valheimdiscordrelay.featureRunning",
-                                    "args":  {
-                                                 "id":  "clips"
-                                             },
-                                    "expect":  true
-                                },
-                      "timeout":  5
-                  },
-                  {
-                      "do":  "setConfig",
-                      "values":  {
-                                     "General/Enable Player Deaths":  false
-                                 }
-                  },
-                  {
-                      "do":  "wait",
-                      "until":  {
-                                    "check":  "hook",
-                                    "name":  "valheimdiscordrelay.featureRunning",
-                                    "args":  {
-                                                 "id":  "playerdeaths"
-                                             },
-                                    "expect":  false
-                                },
-                      "timeout":  5
-                  },
-                  {
-                      "do":  "hook",
-                      "name":  "valheimdiscordrelay.featureRunning",
-                      "args":  {
-                                   "id":  "chat"
-                               },
-                      "expect":  true,
-                      "label":  "General/Enable chat unaffected by Player Deaths"
-                  },
-                  {
-                      "do":  "hook",
-                      "name":  "valheimdiscordrelay.featureRunning",
-                      "args":  {
-                                   "id":  "screenshots"
-                               },
-                      "expect":  true,
-                      "label":  "General/Enable screenshots unaffected by Player Deaths"
-                  },
-                  {
-                      "do":  "hook",
-                      "name":  "valheimdiscordrelay.featureRunning",
-                      "args":  {
-                                   "id":  "clips"
-                               },
-                      "expect":  true,
-                      "label":  "General/Enable clips unaffected by Player Deaths"
-                  },
-                  {
-                      "do":  "hook",
-                      "name":  "valheimdiscordrelay.featureRunning",
-                      "args":  {
-                                   "id":  "bossdeath"
-                               },
-                      "expect":  true,
-                      "label":  "General/Enable bossdeath unaffected by Player Deaths"
-                  },
-                  {
-                      "do":  "hook",
-                      "name":  "valheimdiscordrelay.featureRunning",
-                      "args":  {
-                                   "id":  "servernotifications"
-                               },
-                      "expect":  true,
-                      "label":  "General/Enable servernotifications unaffected by Player Deaths"
-                  },
-                  {
-                      "do":  "hook",
-                      "name":  "valheimdiscordrelay.featureRunning",
-                      "args":  {
-                                   "id":  "playernotifications"
-                               },
-                      "expect":  true,
-                      "label":  "General/Enable playernotifications unaffected by Player Deaths"
-                  },
-                  {
-                      "do":  "hook",
-                      "name":  "valheimdiscordrelay.featureRunning",
-                      "args":  {
-                                   "id":  "weeklyreport"
-                               },
-                      "expect":  true,
-                      "label":  "General/Enable weeklyreport unaffected by Player Deaths"
-                  },
-                  {
-                      "do":  "setConfig",
-                      "values":  {
-                                     "General/Enable Player Deaths":  true
-                                 }
-                  },
-                  {
-                      "do":  "wait",
-                      "until":  {
-                                    "check":  "hook",
-                                    "name":  "valheimdiscordrelay.featureRunning",
-                                    "args":  {
-                                                 "id":  "playerdeaths"
-                                             },
-                                    "expect":  true
-                                },
-                      "timeout":  5
-                  },
-                  {
-                      "do":  "setConfig",
-                      "values":  {
-                                     "General/Enable Boss Death":  false
-                                 }
-                  },
-                  {
-                      "do":  "wait",
-                      "until":  {
-                                    "check":  "hook",
-                                    "name":  "valheimdiscordrelay.featureRunning",
-                                    "args":  {
-                                                 "id":  "bossdeath"
-                                             },
-                                    "expect":  false
-                                },
-                      "timeout":  5
-                  },
-                  {
-                      "do":  "hook",
-                      "name":  "valheimdiscordrelay.featureRunning",
-                      "args":  {
-                                   "id":  "chat"
-                               },
-                      "expect":  true,
-                      "label":  "General/Enable chat unaffected by Boss Death"
-                  },
-                  {
-                      "do":  "hook",
-                      "name":  "valheimdiscordrelay.featureRunning",
-                      "args":  {
-                                   "id":  "screenshots"
-                               },
-                      "expect":  true,
-                      "label":  "General/Enable screenshots unaffected by Boss Death"
-                  },
-                  {
-                      "do":  "hook",
-                      "name":  "valheimdiscordrelay.featureRunning",
-                      "args":  {
-                                   "id":  "clips"
-                               },
-                      "expect":  true,
-                      "label":  "General/Enable clips unaffected by Boss Death"
-                  },
-                  {
-                      "do":  "hook",
-                      "name":  "valheimdiscordrelay.featureRunning",
-                      "args":  {
-                                   "id":  "playerdeaths"
-                               },
-                      "expect":  true,
-                      "label":  "General/Enable playerdeaths unaffected by Boss Death"
-                  },
-                  {
-                      "do":  "hook",
-                      "name":  "valheimdiscordrelay.featureRunning",
-                      "args":  {
-                                   "id":  "servernotifications"
-                               },
-                      "expect":  true,
-                      "label":  "General/Enable servernotifications unaffected by Boss Death"
-                  },
-                  {
-                      "do":  "hook",
-                      "name":  "valheimdiscordrelay.featureRunning",
-                      "args":  {
-                                   "id":  "playernotifications"
-                               },
-                      "expect":  true,
-                      "label":  "General/Enable playernotifications unaffected by Boss Death"
-                  },
-                  {
-                      "do":  "hook",
-                      "name":  "valheimdiscordrelay.featureRunning",
-                      "args":  {
-                                   "id":  "weeklyreport"
-                               },
-                      "expect":  true,
-                      "label":  "General/Enable weeklyreport unaffected by Boss Death"
-                  },
-                  {
-                      "do":  "setConfig",
-                      "values":  {
-                                     "General/Enable Boss Death":  true
-                                 }
-                  },
-                  {
-                      "do":  "wait",
-                      "until":  {
-                                    "check":  "hook",
-                                    "name":  "valheimdiscordrelay.featureRunning",
-                                    "args":  {
-                                                 "id":  "bossdeath"
-                                             },
-                                    "expect":  true
-                                },
-                      "timeout":  5
-                  },
-                  {
-                      "do":  "setConfig",
-                      "values":  {
-                                     "General/Enable Server Notifications":  false
-                                 }
-                  },
-                  {
-                      "do":  "wait",
-                      "until":  {
-                                    "check":  "hook",
-                                    "name":  "valheimdiscordrelay.featureRunning",
-                                    "args":  {
-                                                 "id":  "servernotifications"
-                                             },
-                                    "expect":  false
-                                },
-                      "timeout":  5
-                  },
-                  {
-                      "do":  "hook",
-                      "name":  "valheimdiscordrelay.featureRunning",
-                      "args":  {
-                                   "id":  "chat"
-                               },
-                      "expect":  true,
-                      "label":  "General/Enable chat unaffected by Server Notifications"
-                  },
-                  {
-                      "do":  "hook",
-                      "name":  "valheimdiscordrelay.featureRunning",
-                      "args":  {
-                                   "id":  "screenshots"
-                               },
-                      "expect":  true,
-                      "label":  "General/Enable screenshots unaffected by Server Notifications"
-                  },
-                  {
-                      "do":  "hook",
-                      "name":  "valheimdiscordrelay.featureRunning",
-                      "args":  {
-                                   "id":  "clips"
-                               },
-                      "expect":  true,
-                      "label":  "General/Enable clips unaffected by Server Notifications"
-                  },
-                  {
-                      "do":  "hook",
-                      "name":  "valheimdiscordrelay.featureRunning",
-                      "args":  {
-                                   "id":  "playerdeaths"
-                               },
-                      "expect":  true,
-                      "label":  "General/Enable playerdeaths unaffected by Server Notifications"
-                  },
-                  {
-                      "do":  "hook",
-                      "name":  "valheimdiscordrelay.featureRunning",
-                      "args":  {
-                                   "id":  "bossdeath"
-                               },
-                      "expect":  true,
-                      "label":  "General/Enable bossdeath unaffected by Server Notifications"
-                  },
-                  {
-                      "do":  "hook",
-                      "name":  "valheimdiscordrelay.featureRunning",
-                      "args":  {
-                                   "id":  "playernotifications"
-                               },
-                      "expect":  true,
-                      "label":  "General/Enable playernotifications unaffected by Server Notifications"
-                  },
-                  {
-                      "do":  "hook",
-                      "name":  "valheimdiscordrelay.featureRunning",
-                      "args":  {
-                                   "id":  "weeklyreport"
-                               },
-                      "expect":  true,
-                      "label":  "General/Enable weeklyreport unaffected by Server Notifications"
-                  },
-                  {
-                      "do":  "setConfig",
-                      "values":  {
-                                     "General/Enable Server Notifications":  true
-                                 }
-                  },
-                  {
-                      "do":  "wait",
-                      "until":  {
-                                    "check":  "hook",
-                                    "name":  "valheimdiscordrelay.featureRunning",
-                                    "args":  {
-                                                 "id":  "servernotifications"
-                                             },
-                                    "expect":  true
-                                },
-                      "timeout":  5
-                  },
-                  {
-                      "do":  "setConfig",
-                      "values":  {
-                                     "General/Enable Player Notifications":  false
-                                 }
-                  },
-                  {
-                      "do":  "wait",
-                      "until":  {
-                                    "check":  "hook",
-                                    "name":  "valheimdiscordrelay.featureRunning",
-                                    "args":  {
-                                                 "id":  "playernotifications"
-                                             },
-                                    "expect":  false
-                                },
-                      "timeout":  5
-                  },
-                  {
-                      "do":  "hook",
-                      "name":  "valheimdiscordrelay.featureRunning",
-                      "args":  {
-                                   "id":  "chat"
-                               },
-                      "expect":  true,
-                      "label":  "General/Enable chat unaffected by Player Notifications"
-                  },
-                  {
-                      "do":  "hook",
-                      "name":  "valheimdiscordrelay.featureRunning",
-                      "args":  {
-                                   "id":  "screenshots"
-                               },
-                      "expect":  true,
-                      "label":  "General/Enable screenshots unaffected by Player Notifications"
-                  },
-                  {
-                      "do":  "hook",
-                      "name":  "valheimdiscordrelay.featureRunning",
-                      "args":  {
-                                   "id":  "clips"
-                               },
-                      "expect":  true,
-                      "label":  "General/Enable clips unaffected by Player Notifications"
-                  },
-                  {
-                      "do":  "hook",
-                      "name":  "valheimdiscordrelay.featureRunning",
-                      "args":  {
-                                   "id":  "playerdeaths"
-                               },
-                      "expect":  true,
-                      "label":  "General/Enable playerdeaths unaffected by Player Notifications"
-                  },
-                  {
-                      "do":  "hook",
-                      "name":  "valheimdiscordrelay.featureRunning",
-                      "args":  {
-                                   "id":  "bossdeath"
-                               },
-                      "expect":  true,
-                      "label":  "General/Enable bossdeath unaffected by Player Notifications"
-                  },
-                  {
-                      "do":  "hook",
-                      "name":  "valheimdiscordrelay.featureRunning",
-                      "args":  {
-                                   "id":  "servernotifications"
-                               },
-                      "expect":  true,
-                      "label":  "General/Enable servernotifications unaffected by Player Notifications"
-                  },
-                  {
-                      "do":  "hook",
-                      "name":  "valheimdiscordrelay.featureRunning",
-                      "args":  {
-                                   "id":  "weeklyreport"
-                               },
-                      "expect":  true,
-                      "label":  "General/Enable weeklyreport unaffected by Player Notifications"
-                  },
-                  {
-                      "do":  "setConfig",
-                      "values":  {
-                                     "General/Enable Player Notifications":  true
-                                 }
-                  },
-                  {
-                      "do":  "wait",
-                      "until":  {
-                                    "check":  "hook",
-                                    "name":  "valheimdiscordrelay.featureRunning",
-                                    "args":  {
-                                                 "id":  "playernotifications"
-                                             },
-                                    "expect":  true
-                                },
-                      "timeout":  5
-                  },
-                  {
-                      "do":  "setConfig",
-                      "values":  {
-                                     "General/Enable Weekly Report":  false
-                                 }
-                  },
-                  {
-                      "do":  "wait",
-                      "until":  {
-                                    "check":  "hook",
-                                    "name":  "valheimdiscordrelay.featureRunning",
-                                    "args":  {
-                                                 "id":  "weeklyreport"
-                                             },
-                                    "expect":  false
-                                },
-                      "timeout":  5
-                  },
-                  {
-                      "do":  "hook",
-                      "name":  "valheimdiscordrelay.featureRunning",
-                      "args":  {
-                                   "id":  "chat"
-                               },
-                      "expect":  true,
-                      "label":  "General/Enable chat unaffected by Weekly Report"
-                  },
-                  {
-                      "do":  "hook",
-                      "name":  "valheimdiscordrelay.featureRunning",
-                      "args":  {
-                                   "id":  "screenshots"
-                               },
-                      "expect":  true,
-                      "label":  "General/Enable screenshots unaffected by Weekly Report"
-                  },
-                  {
-                      "do":  "hook",
-                      "name":  "valheimdiscordrelay.featureRunning",
-                      "args":  {
-                                   "id":  "clips"
-                               },
-                      "expect":  true,
-                      "label":  "General/Enable clips unaffected by Weekly Report"
-                  },
-                  {
-                      "do":  "hook",
-                      "name":  "valheimdiscordrelay.featureRunning",
-                      "args":  {
-                                   "id":  "playerdeaths"
-                               },
-                      "expect":  true,
-                      "label":  "General/Enable playerdeaths unaffected by Weekly Report"
-                  },
-                  {
-                      "do":  "hook",
-                      "name":  "valheimdiscordrelay.featureRunning",
-                      "args":  {
-                                   "id":  "bossdeath"
-                               },
-                      "expect":  true,
-                      "label":  "General/Enable bossdeath unaffected by Weekly Report"
-                  },
-                  {
-                      "do":  "hook",
-                      "name":  "valheimdiscordrelay.featureRunning",
-                      "args":  {
-                                   "id":  "servernotifications"
-                               },
-                      "expect":  true,
-                      "label":  "General/Enable servernotifications unaffected by Weekly Report"
-                  },
-                  {
-                      "do":  "hook",
-                      "name":  "valheimdiscordrelay.featureRunning",
-                      "args":  {
-                                   "id":  "playernotifications"
-                               },
-                      "expect":  true,
-                      "label":  "General/Enable playernotifications unaffected by Weekly Report"
-                  },
-                  {
-                      "do":  "setConfig",
-                      "values":  {
-                                     "General/Enable Weekly Report":  true
-                                 }
-                  },
-                  {
-                      "do":  "wait",
-                      "until":  {
-                                    "check":  "hook",
-                                    "name":  "valheimdiscordrelay.featureRunning",
-                                    "args":  {
-                                                 "id":  "weeklyreport"
-                                             },
-                                    "expect":  true
-                                },
-                      "timeout":  5
-                  },
-                  {
-                      "do":  "setConfig",
-                      "values":  {
-                                     "General/Enable Mod":  false
-                                 }
-                  },
-                  {
-                      "do":  "wait",
-                      "until":  {
-                                    "check":  "hook",
-                                    "name":  "valheimdiscordrelay.featureRunning",
-                                    "args":  {
-                                                 "id":  "chat"
-                                             },
-                                    "expect":  false
-                                },
-                      "timeout":  5
-                  },
-                  {
-                      "do":  "hook",
-                      "name":  "valheimdiscordrelay.featureRunning",
-                      "args":  {
-                                   "id":  "chat"
-                               },
-                      "expect":  false,
-                      "label":  "chat stopped by Enable Mod"
-                  },
-                  {
-                      "do":  "hook",
-                      "name":  "valheimdiscordrelay.featureRunning",
-                      "args":  {
-                                   "id":  "screenshots"
-                               },
-                      "expect":  false,
-                      "label":  "screenshots stopped by Enable Mod"
-                  },
-                  {
-                      "do":  "hook",
-                      "name":  "valheimdiscordrelay.featureRunning",
-                      "args":  {
-                                   "id":  "clips"
-                               },
-                      "expect":  false,
-                      "label":  "clips stopped by Enable Mod"
-                  },
-                  {
-                      "do":  "hook",
-                      "name":  "valheimdiscordrelay.featureRunning",
-                      "args":  {
-                                   "id":  "playerdeaths"
-                               },
-                      "expect":  false,
-                      "label":  "playerdeaths stopped by Enable Mod"
-                  },
-                  {
-                      "do":  "hook",
-                      "name":  "valheimdiscordrelay.featureRunning",
-                      "args":  {
-                                   "id":  "bossdeath"
-                               },
-                      "expect":  false,
-                      "label":  "bossdeath stopped by Enable Mod"
-                  },
-                  {
-                      "do":  "hook",
-                      "name":  "valheimdiscordrelay.featureRunning",
-                      "args":  {
-                                   "id":  "servernotifications"
-                               },
-                      "expect":  false,
-                      "label":  "servernotifications stopped by Enable Mod"
-                  },
-                  {
-                      "do":  "hook",
-                      "name":  "valheimdiscordrelay.featureRunning",
-                      "args":  {
-                                   "id":  "playernotifications"
-                               },
-                      "expect":  false,
-                      "label":  "playernotifications stopped by Enable Mod"
-                  },
-                  {
-                      "do":  "hook",
-                      "name":  "valheimdiscordrelay.featureRunning",
-                      "args":  {
-                                   "id":  "weeklyreport"
-                               },
-                      "expect":  false,
-                      "label":  "weeklyreport stopped by Enable Mod"
-                  },
-                  {
-                      "do":  "hook",
-                      "name":  "valheimdiscordrelay.tabRegistered",
-                      "args":  {
-                                   "id":  "settings"
-                               },
-                      "expect":  true,
-                      "label":  "settings tab stays"
-                  },
-                  {
-                      "do":  "setConfig",
-                      "values":  {
-                                     "General/Enable Mod":  true
-                                 }
-                  },
-                  {
-                      "do":  "wait",
-                      "until":  {
-                                    "check":  "hook",
-                                    "name":  "valheimdiscordrelay.featureRunning",
-                                    "args":  {
-                                                 "id":  "chat"
-                                             },
-                                    "expect":  true
-                                },
-                      "timeout":  5
-                  },
-                  {
-                      "do":  "wait",
-                      "until":  {
-                                    "check":  "hook",
-                                    "name":  "valheimdiscordrelay.featureRunning",
-                                    "args":  {
-                                                 "id":  "screenshots"
-                                             },
-                                    "expect":  true
-                                },
-                      "timeout":  5
-                  },
-                  {
-                      "do":  "wait",
-                      "until":  {
-                                    "check":  "hook",
-                                    "name":  "valheimdiscordrelay.featureRunning",
-                                    "args":  {
-                                                 "id":  "clips"
-                                             },
-                                    "expect":  true
-                                },
-                      "timeout":  5
-                  },
-                  {
-                      "do":  "wait",
-                      "until":  {
-                                    "check":  "hook",
-                                    "name":  "valheimdiscordrelay.featureRunning",
-                                    "args":  {
-                                                 "id":  "playerdeaths"
-                                             },
-                                    "expect":  true
-                                },
-                      "timeout":  5
-                  },
-                  {
-                      "do":  "wait",
-                      "until":  {
-                                    "check":  "hook",
-                                    "name":  "valheimdiscordrelay.featureRunning",
-                                    "args":  {
-                                                 "id":  "bossdeath"
-                                             },
-                                    "expect":  true
-                                },
-                      "timeout":  5
-                  },
-                  {
-                      "do":  "wait",
-                      "until":  {
-                                    "check":  "hook",
-                                    "name":  "valheimdiscordrelay.featureRunning",
-                                    "args":  {
-                                                 "id":  "servernotifications"
-                                             },
-                                    "expect":  true
-                                },
-                      "timeout":  5
-                  },
-                  {
-                      "do":  "wait",
-                      "until":  {
-                                    "check":  "hook",
-                                    "name":  "valheimdiscordrelay.featureRunning",
-                                    "args":  {
-                                                 "id":  "playernotifications"
-                                             },
-                                    "expect":  true
-                                },
-                      "timeout":  5
-                  },
-                  {
-                      "do":  "wait",
-                      "until":  {
-                                    "check":  "hook",
-                                    "name":  "valheimdiscordrelay.featureRunning",
-                                    "args":  {
-                                                 "id":  "weeklyreport"
-                                             },
-                                    "expect":  true
-                                },
-                      "timeout":  5
-                  },
+  "name": "feature-toggle",
+  "description": "Enable Mod off stops all eight features; each Enable switch stops only its own feature; on starts them again. The hub tabs stay.",
+  "timeout": 120,
+  "steps": [
+    {
+      "do": "hook",
+      "name": "valheimdiscordrelay.arena",
+      "contains": "arena at",
+      "label": "start on the arena spot"
+    },
+    {
+      "do": "hook",
+      "name": "valheimdiscordrelay.featureRunning",
+      "args": {
+        "id": "chat"
+      },
+      "expect": true,
+      "label": "chat running at start"
+    },
+    {
+      "do": "hook",
+      "name": "valheimdiscordrelay.featureRunning",
+      "args": {
+        "id": "screenshots"
+      },
+      "expect": true,
+      "label": "screenshots running at start"
+    },
+    {
+      "do": "hook",
+      "name": "valheimdiscordrelay.featureRunning",
+      "args": {
+        "id": "clips"
+      },
+      "expect": true,
+      "label": "clips running at start"
+    },
+    {
+      "do": "hook",
+      "name": "valheimdiscordrelay.featureRunning",
+      "args": {
+        "id": "playerdeaths"
+      },
+      "expect": true,
+      "label": "playerdeaths running at start"
+    },
+    {
+      "do": "hook",
+      "name": "valheimdiscordrelay.featureRunning",
+      "args": {
+        "id": "bossdeath"
+      },
+      "expect": true,
+      "label": "bossdeath running at start"
+    },
+    {
+      "do": "hook",
+      "name": "valheimdiscordrelay.featureRunning",
+      "args": {
+        "id": "servernotifications"
+      },
+      "expect": true,
+      "label": "servernotifications running at start"
+    },
+    {
+      "do": "hook",
+      "name": "valheimdiscordrelay.featureRunning",
+      "args": {
+        "id": "playernotifications"
+      },
+      "expect": true,
+      "label": "playernotifications running at start"
+    },
+    {
+      "do": "hook",
+      "name": "valheimdiscordrelay.featureRunning",
+      "args": {
+        "id": "weeklyreport"
+      },
+      "expect": true,
+      "label": "weeklyreport running at start"
+    },
+    {
+      "do": "hook",
+      "name": "valheimdiscordrelay.tabRegistered",
+      "args": {
+        "id": "settings"
+      },
+      "expect": true,
+      "label": "settings tab registered"
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "General/Enable Chat": false
+      }
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "valheimdiscordrelay.featureRunning",
+        "args": {
+          "id": "chat"
+        },
+        "expect": false
+      },
+      "timeout": 5
+    },
+    {
+      "do": "hook",
+      "name": "valheimdiscordrelay.featureRunning",
+      "args": {
+        "id": "screenshots"
+      },
+      "expect": true,
+      "label": "General/Enable screenshots unaffected by Chat"
+    },
+    {
+      "do": "hook",
+      "name": "valheimdiscordrelay.featureRunning",
+      "args": {
+        "id": "clips"
+      },
+      "expect": true,
+      "label": "General/Enable clips unaffected by Chat"
+    },
+    {
+      "do": "hook",
+      "name": "valheimdiscordrelay.featureRunning",
+      "args": {
+        "id": "playerdeaths"
+      },
+      "expect": true,
+      "label": "General/Enable playerdeaths unaffected by Chat"
+    },
+    {
+      "do": "hook",
+      "name": "valheimdiscordrelay.featureRunning",
+      "args": {
+        "id": "bossdeath"
+      },
+      "expect": true,
+      "label": "General/Enable bossdeath unaffected by Chat"
+    },
+    {
+      "do": "hook",
+      "name": "valheimdiscordrelay.featureRunning",
+      "args": {
+        "id": "servernotifications"
+      },
+      "expect": true,
+      "label": "General/Enable servernotifications unaffected by Chat"
+    },
+    {
+      "do": "hook",
+      "name": "valheimdiscordrelay.featureRunning",
+      "args": {
+        "id": "playernotifications"
+      },
+      "expect": true,
+      "label": "General/Enable playernotifications unaffected by Chat"
+    },
+    {
+      "do": "hook",
+      "name": "valheimdiscordrelay.featureRunning",
+      "args": {
+        "id": "weeklyreport"
+      },
+      "expect": true,
+      "label": "General/Enable weeklyreport unaffected by Chat"
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "General/Enable Chat": true
+      }
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "valheimdiscordrelay.featureRunning",
+        "args": {
+          "id": "chat"
+        },
+        "expect": true
+      },
+      "timeout": 5
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "General/Enable Screenshots": false
+      }
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "valheimdiscordrelay.featureRunning",
+        "args": {
+          "id": "screenshots"
+        },
+        "expect": false
+      },
+      "timeout": 5
+    },
+    {
+      "do": "hook",
+      "name": "valheimdiscordrelay.featureRunning",
+      "args": {
+        "id": "chat"
+      },
+      "expect": true,
+      "label": "General/Enable chat unaffected by Screenshots"
+    },
+    {
+      "do": "hook",
+      "name": "valheimdiscordrelay.featureRunning",
+      "args": {
+        "id": "clips"
+      },
+      "expect": true,
+      "label": "General/Enable clips unaffected by Screenshots"
+    },
+    {
+      "do": "hook",
+      "name": "valheimdiscordrelay.featureRunning",
+      "args": {
+        "id": "playerdeaths"
+      },
+      "expect": true,
+      "label": "General/Enable playerdeaths unaffected by Screenshots"
+    },
+    {
+      "do": "hook",
+      "name": "valheimdiscordrelay.featureRunning",
+      "args": {
+        "id": "bossdeath"
+      },
+      "expect": true,
+      "label": "General/Enable bossdeath unaffected by Screenshots"
+    },
+    {
+      "do": "hook",
+      "name": "valheimdiscordrelay.featureRunning",
+      "args": {
+        "id": "servernotifications"
+      },
+      "expect": true,
+      "label": "General/Enable servernotifications unaffected by Screenshots"
+    },
+    {
+      "do": "hook",
+      "name": "valheimdiscordrelay.featureRunning",
+      "args": {
+        "id": "playernotifications"
+      },
+      "expect": true,
+      "label": "General/Enable playernotifications unaffected by Screenshots"
+    },
+    {
+      "do": "hook",
+      "name": "valheimdiscordrelay.featureRunning",
+      "args": {
+        "id": "weeklyreport"
+      },
+      "expect": true,
+      "label": "General/Enable weeklyreport unaffected by Screenshots"
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "General/Enable Screenshots": true
+      }
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "valheimdiscordrelay.featureRunning",
+        "args": {
+          "id": "screenshots"
+        },
+        "expect": true
+      },
+      "timeout": 5
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "General/Enable Clips": false
+      }
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "valheimdiscordrelay.featureRunning",
+        "args": {
+          "id": "clips"
+        },
+        "expect": false
+      },
+      "timeout": 5
+    },
+    {
+      "do": "hook",
+      "name": "valheimdiscordrelay.featureRunning",
+      "args": {
+        "id": "chat"
+      },
+      "expect": true,
+      "label": "General/Enable chat unaffected by Clips"
+    },
+    {
+      "do": "hook",
+      "name": "valheimdiscordrelay.featureRunning",
+      "args": {
+        "id": "screenshots"
+      },
+      "expect": true,
+      "label": "General/Enable screenshots unaffected by Clips"
+    },
+    {
+      "do": "hook",
+      "name": "valheimdiscordrelay.featureRunning",
+      "args": {
+        "id": "playerdeaths"
+      },
+      "expect": true,
+      "label": "General/Enable playerdeaths unaffected by Clips"
+    },
+    {
+      "do": "hook",
+      "name": "valheimdiscordrelay.featureRunning",
+      "args": {
+        "id": "bossdeath"
+      },
+      "expect": true,
+      "label": "General/Enable bossdeath unaffected by Clips"
+    },
+    {
+      "do": "hook",
+      "name": "valheimdiscordrelay.featureRunning",
+      "args": {
+        "id": "servernotifications"
+      },
+      "expect": true,
+      "label": "General/Enable servernotifications unaffected by Clips"
+    },
+    {
+      "do": "hook",
+      "name": "valheimdiscordrelay.featureRunning",
+      "args": {
+        "id": "playernotifications"
+      },
+      "expect": true,
+      "label": "General/Enable playernotifications unaffected by Clips"
+    },
+    {
+      "do": "hook",
+      "name": "valheimdiscordrelay.featureRunning",
+      "args": {
+        "id": "weeklyreport"
+      },
+      "expect": true,
+      "label": "General/Enable weeklyreport unaffected by Clips"
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "General/Enable Clips": true
+      }
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "valheimdiscordrelay.featureRunning",
+        "args": {
+          "id": "clips"
+        },
+        "expect": true
+      },
+      "timeout": 5
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "General/Enable Player Deaths": false
+      }
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "valheimdiscordrelay.featureRunning",
+        "args": {
+          "id": "playerdeaths"
+        },
+        "expect": false
+      },
+      "timeout": 5
+    },
+    {
+      "do": "hook",
+      "name": "valheimdiscordrelay.featureRunning",
+      "args": {
+        "id": "chat"
+      },
+      "expect": true,
+      "label": "General/Enable chat unaffected by Player Deaths"
+    },
+    {
+      "do": "hook",
+      "name": "valheimdiscordrelay.featureRunning",
+      "args": {
+        "id": "screenshots"
+      },
+      "expect": true,
+      "label": "General/Enable screenshots unaffected by Player Deaths"
+    },
+    {
+      "do": "hook",
+      "name": "valheimdiscordrelay.featureRunning",
+      "args": {
+        "id": "clips"
+      },
+      "expect": true,
+      "label": "General/Enable clips unaffected by Player Deaths"
+    },
+    {
+      "do": "hook",
+      "name": "valheimdiscordrelay.featureRunning",
+      "args": {
+        "id": "bossdeath"
+      },
+      "expect": true,
+      "label": "General/Enable bossdeath unaffected by Player Deaths"
+    },
+    {
+      "do": "hook",
+      "name": "valheimdiscordrelay.featureRunning",
+      "args": {
+        "id": "servernotifications"
+      },
+      "expect": true,
+      "label": "General/Enable servernotifications unaffected by Player Deaths"
+    },
+    {
+      "do": "hook",
+      "name": "valheimdiscordrelay.featureRunning",
+      "args": {
+        "id": "playernotifications"
+      },
+      "expect": true,
+      "label": "General/Enable playernotifications unaffected by Player Deaths"
+    },
+    {
+      "do": "hook",
+      "name": "valheimdiscordrelay.featureRunning",
+      "args": {
+        "id": "weeklyreport"
+      },
+      "expect": true,
+      "label": "General/Enable weeklyreport unaffected by Player Deaths"
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "General/Enable Player Deaths": true
+      }
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "valheimdiscordrelay.featureRunning",
+        "args": {
+          "id": "playerdeaths"
+        },
+        "expect": true
+      },
+      "timeout": 5
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "General/Enable Boss Death": false
+      }
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "valheimdiscordrelay.featureRunning",
+        "args": {
+          "id": "bossdeath"
+        },
+        "expect": false
+      },
+      "timeout": 5
+    },
+    {
+      "do": "hook",
+      "name": "valheimdiscordrelay.featureRunning",
+      "args": {
+        "id": "chat"
+      },
+      "expect": true,
+      "label": "General/Enable chat unaffected by Boss Death"
+    },
+    {
+      "do": "hook",
+      "name": "valheimdiscordrelay.featureRunning",
+      "args": {
+        "id": "screenshots"
+      },
+      "expect": true,
+      "label": "General/Enable screenshots unaffected by Boss Death"
+    },
+    {
+      "do": "hook",
+      "name": "valheimdiscordrelay.featureRunning",
+      "args": {
+        "id": "clips"
+      },
+      "expect": true,
+      "label": "General/Enable clips unaffected by Boss Death"
+    },
+    {
+      "do": "hook",
+      "name": "valheimdiscordrelay.featureRunning",
+      "args": {
+        "id": "playerdeaths"
+      },
+      "expect": true,
+      "label": "General/Enable playerdeaths unaffected by Boss Death"
+    },
+    {
+      "do": "hook",
+      "name": "valheimdiscordrelay.featureRunning",
+      "args": {
+        "id": "servernotifications"
+      },
+      "expect": true,
+      "label": "General/Enable servernotifications unaffected by Boss Death"
+    },
+    {
+      "do": "hook",
+      "name": "valheimdiscordrelay.featureRunning",
+      "args": {
+        "id": "playernotifications"
+      },
+      "expect": true,
+      "label": "General/Enable playernotifications unaffected by Boss Death"
+    },
+    {
+      "do": "hook",
+      "name": "valheimdiscordrelay.featureRunning",
+      "args": {
+        "id": "weeklyreport"
+      },
+      "expect": true,
+      "label": "General/Enable weeklyreport unaffected by Boss Death"
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "General/Enable Boss Death": true
+      }
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "valheimdiscordrelay.featureRunning",
+        "args": {
+          "id": "bossdeath"
+        },
+        "expect": true
+      },
+      "timeout": 5
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "General/Enable Server Notifications": false
+      }
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "valheimdiscordrelay.featureRunning",
+        "args": {
+          "id": "servernotifications"
+        },
+        "expect": false
+      },
+      "timeout": 5
+    },
+    {
+      "do": "hook",
+      "name": "valheimdiscordrelay.featureRunning",
+      "args": {
+        "id": "chat"
+      },
+      "expect": true,
+      "label": "General/Enable chat unaffected by Server Notifications"
+    },
+    {
+      "do": "hook",
+      "name": "valheimdiscordrelay.featureRunning",
+      "args": {
+        "id": "screenshots"
+      },
+      "expect": true,
+      "label": "General/Enable screenshots unaffected by Server Notifications"
+    },
+    {
+      "do": "hook",
+      "name": "valheimdiscordrelay.featureRunning",
+      "args": {
+        "id": "clips"
+      },
+      "expect": true,
+      "label": "General/Enable clips unaffected by Server Notifications"
+    },
+    {
+      "do": "hook",
+      "name": "valheimdiscordrelay.featureRunning",
+      "args": {
+        "id": "playerdeaths"
+      },
+      "expect": true,
+      "label": "General/Enable playerdeaths unaffected by Server Notifications"
+    },
+    {
+      "do": "hook",
+      "name": "valheimdiscordrelay.featureRunning",
+      "args": {
+        "id": "bossdeath"
+      },
+      "expect": true,
+      "label": "General/Enable bossdeath unaffected by Server Notifications"
+    },
+    {
+      "do": "hook",
+      "name": "valheimdiscordrelay.featureRunning",
+      "args": {
+        "id": "playernotifications"
+      },
+      "expect": true,
+      "label": "General/Enable playernotifications unaffected by Server Notifications"
+    },
+    {
+      "do": "hook",
+      "name": "valheimdiscordrelay.featureRunning",
+      "args": {
+        "id": "weeklyreport"
+      },
+      "expect": true,
+      "label": "General/Enable weeklyreport unaffected by Server Notifications"
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "General/Enable Server Notifications": true
+      }
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "valheimdiscordrelay.featureRunning",
+        "args": {
+          "id": "servernotifications"
+        },
+        "expect": true
+      },
+      "timeout": 5
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "General/Enable Player Notifications": false
+      }
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "valheimdiscordrelay.featureRunning",
+        "args": {
+          "id": "playernotifications"
+        },
+        "expect": false
+      },
+      "timeout": 5
+    },
+    {
+      "do": "hook",
+      "name": "valheimdiscordrelay.featureRunning",
+      "args": {
+        "id": "chat"
+      },
+      "expect": true,
+      "label": "General/Enable chat unaffected by Player Notifications"
+    },
+    {
+      "do": "hook",
+      "name": "valheimdiscordrelay.featureRunning",
+      "args": {
+        "id": "screenshots"
+      },
+      "expect": true,
+      "label": "General/Enable screenshots unaffected by Player Notifications"
+    },
+    {
+      "do": "hook",
+      "name": "valheimdiscordrelay.featureRunning",
+      "args": {
+        "id": "clips"
+      },
+      "expect": true,
+      "label": "General/Enable clips unaffected by Player Notifications"
+    },
+    {
+      "do": "hook",
+      "name": "valheimdiscordrelay.featureRunning",
+      "args": {
+        "id": "playerdeaths"
+      },
+      "expect": true,
+      "label": "General/Enable playerdeaths unaffected by Player Notifications"
+    },
+    {
+      "do": "hook",
+      "name": "valheimdiscordrelay.featureRunning",
+      "args": {
+        "id": "bossdeath"
+      },
+      "expect": true,
+      "label": "General/Enable bossdeath unaffected by Player Notifications"
+    },
+    {
+      "do": "hook",
+      "name": "valheimdiscordrelay.featureRunning",
+      "args": {
+        "id": "servernotifications"
+      },
+      "expect": true,
+      "label": "General/Enable servernotifications unaffected by Player Notifications"
+    },
+    {
+      "do": "hook",
+      "name": "valheimdiscordrelay.featureRunning",
+      "args": {
+        "id": "weeklyreport"
+      },
+      "expect": true,
+      "label": "General/Enable weeklyreport unaffected by Player Notifications"
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "General/Enable Player Notifications": true
+      }
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "valheimdiscordrelay.featureRunning",
+        "args": {
+          "id": "playernotifications"
+        },
+        "expect": true
+      },
+      "timeout": 5
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "General/Enable Weekly Report": false
+      }
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "valheimdiscordrelay.featureRunning",
+        "args": {
+          "id": "weeklyreport"
+        },
+        "expect": false
+      },
+      "timeout": 5
+    },
+    {
+      "do": "hook",
+      "name": "valheimdiscordrelay.featureRunning",
+      "args": {
+        "id": "chat"
+      },
+      "expect": true,
+      "label": "General/Enable chat unaffected by Weekly Report"
+    },
+    {
+      "do": "hook",
+      "name": "valheimdiscordrelay.featureRunning",
+      "args": {
+        "id": "screenshots"
+      },
+      "expect": true,
+      "label": "General/Enable screenshots unaffected by Weekly Report"
+    },
+    {
+      "do": "hook",
+      "name": "valheimdiscordrelay.featureRunning",
+      "args": {
+        "id": "clips"
+      },
+      "expect": true,
+      "label": "General/Enable clips unaffected by Weekly Report"
+    },
+    {
+      "do": "hook",
+      "name": "valheimdiscordrelay.featureRunning",
+      "args": {
+        "id": "playerdeaths"
+      },
+      "expect": true,
+      "label": "General/Enable playerdeaths unaffected by Weekly Report"
+    },
+    {
+      "do": "hook",
+      "name": "valheimdiscordrelay.featureRunning",
+      "args": {
+        "id": "bossdeath"
+      },
+      "expect": true,
+      "label": "General/Enable bossdeath unaffected by Weekly Report"
+    },
+    {
+      "do": "hook",
+      "name": "valheimdiscordrelay.featureRunning",
+      "args": {
+        "id": "servernotifications"
+      },
+      "expect": true,
+      "label": "General/Enable servernotifications unaffected by Weekly Report"
+    },
+    {
+      "do": "hook",
+      "name": "valheimdiscordrelay.featureRunning",
+      "args": {
+        "id": "playernotifications"
+      },
+      "expect": true,
+      "label": "General/Enable playernotifications unaffected by Weekly Report"
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "General/Enable Weekly Report": true
+      }
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "valheimdiscordrelay.featureRunning",
+        "args": {
+          "id": "weeklyreport"
+        },
+        "expect": true
+      },
+      "timeout": 5
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "General/Enable Mod": false
+      }
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "valheimdiscordrelay.featureRunning",
+        "args": {
+          "id": "chat"
+        },
+        "expect": false
+      },
+      "timeout": 5
+    },
+    {
+      "do": "hook",
+      "name": "valheimdiscordrelay.featureRunning",
+      "args": {
+        "id": "chat"
+      },
+      "expect": false,
+      "label": "chat stopped by Enable Mod"
+    },
+    {
+      "do": "hook",
+      "name": "valheimdiscordrelay.featureRunning",
+      "args": {
+        "id": "screenshots"
+      },
+      "expect": false,
+      "label": "screenshots stopped by Enable Mod"
+    },
+    {
+      "do": "hook",
+      "name": "valheimdiscordrelay.featureRunning",
+      "args": {
+        "id": "clips"
+      },
+      "expect": false,
+      "label": "clips stopped by Enable Mod"
+    },
+    {
+      "do": "hook",
+      "name": "valheimdiscordrelay.featureRunning",
+      "args": {
+        "id": "playerdeaths"
+      },
+      "expect": false,
+      "label": "playerdeaths stopped by Enable Mod"
+    },
+    {
+      "do": "hook",
+      "name": "valheimdiscordrelay.featureRunning",
+      "args": {
+        "id": "bossdeath"
+      },
+      "expect": false,
+      "label": "bossdeath stopped by Enable Mod"
+    },
+    {
+      "do": "hook",
+      "name": "valheimdiscordrelay.featureRunning",
+      "args": {
+        "id": "servernotifications"
+      },
+      "expect": false,
+      "label": "servernotifications stopped by Enable Mod"
+    },
+    {
+      "do": "hook",
+      "name": "valheimdiscordrelay.featureRunning",
+      "args": {
+        "id": "playernotifications"
+      },
+      "expect": false,
+      "label": "playernotifications stopped by Enable Mod"
+    },
+    {
+      "do": "hook",
+      "name": "valheimdiscordrelay.featureRunning",
+      "args": {
+        "id": "weeklyreport"
+      },
+      "expect": false,
+      "label": "weeklyreport stopped by Enable Mod"
+    },
+    {
+      "do": "hook",
+      "name": "valheimdiscordrelay.tabRegistered",
+      "args": {
+        "id": "settings"
+      },
+      "expect": true,
+      "label": "settings tab stays"
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "General/Enable Mod": true
+      }
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "valheimdiscordrelay.featureRunning",
+        "args": {
+          "id": "chat"
+        },
+        "expect": true
+      },
+      "timeout": 5
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "valheimdiscordrelay.featureRunning",
+        "args": {
+          "id": "screenshots"
+        },
+        "expect": true
+      },
+      "timeout": 5
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "valheimdiscordrelay.featureRunning",
+        "args": {
+          "id": "clips"
+        },
+        "expect": true
+      },
+      "timeout": 5
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "valheimdiscordrelay.featureRunning",
+        "args": {
+          "id": "playerdeaths"
+        },
+        "expect": true
+      },
+      "timeout": 5
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "valheimdiscordrelay.featureRunning",
+        "args": {
+          "id": "bossdeath"
+        },
+        "expect": true
+      },
+      "timeout": 5
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "valheimdiscordrelay.featureRunning",
+        "args": {
+          "id": "servernotifications"
+        },
+        "expect": true
+      },
+      "timeout": 5
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "valheimdiscordrelay.featureRunning",
+        "args": {
+          "id": "playernotifications"
+        },
+        "expect": true
+      },
+      "timeout": 5
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "valheimdiscordrelay.featureRunning",
+        "args": {
+          "id": "weeklyreport"
+        },
+        "expect": true
+      },
+      "timeout": 5
+    },
     {
       "do": "console",
       "command": "killall"
     }
   ],
-    "asserts":  [
-                    {
-                        "check":  "noErrors",
-                        "source":  "ValheimDiscordRelay"
-                    }
-                ]
+  "asserts": [
+    {
+      "check": "hook",
+      "name": "kc.errorsThisTest",
+      "expect": "errors 0"
+    },
+    {
+      "check": "noErrors",
+      "source": "ValheimDiscordRelay"
+    }
+  ]
 }

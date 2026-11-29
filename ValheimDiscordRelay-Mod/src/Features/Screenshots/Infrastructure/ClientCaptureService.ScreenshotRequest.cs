@@ -51,11 +51,11 @@ internal sealed partial class ClientCaptureService
 
         // Most specific first: Alt+P must not also count as P.
         ScreenshotMode mode;
-        if (IsScreenshotHotkeyDown(bare, hud, normal))
+        if (ClientConfig.ScreenshotBarePad.Down() || IsScreenshotHotkeyDown(bare, hud, normal))
             mode = ScreenshotMode.HudAndPlayerHidden;
-        else if (IsScreenshotHotkeyDown(hud, bare, normal))
+        else if (ClientConfig.ScreenshotHudPad.Down() || IsScreenshotHotkeyDown(hud, bare, normal))
             mode = ScreenshotMode.HudHidden;
-        else if (IsScreenshotHotkeyDown(normal, bare, hud))
+        else if (ClientConfig.ScreenshotPad.Down() || IsScreenshotHotkeyDown(normal, bare, hud))
             mode = ScreenshotMode.Normal;
         else
             { if (RuleLog.IsOn()) ModLog.Every("ClientCaptureService.TickScreenshotHotkeys:62", 2d, $"ClientCaptureService.TickScreenshotHotkeys: returns (line 62) - state: _sceneHider={(_sceneHider)}"); return; }

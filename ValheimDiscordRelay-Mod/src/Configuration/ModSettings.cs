@@ -135,6 +135,9 @@ internal static class ModSettings
             "Key that hides the whole HUD (like Ctrl+F3), takes a screenshot and shows the HUD again. Does nothing while you type in the chat, the console or a text box. Set to None to disable.");
         Client.ClientConfig.ScreenshotHudPlayerHiddenKey = c.Bind("Screenshots", "Client - HUD And Player Hidden Key", new KeyboardShortcut(KeyCode.P, KeyCode.LeftAlt),
             "Key that hides the HUD and your own character, takes a screenshot and brings both back. Does nothing while you type in the chat, the console or a text box. Set to None to disable.");
+        Client.ClientConfig.ScreenshotPad = KyPadCombo.Bind(c, "Screenshots", "Client - Pad", "JoyLTrigger+JoyLBumper+JoyDPadUp", "Gamepad combo (hold LT + LB, press D-pad up): takes a screenshot and sends it to Discord (same as Client - Key). None = off.");
+        Client.ClientConfig.ScreenshotHudPad = KyPadCombo.Bind(c, "Screenshots", "Client - HUD Hidden Pad", "JoyLTrigger+JoyLBumper+JoyDPadRight", "Gamepad combo (hold LT + LB, press D-pad right): screenshot with the HUD hidden (same as Client - HUD Hidden Key). None = off.");
+        Client.ClientConfig.ScreenshotBarePad = KyPadCombo.Bind(c, "Screenshots", "Client - HUD And Player Hidden Pad", "JoyLTrigger+JoyLBumper+JoyDPadLeft", "Gamepad combo (hold LT + LB, press D-pad left): screenshot with the HUD and your character hidden (same as the matching key). None = off.");
         Client.ClientConfig.IncludeScreenshotPlayerName = c.Bind("Screenshots", "Client - Include Player Name", true,
             "Use the local Valheim character name as the Discord webhook username for manual screenshots.");
     }
@@ -152,6 +155,7 @@ internal static class ModSettings
         Client.ClipConfig.ClientEnabled = c.Bind("Clips", "Client - Enabled", true,
             "Allow the clip hotkey in this game. Turn off if you never want to send clips. " +
             "(The server must also have [Clips] Enable on.)");
+        Client.ClipConfig.Pad = KyPadCombo.Bind(c, "Clips", "Client - Pad", "JoyLTrigger+JoyLBumper+JoyDPadDown", "Gamepad combo (hold LT + LB, press D-pad down): saves a clip and sends it to Discord (same as Client - Key). None = off.");
         Client.ClipConfig.Key = c.Bind("Clips", "Client - Key", new KeyboardShortcut(KeyCode.PageDown),
             "Key, or two keys pressed together, that save a clip and send it to Discord. " +
             "Examples: PageDown, or F9 + LeftControl (hold both; the order you press them in does not matter). " +
@@ -319,6 +323,7 @@ internal static class ModSettings
         ReportConfig.ClientEnabled = c.Bind("Weekly Report", "Client - Enabled", true,
             "Include this player in the weekly report: this game measures the kills and damage you deal and reports your deaths to the server. " +
             "Turn off to opt out. (The server must also have [Weekly Report] Enable on.)");
+        ReportConfig.WindowPad = KyPadCombo.Bind(c, "Weekly Report", "Client - Window Pad", "JoyLTrigger+JoyLBumper+JoyBack", "Gamepad combo (hold LT + LB, press Back): opens and closes the weekly report window (same as Client - Window Key). None = off.");
         ReportConfig.WindowKey = c.Bind("Weekly Report", "Client - Window Key", new KeyboardShortcut(KeyCode.Home),
             "Key, or two keys pressed together, that open and close the in-game weekly report window. " +
             "Examples: Home, or F8 + LeftControl (hold both; the order you press them in does not matter). " +
