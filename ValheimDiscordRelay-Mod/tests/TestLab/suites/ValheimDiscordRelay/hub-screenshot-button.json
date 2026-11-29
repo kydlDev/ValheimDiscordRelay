@@ -3,19 +3,72 @@
   "description": "The F6 hub's screenshot button closes the hub and the screenshot (without HUD) follows; the HUD is back afterwards",
   "timeout": 90,
   "steps": [
-    { "do": "hook", "name": "valheimdiscordrelay.arena", "contains": "arena at", "label": "start on the arena spot" },
-    { "do": "wait", "seconds": 8 },
-    { "do": "hook", "name": "kc.hubOpen", "args": { "mod": "com.kydldev.ValheimDiscordRelay", "tab": "settings\u001fScreenshots" }, "expect": true },
-    { "do": "wait", "seconds": 1 },
-    { "do": "hook", "name": "valheimdiscordrelay.hubButton", "args": { "mode": 1 }, "expect": 1 },
-    { "do": "hook", "name": "kc.hubIsOpen", "expect": false, "label": "hub closed by the button" },
-    { "do": "wait", "seconds": 8 },
-    { "do": "hook", "name": "valheimdiscordrelay.screenshotRunning", "expect": 0 },
-    { "do": "hook", "name": "valheimdiscordrelay.hudHidden", "expect": 0, "label": "HUD back" },
+    {
+      "do": "hook",
+      "name": "valheimdiscordrelay.arena",
+      "contains": "arena at",
+      "label": "start on the arena spot"
+    },
+    {
+      "do": "wait",
+      "seconds": 8
+    },
+    {
+      "do": "hook",
+      "name": "kc.hubOpen",
+      "args": {
+        "mod": "com.kydldev.ValheimDiscordRelay",
+        "tab": "settings\u001fScreenshots"
+      },
+      "expect": true
+    },
+    {
+      "do": "wait",
+      "seconds": 1
+    },
+    {
+      "do": "hook",
+      "name": "valheimdiscordrelay.hubButton",
+      "args": {
+        "mode": 1
+      },
+      "expect": 1
+    },
+    {
+      "do": "hook",
+      "name": "kc.hubIsOpen",
+      "expect": false,
+      "label": "hub closed by the button"
+    },
+    {
+      "do": "wait",
+      "seconds": 8
+    },
+    {
+      "do": "hook",
+      "name": "valheimdiscordrelay.screenshotRunning",
+      "expect": 0
+    },
+    {
+      "do": "hook",
+      "name": "valheimdiscordrelay.hudHidden",
+      "expect": 0,
+      "label": "HUD back"
+    },
     {
       "do": "console",
       "command": "killall"
     }
   ],
-  "asserts": [ { "check": "noErrors", "source": "ValheimDiscordRelay" } ]
+  "asserts": [
+    {
+      "check": "hook",
+      "name": "kc.errorsThisTest",
+      "expect": "errors 0"
+    },
+    {
+      "check": "noErrors",
+      "source": "ValheimDiscordRelay"
+    }
+  ]
 }

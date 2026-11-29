@@ -1,0 +1,81 @@
+{
+  "name": "screenshot-pad",
+  "description": "KydlCore D-177: the gamepad screenshot combo (LT + LB + D-pad up) takes a normal screenshot like the PageUp key, and the other four combos (HUD hidden, HUD and player hidden, clip, report window) are bound and listed. Controller support is offered, not tested with a real controller.",
+  "timeout": 90,
+  "steps": [
+    {
+      "do": "hook",
+      "name": "valheimdiscordrelay.arena",
+      "contains": "arena at",
+      "label": "start on the arena spot"
+    },
+    {
+      "do": "hook",
+      "name": "kc.padCombos",
+      "contains": "Screenshots/Client - HUD Hidden Pad",
+      "label": "HUD hidden combo bound"
+    },
+    {
+      "do": "hook",
+      "name": "kc.padCombos",
+      "contains": "Screenshots/Client - HUD And Player Hidden Pad",
+      "label": "HUD and player hidden combo bound"
+    },
+    {
+      "do": "hook",
+      "name": "kc.padCombos",
+      "contains": "Clips/Client - Pad",
+      "label": "clip combo bound"
+    },
+    {
+      "do": "hook",
+      "name": "kc.padCombos",
+      "contains": "Weekly Report/Client - Window Pad",
+      "label": "report window combo bound"
+    },
+    {
+      "do": "wait",
+      "seconds": 8
+    },
+    {
+      "do": "hook",
+      "name": "kc.padComboPress",
+      "args": {
+        "id": "Screenshots/Client - Pad"
+      },
+      "contains": "Screenshots/Client - Pad"
+    },
+    {
+      "do": "wait",
+      "seconds": 8
+    },
+    {
+      "do": "hook",
+      "name": "valheimdiscordrelay.screenshotRunning",
+      "expect": 0,
+      "label": "the screenshot ran to the end"
+    },
+    {
+      "do": "console",
+      "command": "killall"
+    }
+  ],
+  "asserts": [
+    {
+      "check": "hook",
+      "name": "kc.errorsThisTest",
+      "expect": "errors 0"
+    },
+    {
+      "check": "logContains",
+      "source": "ValheimDiscordRelay",
+      "text": "Screenshots/Client - Pad pressed (test press",
+      "expect": true,
+      "label": "the combo was read"
+    },
+    {
+      "check": "noErrors",
+      "source": "ValheimDiscordRelay"
+    }
+  ]
+}

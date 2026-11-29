@@ -34,6 +34,8 @@ internal static class ClientConfig
     internal static ConfigEntry<KeyboardShortcut> ScreenshotKey;
     internal static ConfigEntry<KeyboardShortcut> ScreenshotHudHiddenKey;
     internal static ConfigEntry<KeyboardShortcut> ScreenshotHudPlayerHiddenKey;
+    /// Gamepad combos (KydlCore D-177) for the three screenshot kinds.
+    internal static KyPadCombo ScreenshotPad, ScreenshotHudPad, ScreenshotBarePad;
     internal static ConfigEntry<bool> IncludeScreenshotPlayerName;
 
     /// <summary>Webhook of the screenshots without HUD; empty = the global screenshot webhook is used.</summary>

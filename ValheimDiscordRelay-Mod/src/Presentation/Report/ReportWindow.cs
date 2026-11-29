@@ -357,7 +357,7 @@ public sealed partial class ReportWindow : MonoBehaviour
                 }
             }
 
-            if (HotkeyPressed())
+            if (HotkeyPressed() || ReportConfig.WindowPad.Down())
             {
                 if (_open)
                     SetOpen(false);

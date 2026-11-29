@@ -1,3 +1,4 @@
+using KydlCore.Common;
 using BepInEx.Configuration;
 using UnityEngine;
 
@@ -35,6 +36,8 @@ internal static class ClipConfig
     // Client - * (per player)
     internal static ConfigEntry<bool> ClientEnabled;
     internal static ConfigEntry<KeyboardShortcut> Key;
+    /// Gamepad combo (KydlCore D-177) for the clip hotkey.
+    internal static KyPadCombo Pad;
     internal static ConfigEntry<bool> IncludePlayerName;
     internal static ConfigEntry<int> PreDuration;
     internal static ConfigEntry<int> PostDuration;

@@ -78,7 +78,7 @@ internal sealed partial class ClientCaptureService
         if (!ClipConfig.Active)
             { if (RuleLog.IsOn()) ModLog.Every("ClientCaptureService.TickClip:80", 2d, $"ClientCaptureService.TickClip: returns (line 80) - when !ClipConfig.Active: ClipConfig.Active={(ClipConfig.Active)}"); return; }
 
-        if (!IsHotkeyComboDown(ClipConfig.Key.Value))
+        if (!(ClipConfig.Pad.Down() || IsHotkeyComboDown(ClipConfig.Key.Value)))
             { if (RuleLog.IsOn()) ModLog.Every("ClientCaptureService.TickClip:83", 2d, $"ClientCaptureService.TickClip: returns (line 83) - when !IsHotkeyComboDown(ClipConfig.Key.Value): ClipConfig.Key.Value={(ClipConfig.Key.Value)}"); return; }
 
         // A letter key must not start a clip while the player is typing (chat, console, sign / map pin text).
