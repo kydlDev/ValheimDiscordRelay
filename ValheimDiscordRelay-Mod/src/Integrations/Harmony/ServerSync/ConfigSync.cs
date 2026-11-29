@@ -723,7 +723,7 @@ public class VersionCheck
     private static void Logout()
     {
         if (RuleLog.IsOn()) ModLog.Verbose($"VersionCheck.Logout: Game present={(Game.instance != null)}");
-        Game.instance.Logout();
+        Game.instance?.Logout();
         AccessTools.DeclaredField(typeof(ZNet), "m_connectionStatus").SetValue(null, ZNet.ConnectionStatus.ErrorVersion);
     }
 
