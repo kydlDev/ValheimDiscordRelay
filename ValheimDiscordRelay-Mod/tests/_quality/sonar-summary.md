@@ -1,6 +1,6 @@
 ﻿# SonarQube ValheimDiscordRelay - OK (Medium/High impact issues: 0; Sonar server gate: ERROR)
 
-Run 2026-11-29 02:31:01, http://localhost:9000/dashboard?id=ValheimDiscordRelay
+Run 2026-11-30 00:31:53, http://localhost:9000/dashboard?id=ValheimDiscordRelay
 
 | Measure | Value |
 |---|---|
