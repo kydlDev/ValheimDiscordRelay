@@ -4,7 +4,7 @@
   "website_url": "",
   "description": "Relay Valheim chat and shouts to Discord via webhooks, with client screenshots, hotkey video clips, automatic player death and boss death videos plus server lifecycle and intercepted player arrival-leaving notifications.",
   "dependencies": [
-    "denikson-BepInExPack_Valheim-5.4.2351",
+    "denikson-BepInExPack_Valheim-5.4.2360",
     "KydlDev-KydlCore-1.2.0"
   ]
 }
