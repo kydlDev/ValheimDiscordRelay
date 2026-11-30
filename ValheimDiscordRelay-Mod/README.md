@@ -48,8 +48,8 @@ The plugin is a single DLL. It contains a server part and a client part; each si
 ## Requirements
 
 - Valheim 1.0.30
-- BepInEx 5.4.2351 (BepInEx 5.4.23.5)
-- **KydlCore** 1.2.0 (the KydlDev shared runtime: the KY hub window, the Settings tab and the shared log). It is installed with the mod by a mod manager, and is needed on the dedicated server as well. Jotunn is no longer required.
+- BepInEx 5.4.2360 (BepInEx 5.4.23.6)
+- **KydlCore** 1.2.0 (the KydlDev shared runtime: the KY hub window, the Settings tab and the shared log). It is installed with the mod by a mod manager, and is needed on the dedicated server as well.
 - Install the mod on the dedicated server **and on every player's game, all with exactly the same version.** The server refuses players who have no mod, an older version or a newer version (see [Version check](#version-check)).
 - Worlds hosted from Valheim's own menu (no dedicated server) work too: install the mod on the host and set the webhook URLs in the host's config. The same version check applies to the players who join the host.
 - Death videos, boss videos and clips are encoded with a bundled **Windows program** (libwebp's `img2webp.exe`). A game that cannot run it still sends the death and boss messages, without the video; a clip then fails with a notice in game.
