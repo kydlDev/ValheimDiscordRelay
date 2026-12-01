@@ -9,7 +9,7 @@ namespace ValheimDiscordRelay.Report;
 /// <summary>
 /// Valheim's own UI fonts, for the style sheet property <c>-unity-font-definition</c>.
 ///
-/// The game ships them as Unity <see cref="Font"/> assets (the names are the ones Jotunn's GUIManager looks up):
+/// The game ships them as Unity <see cref="Font"/> assets (the game's own font asset names):
 ///   heading       Norse                      the rune-like display font used for window titles
 ///   heading-bold  Norsebold
 ///   body          AveriaSerifLibre-Regular   the serif text font of the game's menus
