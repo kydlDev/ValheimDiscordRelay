@@ -1,108 +1,109 @@
 using System;
 using System.IO;
 using System.Text;
-using ValheimDiscordRelay.Core;
 using KydlCore.Common;
+using ValheimDiscordRelay.Core;
 
-namespace ValheimDiscordRelay.Client;
-
-/// <summary>
-/// Small, generic text helpers shared by chat relay, screenshots and death videos.
-/// </summary>
-internal static class ClientTextUtils
+namespace ValheimDiscordRelay.Shared
 {
     /// <summary>
-    /// True while the player is typing into the game: the chat box has focus, the console is open, or a text-entry
-    /// dialog (a sign, a map pin name) is shown. Hotkeys must not fire then, or typing the key would trigger them.
+    /// Small, generic text helpers shared by chat relay, screenshots and death videos.
     /// </summary>
-    internal static bool IsTypingInGame()
+    internal static class ClientTextUtils
     {
-        try
+        /// <summary>
+        /// True while the player is typing into the game: the chat box has focus, the console is open, or a text-entry
+        /// dialog (a sign, a map pin name) is shown. Hotkeys must not fire then, or typing the key would trigger them.
+        /// </summary>
+        internal static bool IsTypingInGame()
         {
-            if (Chat.instance != null && Chat.instance.HasFocus())
+            try
+            {
+                if (Chat.instance != null && Chat.instance.HasFocus())
                 { if (RuleLog.IsOn()) ModLog.Every("ClientTextUtils.IsTypingInGame:24", 2d, $"ClientTextUtils.IsTypingInGame: returns true (line 24) - when Chat.instance != null && Chat.instance.HasFocus(): Chat.instance={(Chat.instance)}"); return true; }
 
-            if (global::Console.IsVisible())
+                if (global::Console.IsVisible())
                 { if (RuleLog.IsOn()) ModLog.Every("ClientTextUtils.IsTypingInGame:27", 2d, $"ClientTextUtils.IsTypingInGame: returns true (line 27) - returns {(true)}"); return true; }
 
-            if (TextInput.IsVisible())
+                if (TextInput.IsVisible())
                 { if (RuleLog.IsOn()) ModLog.Every("ClientTextUtils.IsTypingInGame:30", 2d, $"ClientTextUtils.IsTypingInGame: returns true (line 30) - returns {(true)}"); return true; }
+            }
+            catch (Exception caught)
+            {
+                if (RuleLog.IsOn()) RuleLog.Verbose($"ClientTextUtils.31: caught {caught.GetType().FullName}: {caught.Message}");
+                // If the game cannot say, do not block the hotkey.
+            }
+
+            { if (RuleLog.IsOn()) ModLog.Every("ClientTextUtils.IsTypingInGame:37", 2d, $"ClientTextUtils.IsTypingInGame: returns false (line 37) - returns {(false)}"); return false; }
         }
-        catch (Exception caught)
+
+        internal static string GetLocalPlayerName()
         {
-            if (RuleLog.IsOn()) RuleLog.Verbose($"ClientTextUtils.31: caught {caught.GetType().FullName}: {caught.Message}");
-            // If the game cannot say, do not block the hotkey.
-        }
-
-        { if (RuleLog.IsOn()) ModLog.Every("ClientTextUtils.IsTypingInGame:37", 2d, $"ClientTextUtils.IsTypingInGame: returns false (line 37) - returns {(false)}"); return false; }
-    }
-
-    internal static string GetLocalPlayerName()
-    {
-        if (Player.m_localPlayer == null)
+            if (Player.m_localPlayer == null)
             { if (RuleLog.IsOn()) ModLog.Every("ClientTextUtils.GetLocalPlayerName:44", 2d, $"ClientTextUtils.GetLocalPlayerName: returns \"Valheim Player\" (line 44) - when Player.m_localPlayer == null: Player.m_localPlayer={(Player.m_localPlayer)}"); return "Valheim Player"; }
 
-        try
-        {
-            string value = Player.m_localPlayer.GetPlayerName();
-            if (!string.IsNullOrWhiteSpace(value))
-                { var returnedAt50 = SanitizeUsername(value); if (RuleLog.IsOn()) ModLog.Every("ClientTextUtils.GetLocalPlayerName:50", 2d, $"ClientTextUtils.GetLocalPlayerName: returns {returnedAt50} (line 50)"); return returnedAt50; }
+            try
+            {
+                string value = Player.m_localPlayer.GetPlayerName();
+                if (!string.IsNullOrWhiteSpace(value))
+                { var sanitizeUsername = SanitizeUsername(value); if (RuleLog.IsOn()) ModLog.Every("ClientTextUtils.GetLocalPlayerName:50", 2d, $"ClientTextUtils.GetLocalPlayerName: returns {sanitizeUsername} (line 50)"); return sanitizeUsername; }
+            }
+            catch (Exception ex) { if (RuleLog.IsOn()) ModLog.Every("ClientTextUtils.GetLocalPlayerName:catch", 2d, $"ClientTextUtils.GetLocalPlayerName: name not readable: {ex.GetType().FullName}: {ex.Message}"); }
+
+            { if (RuleLog.IsOn()) ModLog.Every("ClientTextUtils.GetLocalPlayerName:54", 2d, $"ClientTextUtils.GetLocalPlayerName: returns \"Valheim Player\" (line 54) - the name was empty or not readable (player present={(Player.m_localPlayer != null)})"); return "Valheim Player"; }
         }
-        catch (Exception ex) { if (RuleLog.IsOn()) ModLog.Every("ClientTextUtils.GetLocalPlayerName:catch", 2d, $"ClientTextUtils.GetLocalPlayerName: name not readable: {ex.GetType().FullName}: {ex.Message}"); }
 
-        { if (RuleLog.IsOn()) ModLog.Every("ClientTextUtils.GetLocalPlayerName:54", 2d, $"ClientTextUtils.GetLocalPlayerName: returns \"Valheim Player\" (line 54) - the name was empty or not readable (player present={(Player.m_localPlayer != null)})"); return "Valheim Player"; }
-    }
-
-    internal static string SanitizeUsername(string value)
-    {
-        if (RuleLog.IsOn()) ModLog.Every("ClientTextUtils.SanitizeUsername", 2d, $"ClientTextUtils.SanitizeUsername(value={value})");
-        if (string.IsNullOrWhiteSpace(value))
+        internal static string SanitizeUsername(string value)
+        {
+            if (RuleLog.IsOn()) ModLog.Every("ClientTextUtils.SanitizeUsername", 2d, $"ClientTextUtils.SanitizeUsername(value={value})");
+            if (string.IsNullOrWhiteSpace(value))
             { if (RuleLog.IsOn()) ModLog.Every("ClientTextUtils.SanitizeUsername:61", 2d, $"ClientTextUtils.SanitizeUsername: returns \"Valheim Player\" (line 61) - inputs (value={value})"); return "Valheim Player"; }
 
-        string s = value.Replace("\r", " ").Replace("\n", " ");
-        s = s.Replace("@everyone", "@\u200beveryone")
-             .Replace("@here", "@\u200bhere")
-             .Trim();
-        s = TextLimit.WithEllipsis(s, 80);
-        { var returnedAt68 = s; if (RuleLog.IsOn()) ModLog.Every("ClientTextUtils.SanitizeUsername:68", 2d, $"ClientTextUtils.SanitizeUsername: returns {returnedAt68} (line 68)"); return returnedAt68; }
-    }
-
-    /// <summary>
-    /// Turns text such as a player name into something that is safe inside a file name: every character a file name
-    /// cannot hold (\ / : * ? " &lt; &gt; | and control characters) becomes "_", and the result is cut to
-    /// <paramref name="maxChars"/>, trimmed, and never ends in a dot. Never throws.
-    /// </summary>
-    /// <param name="value">The text to clean; may be null or empty.</param>
-    /// <param name="fallback">Returned when nothing usable is left (empty text, or only characters that were replaced).</param>
-    /// <param name="maxChars">The most characters to keep.</param>
-    internal static string SafeFileNamePart(string value, string fallback, int maxChars)
-    {
-        if (RuleLog.IsOn()) ModLog.Every("ClientTextUtils.SafeFileNamePart", 2d, $"ClientTextUtils.SafeFileNamePart(value={value}, fallback={fallback}, maxChars={maxChars})");
-        if (string.IsNullOrWhiteSpace(value))
-            { var returnedAt83 = fallback; if (RuleLog.IsOn()) ModLog.Every("ClientTextUtils.SafeFileNamePart:83", 2d, $"ClientTextUtils.SafeFileNamePart: returns {returnedAt83} (line 83)"); return returnedAt83; }
-
-        value = value.Trim();
-
-        // The platform's list, plus the Windows set on every platform (a game run through Proton/Wine uses Windows rules).
-        char[] invalid = Path.GetInvalidFileNameChars();
-        const string windowsInvalid = "\\/:*?\"<>|";
-
-        StringBuilder sb = new StringBuilder(Math.Min(value.Length, Math.Max(1, maxChars)));
-        foreach (char c in value)
-        {
-            if (sb.Length >= maxChars)
-                break;
-
-            bool bad = char.IsControl(c) || windowsInvalid.IndexOf(c) >= 0 || Array.IndexOf(invalid, c) >= 0;
-            sb.Append(bad ? '_' : c);
+            string s = value.Replace("\r", " ").Replace("\n", " ");
+            s = s.Replace("@everyone", "@\u200beveryone")
+                .Replace("@here", "@\u200bhere")
+                .Trim();
+            s = TextLimit.WithEllipsis(s, 80);
+            { var sanitizeUsername = s; if (RuleLog.IsOn()) ModLog.Every("ClientTextUtils.SanitizeUsername:68", 2d, $"ClientTextUtils.SanitizeUsername: returns {sanitizeUsername} (line 68)"); return sanitizeUsername; }
         }
 
-        // Do not leave half of a surrogate pair (an emoji, say) at the cut.
-        if (sb.Length > 0 && char.IsHighSurrogate(sb[sb.Length - 1]))
-            sb.Length--;
+        /// <summary>
+        /// Turns text such as a player name into something that is safe inside a file name: every character a file name
+        /// cannot hold (\ / : * ? " &lt; &gt; | and control characters) becomes "_", and the result is cut to
+        /// <paramref name="maxChars"/>, trimmed, and never ends in a dot. Never throws.
+        /// </summary>
+        /// <param name="value">The text to clean; may be null or empty.</param>
+        /// <param name="fallback">Returned when nothing usable is left (empty text, or only characters that were replaced).</param>
+        /// <param name="maxChars">The most characters to keep.</param>
+        internal static string SafeFileNamePart(string value, string fallback, int maxChars)
+        {
+            if (RuleLog.IsOn()) ModLog.Every("ClientTextUtils.SafeFileNamePart", 2d, $"ClientTextUtils.SafeFileNamePart(value={value}, fallback={fallback}, maxChars={maxChars})");
+            if (string.IsNullOrWhiteSpace(value))
+            { var safeFileNamePart = fallback; if (RuleLog.IsOn()) ModLog.Every("ClientTextUtils.SafeFileNamePart:83", 2d, $"ClientTextUtils.SafeFileNamePart: returns {safeFileNamePart} (line 83)"); return safeFileNamePart; }
 
-        string result = sb.ToString().Trim().TrimEnd('.', ' ');
-        { var returnedAt106 = result.Trim('_').Length == 0 ? fallback : result; if (RuleLog.IsOn()) ModLog.Every("ClientTextUtils.SafeFileNamePart:106", 2d, $"ClientTextUtils.SafeFileNamePart: returns {returnedAt106} (line 106)"); return returnedAt106; }
+            value = value.Trim();
+
+            // The platform's list, plus the Windows set on every platform (a game run through Proton/Wine uses Windows rules).
+            char[] invalid = Path.GetInvalidFileNameChars();
+            const string windowsInvalid = "\\/:*?\"<>|";
+
+            StringBuilder sb = new StringBuilder(Math.Min(value.Length, Math.Max(1, maxChars)));
+            foreach (char c in value)
+            {
+                if (sb.Length >= maxChars)
+                    break;
+
+                bool bad = char.IsControl(c) || windowsInvalid.IndexOf(c) >= 0 || Array.IndexOf(invalid, c) >= 0;
+                sb.Append(bad ? '_' : c);
+            }
+
+            // Do not leave half of a surrogate pair (an emoji, say) at the cut.
+            if (sb.Length > 0 && char.IsHighSurrogate(sb[sb.Length - 1]))
+                sb.Length--;
+
+            string result = sb.ToString().Trim().TrimEnd('.', ' ');
+            { var safeFileNamePartResult = result.Trim('_').Length == 0 ? fallback : result; if (RuleLog.IsOn()) ModLog.Every("ClientTextUtils.SafeFileNamePart:106", 2d, $"ClientTextUtils.SafeFileNamePart: returns {safeFileNamePartResult} (line 106)"); return safeFileNamePartResult; }
+        }
+
     }
-
 }

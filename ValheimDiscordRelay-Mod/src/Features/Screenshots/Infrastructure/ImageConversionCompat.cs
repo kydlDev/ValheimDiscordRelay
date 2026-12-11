@@ -1,41 +1,42 @@
 using System;
 using System.Reflection;
+using KydlCore.Common;
 using UnityEngine;
 using ValheimDiscordRelay.Core;
-using KydlCore.Common;
 
-namespace ValheimDiscordRelay.Client;
-
-/// <summary>
-/// <see cref="ImageConversion.LoadImage(Texture2D, byte[], bool)"/> without the compiler looking at its ReadOnlySpan sibling.
-/// The mod is built for net48 (shared Kydl.Mod.props), which has no ReadOnlySpan, while the game's Unity 6 DLL has a second overload with
-/// it; with LangVersion latest the compiler stops with CS0518. The array overload is therefore called by cached reflection
-/// (Claude\MISTAKES.md standing lesson 11).
-/// </summary>
-internal static class ImageConversionCompat
+namespace ValheimDiscordRelay.Features.Screenshots.Infrastructure
 {
-    private static MethodInfo _loadImage;
-
     /// <summary>
-    /// Decodes a PNG / JPG byte array into <paramref name="texture"/>. Returns false when the data could not be decoded
-    /// or the overload does not exist in this game version (the reason is thrown as an exception only in the latter case).
+    /// <see cref="ImageConversion.LoadImage(Texture2D, byte[], bool)"/> without the compiler looking at its ReadOnlySpan sibling.
+    /// The mod is built for net48 (shared Kydl.Mod.props), which has no ReadOnlySpan, while the game's Unity 6 DLL has a second overload with
+    /// it; with LangVersion latest the compiler stops with CS0518. The array overload is therefore called by cached reflection
+    /// (Claude\MISTAKES.md standing lesson 11).
     /// </summary>
-    internal static bool LoadImage(Texture2D texture, byte[] data, bool markNonReadable)
+    internal static class ImageConversionCompat
     {
-        if (RuleLog.IsOn()) ModLog.Every("ImageConversionCompat.LoadImage", 2d, $"ImageConversionCompat.LoadImage(texture={texture}, data={data}, markNonReadable={markNonReadable})");
-        if (_loadImage == null)
+        private static MethodInfo _loadImage;
+
+        /// <summary>
+        /// Decodes a PNG / JPG byte array into <paramref name="texture"/>. Returns false when the data could not be decoded
+        /// or the overload does not exist in this game version (the reason is thrown as an exception only in the latter case).
+        /// </summary>
+        internal static bool LoadImage(Texture2D texture, byte[] data, bool markNonReadable)
         {
-            _loadImage = typeof(ImageConversion).GetMethod(
-                "LoadImage",
-                BindingFlags.Public | BindingFlags.Static,
-                null,
-                new[] { typeof(Texture2D), typeof(byte[]), typeof(bool) },
-                null);
-
+            if (RuleLog.IsOn()) ModLog.Every("ImageConversionCompat.LoadImage", 2d, $"ImageConversionCompat.LoadImage(texture={texture}, data={data}, markNonReadable={markNonReadable})");
             if (_loadImage == null)
-                throw new MissingMethodException("UnityEngine.ImageConversion.LoadImage(Texture2D, byte[], bool) was not found in this game version");
-        }
+            {
+                _loadImage = typeof(ImageConversion).GetMethod(
+                    "LoadImage",
+                    BindingFlags.Public | BindingFlags.Static,
+                    null,
+                    new[] { typeof(Texture2D), typeof(byte[]), typeof(bool) },
+                    null);
 
-        { var returnedAt39 = (bool)_loadImage.Invoke(null, new object[] { texture, data, markNonReadable }); if (RuleLog.IsOn()) ModLog.Every("ImageConversionCompat.LoadImage:39", 2d, $"ImageConversionCompat.LoadImage: returns {returnedAt39} (line 39)"); return returnedAt39; }
+                if (_loadImage == null)
+                    throw new MissingMethodException("UnityEngine.ImageConversion.LoadImage(Texture2D, byte[], bool) was not found in this game version");
+            }
+
+            { var loadImage = (bool)_loadImage.Invoke(null, new object[] { texture, data, markNonReadable }); if (RuleLog.IsOn()) ModLog.Every("ImageConversionCompat.LoadImage:39", 2d, $"ImageConversionCompat.LoadImage: returns {loadImage} (line 39)"); return loadImage; }
+        }
     }
 }

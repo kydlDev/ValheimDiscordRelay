@@ -1,22 +1,24 @@
 using System;
 using HarmonyLib;
 using KydlCore.Common;
+using ValheimDiscordRelay.Shared.Server;
 
-namespace ValheimDiscordRelay.Server;
-
-/// <summary>Starts the admin channel for each world / connection.</summary>
-[HarmonyPatch(typeof(Game), "Start")]
-internal static class AdminSettingsRegistrationPatch
+namespace ValheimDiscordRelay.Integrations.Harmony
 {
-    private static void Postfix()
+    /// <summary>Starts the admin channel for each world / connection.</summary>
+    [HarmonyPatch(typeof(Game), "Start")]
+    internal static class AdminSettingsRegistrationPatch
     {
-        try
+        private static void Postfix()
         {
-            AdminSettingsChannel.Register();
-        }
-        catch (Exception ex)
-        {
-            ModLog.Error("Could not register the admin settings channel. " + ex);
+            try
+            {
+                AdminSettingsChannel.Register();
+            }
+            catch (Exception ex)
+            {
+                ModLog.Error("Could not register the admin settings channel. " + ex);
+            }
         }
     }
 }

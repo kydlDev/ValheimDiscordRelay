@@ -1,220 +1,221 @@
 using System;
 using KydlCore.Common;
 using UnityEngine;
-using ValheimDiscordRelay.Client;
 using ValheimDiscordRelay.Core;
+using ClientCaptureService = ValheimDiscordRelay.Features.PlayerDeaths.Infrastructure.ClientCaptureService;
 
-namespace ValheimDiscordRelay.Testing;
-
-/// <summary>
-/// Hooks of the death TestLab suites: they kill the local player (or a boss) through the game's own damage code, so the mod's real
-/// patches, death detection and message builder run exactly as in a normal game.
-/// </summary>
-internal static class DeathTestHooks
+namespace ValheimDiscordRelay.Testing.TestHooks
 {
-    private static GameObject _spawned;
-
-    /// <summary>Instance id of the player that was just struck: the next player counts as alive only when it is a different object (the respawn).</summary>
-    private static int _struckId;
-
-    private static float _readyAt;
-    private static float _struckAt;
-
-    /// <summary>Spawns a creature of this level next to the player and lets it deal the killing hit. Returns "PASS: ..." or "FAIL: ...".</summary>
-    [TestHook("valheimdiscordrelay.killPlayerBy")]
-    static string KillPlayerBy(string prefab, int level)
-    {
-        Player player = Player.m_localPlayer;
-        if (player == null || player.IsDead()) return "FAIL: no living local player";
-
-        Character creature = Spawn(prefab, level, player.transform.position + player.transform.forward * 3f);
-        if (creature == null) return "FAIL: could not spawn " + prefab;
-
-        HitData hit = new HitData { m_attacker = creature.GetZDOID(), m_hitType = HitData.HitType.EnemyHit };
-        return Strike(player, hit, "killed by " + prefab + " level " + level);
-    }
-
-    /// <summary>The killing hit has no attacker and this hit type (Fall, Drowning, AshlandsOcean, Tree...).</summary>
-    [TestHook("valheimdiscordrelay.killPlayerEnv")]
-    static string KillPlayerEnv(string hitType)
-    {
-        Player player = Player.m_localPlayer;
-        if (player == null || player.IsDead()) return "FAIL: no living local player";
-
-        HitData.HitType type;
-        try { type = (HitData.HitType)Enum.Parse(typeof(HitData.HitType), hitType); }
-        catch (ArgumentException caught) { if (RuleLog.IsOn()) RuleLog.Verbose($"DeathTestHooks.45: caught {caught.GetType().FullName}: {caught.Message}"); return "FAIL: unknown hit type " + hitType; }
-
-        return Strike(player, new HitData { m_hitType = type }, "killed by " + hitType);
-    }
-
-    /// <summary>Spawns a boss and lets the local player kill it with one hit (the boss tracker sees the player as the attacker).</summary>
-    [TestHook("valheimdiscordrelay.killBoss")]
-    static string KillBoss(string prefab)
-    {
-        Player player = Player.m_localPlayer;
-        if (player == null || player.IsDead()) return "FAIL: no living local player";
-
-        Character boss = Spawn(prefab, 1, player.transform.position + player.transform.forward * 6f);
-        if (boss == null) return "FAIL: could not spawn " + prefab;
-
-        HitData hit = new HitData { m_attacker = player.GetZDOID(), m_hitType = HitData.HitType.PlayerHit, m_point = boss.GetCenterPoint() };
-        hit.m_damage.m_slash = 1000000f;
-        boss.Damage(hit);
-        // The damage is applied a frame later, so the test checks the log instead.
-        return "PASS: hit sent to " + prefab + " (health " + boss.GetHealth() + ")";
-    }
-
-    /// <summary>True when a living local player exists (after the respawn).</summary>
-    [TestHook("valheimdiscordrelay.playerAlive")]
-    static bool PlayerAlive()
-    {
-        Player player = Player.m_localPlayer;
-        if (player == null)
-        {
-            LogRespawnBlockers();
-            return player != null;
-        }
-
-        if (_struckId != 0)
-        {
-            if (player.GetInstanceID() == _struckId) return false;
-            _struckId = 0;
-            _readyAt = 0f;
-        }
-
-        bool ready = !player.IsDead() && !player.IsTeleporting() && !player.InCutscene() && Time.unscaledTime >= _readyAt;
-        if (!ready && Time.unscaledTime >= _nextStateLog)
-        {
-            _nextStateLog = Time.unscaledTime + 5f;
-            ModLog.Info("[Test] player not ready: dead=" + player.IsDead() + " teleporting=" + player.IsTeleporting() +
-                        " cutscene=" + player.InCutscene() + " waitSeconds=" + (_readyAt - Time.unscaledTime).ToString("0.0"));
-        }
-
-        return ready;
-    }
-
-    /// <summary>1 when a living local player exists after the respawn, otherwise 0 (for a "wait until" step, which compares numbers).</summary>
-    [TestHook("valheimdiscordrelay.playerReady")]
-    static int PlayerReady()
-    {
-        // The respawn is not over the moment a new player exists: the cutscene can start a moment later and ignores hits.
-        // So the player must stay ready for a few seconds in a row.
-        if (!PlayerAlive())
-        {
-            _readySince = -1f;
-            return 0;
-        }
-
-        if (_readySince < 0f)
-            _readySince = Time.unscaledTime;
-
-        return Time.unscaledTime - _readySince >= 4f ? 1 : 0;
-    }
-
-    private static float _readySince = -1f;
-
-    /// <summary>Seconds without a player after a test death before the respawn wait is a warning (a normal respawn takes about 10-15 s).</summary>
-    private const float RespawnWarnSeconds = 20f;
-
     /// <summary>
-    /// While there is no local player after a test death: the game respawns only when ZNetScene.IsAreaReady(spawn point) is true, i.e. every
-    /// saved object in the spawn zone and its 8 neighbours has a live instance. Logs (every 5 s) the objects there WITHOUT one - the ones the
-    /// respawn waits for (2026-11-14: VDR after ComfortMagicBubbles in one session never respawned).
+    /// Hooks of the death TestLab suites: they kill the local player (or a boss) through the game's own damage code, so the mod's real
+    /// patches, death detection and message builder run exactly as in a normal game.
     /// </summary>
-    private static void LogRespawnBlockers()
+    internal static class DeathTestHooks
     {
-        if (Time.unscaledTime < _nextStateLog || ZoneSystem.instance == null || ZDOMan.instance == null || ZNetScene.instance == null) return;
-        _nextStateLog = Time.unscaledTime + 5f;
-        if (!ZoneSystem.instance.GetLocationIcon(Game.instance != null ? Game.instance.m_StartLocation : "StartTemple", out Vector3 spawn))
+        private static GameObject _spawned;
+
+        /// <summary>Instance id of the player that was just struck: the next player counts as alive only when it is a different object (the respawn).</summary>
+        private static int _struckId;
+
+        private static float _readyAt;
+        private static float _struckAt;
+
+        /// <summary>Spawns a creature of this level next to the player and lets it deal the killing hit. Returns "PASS: ..." or "FAIL: ...".</summary>
+        [TestHook("valheimdiscordrelay.killPlayerBy")]
+        static string KillPlayerBy(string prefab, int level)
         {
-            ModLog.Warn("[Test] no local player, and the start location has no icon - the game cannot find a spawn point");
-            return;
+            Player player = Player.m_localPlayer;
+            if (player == null || player.IsDead()) return "FAIL: no living local player";
+
+            Character creature = Spawn(prefab, level, player.transform.position + player.transform.forward * 3f);
+            if (creature == null) return "FAIL: could not spawn " + prefab;
+
+            HitData hit = new HitData { m_attacker = creature.GetZDOID(), m_hitType = HitData.HitType.EnemyHit };
+            return Strike(player, hit, "killed by " + prefab + " level " + level);
         }
-        var zdos = new System.Collections.Generic.List<ZDO>();
-        Vector2s zone = ZoneSystem.GetZone(spawn);
-        for (int x = -1; x <= 1; x++)
+
+        /// <summary>The killing hit has no attacker and this hit type (Fall, Drowning, AshlandsOcean, Tree...).</summary>
+        [TestHook("valheimdiscordrelay.killPlayerEnv")]
+        static string KillPlayerEnv(string hitType)
+        {
+            Player player = Player.m_localPlayer;
+            if (player == null || player.IsDead()) return "FAIL: no living local player";
+
+            HitData.HitType type;
+            try { type = (HitData.HitType)Enum.Parse(typeof(HitData.HitType), hitType); }
+            catch (ArgumentException caught) { if (RuleLog.IsOn()) RuleLog.Verbose($"DeathTestHooks.45: caught {caught.GetType().FullName}: {caught.Message}"); return "FAIL: unknown hit type " + hitType; }
+
+            return Strike(player, new HitData { m_hitType = type }, "killed by " + hitType);
+        }
+
+        /// <summary>Spawns a boss and lets the local player kill it with one hit (the boss tracker sees the player as the attacker).</summary>
+        [TestHook("valheimdiscordrelay.killBoss")]
+        static string KillBoss(string prefab)
+        {
+            Player player = Player.m_localPlayer;
+            if (player == null || player.IsDead()) return "FAIL: no living local player";
+
+            Character boss = Spawn(prefab, 1, player.transform.position + player.transform.forward * 6f);
+            if (boss == null) return "FAIL: could not spawn " + prefab;
+
+            HitData hit = new HitData { m_attacker = player.GetZDOID(), m_hitType = HitData.HitType.PlayerHit, m_point = boss.GetCenterPoint() };
+            hit.m_damage.m_slash = 1000000f;
+            boss.Damage(hit);
+            // The damage is applied a frame later, so the test checks the log instead.
+            return "PASS: hit sent to " + prefab + " (health " + boss.GetHealth() + ")";
+        }
+
+        /// <summary>True when a living local player exists (after the respawn).</summary>
+        [TestHook("valheimdiscordrelay.playerAlive")]
+        static bool PlayerAlive()
+        {
+            Player player = Player.m_localPlayer;
+            if (player == null)
+            {
+                LogRespawnBlockers();
+                return player != null;
+            }
+
+            if (_struckId != 0)
+            {
+                if (player.GetInstanceID() == _struckId) return false;
+                _struckId = 0;
+                _readyAt = 0f;
+            }
+
+            bool ready = !player.IsDead() && !player.IsTeleporting() && !player.InCutscene() && Time.unscaledTime >= _readyAt;
+            if (!ready && Time.unscaledTime >= _nextStateLog)
+            {
+                _nextStateLog = Time.unscaledTime + 5f;
+                ModLog.Info("[Test] player not ready: dead=" + player.IsDead() + " teleporting=" + player.IsTeleporting() +
+                            " cutscene=" + player.InCutscene() + " waitSeconds=" + (_readyAt - Time.unscaledTime).ToString("0.0"));
+            }
+
+            return ready;
+        }
+
+        /// <summary>1 when a living local player exists after the respawn, otherwise 0 (for a "wait until" step, which compares numbers).</summary>
+        [TestHook("valheimdiscordrelay.playerReady")]
+        static int PlayerReady()
+        {
+            // The respawn is not over the moment a new player exists: the cutscene can start a moment later and ignores hits.
+            // So the player must stay ready for a few seconds in a row.
+            if (!PlayerAlive())
+            {
+                _readySince = -1f;
+                return 0;
+            }
+
+            if (_readySince < 0f)
+                _readySince = Time.unscaledTime;
+
+            return Time.unscaledTime - _readySince >= 4f ? 1 : 0;
+        }
+
+        private static float _readySince = -1f;
+
+        /// <summary>Seconds without a player after a test death before the respawn wait is a warning (a normal respawn takes about 10-15 s).</summary>
+        private const float RespawnWarnSeconds = 20f;
+
+        /// <summary>
+        /// While there is no local player after a test death: the game respawns only when ZNetScene.IsAreaReady(spawn point) is true, i.e. every
+        /// saved object in the spawn zone and its 8 neighbours has a live instance. Logs (every 5 s) the objects there WITHOUT one - the ones the
+        /// respawn waits for (2026-11-14: VDR after ComfortMagicBubbles in one session never respawned).
+        /// </summary>
+        private static void LogRespawnBlockers()
+        {
+            if (Time.unscaledTime < _nextStateLog || ZoneSystem.instance == null || ZDOMan.instance == null || ZNetScene.instance == null) return;
+            _nextStateLog = Time.unscaledTime + 5f;
+            if (!ZoneSystem.instance.GetLocationIcon(Game.instance != null ? Game.instance.m_StartLocation : "StartTemple", out Vector3 spawn))
+            {
+                ModLog.Warn("[Test] no local player, and the start location has no icon - the game cannot find a spawn point");
+                return;
+            }
+            var zdos = new System.Collections.Generic.List<ZDO>();
+            Vector2s zone = ZoneSystem.GetZone(spawn);
+            for (int x = -1; x <= 1; x++)
             for (int y = -1; y <= 1; y++)
                 ZDOMan.instance.FindSectorObjects(new Vector2s((short)(zone.x + x), (short)(zone.y + y)), new SimulationDistance(0, 0), zdos);
-        var missing = new System.Collections.Generic.Dictionary<string, int>();
-        foreach (ZDO zdo in zdos)
-        {
-            if (zdo == null || ZNetScene.instance.FindInstance(zdo) != null) continue;
-            GameObject prefab = ZNetScene.instance.GetPrefab(zdo.GetPrefab());
-            string name = (prefab != null ? prefab.name : "hash " + zdo.GetPrefab()) + (zdo.Persistent ? "" : " (not persistent)");
-            missing[name] = (missing.TryGetValue(name, out int n) ? n : 0) + 1;
+            var missing = new System.Collections.Generic.Dictionary<string, int>();
+            foreach (ZDO zdo in zdos)
+            {
+                if (zdo == null || ZNetScene.instance.FindInstance(zdo) != null) continue;
+                GameObject prefab = ZNetScene.instance.GetPrefab(zdo.GetPrefab());
+                string name = (prefab != null ? prefab.name : "hash " + zdo.GetPrefab()) + (zdo.Persistent ? "" : " (not persistent)");
+                missing[name] = (missing.TryGetValue(name, out int n) ? n : 0) + 1;
+            }
+            var parts = new System.Collections.Generic.List<string>();
+            foreach (var kv in missing) parts.Add(kv.Key + " x" + kv.Value);
+            float since = Time.unscaledTime - _struckAt;
+            string line = "[Test] no local player " + since.ToString("0") + " s after the strike; spawn point " + spawn.ToString("F0") + ", area ready "
+                          + ZNetScene.instance.IsAreaReady(spawn) + "; " + zdos.Count + " saved object(s) around it, without an instance: " + (parts.Count == 0 ? "none" : string.Join(", ", parts.ToArray()));
+            // a normal respawn (death animation + loading) takes about 10-15 s; only a longer wait is unexpected
+            if (since >= RespawnWarnSeconds) ModLog.Warn(line); else ModLog.Verbose(line);
         }
-        var parts = new System.Collections.Generic.List<string>();
-        foreach (var kv in missing) parts.Add(kv.Key + " x" + kv.Value);
-        float since = Time.unscaledTime - _struckAt;
-        string line = "[Test] no local player " + since.ToString("0") + " s after the strike; spawn point " + spawn.ToString("F0") + ", area ready "
-            + ZNetScene.instance.IsAreaReady(spawn) + "; " + zdos.Count + " saved object(s) around it, without an instance: " + (parts.Count == 0 ? "none" : string.Join(", ", parts.ToArray()));
-        // a normal respawn (death animation + loading) takes about 10-15 s; only a longer wait is unexpected
-        if (since >= RespawnWarnSeconds) ModLog.Warn(line); else ModLog.Verbose(line);
-    }
 
-    private static float _nextStateLog;
+        private static float _nextStateLog;
 
-    /// <summary>Removes the creature spawned by the last kill hook and gives the player the god mode back.</summary>
-    [TestHook("valheimdiscordrelay.cleanup")]
-    static string Cleanup()
-    {
-        if (_spawned != null && ZNetScene.instance != null) ZNetScene.instance.Destroy(_spawned);
-        _spawned = null;
-        if (Player.m_localPlayer != null) Player.m_localPlayer.SetGodMode(true);
-        return "ok";
-    }
+        /// <summary>Removes the creature spawned by the last kill hook and gives the player the god mode back.</summary>
+        [TestHook("valheimdiscordrelay.cleanup")]
+        static string Cleanup()
+        {
+            if (_spawned != null && ZNetScene.instance != null) ZNetScene.instance.Destroy(_spawned);
+            _spawned = null;
+            if (Player.m_localPlayer != null) Player.m_localPlayer.SetGodMode(true);
+            return "ok";
+        }
 
-    /// <summary>How many deaths the mod has reported in this game.</summary>
-    [TestHook("valheimdiscordrelay.deathCount")]
-    static int DeathCount() { return ClientCaptureService.DeathCount; }
+        /// <summary>How many deaths the mod has reported in this game.</summary>
+        [TestHook("valheimdiscordrelay.deathCount")]
+        static int DeathCount() { return ClientCaptureService.DeathCount; }
 
-    /// <summary>The last reported death: "killer=Boar;level=2;boss=False;cause=;text=...".</summary>
-    [TestHook("valheimdiscordrelay.lastDeath")]
-    static string LastDeath() { return ClientCaptureService.LastDeathSummary; }
+        /// <summary>The last reported death: "killer=Boar;level=2;boss=False;cause=;text=...".</summary>
+        [TestHook("valheimdiscordrelay.lastDeath")]
+        static string LastDeath() { return ClientCaptureService.LastDeathSummary; }
 
-    /// <summary>The lab starts a respawned player in the debug fly mode, where the game ignores every hit: land before the strike.</summary>
-    private static void StopFlying(Player player)
-    {
-        if (player.IsDebugFlying()) player.ToggleDebugFly();
-    }
+        /// <summary>The lab starts a respawned player in the debug fly mode, where the game ignores every hit: land before the strike.</summary>
+        private static void StopFlying(Player player)
+        {
+            if (player.IsDebugFlying()) player.ToggleDebugFly();
+        }
 
-    private static void MarkStruck(Player player)
-    {
-        _struckId = player.GetInstanceID();
-        _struckAt = Time.unscaledTime;
-        _readySince = -1f;
-    }
+        private static void MarkStruck(Player player)
+        {
+            _struckId = player.GetInstanceID();
+            _struckAt = Time.unscaledTime;
+            _readySince = -1f;
+        }
 
-    private static Character Spawn(string prefab, int level, Vector3 position)
-    {
-        GameObject prefabObject = ZNetScene.instance == null ? null : ZNetScene.instance.GetPrefab(prefab);
-        if (prefabObject == null) return null;
+        private static Character Spawn(string prefab, int level, Vector3 position)
+        {
+            GameObject prefabObject = ZNetScene.instance == null ? null : ZNetScene.instance.GetPrefab(prefab);
+            if (prefabObject == null) return null;
 
-        _spawned = UnityEngine.Object.Instantiate(prefabObject, position, Quaternion.identity);
-        Character character = _spawned.GetComponent<Character>();
-        if (character != null && level > 1) character.SetLevel(level);
-        return character;
-    }
+            _spawned = UnityEngine.Object.Instantiate(prefabObject, position, Quaternion.identity);
+            Character character = _spawned.GetComponent<Character>();
+            if (character != null && level > 1) character.SetLevel(level);
+            return character;
+        }
 
-    private static string Strike(Player player, HitData hit, string what)
-    {
-        hit.m_damage.m_damage = 1000000f;
-        hit.m_point = player.GetCenterPoint();
-        hit.m_dir = player.transform.forward;
+        private static string Strike(Player player, HitData hit, string what)
+        {
+            hit.m_damage.m_damage = 1000000f;
+            hit.m_point = player.GetCenterPoint();
+            hit.m_dir = player.transform.forward;
 
-        string before = "god=" + player.InGodMode() + " teleporting=" + player.IsTeleporting() + " cutscene=" + player.InCutscene() + " health=" + player.GetHealth();
-        player.SetGodMode(false);
-        StopFlying(player);
-        player.Damage(hit);
-        string effects = string.Join(",", player.GetSEMan().GetStatusEffects().ConvertAll(e => e.name).ToArray());
-        ModLog.Info("[Test] strike (" + what + "): before " + before + ", after health=" + player.GetHealth() + " dead=" + player.IsDead() +
-                    " godNow=" + player.InGodMode() + " ghost=" + player.InGhostMode() + " debugFly=" + player.IsDebugFlying() +
-                    " owner=" + player.IsOwner() + " attacker=" + (hit.GetAttacker() != null ? hit.GetAttacker().name : "none") + " effects=" + effects);
+            string before = "god=" + player.InGodMode() + " teleporting=" + player.IsTeleporting() + " cutscene=" + player.InCutscene() + " health=" + player.GetHealth();
+            player.SetGodMode(false);
+            StopFlying(player);
+            player.Damage(hit);
+            string effects = string.Join(",", player.GetSEMan().GetStatusEffects().ConvertAll(e => e.name).ToArray());
+            ModLog.Info("[Test] strike (" + what + "): before " + before + ", after health=" + player.GetHealth() + " dead=" + player.IsDead() +
+                        " godNow=" + player.InGodMode() + " ghost=" + player.InGhostMode() + " debugFly=" + player.IsDebugFlying() +
+                        " owner=" + player.IsOwner() + " attacker=" + (hit.GetAttacker() != null ? hit.GetAttacker().name : "none") + " effects=" + effects);
 
-        // The game applies a hit through a routed RPC, so the death may only follow a frame later: the test waits for the respawn
-        // (playerAlive) and then checks that the mod reported the death.
-        MarkStruck(player);
-        return "PASS: " + what + " (hit sent, health " + player.GetHealth() + ")";
+            // The game applies a hit through a routed RPC, so the death may only follow a frame later: the test waits for the respawn
+            // (playerAlive) and then checks that the mod reported the death.
+            MarkStruck(player);
+            return "PASS: " + what + " (hit sent, health " + player.GetHealth() + ")";
+        }
     }
 }

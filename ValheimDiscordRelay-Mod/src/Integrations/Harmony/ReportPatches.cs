@@ -1,64 +1,67 @@
 using System;
 using HarmonyLib;
-using ValheimDiscordRelay.Core;
 using KydlCore.Common;
+using ValheimDiscordRelay.Core;
+using ValheimDiscordRelay.Features.WeeklyReport.Infrastructure;
+using ValheimDiscordRelay.Shared;
 
-namespace ValheimDiscordRelay.Report;
-
-/// <summary>
-/// Measures the health each hit removes from a creature, and who hit it.
-/// Character.RPC_Damage only runs on the creature's owner.
-/// </summary>
-[HarmonyPatch(typeof(Character), "RPC_Damage")]
-internal static class ReportDamagePatch
+namespace ValheimDiscordRelay.Integrations.Harmony
 {
-    private static void Prefix(Character __instance, HitData hit)
+    /// <summary>
+    /// Measures the health each hit removes from a creature, and who hit it.
+    /// Character.RPC_Damage only runs on the creature's owner.
+    /// </summary>
+    [HarmonyPatch(typeof(Character), "RPC_Damage")]
+    internal static class ReportDamagePatch
     {
-        if (RuleLog.IsOn()) ModLog.Every("ReportDamagePatch.Prefix", 2d, $"ReportDamagePatch.Prefix(__instance={__instance}, hit={hit})");
-        try
+        private static void Prefix(Character __instance, HitData hit)
         {
-            ReportTracker.BeginDamage(__instance, hit);
+            if (RuleLog.IsOn()) ModLog.Every("ReportDamagePatch.Prefix", 2d, $"ReportDamagePatch.Prefix(__instance={__instance}, hit={hit})");
+            try
+            {
+                ReportTracker.BeginDamage(__instance, hit);
+            }
+            catch (Exception ex)
+            {
+                if (RuleLog.IsOn()) RuleLog.Verbose($"ReportPatches.22: caught {ex.GetType().FullName}: {ex.Message}");
+                RelayDiagnostics.Error("[Report] Could not start damage tracking.", ex);
+            }
         }
-        catch (Exception ex)
+
+        private static void Postfix(Character __instance)
         {
-            if (RuleLog.IsOn()) RuleLog.Verbose($"ReportPatches.22: caught {ex.GetType().FullName}: {ex.Message}");
-            RelayDiagnostics.Error("[Report] Could not start damage tracking.", ex);
+            if (RuleLog.IsOn()) ModLog.Every("ReportDamagePatch.Postfix", 2d, $"ReportDamagePatch.Postfix(__instance={__instance})");
+            try
+            {
+                ReportTracker.EndDamage(__instance);
+            }
+            catch (Exception ex)
+            {
+                if (RuleLog.IsOn()) RuleLog.Verbose($"ReportPatches.36: caught {ex.GetType().FullName}: {ex.Message}");
+                RelayDiagnostics.Error("[Report] Could not finish damage tracking.", ex);
+            }
         }
     }
 
-    private static void Postfix(Character __instance)
+    /// <summary>
+    /// Credits the killing blow. A creature killed by the hit being applied is destroyed inside RPC_Damage, so the kill
+    /// has to be counted here, while the creature can still be read.
+    /// </summary>
+    [HarmonyPatch(typeof(Character), "OnDeath")]
+    internal static class ReportCharacterDeathPatch
     {
-        if (RuleLog.IsOn()) ModLog.Every("ReportDamagePatch.Postfix", 2d, $"ReportDamagePatch.Postfix(__instance={__instance})");
-        try
+        private static void Prefix(Character __instance)
         {
-            ReportTracker.EndDamage(__instance);
-        }
-        catch (Exception ex)
-        {
-            if (RuleLog.IsOn()) RuleLog.Verbose($"ReportPatches.36: caught {ex.GetType().FullName}: {ex.Message}");
-            RelayDiagnostics.Error("[Report] Could not finish damage tracking.", ex);
-        }
-    }
-}
-
-/// <summary>
-/// Credits the killing blow. A creature killed by the hit being applied is destroyed inside RPC_Damage, so the kill
-/// has to be counted here, while the creature can still be read.
-/// </summary>
-[HarmonyPatch(typeof(Character), "OnDeath")]
-internal static class ReportCharacterDeathPatch
-{
-    private static void Prefix(Character __instance)
-    {
-        if (RuleLog.IsOn()) ModLog.Every("ReportCharacterDeathPatch.Prefix", 2d, $"ReportCharacterDeathPatch.Prefix(__instance={__instance})");
-        try
-        {
-            ReportTracker.OnNativeDeath(__instance);
-        }
-        catch (Exception ex)
-        {
-            if (RuleLog.IsOn()) RuleLog.Verbose($"ReportPatches.58: caught {ex.GetType().FullName}: {ex.Message}");
-            RelayDiagnostics.Error("[Report] Could not process a creature death.", ex);
+            if (RuleLog.IsOn()) ModLog.Every("ReportCharacterDeathPatch.Prefix", 2d, $"ReportCharacterDeathPatch.Prefix(__instance={__instance})");
+            try
+            {
+                ReportTracker.OnNativeDeath(__instance);
+            }
+            catch (Exception ex)
+            {
+                if (RuleLog.IsOn()) RuleLog.Verbose($"ReportPatches.58: caught {ex.GetType().FullName}: {ex.Message}");
+                RelayDiagnostics.Error("[Report] Could not process a creature death.", ex);
+            }
         }
     }
 }

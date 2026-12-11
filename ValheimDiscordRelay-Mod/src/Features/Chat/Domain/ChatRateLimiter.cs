@@ -1,83 +1,85 @@
 using System;
 using System.Collections.Generic;
 using ValheimDiscordRelay.Core;
+using ValheimDiscordRelay.Shared;
 
-namespace ValheimDiscordRelay.Server;
-
-internal static class ChatRateLimiter
+namespace ValheimDiscordRelay.Features.Chat.Domain
 {
-    /// <summary>A player may send a burst of this many chat lines to Discord ...</summary>
-    private const double ChatBurst = 10.0;
-
-    /// <summary>... and then this many per second on average (normal typing never gets near it).</summary>
-    private const double ChatRefillPerSecond = 1.0;
-
-    private const int MaxRememberedChatPeers = 128;
-
-    /// <summary>Forgets every player's bucket (server shutdown).</summary>
-    internal static void Reset()
+    internal static class ChatRateLimiter
     {
-        if (RuleLog.IsOn()) RuleLog.Every("ChatRateLimiter.Reset", 2d, $"ChatRateLimiter.Reset: {ChatBuckets.Count} bucket(s) cleared");
-        ChatBuckets.Clear();
-    }
+        /// <summary>A player may send a burst of this many chat lines to Discord ...</summary>
+        private const double ChatBurst = 10.0;
 
-    private sealed class ChatBucket
-    {
-        public double Tokens = ChatBurst;
-        public DateTime LastUtc = DateTime.UtcNow;
-        public DateTime LastWarnUtc = DateTime.MinValue;
-    }
+        /// <summary>... and then this many per second on average (normal typing never gets near it).</summary>
+        private const double ChatRefillPerSecond = 1.0;
 
-    // Only touched from the game's main thread (RPC handlers), so no lock is needed.
-    private static readonly Dictionary<long, ChatBucket> ChatBuckets = new Dictionary<long, ChatBucket>();
+        private const int MaxRememberedChatPeers = 128;
 
-    /// <summary>
-    /// Token-bucket limit per connected player (RPC path only; the host's own chat is not limited).
-    /// Dropped lines are logged at most once every 30 seconds per player.
-    /// </summary>
-    /// <param name="sender">The sending peer's uid.</param>
-    /// <param name="playerName">The sender's character name, for the log line.</param>
-    /// <returns>True if this chat line may be relayed.</returns>
-    internal static bool Allow(long sender, string playerName)
-    {
-        if (RuleLog.IsOn()) RuleLog.Verbose($"ChatBucket.Allow(sender={sender}, playerName={playerName})");
-        { var returnedAt44 = Allow(sender, playerName, DateTime.UtcNow, RelayDiagnostics.Warning); if (RuleLog.IsOn()) RuleLog.Verbose($"ChatBucket.Allow: returns {returnedAt44} (line 44)"); return returnedAt44; }
-    }
-
-    /// <summary>The same with the clock and the warning sink passed in (unit tests).</summary>
-    internal static bool Allow(long sender, string playerName, DateTime now, Action<string> warn)
-    {
-        if (RuleLog.IsOn()) RuleLog.Verbose($"ChatBucket.Allow(sender={sender}, playerName={playerName}, now={now}, warn={warn})");
-
-        ChatBucket bucket;
-        if (!ChatBuckets.TryGetValue(sender, out bucket))
+        /// <summary>Forgets every player's bucket (server shutdown).</summary>
+        internal static void Reset()
         {
-            // Players come and go all week: start over rather than let the table grow without limit.
-            if (ChatBuckets.Count >= MaxRememberedChatPeers)
-                ChatBuckets.Clear();
+            if (RuleLog.IsOn()) RuleLog.Every("ChatRateLimiter.Reset", 2d, $"ChatRateLimiter.Reset: {ChatBuckets.Count} bucket(s) cleared");
+            ChatBuckets.Clear();
+        }
 
-            bucket = new ChatBucket();
+        private sealed class ChatBucket
+        {
+            public double Tokens = ChatBurst;
+            public DateTime LastUtc = DateTime.UtcNow;
+            public DateTime LastWarnUtc = DateTime.MinValue;
+        }
+
+        // Only touched from the game's main thread (RPC handlers), so no lock is needed.
+        private static readonly Dictionary<long, ChatBucket> ChatBuckets = new Dictionary<long, ChatBucket>();
+
+        /// <summary>
+        /// Token-bucket limit per connected player (RPC path only; the host's own chat is not limited).
+        /// Dropped lines are logged at most once every 30 seconds per player.
+        /// </summary>
+        /// <param name="sender">The sending peer's uid.</param>
+        /// <param name="playerName">The sender's character name, for the log line.</param>
+        /// <returns>True if this chat line may be relayed.</returns>
+        internal static bool Allow(long sender, string playerName)
+        {
+            if (RuleLog.IsOn()) RuleLog.Verbose($"ChatBucket.Allow(sender={sender}, playerName={playerName})");
+            { var allow = Allow(sender, playerName, DateTime.UtcNow, RelayDiagnostics.Warning); if (RuleLog.IsOn()) RuleLog.Verbose($"ChatBucket.Allow: returns {allow} (line 44)"); return allow; }
+        }
+
+        /// <summary>The same with the clock and the warning sink passed in (unit tests).</summary>
+        internal static bool Allow(long sender, string playerName, DateTime now, Action<string> warn)
+        {
+            if (RuleLog.IsOn()) RuleLog.Verbose($"ChatBucket.Allow(sender={sender}, playerName={playerName}, now={now}, warn={warn})");
+
+            ChatBucket bucket;
+            if (!ChatBuckets.TryGetValue(sender, out bucket))
+            {
+                // Players come and go all week: start over rather than let the table grow without limit.
+                if (ChatBuckets.Count >= MaxRememberedChatPeers)
+                    ChatBuckets.Clear();
+
+                bucket = new ChatBucket();
+                bucket.LastUtc = now;
+                ChatBuckets[sender] = bucket;
+            }
+
+            double elapsed = Math.Max(0.0, (now - bucket.LastUtc).TotalSeconds);
             bucket.LastUtc = now;
-            ChatBuckets[sender] = bucket;
+            // Stryker disable once Arithmetic : the refill rate is 1.0 token per second, so * and / give the same number (equivalent mutant)
+            bucket.Tokens = Math.Min(ChatBurst, bucket.Tokens + elapsed * ChatRefillPerSecond);
+
+            if (bucket.Tokens >= 1.0)
+            {
+                bucket.Tokens -= 1.0;
+                { if (RuleLog.IsOn()) RuleLog.Verbose($"ChatBucket.Allow: returns true (line 72) - inputs (sender={sender}, playerName={playerName}, now={now}, warn={warn})"); return true; }
+            }
+
+            if ((now - bucket.LastWarnUtc).TotalSeconds >= 30.0)
+            {
+                bucket.LastWarnUtc = now;
+                warn("Chat relay from '" + playerName + "' (" + sender + ") is sending too fast; extra lines are not sent to Discord.");
+            }
+
+            { if (RuleLog.IsOn()) RuleLog.Verbose($"ChatBucket.Allow: returns false (line 81) - inputs (sender={sender}, playerName={playerName}, now={now}, warn={warn})"); return false; }
         }
-
-        double elapsed = Math.Max(0.0, (now - bucket.LastUtc).TotalSeconds);
-        bucket.LastUtc = now;
-        // Stryker disable once Arithmetic : the refill rate is 1.0 token per second, so * and / give the same number (equivalent mutant)
-        bucket.Tokens = Math.Min(ChatBurst, bucket.Tokens + elapsed * ChatRefillPerSecond);
-
-        if (bucket.Tokens >= 1.0)
-        {
-            bucket.Tokens -= 1.0;
-            { if (RuleLog.IsOn()) RuleLog.Verbose($"ChatBucket.Allow: returns true (line 72) - inputs (sender={sender}, playerName={playerName}, now={now}, warn={warn})"); return true; }
-        }
-
-        if ((now - bucket.LastWarnUtc).TotalSeconds >= 30.0)
-        {
-            bucket.LastWarnUtc = now;
-            warn("Chat relay from '" + playerName + "' (" + sender + ") is sending too fast; extra lines are not sent to Discord.");
-        }
-
-        { if (RuleLog.IsOn()) RuleLog.Verbose($"ChatBucket.Allow: returns false (line 81) - inputs (sender={sender}, playerName={playerName}, now={now}, warn={warn})"); return false; }
     }
 }

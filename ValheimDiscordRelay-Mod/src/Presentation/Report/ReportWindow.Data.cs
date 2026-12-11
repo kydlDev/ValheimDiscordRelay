@@ -1,256 +1,253 @@
 using System;
 using System.Collections.Generic;
-using System.Globalization;
-using System.IO;
-using System.Text;
-using BepInEx.Configuration;
-using UnityEngine;
-using UnityEngine.UIElements;
-using ValheimDiscordRelay.Core;
 using KydlCore.Common;
+using UnityEngine;
+using ValheimDiscordRelay.Core;
+using ValheimDiscordRelay.Features.WeeklyReport.Infrastructure;
 
-namespace ValheimDiscordRelay.Report;
-
-public sealed partial class ReportWindow
+namespace ValheimDiscordRelay.Presentation.Report
 {
-    // ---------------------------------------------------------------- data preparation
-
-    /// <summary>
-    /// Who is online and who this player is, so rows can be coloured. Names are matched the way the statistics store them.
-    /// A change rebuilds the list (the colours are part of the rows).
-    /// </summary>
-    private void RefreshPresence()
+    public sealed partial class ReportWindow
     {
-        _nextPresenceRefresh = Time.unscaledTime + PresenceRefreshSeconds;
+        // ---------------------------------------------------------------- data preparation
 
-        HashSet<string> fresh = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-        string localName = string.Empty;
-
-        try
+        /// <summary>
+        /// Who is online and who this player is, so rows can be coloured. Names are matched the way the statistics store them.
+        /// A change rebuilds the list (the colours are part of the rows).
+        /// </summary>
+        private void RefreshPresence()
         {
-            Player local = Player.m_localPlayer;
-            localName = (local != null ? ReportStats.NormalizeName(local.GetPlayerName()) : null) ?? string.Empty;
+            _nextPresenceRefresh = Time.unscaledTime + PresenceRefreshSeconds;
 
-            ZNet znet = ZNet.instance;
-            if (znet != null)
+            HashSet<string> fresh = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            string localName = string.Empty;
+
+            try
             {
-                foreach (ZNet.PlayerInfo info in znet.GetPlayerList())
+                Player local = Player.m_localPlayer;
+                localName = (local != null ? ReportStats.NormalizeName(local.GetPlayerName()) : null) ?? string.Empty;
+
+                ZNet znet = ZNet.instance;
+                if (znet != null)
                 {
-                    string name = ReportStats.NormalizeName(info.m_name);
-                    if (name != null)
-                        fresh.Add(name);
+                    foreach (ZNet.PlayerInfo info in znet.GetPlayerList())
+                    {
+                        string name = ReportStats.NormalizeName(info.m_name);
+                        if (name != null)
+                            fresh.Add(name);
+                    }
                 }
             }
-        }
-        catch (Exception caught)
-        {
-            if (RuleLog.IsOn()) RuleLog.Verbose($"ReportWindow.Data.45: caught {caught.GetType().FullName}: {caught.Message}");
-            // Colouring is cosmetic: without it every row is simply drawn in the normal colour.
-        }
+            catch (Exception caught)
+            {
+                if (RuleLog.IsOn()) RuleLog.Verbose($"ReportWindow.Data.45: caught {caught.GetType().FullName}: {caught.Message}");
+                // Colouring is cosmetic: without it every row is simply drawn in the normal colour.
+            }
 
-        if (fresh.SetEquals(_online) && string.Equals(localName, _localName, StringComparison.Ordinal))
+            if (fresh.SetEquals(_online) && string.Equals(localName, _localName, StringComparison.Ordinal))
             { if (RuleLog.IsOn()) ModLog.Every("ReportWindow.RefreshPresence:52", 2d, $"ReportWindow.RefreshPresence: returns (line 52) - when fresh.SetEquals(_online) && string.Equals(localName, _localName, StringCompariso: _online={(_online)}, localName={(localName)}, _localName={(_localName)}, StringComparison.Ordinal={(StringComparison.Ordinal)}"); return; }
 
-        _online.Clear();
-        foreach (string name in fresh)
-            _online.Add(name);
+            _online.Clear();
+            foreach (string name in fresh)
+                _online.Add(name);
 
-        _localName = localName;
-        _listDirty = true;
-    }
+            _localName = localName;
+            _listDirty = true;
+        }
 
-    private void RebuildRows()
-    {
-        _rows.Clear();
-        _bossRows.Clear();
-        _hitRows.Clear();
-        _killPlayers.Clear();
-        _killerPlayers.Clear();
-        _deathPlayers.Clear();
-        _bossKillsByPlayer.Clear();
-        _topCache.Clear();
-        _listDirty = true;
+        private void RebuildRows()
+        {
+            _rows.Clear();
+            _bossRows.Clear();
+            _hitRows.Clear();
+            _killPlayers.Clear();
+            _killerPlayers.Clear();
+            _deathPlayers.Clear();
+            _bossKillsByPlayer.Clear();
+            _topCache.Clear();
+            _listDirty = true;
 
-        if (_data == null)
+            if (_data == null)
             { if (RuleLog.IsOn()) ModLog.Every("ReportWindow.RebuildRows:76", 2d, $"ReportWindow.RebuildRows: returns (line 76) - when _data == null: _data={(_data)}"); return; }
 
-        _rows.AddRange(_data.Players);
+            _rows.AddRange(_data.Players);
 
-        // "Bosses killed" of a player: the boss kills where that player landed the killing blow.
-        if (_data.HasBossDetails)
-        {
-            // The server counted them over the whole period.
+            // "Bosses killed" of a player: the boss kills where that player landed the killing blow.
+            if (_data.HasBossDetails)
+            {
+                // The server counted them over the whole period.
+                foreach (ReportPlayer player in _data.Players)
+                {
+                    if (player.BossesKilled > 0)
+                        _bossKillsByPlayer[player.Name] = player.BossesKilled;
+                }
+            }
+            else
+            {
+                // A server of an older build does not send the counts: work them out from the boss list that came with the reply
+                // (the newest 50 boss kills).
+                foreach (ReportBossKill kill in _data.BossKills)
+                {
+                    if (string.IsNullOrEmpty(kill.Killer))
+                        continue;
+
+                    int count;
+                    _bossKillsByPlayer.TryGetValue(kill.Killer, out count);
+                    _bossKillsByPlayer[kill.Killer] = count + 1;
+                }
+            }
+
+            // The lists behind the Highest hits, Mobs killed, Killer mobs and Death causes tabs: only players who have something to show.
             foreach (ReportPlayer player in _data.Players)
             {
-                if (player.BossesKilled > 0)
-                    _bossKillsByPlayer[player.Name] = player.BossesKilled;
+                if (player.HighestHitDamage > 0.0)
+                    _hitRows.Add(player);
+
+                if (player.MobKillsByType.Count > 0)
+                    _killPlayers.Add(player);
+
+                if (player.DeathsByMob.Count > 0)
+                    _killerPlayers.Add(player);
+
+                if (player.DeathCauses.Count > 0)
+                    _deathPlayers.Add(player);
             }
-        }
-        else
-        {
-            // A server of an older build does not send the counts: work them out from the boss list that came with the reply
-            // (the newest 50 boss kills).
-            foreach (ReportBossKill kill in _data.BossKills)
+
+            // The Killer mobs tab lists the players who died most first.
+            _killerPlayers.Sort(delegate (ReportPlayer a, ReportPlayer b)
             {
-                if (string.IsNullOrEmpty(kill.Killer))
-                    continue;
+                int byDeaths = b.Deaths.CompareTo(a.Deaths);
+                { var rebuildRows = byDeaths != 0 ? byDeaths : string.Compare(a.Name, b.Name, StringComparison.OrdinalIgnoreCase); if (RuleLog.IsOn()) ModLog.Every("ReportWindow.RebuildRows:125", 2d, $"ReportWindow.RebuildRows: returns {rebuildRows} (line 125)"); return rebuildRows; }
+            });
 
-                int count;
-                _bossKillsByPlayer.TryGetValue(kill.Killer, out count);
-                _bossKillsByPlayer[kill.Killer] = count + 1;
-            }
-        }
-
-        // The lists behind the Highest hits, Mobs killed, Killer mobs and Death causes tabs: only players who have something to show.
-        foreach (ReportPlayer player in _data.Players)
-        {
-            if (player.HighestHitDamage > 0.0)
-                _hitRows.Add(player);
-
-            if (player.MobKillsByType.Count > 0)
-                _killPlayers.Add(player);
-
-            if (player.DeathsByMob.Count > 0)
-                _killerPlayers.Add(player);
-
-            if (player.DeathCauses.Count > 0)
-                _deathPlayers.Add(player);
-        }
-
-        // The Killer mobs tab lists the players who died most first.
-        _killerPlayers.Sort(delegate (ReportPlayer a, ReportPlayer b)
-        {
-            int byDeaths = b.Deaths.CompareTo(a.Deaths);
-            { var returnedAt125 = byDeaths != 0 ? byDeaths : string.Compare(a.Name, b.Name, StringComparison.OrdinalIgnoreCase); if (RuleLog.IsOn()) ModLog.Every("ReportWindow.RebuildRows:125", 2d, $"ReportWindow.RebuildRows: returns {returnedAt125} (line 125)"); return returnedAt125; }
-        });
-
-        // The Death causes tab too: the players who died most first.
-        _deathPlayers.Sort(delegate (ReportPlayer a, ReportPlayer b)
-        {
-            int byDeaths = b.Deaths.CompareTo(a.Deaths);
-            { var returnedAt132 = byDeaths != 0 ? byDeaths : string.Compare(a.Name, b.Name, StringComparison.OrdinalIgnoreCase); if (RuleLog.IsOn()) ModLog.Every("ReportWindow.RebuildRows:132", 2d, $"ReportWindow.RebuildRows: returns {returnedAt132} (line 132)"); return returnedAt132; }
-        });
-
-        _hitRows.Sort(delegate (ReportPlayer a, ReportPlayer b)
-        {
-            int byDamage = b.HighestHitDamage.CompareTo(a.HighestHitDamage);
-            { var returnedAt138 = byDamage != 0 ? byDamage : string.Compare(a.Name, b.Name, StringComparison.OrdinalIgnoreCase); if (RuleLog.IsOn()) ModLog.Every("ReportWindow.RebuildRows:138", 2d, $"ReportWindow.RebuildRows: returns {returnedAt138} (line 138)"); return returnedAt138; }
-        });
-
-        int column = _sortColumn;
-        bool descending = _sortDesc;
-
-        _rows.Sort(delegate (ReportPlayer a, ReportPlayer b)
-        {
-            int result;
-            switch (column)
+            // The Death causes tab too: the players who died most first.
+            _deathPlayers.Sort(delegate (ReportPlayer a, ReportPlayer b)
             {
-                case ColKills:
-                    result = a.MobKills.CompareTo(b.MobKills);
-                    break;
-                case ColBosses:
-                    result = BossesKilledBy(a.Name).CompareTo(BossesKilledBy(b.Name));
-                    break;
-                case ColDeaths:
-                    result = a.Deaths.CompareTo(b.Deaths);
-                    break;
-                case ColDamage:
-                    result = a.Damage.CompareTo(b.Damage);
-                    break;
-                default:
-                    result = string.Compare(a.Name, b.Name, StringComparison.OrdinalIgnoreCase);
-                    break;
+                int byDeaths = b.Deaths.CompareTo(a.Deaths);
+                { var rebuildRowsResult = byDeaths != 0 ? byDeaths : string.Compare(a.Name, b.Name, StringComparison.OrdinalIgnoreCase); if (RuleLog.IsOn()) ModLog.Every("ReportWindow.RebuildRows:132", 2d, $"ReportWindow.RebuildRows: returns {rebuildRowsResult} (line 132)"); return rebuildRowsResult; }
+            });
+
+            _hitRows.Sort(delegate (ReportPlayer a, ReportPlayer b)
+            {
+                int byDamage = b.HighestHitDamage.CompareTo(a.HighestHitDamage);
+                { var rebuildRowsValue = byDamage != 0 ? byDamage : string.Compare(a.Name, b.Name, StringComparison.OrdinalIgnoreCase); if (RuleLog.IsOn()) ModLog.Every("ReportWindow.RebuildRows:138", 2d, $"ReportWindow.RebuildRows: returns {rebuildRowsValue} (line 138)"); return rebuildRowsValue; }
+            });
+
+            int column = _sortColumn;
+            bool descending = _sortDesc;
+
+            _rows.Sort(delegate (ReportPlayer a, ReportPlayer b)
+            {
+                int result;
+                switch (column)
+                {
+                    case ColKills:
+                        result = a.MobKills.CompareTo(b.MobKills);
+                        break;
+                    case ColBosses:
+                        result = BossesKilledBy(a.Name).CompareTo(BossesKilledBy(b.Name));
+                        break;
+                    case ColDeaths:
+                        result = a.Deaths.CompareTo(b.Deaths);
+                        break;
+                    case ColDamage:
+                        result = a.Damage.CompareTo(b.Damage);
+                        break;
+                    default:
+                        result = string.Compare(a.Name, b.Name, StringComparison.OrdinalIgnoreCase);
+                        break;
+                }
+
+                if (descending)
+                    result = -result;
+
+                if (result != 0)
+                { var rebuildRows2 = result; if (RuleLog.IsOn()) ModLog.Every("ReportWindow.RebuildRows:170", 2d, $"ReportWindow.RebuildRows: returns {rebuildRows2} (line 170)"); return rebuildRows2; }
+
+                { var rebuildRows3 = string.Compare(a.Name, b.Name, StringComparison.OrdinalIgnoreCase); if (RuleLog.IsOn()) ModLog.Every("ReportWindow.RebuildRows:172", 2d, $"ReportWindow.RebuildRows: returns {rebuildRows3} (line 172)"); return rebuildRows3; }
+            });
+
+            // Newest boss kill first.
+            for (int i = _data.BossKills.Count - 1; i >= 0; i--)
+                _bossRows.Add(_data.BossKills[i]);
+        }
+
+        private void UpdateHeaderLabels()
+        {
+            if (RuleLog.IsOn()) ModLog.Every("ReportWindow.UpdateHeaderLabels", 2d, $"ReportWindow.UpdateHeaderLabels: _hdrName={(_hdrName)}, _hdrKills={(_hdrKills)}");
+            _hdrName = "Player" + SortMark(ColName);
+            _hdrKills = "Mobs Killed" + SortMark(ColKills);
+            _hdrBosses = "Bosses killed" + SortMark(ColBosses);
+            _hdrDeaths = "Deaths" + SortMark(ColDeaths);
+            _hdrDamage = "Total Damage" + SortMark(ColDamage);
+            _listDirty = true;
+        }
+
+        private string SortMark(int column)
+        {
+            if (RuleLog.IsOn()) ModLog.Every("ReportWindow.SortMark", 2d, $"ReportWindow.SortMark(column={column})");
+            if (column != _sortColumn)
+            { var sortMark = string.Empty; if (RuleLog.IsOn()) ModLog.Every("ReportWindow.SortMark:195", 2d, $"ReportWindow.SortMark: returns {sortMark} (line 195)"); return sortMark; }
+
+            { var sortMarkResult = _sortDesc ? "  v" : "  ^"; if (RuleLog.IsOn()) ModLog.Every("ReportWindow.SortMark:197", 2d, $"ReportWindow.SortMark: returns {sortMarkResult} (line 197)"); return sortMarkResult; }
+        }
+
+        /// <summary>
+        /// The header lines under the title. Rebuilt every second because of the "next report in ..." countdown.
+        /// </summary>
+        private void RebuildTexts()
+        {
+            _nextTextRebuild = Time.unscaledTime + 1f;
+
+            ReportWindowData data = _data;
+            if (data == null)
+            {
+                _subtitleText = string.Empty;
+                _nextReportText = string.Empty;
+                { if (RuleLog.IsOn()) ModLog.Every("ReportWindow.RebuildTexts:213", 2d, $"ReportWindow.RebuildTexts: returns (line 213) - when data == null: data={(data)}"); return; }
             }
 
-            if (descending)
-                result = -result;
+            string server = string.IsNullOrEmpty(data.ServerName) ? "Valheim Server" : data.ServerName;
+            string range = data.StartUtc.ToLocalTime().ToString("d MMM", Inv) + " - " +
+                           data.EndUtc.ToLocalTime().ToString("d MMM yyyy", Inv);
 
-            if (result != 0)
-                { var returnedAt170 = result; if (RuleLog.IsOn()) ModLog.Every("ReportWindow.RebuildRows:170", 2d, $"ReportWindow.RebuildRows: returns {returnedAt170} (line 170)"); return returnedAt170; }
+            _subtitleText = server + "   |   " + range;
 
-            { var returnedAt172 = string.Compare(a.Name, b.Name, StringComparison.OrdinalIgnoreCase); if (RuleLog.IsOn()) ModLog.Every("ReportWindow.RebuildRows:172", 2d, $"ReportWindow.RebuildRows: returns {returnedAt172} (line 172)"); return returnedAt172; }
-        });
-
-        // Newest boss kill first.
-        for (int i = _data.BossKills.Count - 1; i >= 0; i--)
-            _bossRows.Add(_data.BossKills[i]);
-    }
-
-    private void UpdateHeaderLabels()
-    {
-        if (RuleLog.IsOn()) ModLog.Every("ReportWindow.UpdateHeaderLabels", 2d, $"ReportWindow.UpdateHeaderLabels: _hdrName={(_hdrName)}, _hdrKills={(_hdrKills)}");
-        _hdrName = "Player" + SortMark(ColName);
-        _hdrKills = "Mobs Killed" + SortMark(ColKills);
-        _hdrBosses = "Bosses killed" + SortMark(ColBosses);
-        _hdrDeaths = "Deaths" + SortMark(ColDeaths);
-        _hdrDamage = "Total Damage" + SortMark(ColDamage);
-        _listDirty = true;
-    }
-
-    private string SortMark(int column)
-    {
-        if (RuleLog.IsOn()) ModLog.Every("ReportWindow.SortMark", 2d, $"ReportWindow.SortMark(column={column})");
-        if (column != _sortColumn)
-            { var returnedAt195 = string.Empty; if (RuleLog.IsOn()) ModLog.Every("ReportWindow.SortMark:195", 2d, $"ReportWindow.SortMark: returns {returnedAt195} (line 195)"); return returnedAt195; }
-
-        { var returnedAt197 = _sortDesc ? "  v" : "  ^"; if (RuleLog.IsOn()) ModLog.Every("ReportWindow.SortMark:197", 2d, $"ReportWindow.SortMark: returns {returnedAt197} (line 197)"); return returnedAt197; }
-    }
-
-    /// <summary>
-    /// The header lines under the title. Rebuilt every second because of the "next report in ..." countdown.
-    /// </summary>
-    private void RebuildTexts()
-    {
-        _nextTextRebuild = Time.unscaledTime + 1f;
-
-        ReportWindowData data = _data;
-        if (data == null)
-        {
-            _subtitleText = string.Empty;
-            _nextReportText = string.Empty;
-            { if (RuleLog.IsOn()) ModLog.Every("ReportWindow.RebuildTexts:213", 2d, $"ReportWindow.RebuildTexts: returns (line 213) - when data == null: data={(data)}"); return; }
+            TimeSpan left = data.NextDueUtc - DateTime.UtcNow;
+            if (left <= TimeSpan.Zero)
+            {
+                _nextReportText = "Next report: any moment now";
+            }
+            else
+            {
+                _nextReportText = "Next report: " +
+                                  data.NextDueUtc.ToLocalTime().ToString("ddd d MMM, HH:mm", Inv) +
+                                  " your time (in " + FormatSpan(left) + ")";
+            }
         }
 
-        string server = string.IsNullOrEmpty(data.ServerName) ? "Valheim Server" : data.ServerName;
-        string range = data.StartUtc.ToLocalTime().ToString("d MMM", Inv) + " - " +
-                       data.EndUtc.ToLocalTime().ToString("d MMM yyyy", Inv);
-
-        _subtitleText = server + "   |   " + range;
-
-        TimeSpan left = data.NextDueUtc - DateTime.UtcNow;
-        if (left <= TimeSpan.Zero)
+        private static string FormatSpan(TimeSpan span)
         {
-            _nextReportText = "Next report: any moment now";
+            if (RuleLog.IsOn()) ModLog.Every("ReportWindow.FormatSpan", 2d, $"ReportWindow.FormatSpan(span={span})");
+            if (span.TotalDays >= 1.0)
+            { var formatSpan = ((int)span.TotalDays).ToString(Inv) + "d " + span.Hours.ToString(Inv) + "h"; if (RuleLog.IsOn()) ModLog.Every("ReportWindow.FormatSpan:239", 2d, $"ReportWindow.FormatSpan: returns {formatSpan} (line 239)"); return formatSpan; }
+
+            if (span.TotalHours >= 1.0)
+            { var toString = span.Hours.ToString(Inv) + "h " + span.Minutes.ToString(Inv) + "m"; if (RuleLog.IsOn()) ModLog.Every("ReportWindow.FormatSpan:242", 2d, $"ReportWindow.FormatSpan: returns {toString} (line 242)"); return toString; }
+
+            { var max = Math.Max(1, span.Minutes).ToString(Inv) + "m"; if (RuleLog.IsOn()) ModLog.Every("ReportWindow.FormatSpan:244", 2d, $"ReportWindow.FormatSpan: returns {max} (line 244)"); return max; }
         }
-        else
+
+        private static string Truncate(string text, int maxChars)
         {
-            _nextReportText = "Next report: " +
-                              data.NextDueUtc.ToLocalTime().ToString("ddd d MMM, HH:mm", Inv) +
-                              " your time (in " + FormatSpan(left) + ")";
-        }
-    }
-
-    private static string FormatSpan(TimeSpan span)
-    {
-        if (RuleLog.IsOn()) ModLog.Every("ReportWindow.FormatSpan", 2d, $"ReportWindow.FormatSpan(span={span})");
-        if (span.TotalDays >= 1.0)
-            { var returnedAt239 = ((int)span.TotalDays).ToString(Inv) + "d " + span.Hours.ToString(Inv) + "h"; if (RuleLog.IsOn()) ModLog.Every("ReportWindow.FormatSpan:239", 2d, $"ReportWindow.FormatSpan: returns {returnedAt239} (line 239)"); return returnedAt239; }
-
-        if (span.TotalHours >= 1.0)
-            { var returnedAt242 = span.Hours.ToString(Inv) + "h " + span.Minutes.ToString(Inv) + "m"; if (RuleLog.IsOn()) ModLog.Every("ReportWindow.FormatSpan:242", 2d, $"ReportWindow.FormatSpan: returns {returnedAt242} (line 242)"); return returnedAt242; }
-
-        { var returnedAt244 = Math.Max(1, span.Minutes).ToString(Inv) + "m"; if (RuleLog.IsOn()) ModLog.Every("ReportWindow.FormatSpan:244", 2d, $"ReportWindow.FormatSpan: returns {returnedAt244} (line 244)"); return returnedAt244; }
-    }
-
-    private static string Truncate(string text, int maxChars)
-    {
-        if (RuleLog.IsOn()) ModLog.Every("ReportWindow.Truncate", 2d, $"ReportWindow.Truncate(text={text}, maxChars={maxChars})");
-        if (string.IsNullOrEmpty(text))
+            if (RuleLog.IsOn()) ModLog.Every("ReportWindow.Truncate", 2d, $"ReportWindow.Truncate(text={text}, maxChars={maxChars})");
+            if (string.IsNullOrEmpty(text))
             { if (RuleLog.IsOn()) ModLog.Every("ReportWindow.Truncate:251", 2d, $"ReportWindow.Truncate: returns \"?\" (line 251) - inputs (text={text}, maxChars={maxChars})"); return "?"; }
 
-        if (text.Length <= maxChars)
-            { var returnedAt254 = text; if (RuleLog.IsOn()) ModLog.Every("ReportWindow.Truncate:254", 2d, $"ReportWindow.Truncate: returns {returnedAt254} (line 254)"); return returnedAt254; }
+            if (text.Length <= maxChars)
+            { var truncate = text; if (RuleLog.IsOn()) ModLog.Every("ReportWindow.Truncate:254", 2d, $"ReportWindow.Truncate: returns {truncate} (line 254)"); return truncate; }
 
-        { var returnedAt256 = text.Substring(0, maxChars - 3) + "..."; if (RuleLog.IsOn()) ModLog.Every("ReportWindow.Truncate:256", 2d, $"ReportWindow.Truncate: returns {returnedAt256} (line 256)"); return returnedAt256; }
+            { var truncateResult = text.Substring(0, maxChars - 3) + "..."; if (RuleLog.IsOn()) ModLog.Every("ReportWindow.Truncate:256", 2d, $"ReportWindow.Truncate: returns {truncateResult} (line 256)"); return truncateResult; }
+        }
     }
 }

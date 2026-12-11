@@ -2,245 +2,247 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Text;
-using ValheimDiscordRelay.Core;
 using KydlCore.Common;
+using ValheimDiscordRelay.Core;
+using ValheimDiscordRelay.Shared;
 
-namespace ValheimDiscordRelay.Report;
-
-internal static partial class ReportEmbedBuilder
+namespace ValheimDiscordRelay.Features.WeeklyReport.Infrastructure
 {
-    // ---------------------------------------------------------------- monospace tables
-
-    /// <summary>
-    /// Adds a table to the tab as one field (more when it does not fit in one; the header is repeated).
-    /// </summary>
-    private static void AddTable(TabContent tab, string title, Column[] columns, List<string[]> rows)
+    internal static partial class ReportEmbedBuilder
     {
-        if (RuleLog.IsOn()) ModLog.Every("ReportEmbedBuilder.AddTable", 2d, $"ReportEmbedBuilder.AddTable(tab={tab}, title={title}, columns={columns}, rows={rows})");
-        List<string> chunks = RenderTable(columns, rows);
-        for (int i = 0; i < chunks.Count; i++)
-            tab.Fields.Add(new EmbedField(i == 0 ? title : title + " (cont.)", chunks[i], false));
-    }
+        // ---------------------------------------------------------------- monospace tables
 
-    /// <summary>
-    /// Draws a table in a code block. Every cell wraps inside its column (at spaces; a word longer than the column is split),
-    /// and a row is as many lines high as its tallest cell. The header wraps the same way, and is underlined.
-    /// </summary>
-    /// <returns>One fenced block per field; several when the rows do not fit in one field.</returns>
-    private static List<string> RenderTable(Column[] columns, List<string[]> rows)
-    {
-        if (RuleLog.IsOn()) ModLog.Every("ReportEmbedBuilder.RenderTable", 2d, $"ReportEmbedBuilder.RenderTable(columns={columns}, rows={rows})");
-        List<string> chunks = new List<string>();
-
-        int totalWidth = 2 * (columns.Length - 1);
-        foreach (Column column in columns)
-            totalWidth += column.Width;
-
-        string header = RenderRow(columns, HeaderCells(columns)) + "\n" + new string('-', totalWidth);
-
-        StringBuilder current = new StringBuilder(header);
-        int rowsInCurrent = 0;
-
-        foreach (string[] cells in rows)
+        /// <summary>
+        /// Adds a table to the tab as one field (more when it does not fit in one; the header is repeated).
+        /// </summary>
+        private static void AddTable(TabContent tab, string title, Column[] columns, List<string[]> rows)
         {
-            string block = RenderRow(columns, cells);
+            if (RuleLog.IsOn()) ModLog.Every("ReportEmbedBuilder.AddTable", 2d, $"ReportEmbedBuilder.AddTable(tab={tab}, title={title}, columns={columns}, rows={rows})");
+            List<string> chunks = RenderTable(columns, rows);
+            for (int i = 0; i < chunks.Count; i++)
+                tab.Fields.Add(new EmbedField(i == 0 ? title : title + " (cont.)", chunks[i], false));
+        }
 
-            // 8 = the opening and closing code fences with their line breaks.
-            if (rowsInCurrent > 0 && current.Length + 1 + block.Length + 8 > FieldValueBudget)
+        /// <summary>
+        /// Draws a table in a code block. Every cell wraps inside its column (at spaces; a word longer than the column is split),
+        /// and a row is as many lines high as its tallest cell. The header wraps the same way, and is underlined.
+        /// </summary>
+        /// <returns>One fenced block per field; several when the rows do not fit in one field.</returns>
+        private static List<string> RenderTable(Column[] columns, List<string[]> rows)
+        {
+            if (RuleLog.IsOn()) ModLog.Every("ReportEmbedBuilder.RenderTable", 2d, $"ReportEmbedBuilder.RenderTable(columns={columns}, rows={rows})");
+            List<string> chunks = new List<string>();
+
+            int totalWidth = 2 * (columns.Length - 1);
+            foreach (Column column in columns)
+                totalWidth += column.Width;
+
+            string header = RenderRow(columns, HeaderCells(columns)) + "\n" + new string('-', totalWidth);
+
+            StringBuilder current = new StringBuilder(header);
+            int rowsInCurrent = 0;
+
+            foreach (string[] cells in rows)
             {
-                chunks.Add(Fence(current.ToString()));
-                current.Length = 0;
-                current.Append(header);
-                rowsInCurrent = 0;
+                string block = RenderRow(columns, cells);
+
+                // 8 = the opening and closing code fences with their line breaks.
+                if (rowsInCurrent > 0 && current.Length + 1 + block.Length + 8 > FieldValueBudget)
+                {
+                    chunks.Add(Fence(current.ToString()));
+                    current.Length = 0;
+                    current.Append(header);
+                    rowsInCurrent = 0;
+                }
+
+                current.Append('\n').Append(block);
+                rowsInCurrent++;
             }
 
-            current.Append('\n').Append(block);
-            rowsInCurrent++;
+            chunks.Add(Fence(current.ToString()));
+            { var renderTable = chunks; if (RuleLog.IsOn()) ModLog.Every("ReportEmbedBuilder.RenderTable:62", 2d, $"ReportEmbedBuilder.RenderTable: returns {renderTable} (line 62)"); return renderTable; }
         }
 
-        chunks.Add(Fence(current.ToString()));
-        { var returnedAt62 = chunks; if (RuleLog.IsOn()) ModLog.Every("ReportEmbedBuilder.RenderTable:62", 2d, $"ReportEmbedBuilder.RenderTable: returns {returnedAt62} (line 62)"); return returnedAt62; }
-    }
-
-    private static string[] HeaderCells(Column[] columns)
-    {
-        if (RuleLog.IsOn()) ModLog.Every("ReportEmbedBuilder.HeaderCells", 2d, $"ReportEmbedBuilder.HeaderCells(columns={columns})");
-        string[] cells = new string[columns.Length];
-        for (int i = 0; i < columns.Length; i++)
-            cells[i] = columns[i].Header;
-
-        { var returnedAt72 = cells; if (RuleLog.IsOn()) ModLog.Every("ReportEmbedBuilder.HeaderCells:72", 2d, $"ReportEmbedBuilder.HeaderCells: returns {returnedAt72} (line 72)"); return returnedAt72; }
-    }
-
-    /// <summary>One table row: as many lines as its tallest (wrapped) cell needs, columns separated by two spaces.</summary>
-    private static string RenderRow(Column[] columns, string[] cells)
-    {
-        if (RuleLog.IsOn()) ModLog.Every("ReportEmbedBuilder.RenderRow", 2d, $"ReportEmbedBuilder.RenderRow(columns={columns}, cells={cells})");
-        List<string>[] wrapped = new List<string>[columns.Length];
-        int height = 1;
-        for (int c = 0; c < columns.Length; c++)
+        private static string[] HeaderCells(Column[] columns)
         {
-            wrapped[c] = WrapCell(c < cells.Length ? cells[c] : string.Empty, columns[c].Width);
-            height = Math.Max(height, wrapped[c].Count);
+            if (RuleLog.IsOn()) ModLog.Every("ReportEmbedBuilder.HeaderCells", 2d, $"ReportEmbedBuilder.HeaderCells(columns={columns})");
+            string[] cells = new string[columns.Length];
+            for (int i = 0; i < columns.Length; i++)
+                cells[i] = columns[i].Header;
+
+            { var headerCells = cells; if (RuleLog.IsOn()) ModLog.Every("ReportEmbedBuilder.HeaderCells:72", 2d, $"ReportEmbedBuilder.HeaderCells: returns {headerCells} (line 72)"); return headerCells; }
         }
 
-        StringBuilder sb = new StringBuilder();
-        for (int line = 0; line < height; line++)
+        /// <summary>One table row: as many lines as its tallest (wrapped) cell needs, columns separated by two spaces.</summary>
+        private static string RenderRow(Column[] columns, string[] cells)
         {
-            if (line > 0)
-                sb.Append('\n');
-
-            StringBuilder text = new StringBuilder();
+            if (RuleLog.IsOn()) ModLog.Every("ReportEmbedBuilder.RenderRow", 2d, $"ReportEmbedBuilder.RenderRow(columns={columns}, cells={cells})");
+            List<string>[] wrapped = new List<string>[columns.Length];
+            int height = 1;
             for (int c = 0; c < columns.Length; c++)
             {
-                if (c > 0)
-                    text.Append("  ");
-
-                string part = line < wrapped[c].Count ? wrapped[c][line] : string.Empty;
-                text.Append(columns[c].Right ? part.PadLeft(columns[c].Width) : part.PadRight(columns[c].Width));
+                wrapped[c] = WrapCell(c < cells.Length ? cells[c] : string.Empty, columns[c].Width);
+                height = Math.Max(height, wrapped[c].Count);
             }
 
-            sb.Append(text.ToString().TrimEnd());
+            StringBuilder sb = new StringBuilder();
+            for (int line = 0; line < height; line++)
+            {
+                if (line > 0)
+                    sb.Append('\n');
+
+                StringBuilder text = new StringBuilder();
+                for (int c = 0; c < columns.Length; c++)
+                {
+                    if (c > 0)
+                        text.Append("  ");
+
+                    string part = line < wrapped[c].Count ? wrapped[c][line] : string.Empty;
+                    text.Append(columns[c].Right ? part.PadLeft(columns[c].Width) : part.PadRight(columns[c].Width));
+                }
+
+                sb.Append(text.ToString().TrimEnd());
+            }
+
+            { var toString = sb.ToString(); if (RuleLog.IsOn()) ModLog.Every("ReportEmbedBuilder.RenderRow:106", 2d, $"ReportEmbedBuilder.RenderRow: returns {toString} (line 106)"); return toString; }
         }
 
-        { var returnedAt106 = sb.ToString(); if (RuleLog.IsOn()) ModLog.Every("ReportEmbedBuilder.RenderRow:106", 2d, $"ReportEmbedBuilder.RenderRow: returns {returnedAt106} (line 106)"); return returnedAt106; }
-    }
-
-    /// <summary>
-    /// Splits a cell's text into lines of at most <paramref name="width"/> characters: at spaces where possible, inside a
-    /// word only when the word alone is longer than the column. Nothing is ever dropped or replaced by "...".
-    /// </summary>
-    internal static List<string> WrapCell(string text, int width)
-    {
-        if (RuleLog.IsOn()) ModLog.Every("ReportEmbedBuilder.WrapCell", 2d, $"ReportEmbedBuilder.WrapCell(text={text}, width={width})");
-        List<string> lines = new List<string>();
-        width = Math.Max(1, width);
-
-        string[] words = TableText(text).Split(' ');
-        StringBuilder line = new StringBuilder();
-
-        foreach (string raw in words)
+        /// <summary>
+        /// Splits a cell's text into lines of at most <paramref name="width"/> characters: at spaces where possible, inside a
+        /// word only when the word alone is longer than the column. Nothing is ever dropped or replaced by "...".
+        /// </summary>
+        internal static List<string> WrapCell(string text, int width)
         {
-            string word = raw;
-            if (word.Length == 0)
-                continue;
+            if (RuleLog.IsOn()) ModLog.Every("ReportEmbedBuilder.WrapCell", 2d, $"ReportEmbedBuilder.WrapCell(text={text}, width={width})");
+            List<string> lines = new List<string>();
+            width = Math.Max(1, width);
 
-            while (word.Length > width)
+            string[] words = TableText(text).Split(' ');
+            StringBuilder line = new StringBuilder();
+
+            foreach (string raw in words)
             {
-                if (line.Length > 0)
+                string word = raw;
+                if (word.Length == 0)
+                    continue;
+
+                while (word.Length > width)
+                {
+                    if (line.Length > 0)
+                    {
+                        lines.Add(line.ToString());
+                        line.Length = 0;
+                    }
+
+                    int cut = width;
+                    // Never split a surrogate pair (an emoji, say) in two.
+                    if (cut > 1 && char.IsHighSurrogate(word[cut - 1]))
+                        cut--;
+
+                    lines.Add(word.Substring(0, cut));
+                    word = word.Substring(cut);
+                }
+
+                if (line.Length == 0)
+                {
+                    line.Append(word);
+                }
+                else if (line.Length + 1 + word.Length <= width)
+                {
+                    line.Append(' ').Append(word);
+                }
+                else
                 {
                     lines.Add(line.ToString());
                     line.Length = 0;
+                    line.Append(word);
                 }
-
-                int cut = width;
-                // Never split a surrogate pair (an emoji, say) in two.
-                if (cut > 1 && char.IsHighSurrogate(word[cut - 1]))
-                    cut--;
-
-                lines.Add(word.Substring(0, cut));
-                word = word.Substring(cut);
             }
 
-            if (line.Length == 0)
-            {
-                line.Append(word);
-            }
-            else if (line.Length + 1 + word.Length <= width)
-            {
-                line.Append(' ').Append(word);
-            }
-            else
-            {
+            if (line.Length > 0)
                 lines.Add(line.ToString());
-                line.Length = 0;
-                line.Append(word);
-            }
+
+            if (lines.Count == 0)
+                lines.Add(string.Empty);
+
+            { var wrapCell = lines; if (RuleLog.IsOn()) ModLog.Every("ReportEmbedBuilder.WrapCell:167", 2d, $"ReportEmbedBuilder.WrapCell: returns {wrapCell} (line 167)"); return wrapCell; }
         }
 
-        if (line.Length > 0)
-            lines.Add(line.ToString());
-
-        if (lines.Count == 0)
-            lines.Add(string.Empty);
-
-        { var returnedAt167 = lines; if (RuleLog.IsOn()) ModLog.Every("ReportEmbedBuilder.WrapCell:167", 2d, $"ReportEmbedBuilder.WrapCell: returns {returnedAt167} (line 167)"); return returnedAt167; }
-    }
-
-    /// <summary>
-    /// A column width that fits the longest text without wrapping when it can: at least <paramref name="min"/>, at most
-    /// <paramref name="max"/> (longer texts then wrap).
-    /// </summary>
-    private static int FitWidth(int min, int max, List<string> texts)
-    {
-        if (RuleLog.IsOn()) ModLog.Every("ReportEmbedBuilder.FitWidth", 2d, $"ReportEmbedBuilder.FitWidth(min={min}, max={max}, texts={texts})");
-        int width = min;
-        foreach (string text in texts)
-            width = Math.Max(width, TableText(text).Length);
-
-        { var returnedAt181 = Math.Min(width, max); if (RuleLog.IsOn()) ModLog.Every("ReportEmbedBuilder.FitWidth:181", 2d, $"ReportEmbedBuilder.FitWidth: returns {returnedAt181} (line 181)"); return returnedAt181; }
-    }
-
-    /// <summary>
-    /// Text made safe for a monospace table: no line breaks, no backtick that could close the code block, single spaces.
-    /// </summary>
-    private static string TableText(string text)
-    {
-        if (RuleLog.IsOn()) ModLog.Every("ReportEmbedBuilder.TableText", 2d, $"ReportEmbedBuilder.TableText(text={text})");
-        if (string.IsNullOrEmpty(text))
-            { var returnedAt191 = string.Empty; if (RuleLog.IsOn()) ModLog.Every("ReportEmbedBuilder.TableText:191", 2d, $"ReportEmbedBuilder.TableText: returns {returnedAt191} (line 191)"); return returnedAt191; }
-
-        StringBuilder sb = new StringBuilder(text.Length);
-        foreach (char c in text)
+        /// <summary>
+        /// A column width that fits the longest text without wrapping when it can: at least <paramref name="min"/>, at most
+        /// <paramref name="max"/> (longer texts then wrap).
+        /// </summary>
+        private static int FitWidth(int min, int max, List<string> texts)
         {
-            if (c == '`')
-                sb.Append('\'');
-            else if (c < ' ')
-                sb.Append(' ');
-            else
-                sb.Append(c);
+            if (RuleLog.IsOn()) ModLog.Every("ReportEmbedBuilder.FitWidth", 2d, $"ReportEmbedBuilder.FitWidth(min={min}, max={max}, texts={texts})");
+            int width = min;
+            foreach (string text in texts)
+                width = Math.Max(width, TableText(text).Length);
+
+            { var fitWidth = Math.Min(width, max); if (RuleLog.IsOn()) ModLog.Every("ReportEmbedBuilder.FitWidth:181", 2d, $"ReportEmbedBuilder.FitWidth: returns {fitWidth} (line 181)"); return fitWidth; }
         }
 
-        // "a  b" would make an empty word; the table is one space between words.
-        { var returnedAt205 = sb.ToString().Trim(); if (RuleLog.IsOn()) ModLog.Every("ReportEmbedBuilder.TableText:205", 2d, $"ReportEmbedBuilder.TableText: returns {returnedAt205} (line 205)"); return returnedAt205; }
-    }
+        /// <summary>
+        /// Text made safe for a monospace table: no line breaks, no backtick that could close the code block, single spaces.
+        /// </summary>
+        private static string TableText(string text)
+        {
+            if (RuleLog.IsOn()) ModLog.Every("ReportEmbedBuilder.TableText", 2d, $"ReportEmbedBuilder.TableText(text={text})");
+            if (string.IsNullOrEmpty(text))
+            { var tableText = string.Empty; if (RuleLog.IsOn()) ModLog.Every("ReportEmbedBuilder.TableText:191", 2d, $"ReportEmbedBuilder.TableText: returns {tableText} (line 191)"); return tableText; }
 
-    private static string Fence(string body)
-    {
-        if (RuleLog.IsOn()) ModLog.Every("ReportEmbedBuilder.Fence", 2d, $"ReportEmbedBuilder.Fence(body={body})");
-        { var returnedAt211 = "```\n" + body + "\n```"; if (RuleLog.IsOn()) ModLog.Every("ReportEmbedBuilder.Fence:211", 2d, $"ReportEmbedBuilder.Fence: returns {returnedAt211} (line 211)"); return returnedAt211; }
-    }
+            StringBuilder sb = new StringBuilder(text.Length);
+            foreach (char c in text)
+            {
+                if (c == '`')
+                    sb.Append('\'');
+                else if (c < ' ')
+                    sb.Append(' ');
+                else
+                    sb.Append(c);
+            }
 
-    internal static string Number(double value)
-    {
-        if (RuleLog.IsOn()) ModLog.Every("ReportEmbedBuilder.Number", 2d, $"ReportEmbedBuilder.Number(value={value})");
-        { var returnedAt217 = value.ToString("N0", CultureInfo.InvariantCulture); if (RuleLog.IsOn()) ModLog.Every("ReportEmbedBuilder.Number:217", 2d, $"ReportEmbedBuilder.Number: returns {returnedAt217} (line 217)"); return returnedAt217; }
-    }
+            // "a  b" would make an empty word; the table is one space between words.
+            { var toString = sb.ToString().Trim(); if (RuleLog.IsOn()) ModLog.Every("ReportEmbedBuilder.TableText:205", 2d, $"ReportEmbedBuilder.TableText: returns {toString} (line 205)"); return toString; }
+        }
 
-    internal static string Number(int value)
-    {
-        if (RuleLog.IsOn()) ModLog.Every("ReportEmbedBuilder.Number", 2d, $"ReportEmbedBuilder.Number(value={value})");
-        { var returnedAt223 = value.ToString("N0", CultureInfo.InvariantCulture); if (RuleLog.IsOn()) ModLog.Every("ReportEmbedBuilder.Number:223", 2d, $"ReportEmbedBuilder.Number: returns {returnedAt223} (line 223)"); return returnedAt223; }
-    }
+        private static string Fence(string body)
+        {
+            if (RuleLog.IsOn()) ModLog.Every("ReportEmbedBuilder.Fence", 2d, $"ReportEmbedBuilder.Fence(body={body})");
+            { var fence = "```\n" + body + "\n```"; if (RuleLog.IsOn()) ModLog.Every("ReportEmbedBuilder.Fence:211", 2d, $"ReportEmbedBuilder.Fence: returns {fence} (line 211)"); return fence; }
+        }
 
-    // ---------------------------------------------------------------- JSON helpers
+        internal static string Number(double value)
+        {
+            if (RuleLog.IsOn()) ModLog.Every("ReportEmbedBuilder.Number", 2d, $"ReportEmbedBuilder.Number(value={value})");
+            { var toString = value.ToString("N0", CultureInfo.InvariantCulture); if (RuleLog.IsOn()) ModLog.Every("ReportEmbedBuilder.Number:217", 2d, $"ReportEmbedBuilder.Number: returns {toString} (line 217)"); return toString; }
+        }
 
-    private static void AppendField(StringBuilder sb, ref bool first, string name, string value, bool inline)
-    {
-        if (RuleLog.IsOn()) ModLog.Every("ReportEmbedBuilder.AppendField", 2d, $"ReportEmbedBuilder.AppendField(sb={sb}, first={first}, name={name}, value={value}, inline={inline})");
-        if (!first)
-            sb.Append(',');
+        internal static string Number(int value)
+        {
+            if (RuleLog.IsOn()) ModLog.Every("ReportEmbedBuilder.Number", 2d, $"ReportEmbedBuilder.Number(value={value})");
+            { var toString = value.ToString("N0", CultureInfo.InvariantCulture); if (RuleLog.IsOn()) ModLog.Every("ReportEmbedBuilder.Number:223", 2d, $"ReportEmbedBuilder.Number: returns {toString} (line 223)"); return toString; }
+        }
 
-        first = false;
+        // ---------------------------------------------------------------- JSON helpers
 
-        sb.Append("{\"name\":\"").Append(Esc(name)).Append('"');
-        sb.Append(",\"value\":\"").Append(Esc(value)).Append('"');
-        sb.Append(",\"inline\":").Append(inline ? "true" : "false").Append('}');
-    }
+        private static void AppendField(StringBuilder sb, ref bool first, string name, string value, bool inline)
+        {
+            if (RuleLog.IsOn()) ModLog.Every("ReportEmbedBuilder.AppendField", 2d, $"ReportEmbedBuilder.AppendField(sb={sb}, first={first}, name={name}, value={value}, inline={inline})");
+            if (!first)
+                sb.Append(',');
 
-    private static string Esc(string value)
-    {
-        if (RuleLog.IsOn()) ModLog.Every("ReportEmbedBuilder.Esc", 2d, $"ReportEmbedBuilder.Esc(value={value})");
-        { var returnedAt244 = DiscordFormatting.JsonEscape(value); if (RuleLog.IsOn()) ModLog.Every("ReportEmbedBuilder.Esc:244", 2d, $"ReportEmbedBuilder.Esc: returns {returnedAt244} (line 244)"); return returnedAt244; }
+            first = false;
+
+            sb.Append("{\"name\":\"").Append(Esc(name)).Append('"');
+            sb.Append(",\"value\":\"").Append(Esc(value)).Append('"');
+            sb.Append(",\"inline\":").Append(inline ? "true" : "false").Append('}');
+        }
+
+        private static string Esc(string value)
+        {
+            if (RuleLog.IsOn()) ModLog.Every("ReportEmbedBuilder.Esc", 2d, $"ReportEmbedBuilder.Esc(value={value})");
+            { var esc = DiscordFormatting.JsonEscape(value); if (RuleLog.IsOn()) ModLog.Every("ReportEmbedBuilder.Esc:244", 2d, $"ReportEmbedBuilder.Esc: returns {esc} (line 244)"); return esc; }
+        }
     }
 }
