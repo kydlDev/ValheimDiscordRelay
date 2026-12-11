@@ -1,90 +1,93 @@
 using System.Collections.Generic;
-using static System.FormattableString;
-using ValheimDiscordRelay.Core;
 using KydlCore.Common;
+using ValheimDiscordRelay.Core;
+using ValheimDiscordRelay.Features.Clips.Domain;
+using ValheimDiscordRelay.Shared;
+using static System.FormattableString;
 
-namespace ValheimDiscordRelay.Client;
-
-/// <summary>
-/// Frame timing of a recorded clip: how long each frame is shown, and how fast the footage was really captured. The
-/// numbers come from the pure <see cref="FrameTiming"/>; this part reads the frames' capture times and writes the log.
-/// </summary>
-internal sealed partial class ClientCaptureService
+namespace ValheimDiscordRelay.Features.Clips.Infrastructure
 {
-    /// <summary>Largest difference, in seconds, between the footage a clip was meant to hold and what the buffer delivered.</summary>
-    private const double FootageLengthToleranceSeconds = 1.0;
-
     /// <summary>
-    /// The playback report of the video that was planned last, or null before the first one. Read by the in-game test
-    /// hooks; set and read on the main thread.
+    /// Frame timing of a recorded clip: how long each frame is shown, and how fast the footage was really captured. The
+    /// numbers come from the pure <see cref="FrameTiming"/>; this part reads the frames' capture times and writes the log.
     /// </summary>
-    internal static PlaybackReport? LastPlaybackReport { get; private set; }
-
-    /// <summary>
-    /// Works out how long each selected frame is shown and reports how fast the footage was captured. The capture rate
-    /// is usually below the configured frame rate (it depends on the PC and on what the game is doing), so a clip must
-    /// not assume that every frame is 1/fps apart.
-    /// </summary>
-    /// <param name="label">Which video this is (Death, Boss or Clip), for the log lines.</param>
-    /// <param name="selected">The frames of the clip, oldest first.</param>
-    /// <param name="targetFps">The configured frame rate.</param>
-    /// <param name="windowSeconds">The length of footage the clip was meant to hold (pre + post duration).</param>
-    /// <returns>One duration in milliseconds per frame, in the order of <paramref name="selected"/>.</returns>
-    private static int[] PlanFrameDurations(string label, IReadOnlyList<FrameEntry> selected, int targetFps, float windowSeconds)
+    internal sealed partial class ClientCaptureService
     {
-        if (RuleLog.IsOn()) ModLog.Every("ClientCaptureService.PlanFrameDurations", 2d, $"ClientCaptureService.PlanFrameDurations(label={label}, selected={selected}, targetFps={targetFps}, windowSeconds={windowSeconds})");
-        int count = selected.Count;
-        RelayDiagnostics.Debug(Invariant($"[{label}] Planning frame durations: frames={count}, targetFps={targetFps} fps, requested footage={windowSeconds:0.00} s."));
+        /// <summary>Largest difference, in seconds, between the footage a clip was meant to hold and what the buffer delivered.</summary>
+        private const double FootageLengthToleranceSeconds = 1.0;
 
-        float[] captureTimes = new float[count];
-        for (int i = 0; i < count; i++)
-            captureTimes[i] = selected[i].Time;
+        /// <summary>
+        /// The playback report of the video that was planned last, or null before the first one. Read by the in-game test
+        /// hooks; set and read on the main thread.
+        /// </summary>
+        internal static PlaybackReport? LastPlaybackReport { get; private set; }
 
-        int[] durations = FrameTiming.ComputeDurationsMs(captureTimes, targetFps);
-        if (count < 2)
+        /// <summary>
+        /// Works out how long each selected frame is shown and reports how fast the footage was captured. The capture rate
+        /// is usually below the configured frame rate (it depends on the PC and on what the game is doing), so a clip must
+        /// not assume that every frame is 1/fps apart.
+        /// </summary>
+        /// <param name="label">Which video this is (Death, Boss or Clip), for the log lines.</param>
+        /// <param name="selected">The frames of the clip, oldest first.</param>
+        /// <param name="targetFps">The configured frame rate.</param>
+        /// <param name="windowSeconds">The length of footage the clip was meant to hold (pre + post duration).</param>
+        /// <returns>One duration in milliseconds per frame, in the order of <paramref name="selected"/>.</returns>
+        private static int[] PlanFrameDurations(string label, IReadOnlyList<FrameEntry> selected, int targetFps, float windowSeconds)
         {
-            RelayDiagnostics.Debug($"[{label}] Too few frames to measure the capture rate; each frame keeps its default duration.");
-            { var returnedAt47 = durations; if (RuleLog.IsOn()) ModLog.Every("ClientCaptureService.PlanFrameDurations:47", 2d, $"ClientCaptureService.PlanFrameDurations: returns {returnedAt47} (line 47)"); return returnedAt47; }
+            if (RuleLog.IsOn()) ModLog.Every("ClientCaptureService.PlanFrameDurations", 2d, $"ClientCaptureService.PlanFrameDurations(label={label}, selected={selected}, targetFps={targetFps}, windowSeconds={windowSeconds})");
+            int count = selected.Count;
+            RelayDiagnostics.Debug(Invariant($"[{label}] Planning frame durations: frames={count}, targetFps={targetFps} fps, requested footage={windowSeconds:0.00} s."));
+
+            float[] captureTimes = new float[count];
+            for (int i = 0; i < count; i++)
+                captureTimes[i] = selected[i].Time;
+
+            int[] durations = FrameTiming.ComputeDurationsMs(captureTimes, targetFps);
+            if (count < 2)
+            {
+                RelayDiagnostics.Debug($"[{label}] Too few frames to measure the capture rate; each frame keeps its default duration.");
+                { var planFrameDurations = durations; if (RuleLog.IsOn()) ModLog.Every("ClientCaptureService.PlanFrameDurations:47", 2d, $"ClientCaptureService.PlanFrameDurations: returns {planFrameDurations} (line 47)"); return planFrameDurations; }
+            }
+
+            CaptureRate rate = FrameTiming.MeasureRate(captureTimes, targetFps);
+            long playbackMs = SumMilliseconds(durations);
+            LastPlaybackReport = new PlaybackReport(rate, playbackMs);
+
+            RelayDiagnostics.Info(Invariant(
+                $"[{label}] Captured {rate}; the clip plays {playbackMs / 1000d:0.00} s for {rate.SpanSeconds:0.00} s of footage (average frame {playbackMs / (double)count:0} ms)."));
+
+            RelayDiagnostics.Check($"{label} capture rate", rate.EffectiveFps, targetFps, targetFps * FrameTiming.CaptureRateTolerance, "fps");
+            RelayDiagnostics.Check($"{label} footage length", rate.SpanSeconds, windowSeconds, FootageLengthToleranceSeconds, "s");
+
+            { var planFrameDurationsResult = durations; if (RuleLog.IsOn()) ModLog.Every("ClientCaptureService.PlanFrameDurations:60", 2d, $"ClientCaptureService.PlanFrameDurations: returns {planFrameDurationsResult} (line 60)"); return planFrameDurationsResult; }
         }
 
-        CaptureRate rate = FrameTiming.MeasureRate(captureTimes, targetFps);
-        long playbackMs = SumMilliseconds(durations);
-        LastPlaybackReport = new PlaybackReport(rate, playbackMs);
-
-        RelayDiagnostics.Info(Invariant(
-            $"[{label}] Captured {rate}; the clip plays {playbackMs / 1000d:0.00} s for {rate.SpanSeconds:0.00} s of footage (average frame {playbackMs / (double)count:0} ms)."));
-
-        RelayDiagnostics.Check($"{label} capture rate", rate.EffectiveFps, targetFps, targetFps * FrameTiming.CaptureRateTolerance, "fps");
-        RelayDiagnostics.Check($"{label} footage length", rate.SpanSeconds, windowSeconds, FootageLengthToleranceSeconds, "s");
-
-        { var returnedAt60 = durations; if (RuleLog.IsOn()) ModLog.Every("ClientCaptureService.PlanFrameDurations:60", 2d, $"ClientCaptureService.PlanFrameDurations: returns {returnedAt60} (line 60)"); return returnedAt60; }
-    }
-
-    /// <summary>
-    /// A frame that could not be written to disk is skipped; the frame before it is shown for its time instead, so the
-    /// clip keeps its real length.
-    /// </summary>
-    private static void GiveDurationToPreviousFrame(List<StagedFrame> staged, int durationMs)
-    {
-        if (RuleLog.IsOn()) ModLog.Every("ClientCaptureService.GiveDurationToPreviousFrame", 2d, $"ClientCaptureService.GiveDurationToPreviousFrame(staged={staged}, durationMs={durationMs})");
-        int last = staged.Count - 1;
-        if (last < 0)
+        /// <summary>
+        /// A frame that could not be written to disk is skipped; the frame before it is shown for its time instead, so the
+        /// clip keeps its real length.
+        /// </summary>
+        private static void GiveDurationToPreviousFrame(List<StagedFrame> staged, int durationMs)
         {
-            RelayDiagnostics.Debug($"A skipped first frame ({durationMs} ms) has no frame before it; its time is lost.");
-            { if (RuleLog.IsOn()) ModLog.Every("ClientCaptureService.GiveDurationToPreviousFrame:74", 2d, $"ClientCaptureService.GiveDurationToPreviousFrame: returns (line 74) - inputs (staged={staged}, durationMs={durationMs})"); return; }
+            if (RuleLog.IsOn()) ModLog.Every("ClientCaptureService.GiveDurationToPreviousFrame", 2d, $"ClientCaptureService.GiveDurationToPreviousFrame(staged={staged}, durationMs={durationMs})");
+            int last = staged.Count - 1;
+            if (last < 0)
+            {
+                RelayDiagnostics.Debug($"A skipped first frame ({durationMs} ms) has no frame before it; its time is lost.");
+                { if (RuleLog.IsOn()) ModLog.Every("ClientCaptureService.GiveDurationToPreviousFrame:74", 2d, $"ClientCaptureService.GiveDurationToPreviousFrame: returns (line 74) - inputs (staged={staged}, durationMs={durationMs})"); return; }
+            }
+
+            staged[last] = staged[last].WithAddedDuration(durationMs);
+            RelayDiagnostics.Debug($"A frame could not be staged; the frame before it now lasts {staged[last].DurationMs} ms.");
         }
 
-        staged[last] = staged[last].WithAddedDuration(durationMs);
-        RelayDiagnostics.Debug($"A frame could not be staged; the frame before it now lasts {staged[last].DurationMs} ms.");
-    }
+        private static long SumMilliseconds(IReadOnlyList<int> durations)
+        {
+            if (RuleLog.IsOn()) ModLog.Every("ClientCaptureService.SumMilliseconds", 2d, $"ClientCaptureService.SumMilliseconds(durations={durations})");
+            long total = 0;
+            for (int i = 0; i < durations.Count; i++)
+                total += durations[i];
 
-    private static long SumMilliseconds(IReadOnlyList<int> durations)
-    {
-        if (RuleLog.IsOn()) ModLog.Every("ClientCaptureService.SumMilliseconds", 2d, $"ClientCaptureService.SumMilliseconds(durations={durations})");
-        long total = 0;
-        for (int i = 0; i < durations.Count; i++)
-            total += durations[i];
-
-        { var returnedAt88 = total; if (RuleLog.IsOn()) ModLog.Every("ClientCaptureService.SumMilliseconds:88", 2d, $"ClientCaptureService.SumMilliseconds: returns {returnedAt88} (line 88)"); return returnedAt88; }
+            { var sumMilliseconds = total; if (RuleLog.IsOn()) ModLog.Every("ClientCaptureService.SumMilliseconds:88", 2d, $"ClientCaptureService.SumMilliseconds: returns {sumMilliseconds} (line 88)"); return sumMilliseconds; }
+        }
     }
 }

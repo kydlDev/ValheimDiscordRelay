@@ -1,105 +1,107 @@
 using System;
 using System.Collections.Generic;
+using KydlCore.Common;
 using UnityEngine;
 using ValheimDiscordRelay.Core;
-using KydlCore.Common;
+using ValheimDiscordRelay.Shared;
 
-namespace ValheimDiscordRelay.Report;
-
-/// <summary>
-/// Valheim's own UI fonts, for the style sheet property <c>-unity-font-definition</c>.
-///
-/// The game ships them as Unity <see cref="Font"/> assets (the game's own font asset names):
-///   heading       Norse                      the rune-like display font used for window titles
-///   heading-bold  Norsebold
-///   body          AveriaSerifLibre-Regular   the serif text font of the game's menus
-///   body-bold     AveriaSerifLibre-Bold
-///
-/// A font that cannot be found is simply not applied (the style sheet then leaves the element on the window's own font),
-/// so a game update that renames a font costs the look, never the window.
-/// </summary>
-internal static class ReportFonts
+namespace ValheimDiscordRelay.Presentation.Report
 {
-    private static readonly Dictionary<string, string> AssetNames = new Dictionary<string, string>(StringComparer.Ordinal)
+    /// <summary>
+    /// Valheim's own UI fonts, for the style sheet property <c>-unity-font-definition</c>.
+    ///
+    /// The game ships them as Unity <see cref="Font"/> assets (the game's own font asset names):
+    ///   heading       Norse                      the rune-like display font used for window titles
+    ///   heading-bold  Norsebold
+    ///   body          AveriaSerifLibre-Regular   the serif text font of the game's menus
+    ///   body-bold     AveriaSerifLibre-Bold
+    ///
+    /// A font that cannot be found is simply not applied (the style sheet then leaves the element on the window's own font),
+    /// so a game update that renames a font costs the look, never the window.
+    /// </summary>
+    internal static class ReportFonts
     {
-        { "heading", "Norse" },
-        { "heading-bold", "Norsebold" },
-        { "body", "AveriaSerifLibre-Regular" },
-        { "body-bold", "AveriaSerifLibre-Bold" },
-    };
+        private static readonly Dictionary<string, string> AssetNames = new Dictionary<string, string>(StringComparer.Ordinal)
+        {
+            { "heading", "Norse" },
+            { "heading-bold", "Norsebold" },
+            { "body", "AveriaSerifLibre-Regular" },
+            { "body-bold", "AveriaSerifLibre-Bold" },
+        };
 
-    private static readonly Dictionary<string, Font> Cache = new Dictionary<string, Font>(StringComparer.Ordinal);
-    private static bool _searched;
-    private static bool _loggedMissing;
+        private static readonly Dictionary<string, Font> Cache = new Dictionary<string, Font>(StringComparer.Ordinal);
+        private static bool _searched;
+        private static bool _loggedMissing;
 
-    /// <summary>True for the keywords this class knows (heading, heading-bold, body, body-bold).</summary>
-    internal static bool IsKeyword(string keyword)
-    {
-        if (RuleLog.IsOn()) ModLog.Every("ReportFonts.IsKeyword", 2d, $"ReportFonts.IsKeyword(keyword={keyword})");
-        { var returnedAt39 = keyword != null && AssetNames.ContainsKey(keyword); if (RuleLog.IsOn()) ModLog.Every("ReportFonts.IsKeyword:39", 2d, $"ReportFonts.IsKeyword: returns {returnedAt39} (line 39)"); return returnedAt39; }
-    }
+        /// <summary>True for the keywords this class knows (heading, heading-bold, body, body-bold).</summary>
+        internal static bool IsKeyword(string keyword)
+        {
+            if (RuleLog.IsOn()) ModLog.Every("ReportFonts.IsKeyword", 2d, $"ReportFonts.IsKeyword(keyword={keyword})");
+            { var isKeyword = keyword != null && AssetNames.ContainsKey(keyword); if (RuleLog.IsOn()) ModLog.Every("ReportFonts.IsKeyword:39", 2d, $"ReportFonts.IsKeyword: returns {isKeyword} (line 39)"); return isKeyword; }
+        }
 
-    /// <summary>Forgets what was found, so the next style sheet load looks again (the window calls this when it reads its styles).</summary>
-    internal static void Reset()
-    {
-        if (RuleLog.IsOn()) ModLog.Every("ReportFonts.Reset", 2d, $"ReportFonts.Reset: _searched={(_searched)}");
-        Cache.Clear();
-        _searched = false;
-    }
+        /// <summary>Forgets what was found, so the next style sheet load looks again (the window calls this when it reads its styles).</summary>
+        internal static void Reset()
+        {
+            if (RuleLog.IsOn()) ModLog.Every("ReportFonts.Reset", 2d, $"ReportFonts.Reset: _searched={(_searched)}");
+            Cache.Clear();
+            _searched = false;
+        }
 
-    /// <summary>The font for a keyword, or null when the game does not have it.</summary>
-    internal static Font Get(string keyword)
-    {
-        if (RuleLog.IsOn()) ModLog.Every("ReportFonts.Get", 2d, $"ReportFonts.Get(keyword={keyword})");
-        if (!IsKeyword(keyword))
+        /// <summary>The font for a keyword, or null when the game does not have it.</summary>
+        internal static Font Get(string keyword)
+        {
+            if (RuleLog.IsOn()) ModLog.Every("ReportFonts.Get", 2d, $"ReportFonts.Get(keyword={keyword})");
+            if (!IsKeyword(keyword))
             { if (RuleLog.IsOn()) ModLog.Every("ReportFonts.Get:55", 2d, $"ReportFonts.Get: returns null (line 55) - inputs (keyword={keyword})"); return null; }
 
-        if (!_searched)
-            Search();
+            if (!_searched)
+                Search();
 
-        Font font;
-        { var returnedAt61 = Cache.TryGetValue(keyword, out font) ? font : null; if (RuleLog.IsOn()) ModLog.Every("ReportFonts.Get:61", 2d, $"ReportFonts.Get: returns {returnedAt61} (line 61)"); return returnedAt61; }
-    }
+            Font font;
+            { var get = Cache.TryGetValue(keyword, out font) ? font : null; if (RuleLog.IsOn()) ModLog.Every("ReportFonts.Get:61", 2d, $"ReportFonts.Get: returns {get} (line 61)"); return get; }
+        }
 
-    private static void Search()
-    {
-        if (RuleLog.IsOn()) ModLog.Every("ReportFonts.Search", 2d, $"ReportFonts.Search: _searched={(_searched)}, _loggedMissing={(_loggedMissing)}");
-        _searched = true;
-
-        try
+        private static void Search()
         {
-            Font[] all = Resources.FindObjectsOfTypeAll<Font>();
+            if (RuleLog.IsOn()) ModLog.Every("ReportFonts.Search", 2d, $"ReportFonts.Search: _searched={(_searched)}, _loggedMissing={(_loggedMissing)}");
+            _searched = true;
 
-            foreach (KeyValuePair<string, string> pair in AssetNames)
+            try
             {
-                for (int i = 0; i < all.Length; i++)
-                {
-                    if (all[i] != null && string.Equals(all[i].name, pair.Value, StringComparison.Ordinal))
-                    {
-                        // UI Toolkit builds its glyph atlas from a font file, so only dynamic (TrueType) fonts can be used.
-                        if (!all[i].dynamic)
-                        {
-                            RelayDiagnostics.Warning("[Report] The font '" + pair.Value + "' is not a dynamic font and is not used.");
-                            continue;
-                        }
+                Font[] all = Resources.FindObjectsOfTypeAll<Font>();
 
-                        Cache[pair.Key] = all[i];
-                        break;
+                foreach (KeyValuePair<string, string> pair in AssetNames)
+                {
+                    for (int i = 0; i < all.Length; i++)
+                    {
+                        if (all[i] != null && string.Equals(all[i].name, pair.Value, StringComparison.Ordinal))
+                        {
+                            // UI Toolkit builds its glyph atlas from a font file, so only dynamic (TrueType) fonts can be used.
+                            if (!all[i].dynamic)
+                            {
+                                RelayDiagnostics.Warning("[Report] The font '" + pair.Value + "' is not a dynamic font and is not used.");
+                                continue;
+                            }
+
+                            Cache[pair.Key] = all[i];
+                            break;
+                        }
                     }
                 }
-            }
 
-            if (Cache.Count < AssetNames.Count && !_loggedMissing)
-            {
-                _loggedMissing = true;
-                RelayDiagnostics.Warning("[Report] Valheim fonts found: " + Cache.Count + " of " + AssetNames.Count +
-                                         ". Text that wants a missing font keeps the window's default font.");
+                if (Cache.Count < AssetNames.Count && !_loggedMissing)
+                {
+                    _loggedMissing = true;
+                    RelayDiagnostics.Warning("[Report] Valheim fonts found: " + Cache.Count + " of " + AssetNames.Count +
+                                             ". Text that wants a missing font keeps the window's default font.");
+                }
             }
-        }
-        catch (Exception ex)
-        {
-            if (RuleLog.IsOn()) RuleLog.Verbose($"ReportFonts.99: caught {ex.GetType().FullName}: {ex.Message}");
-            RelayDiagnostics.Warning("[Report] Valheim's fonts could not be looked up: " + ex.Message);
+            catch (Exception ex)
+            {
+                if (RuleLog.IsOn()) RuleLog.Verbose($"ReportFonts.99: caught {ex.GetType().FullName}: {ex.Message}");
+                RelayDiagnostics.Warning("[Report] Valheim's fonts could not be looked up: " + ex.Message);
+            }
         }
     }
 }

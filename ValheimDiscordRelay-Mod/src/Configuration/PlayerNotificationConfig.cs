@@ -1,63 +1,65 @@
 using System;
 using BepInEx.Configuration;
-using ValheimDiscordRelay.Core;
 using KydlCore.Common;
+using ValheimDiscordRelay.Core;
+using ValheimDiscordRelay.Shared;
 
-namespace ValheimDiscordRelay;
-
-/// <summary>
-/// All [Player Notifications] settings, bound once into these fields by Init().
-///
-/// Every setting here is a "Server - ..." setting (there is nothing to configure per player).
-/// Synced from the server (admin-controlled through ServerSync, same lock as the [Chat] settings):
-///   Enabled, Arrival Avatar URL, Leave Avatar URL.
-/// Local to the server:
-///   Webhook URL (secret - never synced).
-///
-/// Enabled is synced because the CLIENT needs it: the client is the one that sees Valheim's own
-/// "I have arrived!" shout, and it must know whether to drop that shout (the mod posts its own join message instead)
-/// or relay it like any other shout (this feature is off).
-/// </summary>
-internal static class PlayerNotificationConfig
+namespace ValheimDiscordRelay.Configuration
 {
-    internal const string Section = "Player Notifications";
-
-    /// <summary>Name shown as the sender of every join/leave message.</summary>
-    internal const string WebhookName = "Player notifications";
-
-    internal static ConfigEntry<bool> Enabled;
-    internal static ConfigEntry<string> WebhookUrl;
-    internal static ConfigEntry<string> ArrivalAvatarUrl;
-    internal static ConfigEntry<string> LeaveAvatarUrl;
-
-    /// <summary>Join/leave messages are on: the mod is on and [Player Notifications] Enable is on.</summary>
-    internal static bool On { get { return ModSettings.On && Enabled != null && Enabled.Value; } }
-    private static string _lastBadAvatarWarned;
-
-
     /// <summary>
-    /// Returns the avatar to send with a join or leave message, or null to let Discord use the webhook's own icon.
-    /// Anything that is not an http/https URL is ignored (with one warning) rather than sent to Discord.
+    /// All [Player Notifications] settings, bound once into these fields by Init().
+    ///
+    /// Every setting here is a "Server - ..." setting (there is nothing to configure per player).
+    /// Synced from the server (admin-controlled through ServerSync, same lock as the [Chat] settings):
+    ///   Enabled, Arrival Avatar URL, Leave Avatar URL.
+    /// Local to the server:
+    ///   Webhook URL (secret - never synced).
+    ///
+    /// Enabled is synced because the CLIENT needs it: the client is the one that sees Valheim's own
+    /// "I have arrived!" shout, and it must know whether to drop that shout (the mod posts its own join message instead)
+    /// or relay it like any other shout (this feature is off).
     /// </summary>
-    /// <param name="arrival">True for a join message, false for a leave message.</param>
-    internal static string GetAvatarUrl(bool arrival)
+    internal static class PlayerNotificationConfig
     {
-        if (RuleLog.IsOn()) ModLog.Every("PlayerNotificationConfig.GetAvatarUrl", 2d, $"PlayerNotificationConfig.GetAvatarUrl(arrival={arrival})");
-        ConfigEntry<string> entry = arrival ? ArrivalAvatarUrl : LeaveAvatarUrl;
-        if (entry == null || string.IsNullOrWhiteSpace(entry.Value))
+        internal const string Section = "Player Notifications";
+
+        /// <summary>Name shown as the sender of every join/leave message.</summary>
+        internal const string WebhookName = "Player notifications";
+
+        internal static ConfigEntry<bool> Enabled;
+        internal static ConfigEntry<string> WebhookUrl;
+        internal static ConfigEntry<string> ArrivalAvatarUrl;
+        internal static ConfigEntry<string> LeaveAvatarUrl;
+
+        /// <summary>Join/leave messages are on: the mod is on and [Player Notifications] Enable is on.</summary>
+        internal static bool On { get { return ModSettings.On && Enabled != null && Enabled.Value; } }
+        private static string _lastBadAvatarWarned;
+
+
+        /// <summary>
+        /// Returns the avatar to send with a join or leave message, or null to let Discord use the webhook's own icon.
+        /// Anything that is not an http/https URL is ignored (with one warning) rather than sent to Discord.
+        /// </summary>
+        /// <param name="arrival">True for a join message, false for a leave message.</param>
+        internal static string GetAvatarUrl(bool arrival)
+        {
+            if (RuleLog.IsOn()) ModLog.Every("PlayerNotificationConfig.GetAvatarUrl", 2d, $"PlayerNotificationConfig.GetAvatarUrl(arrival={arrival})");
+            ConfigEntry<string> entry = arrival ? ArrivalAvatarUrl : LeaveAvatarUrl;
+            if (entry == null || string.IsNullOrWhiteSpace(entry.Value))
             { if (RuleLog.IsOn()) ModLog.Every("PlayerNotificationConfig.GetAvatarUrl:48", 2d, $"PlayerNotificationConfig.GetAvatarUrl: returns null (line 48) - inputs (arrival={arrival})"); return null; }
 
-        string value = entry.Value.Trim();
-        if (value.StartsWith("http://", StringComparison.OrdinalIgnoreCase) ||
-            value.StartsWith("https://", StringComparison.OrdinalIgnoreCase))
-            { var returnedAt53 = value; if (RuleLog.IsOn()) ModLog.Every("PlayerNotificationConfig.GetAvatarUrl:53", 2d, $"PlayerNotificationConfig.GetAvatarUrl: returns {returnedAt53} (line 53)"); return returnedAt53; }
+            string value = entry.Value.Trim();
+            if (value.StartsWith("http://", StringComparison.OrdinalIgnoreCase) ||
+                value.StartsWith("https://", StringComparison.OrdinalIgnoreCase))
+            { var getAvatarUrl = value; if (RuleLog.IsOn()) ModLog.Every("PlayerNotificationConfig.GetAvatarUrl:53", 2d, $"PlayerNotificationConfig.GetAvatarUrl: returns {getAvatarUrl} (line 53)"); return getAvatarUrl; }
 
-        if (!string.Equals(_lastBadAvatarWarned, value, StringComparison.Ordinal))
-        {
-            _lastBadAvatarWarned = value;
-            RelayDiagnostics.Warning("[PlayerNotifications] " + entry.Definition.Key + " is not an http/https URL; using the webhook's default icon.");
+            if (!string.Equals(_lastBadAvatarWarned, value, StringComparison.Ordinal))
+            {
+                _lastBadAvatarWarned = value;
+                RelayDiagnostics.Warning("[PlayerNotifications] " + entry.Definition.Key + " is not an http/https URL; using the webhook's default icon.");
+            }
+
+            { if (RuleLog.IsOn()) ModLog.Every("PlayerNotificationConfig.GetAvatarUrl:61", 2d, $"PlayerNotificationConfig.GetAvatarUrl: returns null (line 61) - inputs (arrival={arrival})"); return null; }
         }
-
-        { if (RuleLog.IsOn()) ModLog.Every("PlayerNotificationConfig.GetAvatarUrl:61", 2d, $"PlayerNotificationConfig.GetAvatarUrl: returns null (line 61) - inputs (arrival={arrival})"); return null; }
     }
 }
