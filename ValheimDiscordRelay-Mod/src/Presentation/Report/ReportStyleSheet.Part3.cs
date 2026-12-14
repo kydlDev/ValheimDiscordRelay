@@ -55,6 +55,10 @@ internal sealed partial class ReportStyleSheet
                         break;
                     }
                 }
+                else
+                {
+                    // nothing else to do for this case
+                }
             }
 
             if (end < 0)

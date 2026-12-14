@@ -354,6 +354,10 @@ public partial class ConfigSync
                                 $"mod {DisplayName ?? Name}, expecting {config.Type.AssemblyQualifiedName}");
                         }
                     }
+                    else
+                    {
+                        // nothing else to do for this case
+                    }
                 }
                 else if (configMap.TryGetValue(groupName + "_" + configName, out OwnConfigEntryBase config))
                 {

@@ -83,5 +83,9 @@ internal static class BossConfig
             width = Number640;
             height = FullTurnDegrees;
         }
+        else
+        {
+            // nothing else to do for this case
+        }
     }
 }

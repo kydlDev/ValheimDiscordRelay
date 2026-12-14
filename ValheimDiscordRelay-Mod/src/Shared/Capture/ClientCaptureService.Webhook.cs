@@ -277,6 +277,10 @@ internal sealed partial class ClientCaptureService
                             "Upload timed out while waiting for Discord; not retrying, because the file may already " +
                             "have been posted.");
                     }
+                    else
+                    {
+                        // nothing else to do for this case
+                    }
                 }
 
                 if (!retry || attempt == maxAttempts)

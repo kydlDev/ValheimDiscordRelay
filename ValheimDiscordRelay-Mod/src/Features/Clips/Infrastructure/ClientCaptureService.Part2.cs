@@ -136,6 +136,10 @@ internal sealed partial class ClientCaptureService
             {
                 RelayDiagnostics.Warning("The clip could not be encoded or uploaded.");
             }
+            else
+            {
+                // nothing else to do for this case
+            }
         }
         catch (Exception ex)
         {

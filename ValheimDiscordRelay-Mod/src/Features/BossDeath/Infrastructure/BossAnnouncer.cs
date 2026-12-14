@@ -378,6 +378,10 @@ internal static partial class BossAnnouncer
             {
                 fight.Damage[player] = damage;
             }
+            else
+            {
+                // nothing else to do for this case
+            }
         }
     }
 

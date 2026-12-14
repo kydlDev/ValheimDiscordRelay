@@ -170,6 +170,10 @@ internal static class WebPAnimationMerger
                                 return false;
                             }
                         }
+                        else
+                        {
+                            // nothing else to do for this case
+                        }
 
                         flags |= partFlags;
                         sawHeader = true;
@@ -191,6 +195,10 @@ internal static class WebPAnimationMerger
                         Buffer.BlockCopy(data, (int)pos, chunk, 0, length);
                         frameChunks.Add(chunk);
                         framesInPart++;
+                    }
+                    else
+                    {
+                        // nothing else to do for this case
                     }
 
                     pos = payloadEnd + (size & 1);

@@ -343,18 +343,41 @@ internal static class ModTestHooks
         HitData.HitType type;
         switch (kind)
         {
-            case "Tree": type = HitData.HitType.Tree; break;
-            case "Cart": type = HitData.HitType.Cart; break;
-            case "Boat": type = HitData.HitType.Boat; break;
-            case "Structure": type = HitData.HitType.Structural; break;
-            case "Stalagmite": type = HitData.HitType.Stalagtite; break;
-            case "DrawBridge": type = HitData.HitType.DrawBridge; break;
-            case "Turret": type = HitData.HitType.Turret; break;
-            case "Catapult": type = HitData.HitType.Catapult; break;
-            case "Impact": type = HitData.HitType.Impact; break;
-            case "Swimming": type = HitData.HitType.Drowning; break;
-            case "AshlandsSea": type = HitData.HitType.AshlandsOcean; break;
-            default: return "FAIL: unknown kind " + kind;
+            case "Tree":
+                type = HitData.HitType.Tree;
+                break;
+            case "Cart":
+                type = HitData.HitType.Cart;
+                break;
+            case "Boat":
+                type = HitData.HitType.Boat;
+                break;
+            case "Structure":
+                type = HitData.HitType.Structural;
+                break;
+            case "Stalagmite":
+                type = HitData.HitType.Stalagtite;
+                break;
+            case "DrawBridge":
+                type = HitData.HitType.DrawBridge;
+                break;
+            case "Turret":
+                type = HitData.HitType.Turret;
+                break;
+            case "Catapult":
+                type = HitData.HitType.Catapult;
+                break;
+            case "Impact":
+                type = HitData.HitType.Impact;
+                break;
+            case "Swimming":
+                type = HitData.HitType.Drowning;
+                break;
+            case "AshlandsSea":
+                type = HitData.HitType.AshlandsOcean;
+                break;
+            default:
+                return "FAIL: unknown kind " + kind;
         }
 
         var quoteKind = (DeathQuoteKind)Enum.Parse(typeof(DeathQuoteKind), kind);

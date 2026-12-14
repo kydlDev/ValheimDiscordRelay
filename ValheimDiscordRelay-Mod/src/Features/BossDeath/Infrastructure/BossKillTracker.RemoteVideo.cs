@@ -175,6 +175,10 @@ internal static partial class BossKillTracker
                 SendDeferredDeath(key);
             }
         }
+        else
+        {
+            // nothing else to do for this case
+        }
     }
 
     /// <summary>

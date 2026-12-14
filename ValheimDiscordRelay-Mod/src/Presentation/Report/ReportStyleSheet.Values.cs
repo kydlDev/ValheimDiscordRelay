@@ -332,6 +332,10 @@ internal sealed partial class ReportStyleSheet
             {
                 depth--;
             }
+            else
+            {
+                // nothing else to do for this case
+            }
 
             if (char.IsWhiteSpace(c) && depth <= 0)
             {

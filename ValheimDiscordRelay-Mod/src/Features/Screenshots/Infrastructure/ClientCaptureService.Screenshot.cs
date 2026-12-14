@@ -201,6 +201,10 @@ internal sealed partial class ClientCaptureService
                                       " black/failed attempt(s); it is saved as this PC's first-choice strategy from " +
                                       "now on.");
             }
+            else
+            {
+                // nothing else to do for this case
+            }
 
             if (accepted != null)
             {

@@ -189,6 +189,10 @@ internal static partial class ReportTracker
             {
                 ReportMobHit(state, hitSize);
             }
+            else
+            {
+                // nothing else to do for this case
+            }
 
             int mobKills = 0;
             if (died)

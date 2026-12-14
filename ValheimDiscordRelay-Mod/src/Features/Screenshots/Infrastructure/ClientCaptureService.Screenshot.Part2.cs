@@ -98,6 +98,10 @@ internal sealed partial class ClientCaptureService
             {
                 style = ScreenCapturePipeline.ReadbackStyle.Rgb24ViaBlit;
             }
+            else
+            {
+                // nothing else to do for this case
+            }
 
             _screenshotPipeline.CaptureAsync(
                 Screen.width,

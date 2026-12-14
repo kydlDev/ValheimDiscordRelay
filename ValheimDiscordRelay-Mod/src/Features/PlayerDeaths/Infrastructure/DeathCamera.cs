@@ -360,6 +360,10 @@ internal static class DeathCamera
         {
             _bodyPosition = player.GetCenterPoint();
         }
+        else
+        {
+            // nothing else to do for this case
+        }
 
         {
             Vector3 resolveBodyPosition = _bodyPosition;

@@ -89,6 +89,10 @@ internal sealed partial class ClientCaptureService
                 {
                     graphics = value;
                 }
+                else
+                {
+                    // nothing else to do for this case
+                }
             }
 
             ScreenshotStrategy parsed = ScreenshotStrategy.Native;

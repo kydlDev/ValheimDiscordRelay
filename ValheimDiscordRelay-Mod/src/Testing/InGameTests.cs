@@ -108,6 +108,10 @@ internal static class InGameTests
             {
                 bad.Append(def.Section).Append('/').Append(def.Key).Append(" (a client entry is admin-only); ");
             }
+            else
+            {
+                // nothing else to do for this case
+            }
         }
 
         if (server == 0)

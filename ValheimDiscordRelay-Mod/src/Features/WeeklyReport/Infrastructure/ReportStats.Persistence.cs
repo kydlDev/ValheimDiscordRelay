@@ -239,6 +239,10 @@ internal static partial class ReportStats
                                 known.Damage = hitDamage;
                                 known.Type = type;
                             }
+                            else
+                            {
+                                // nothing else to do for this case
+                            }
                         }
                     }
                 }
@@ -329,6 +333,10 @@ internal static partial class ReportStats
                 {
                     // Entries too old, unreadable or repeated are skipped by the helper.
                     SeenBossKeys.TryLoad(Uri.UnescapeDataString(parts[1]), parts[Number2Int]);
+                }
+                else
+                {
+                    // nothing else to do for this case
                 }
             }
 

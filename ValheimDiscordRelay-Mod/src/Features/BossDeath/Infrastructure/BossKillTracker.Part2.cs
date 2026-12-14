@@ -165,6 +165,10 @@ internal static partial class BossKillTracker
 
                 noAnswer.Add(pair.Key);
             }
+            else
+            {
+                // nothing else to do for this case
+            }
         }
 
         if (noAnswer != null)

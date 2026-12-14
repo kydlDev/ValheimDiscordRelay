@@ -222,6 +222,10 @@ internal static partial class ReportStats
                     return;
                 }
             }
+            else
+            {
+                // nothing else to do for this case
+            }
 
             player.MobBestHits[mob] = damage;
             _dirty = true;
