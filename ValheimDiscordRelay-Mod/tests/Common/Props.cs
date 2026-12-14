@@ -2,6 +2,7 @@
 
 using System;
 using FsCheck;
+using FsConfig = FsCheck.Configuration;
 
 namespace ValheimDiscordRelay.Tests;
 
@@ -19,9 +20,7 @@ internal static class Props
 
     public static void Check(Property property, int runs = DefaultRuns)
     {
-        Configuration
-            config = Configuration
-                .QuickThrowOnFailure; // qualified: a mod namespace called Configuration would shadow it
+        FsConfig config = FsConfig.QuickThrowOnFailure;
         config.MaxNbOfTest = runs;
         config.QuietOnSuccess = true;
         property.Check(config);
