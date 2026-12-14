@@ -1,13 +1,12 @@
 using System;
 using System.Linq;
-using NUnit.Framework;
 using ValheimDiscordRelay.Features.Clips.Domain;
 
 namespace ValheimDiscordRelay.Tests.Unit;
 
 /// <summary>
-/// How long each frame of a clip is shown. The bug these guard: frames were captured at 15-20 fps but every frame was
-/// shown for 1/30 s, so an 8 s clip played in 4-5 s.
+///     How long each frame of a clip is shown. The bug these guard: frames were captured at 15-20 fps but every frame
+///     was shown for 1/30 s, so an 8 s clip played in 4-5 s.
 /// </summary>
 [TestFixture]
 public class FrameTimingTests
@@ -40,7 +39,8 @@ public class FrameTimingTests
     [Test]
     public void SlowCapture_IsStretchedToTheRealLengthOfTheFootage()
     {
-        // 8 s of footage captured at 15 fps although 30 fps was asked for: the old code showed 121 frames for 33 ms (4 s).
+        // 8 s of footage captured at 15 fps although 30 fps was asked for: the old code showed 121 frames for 33 ms (4
+        // s).
         float[] times = EvenlySpaced(121, 15d);
 
         int[] durations = FrameTiming.ComputeDurationsMs(times, 30);
@@ -55,12 +55,14 @@ public class FrameTimingTests
     [Test]
     public void TheRoundingErrorIsCarriedOn_SoTheClipDoesNotDrift()
     {
-        // Every gap is 33.33 ms. Rounding each one to 33 ms on its own would lose 10 ms per second (100 ms in ten seconds).
+        // Every gap is 33.33 ms. Rounding each one to 33 ms on its own would lose 10 ms per second (100 ms in ten
+        // seconds).
         float[] times = EvenlySpaced(301, 30d);
 
         int[] durations = FrameTiming.ComputeDurationsMs(times, 30);
 
-        Assert.That(SumAllButLast(durations), Is.EqualTo(10000).Within(1), "300 gaps of 1/30 s are ten seconds, not 9900 ms");
+        Assert.That(SumAllButLast(durations), Is.EqualTo(10000).Within(1),
+            "300 gaps of 1/30 s are ten seconds, not 9900 ms");
     }
 
     [Test]

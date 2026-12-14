@@ -1,6 +1,7 @@
 // LocTableTests.cs - The player-facing English text table of ValheimDiscordRelay (VdrText.En): prefix, no blank
 // text, no broken encoding, and every Loc.T key used in the code exists in the table
 
+using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -72,7 +73,7 @@ public class LocTableTests
     {
         string all = string.Join("\n", Directory.GetFiles(TestPaths.Src, "*.cs", SearchOption.AllDirectories)
             .Where(f => !f.EndsWith("VdrText.cs")).Select(File.ReadAllText));
-        var unused = English.Keys.Where(k => all.IndexOf("\"" + k + "\"", System.StringComparison.Ordinal) < 0).ToList();
+        var unused = English.Keys.Where(k => all.IndexOf("\"" + k + "\"", StringComparison.Ordinal) < 0).ToList();
 
         Assert.That(unused, Is.Empty, "keys in the table that no code uses");
     }

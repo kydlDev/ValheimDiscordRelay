@@ -7,11 +7,14 @@ using UnityEngine.UIElements;
 namespace ValheimDiscordRelay.Ui
 {
     /// <summary>
-    /// A row of tabs in the shared KydlCore.Ui look (flat buttons, the chosen one gold with a gold underline). Shared through the mod template (Claude\template, from WhipItUp, user 2026-10-27). Root goes into the window; `changed` gets the index of the tab that was picked.
+    /// A row of tabs in the shared KydlCore.Ui look (flat buttons, the chosen one gold with a gold underline). Shared
+    /// through the mod template (Claude\template, from WhipItUp, user 2026-10-27). Root goes into the window; `changed`
+    /// gets the index of the tab that was picked.
     /// </summary>
     internal sealed class TabBar
     {
-        const float RailMargin = 18f;      // the window body's own side padding, so the bar lines up with the content below it
+        // the window body's own side padding, so the bar lines up with the content below it
+        const float RailMargin = 18f;
 
         readonly List<Button> _buttons = new List<Button>();
         readonly Action<int> _changed;
@@ -36,7 +39,8 @@ namespace ValheimDiscordRelay.Ui
                 b.style.flexShrink = 0;
                 b.style.marginLeft = 0; b.style.marginRight = 4; b.style.marginTop = 0; b.style.marginBottom = 0;
                 UiKit.Pad(b, 8, 22);
-                b.style.borderTopWidth = 0; b.style.borderLeftWidth = 0; b.style.borderRightWidth = 0; b.style.borderBottomWidth = 3;
+                b.style.borderTopWidth = 0; b.style.borderLeftWidth = 0;
+                b.style.borderRightWidth = 0; b.style.borderBottomWidth = 3;
                 UiKit.Radius(b, 0);
                 UiKit.Fade(b, "background-color", "color");
                 b.RegisterCallback<PointerEnterEvent>(e => Paint(index, true));
@@ -45,15 +49,18 @@ namespace ValheimDiscordRelay.Ui
                 Root.Add(b);
             }
             Show(Mathf.Clamp(selected, 0, Math.Max(0, names.Count - 1)));
-            UiLog.Verbose("TabBar: built with " + names.Count + " tab(s) [" + string.Join(", ", names) + "], selected " + _selected);
+            UiLog.Verbose("TabBar: built with " + names.Count + " tab(s) [" + string.Join(", ", names) + "], " +
+                "selected " + _selected);
         }
 
-        /// Picks a tab. The same tab again does nothing. Expected outcome: returns whether `index` is the selected tab afterwards.
+        /// Picks a tab. The same tab again does nothing. Expected outcome: returns whether `index` is the selected tab
+        /// afterwards.
         internal bool Select(int index)
         {
             if (index < 0 || index >= _buttons.Count)
             {
-                UiLog.Verbose("TabBar: tab " + index + " does not exist (" + _buttons.Count + " tabs), selection stays " + _selected);
+                UiLog.Verbose("TabBar: tab " + index + " does not exist (" + _buttons.Count + " tabs), selection " +
+                    "stays " + _selected);
                 return _selected == index;
             }
             if (index == _selected) return _selected == index;

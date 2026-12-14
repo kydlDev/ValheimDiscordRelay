@@ -3,120 +3,240 @@ using KydlCore.Common;
 using ValheimDiscordRelay.Core;
 using ValheimDiscordRelay.Shared;
 
-namespace ValheimDiscordRelay.Features.WeeklyReport.Infrastructure
+namespace ValheimDiscordRelay.Features.WeeklyReport.Infrastructure;
+
+internal static partial class ReportTracker
 {
-    internal static partial class ReportTracker
+    /// <summary>Returns false when the event could not be sent (no connection to a server).</summary>
+    private static bool SendHighestHit(string player, float damage, string weapon, string enemy)
     {
-        /// <summary>Returns false when the event could not be sent (no connection to a server).</summary>
-        private static bool SendHighestHit(string player, float damage, string weapon, string enemy)
+        if (RuleLog.IsOn())
         {
-            if (RuleLog.IsOn()) ModLog.Every("ReportTracker.SendHighestHit", 2d, $"ReportTracker.SendHighestHit(player={player}, damage={damage}, weapon={weapon}, enemy={enemy})");
-            ZPackage package = new ZPackage();
-            package.Write(ReportProtocol.ProtocolVersion);
-            package.Write(ReportProtocol.EventHighestHit);
-            package.Write(weapon ?? string.Empty);
-            package.Write(enemy ?? string.Empty);
-            package.Write(player ?? string.Empty);
-            package.Write(damage);
-            { var sendToServer = SendToServer(ReportProtocol.EventRpcName, package); if (RuleLog.IsOn()) ModLog.Every("ReportTracker.SendHighestHit:23", 2d, $"ReportTracker.SendHighestHit: returns {sendToServer} (line 23)"); return sendToServer; }
+            ModLog.Every("ReportTracker.SendHighestHit", 2d,
+                $"ReportTracker.SendHighestHit(player={player}, damage={damage}, weapon={weapon}, enemy={enemy})");
         }
 
-        /// <summary>Returns false when the event could not be sent (no connection to a server).</summary>
-        private static bool SendMobHit(string prefab, string enemy, string player, float damage)
+        var package = new ZPackage();
+        package.Write(ReportProtocol.ProtocolVersion);
+        package.Write(ReportProtocol.EventHighestHit);
+        package.Write(weapon ?? string.Empty);
+        package.Write(enemy ?? string.Empty);
+        package.Write(player ?? string.Empty);
+        package.Write(damage);
         {
-            if (RuleLog.IsOn()) ModLog.Every("ReportTracker.SendMobHit", 2d, $"ReportTracker.SendMobHit(prefab={prefab}, enemy={enemy}, player={player}, damage={damage})");
-            ZPackage package = new ZPackage();
-            package.Write(ReportProtocol.ProtocolVersion);
-            package.Write(ReportProtocol.EventMobHit);
-            package.Write(prefab ?? string.Empty);
-            package.Write(enemy ?? string.Empty);
-            package.Write(player ?? string.Empty);
-            package.Write(damage);
-            { var sendToServer = SendToServer(ReportProtocol.EventRpcName, package); if (RuleLog.IsOn()) ModLog.Every("ReportTracker.SendMobHit:37", 2d, $"ReportTracker.SendMobHit: returns {sendToServer} (line 37)"); return sendToServer; }
-        }
-
-        /// <summary>Returns false when the event could not be sent (no connection to a server).</summary>
-        private static bool SendBossHit(string instanceKey, float damage, string weapon, string player)
-        {
-            if (RuleLog.IsOn()) ModLog.Every("ReportTracker.SendBossHit", 2d, $"ReportTracker.SendBossHit(instanceKey={instanceKey}, damage={damage}, weapon={weapon}, player={player})");
-            ZPackage package = new ZPackage();
-            package.Write(ReportProtocol.ProtocolVersion);
-            package.Write(ReportProtocol.EventBossHit);
-            package.Write(instanceKey ?? string.Empty);
-            package.Write(weapon ?? string.Empty);
-            package.Write(player ?? string.Empty);
-            package.Write(damage);
-            { var sendToServer = SendToServer(ReportProtocol.EventRpcName, package); if (RuleLog.IsOn()) ModLog.Every("ReportTracker.SendBossHit:51", 2d, $"ReportTracker.SendBossHit: returns {sendToServer} (line 51)"); return sendToServer; }
-        }
-
-        /// <summary>
-        /// The finishing hit of a death: key = damage type, bossName = cause of death, killer = the killer's prefab name (empty for the
-        /// environment), so the server files the hit under exactly the name it gave the death (see ReportStats.RecordDeathHit).
-        /// </summary>
-        private static void SendDeathHit(string cause, string damageType, float damage, string killerPrefab)
-        {
-            if (RuleLog.IsOn()) ModLog.Every("ReportTracker.SendDeathHit", 2d, $"ReportTracker.SendDeathHit(cause={cause}, damageType={damageType}, damage={damage}, killerPrefab={killerPrefab})");
-            ZPackage package = new ZPackage();
-            package.Write(ReportProtocol.ProtocolVersion);
-            package.Write(ReportProtocol.EventDeathHit);
-            package.Write(damageType ?? string.Empty);
-            package.Write(cause ?? string.Empty);
-            package.Write(killerPrefab ?? string.Empty);
-            package.Write(damage);
-            SendToServer(ReportProtocol.EventRpcName, package);
-        }
-
-        private static void SendEvent(int kind, string key, string bossName, string killer)
-        {
-            if (RuleLog.IsOn()) ModLog.Every("ReportTracker.SendEvent", 2d, $"ReportTracker.SendEvent(kind={kind}, key={key}, bossName={bossName}, killer={killer})");
-            ZPackage package = new ZPackage();
-            package.Write(ReportProtocol.ProtocolVersion);
-            package.Write(kind);
-            package.Write(key ?? string.Empty);
-            package.Write(bossName ?? string.Empty);
-            package.Write(killer ?? string.Empty);
-
-            SendToServer(ReportProtocol.EventRpcName, package);
-        }
-
-        /// <summary>True when there is a server peer a report could be sent to right now.</summary>
-        private static bool HasServerConnection()
-        {
-            try
+            bool sendToServer = SendToServer(ReportProtocol.EventRpcName, package);
+            if (RuleLog.IsOn())
             {
-                { var hasServerConnection = ZNet.instance != null && ZRoutedRpc.instance != null && ZNet.instance.GetServerPeer() != null; if (RuleLog.IsOn()) ModLog.Every("ReportTracker.HasServerConnection:90", 2d, $"ReportTracker.HasServerConnection: returns {hasServerConnection} (line 90)"); return hasServerConnection; }
+                ModLog.Every("ReportTracker.SendHighestHit:23", 2d,
+                    $"ReportTracker.SendHighestHit: returns {sendToServer} (line 23)");
             }
-            catch (Exception caught)
-            {
-                if (RuleLog.IsOn()) RuleLog.Verbose($"ReportTracker.Send.91: caught {caught.GetType().FullName}: {caught.Message}");
-                { if (RuleLog.IsOn()) ModLog.Every("ReportTracker.HasServerConnection:94", 2d, $"ReportTracker.HasServerConnection: returns false (line 94) - returns {(false)}"); return false; }
-            }
+
+            return sendToServer;
+        }
+    }
+
+    /// <summary>Returns false when the event could not be sent (no connection to a server).</summary>
+    private static bool SendMobHit(string prefab, string enemy, string player, float damage)
+    {
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ReportTracker.SendMobHit", 2d,
+                $"ReportTracker.SendMobHit(prefab={prefab}, enemy={enemy}, player={player}, damage={damage})");
         }
 
-        /// <summary>Returns true when the message was handed to the network layer.</summary>
-        private static bool SendToServer(string rpcName, ZPackage package)
+        var package = new ZPackage();
+        package.Write(ReportProtocol.ProtocolVersion);
+        package.Write(ReportProtocol.EventMobHit);
+        package.Write(prefab ?? string.Empty);
+        package.Write(enemy ?? string.Empty);
+        package.Write(player ?? string.Empty);
+        package.Write(damage);
         {
-            if (RuleLog.IsOn()) ModLog.Every("ReportTracker.SendToServer", 2d, $"ReportTracker.SendToServer(rpcName={rpcName}, package={package})");
-            try
+            bool sendToServer = SendToServer(ReportProtocol.EventRpcName, package);
+            if (RuleLog.IsOn())
             {
-                if (ZNet.instance == null || ZRoutedRpc.instance == null)
-                { if (RuleLog.IsOn()) ModLog.Every("ReportTracker.SendToServer:105", 2d, $"ReportTracker.SendToServer: returns false (line 105) - inputs (rpcName={rpcName}, package={package})"); return false; }
-
-                ZNetPeer serverPeer = ZNet.instance.GetServerPeer();
-                if (serverPeer == null)
-                { if (RuleLog.IsOn()) ModLog.Every("ReportTracker.SendToServer:109", 2d, $"ReportTracker.SendToServer: returns false (line 109) - inputs (rpcName={rpcName}, package={package})"); return false; }
-
-                ZRoutedRpc.instance.InvokeRoutedRPC(
-                    serverPeer.m_uid,
-                    rpcName,
-                    new object[] { package });
-                { if (RuleLog.IsOn()) ModLog.Every("ReportTracker.SendToServer:115", 2d, $"ReportTracker.SendToServer: returns true (line 115) - inputs (rpcName={rpcName}, package={package})"); return true; }
+                ModLog.Every("ReportTracker.SendMobHit:37", 2d,
+                    $"ReportTracker.SendMobHit: returns {sendToServer} (line 37)");
             }
-            catch (Exception ex)
+
+            return sendToServer;
+        }
+    }
+
+    /// <summary>Returns false when the event could not be sent (no connection to a server).</summary>
+    private static bool SendBossHit(string instanceKey, float damage, string weapon, string player)
+    {
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ReportTracker.SendBossHit", 2d,
+                $"ReportTracker.SendBossHit(instanceKey={instanceKey}, damage={damage}, weapon={weapon}, " +
+                $"player={player})");
+        }
+
+        var package = new ZPackage();
+        package.Write(ReportProtocol.ProtocolVersion);
+        package.Write(ReportProtocol.EventBossHit);
+        package.Write(instanceKey ?? string.Empty);
+        package.Write(weapon ?? string.Empty);
+        package.Write(player ?? string.Empty);
+        package.Write(damage);
+        {
+            bool sendToServer = SendToServer(ReportProtocol.EventRpcName, package);
+            if (RuleLog.IsOn())
             {
-                if (RuleLog.IsOn()) RuleLog.Verbose($"ReportTracker.Send.117: caught {ex.GetType().FullName}: {ex.Message}");
-                RelayDiagnostics.Error("[Report] Could not send a report to the server.", ex);
-                { if (RuleLog.IsOn()) ModLog.Every("ReportTracker.SendToServer:120", 2d, $"ReportTracker.SendToServer: returns false (line 120) - inputs (rpcName={rpcName}, package={package})"); return false; }
+                ModLog.Every("ReportTracker.SendBossHit:51", 2d,
+                    $"ReportTracker.SendBossHit: returns {sendToServer} (line 51)");
+            }
+
+            return sendToServer;
+        }
+    }
+
+    /// <summary>
+    ///     The finishing hit of a death: key = damage type, bossName = cause of death, killer = the killer's prefab
+    ///     name (empty for the environment), so the server files the hit under exactly the name it gave the death (see
+    ///     ReportStats.RecordDeathHit).
+    /// </summary>
+    private static void SendDeathHit(string cause, string damageType, float damage, string killerPrefab)
+    {
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ReportTracker.SendDeathHit", 2d,
+                $"ReportTracker.SendDeathHit(cause={cause}, damageType={damageType}, damage={damage}, " +
+                $"killerPrefab={killerPrefab})");
+        }
+
+        var package = new ZPackage();
+        package.Write(ReportProtocol.ProtocolVersion);
+        package.Write(ReportProtocol.EventDeathHit);
+        package.Write(damageType ?? string.Empty);
+        package.Write(cause ?? string.Empty);
+        package.Write(killerPrefab ?? string.Empty);
+        package.Write(damage);
+        SendToServer(ReportProtocol.EventRpcName, package);
+    }
+
+    private static void SendEvent(int kind, string key, string bossName, string killer)
+    {
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ReportTracker.SendEvent", 2d,
+                $"ReportTracker.SendEvent(kind={kind}, key={key}, bossName={bossName}, killer={killer})");
+        }
+
+        var package = new ZPackage();
+        package.Write(ReportProtocol.ProtocolVersion);
+        package.Write(kind);
+        package.Write(key ?? string.Empty);
+        package.Write(bossName ?? string.Empty);
+        package.Write(killer ?? string.Empty);
+
+        SendToServer(ReportProtocol.EventRpcName, package);
+    }
+
+    /// <summary>True when there is a server peer a report could be sent to right now.</summary>
+    private static bool HasServerConnection()
+    {
+        try
+        {
+            {
+                bool hasServerConnection = ZNet.instance != null && ZRoutedRpc.instance != null &&
+                                           ZNet.instance.GetServerPeer() != null;
+                if (RuleLog.IsOn())
+                {
+                    ModLog.Every("ReportTracker.HasServerConnection:90", 2d,
+                        $"ReportTracker.HasServerConnection: returns {hasServerConnection} (line 90)");
+                }
+
+                return hasServerConnection;
+            }
+        }
+        catch (Exception caught)
+        {
+            if (RuleLog.IsOn())
+            {
+                RuleLog.Verbose($"ReportTracker.Send.91: caught {caught.GetType().FullName}: {caught.Message}");
+            }
+
+            {
+                if (RuleLog.IsOn())
+                {
+                    ModLog.Every("ReportTracker.HasServerConnection:94", 2d,
+                        $"ReportTracker.HasServerConnection: returns false (line 94) - returns {false}");
+                }
+
+                return false;
+            }
+        }
+    }
+
+    /// <summary>Returns true when the message was handed to the network layer.</summary>
+    private static bool SendToServer(string rpcName, ZPackage package)
+    {
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ReportTracker.SendToServer", 2d,
+                $"ReportTracker.SendToServer(rpcName={rpcName}, package={package})");
+        }
+
+        try
+        {
+            if (ZNet.instance == null || ZRoutedRpc.instance == null)
+            {
+                if (RuleLog.IsOn())
+                {
+                    ModLog.Every("ReportTracker.SendToServer:105", 2d,
+                        $"ReportTracker.SendToServer: returns false (line 105) - inputs (rpcName={rpcName}, " +
+                        $"package={package})");
+                }
+
+                return false;
+            }
+
+            ZNetPeer serverPeer = ZNet.instance.GetServerPeer();
+            if (serverPeer == null)
+            {
+                if (RuleLog.IsOn())
+                {
+                    ModLog.Every("ReportTracker.SendToServer:109", 2d,
+                        $"ReportTracker.SendToServer: returns false (line 109) - inputs (rpcName={rpcName}, " +
+                        $"package={package})");
+                }
+
+                return false;
+            }
+
+            ZRoutedRpc.instance.InvokeRoutedRPC(
+                serverPeer.m_uid,
+                rpcName, package);
+            {
+                if (RuleLog.IsOn())
+                {
+                    ModLog.Every("ReportTracker.SendToServer:115", 2d,
+                        $"ReportTracker.SendToServer: returns true (line 115) - inputs (rpcName={rpcName}, " +
+                        $"package={package})");
+                }
+
+                return true;
+            }
+        }
+        catch (Exception ex)
+        {
+            if (RuleLog.IsOn())
+            {
+                RuleLog.Verbose($"ReportTracker.Send.117: caught {ex.GetType().FullName}: {ex.Message}");
+            }
+
+            RelayDiagnostics.Error("[Report] Could not send a report to the server.", ex);
+            {
+                if (RuleLog.IsOn())
+                {
+                    ModLog.Every("ReportTracker.SendToServer:120", 2d,
+                        $"ReportTracker.SendToServer: returns false (line 120) - inputs (rpcName={rpcName}, " +
+                        $"package={package})");
+                }
+
+                return false;
             }
         }
     }

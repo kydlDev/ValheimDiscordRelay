@@ -1,4 +1,3 @@
-using NUnit.Framework;
 using ValheimDiscordRelay.Core;
 
 namespace ValheimDiscordRelay.Tests.Unit;

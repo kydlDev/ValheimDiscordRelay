@@ -1,11 +1,13 @@
 using System;
-using NUnit.Framework;
-using ValheimDiscordRelay.Features.Chat.Domain;
 using ValheimDiscordRelay.Features.BossDeath.Domain;
+using ValheimDiscordRelay.Features.Chat.Domain;
 
 namespace ValheimDiscordRelay.Tests.Unit;
 
-/// <summary>Cases found by mutation testing: the last "(Clone)" is not cut, list numbers and the dot are escaped exactly, the chat limiter forgets everybody at 128 peers.</summary>
+/// <summary>
+///     Cases found by mutation testing: the last "(Clone)" is not cut, list numbers and the dot are escaped exactly,
+///     the chat limiter forgets everybody at 128 peers.
+/// </summary>
 [TestFixture]
 public class BossAndChatMutationTests
 {
@@ -30,8 +32,12 @@ public class BossAndChatMutationTests
     public void Reset_GivesEverySenderAFullBurstAgain()
     {
         ChatRateLimiter.Reset();
-        DateTime now = new DateTime(2026, 11, 16, 12, 0, 0, DateTimeKind.Utc);
-        for (int i = 0; i < 10; i++) Assert.That(ChatRateLimiter.Allow(1, "a", now, s => { }), Is.True, "line " + i);
+        var now = new DateTime(2026, 11, 16, 12, 0, 0, DateTimeKind.Utc);
+        for (int i = 0; i < 10; i++)
+        {
+            Assert.That(ChatRateLimiter.Allow(1, "a", now, s => { }), Is.True, "line " + i);
+        }
+
         Assert.That(ChatRateLimiter.Allow(1, "a", now, s => { }), Is.False);
 
         ChatRateLimiter.Reset();
@@ -43,14 +49,22 @@ public class BossAndChatMutationTests
     public void Allow_WhenTheTableIsFull_ForgetsEveryBucketOnTheNextNewSender()
     {
         ChatRateLimiter.Reset();
-        DateTime now = new DateTime(2026, 11, 16, 12, 0, 0, DateTimeKind.Utc);
-        for (int i = 0; i < 10; i++) ChatRateLimiter.Allow(1, "flooder", now, s => { });
+        var now = new DateTime(2026, 11, 16, 12, 0, 0, DateTimeKind.Utc);
+        for (int i = 0; i < 10; i++)
+        {
+            ChatRateLimiter.Allow(1, "flooder", now, s => { });
+        }
+
         Assert.That(ChatRateLimiter.Allow(1, "flooder", now, s => { }), Is.False, "sender 1 is out of tokens");
-        for (long peer = 2; peer <= 128; peer++) ChatRateLimiter.Allow(peer, "p" + peer, now, s => { });
+        for (long peer = 2; peer <= 128; peer++)
+        {
+            ChatRateLimiter.Allow(peer, "p" + peer, now, s => { });
+        }
 
         ChatRateLimiter.Allow(999, "newcomer", now, s => { });
 
-        Assert.That(ChatRateLimiter.Allow(1, "flooder", now, s => { }), Is.True, "the full table was cleared, sender 1 starts over");
+        Assert.That(ChatRateLimiter.Allow(1, "flooder", now, s => { }), Is.True,
+            "the full table was cleared, sender 1 starts over");
         ChatRateLimiter.Reset();
     }
 }

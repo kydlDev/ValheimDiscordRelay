@@ -3,32 +3,38 @@ using KydlCore.Core;
 using ValheimDiscordRelay.Configuration;
 using ValheimDiscordRelay.Core;
 
-namespace ValheimDiscordRelay.Features.Screenshots.Infrastructure
+namespace ValheimDiscordRelay.Features.Screenshots.Infrastructure;
+
+/// <summary>
+///     Screenshots sent to Discord by hotkey or the hub buttons. Gate: EnableMod and [Screenshots] Enable. The code
+///     that does the work reads the gate itself; this class carries the switch state for the FeatureRegistry.
+/// </summary>
+internal sealed class ScreenshotsFeature : IFeature
 {
-    /// <summary>Screenshots sent to Discord by hotkey or the hub buttons. Gate: EnableMod and [Screenshots] Enable. The code that does the work reads the gate itself; this class carries the switch state for the FeatureRegistry.</summary>
-    internal sealed class ScreenshotsFeature : IFeature
+    internal const string FeatureId = "screenshots";
+
+    /// <summary>True between Start and Stop.</summary>
+    internal static bool Running { get; private set; }
+
+    public string Id => FeatureId;
+
+    public bool IsEnabled()
     {
-        internal const string FeatureId = "screenshots";
+        return Functions.IsOn(ModSettings.On,
+            ClientConfig.ScreenshotServerEnabled != null && ClientConfig.ScreenshotServerEnabled.Value);
+    }
 
-        /// <summary>True between Start and Stop.</summary>
-        internal static bool Running { get; private set; }
+    public bool Start()
+    {
+        Running = true;
+        ModLog.Verbose($"ScreenshotsFeature.Start: started, running={Running}");
+        return Running;
+    }
 
-        public string Id { get { return FeatureId; } }
-
-        public bool IsEnabled() { return Functions.IsOn(ModSettings.On, ClientConfig.ScreenshotServerEnabled != null && ClientConfig.ScreenshotServerEnabled.Value); }
-
-        public bool Start()
-        {
-            Running = true;
-            ModLog.Verbose($"ScreenshotsFeature.Start: started, running={Running}");
-            return Running;
-        }
-
-        public bool Stop()
-        {
-            Running = false;
-            ModLog.Verbose($"ScreenshotsFeature.Stop: stopped, running={Running}");
-            return !Running;
-        }
+    public bool Stop()
+    {
+        Running = false;
+        ModLog.Verbose($"ScreenshotsFeature.Stop: stopped, running={Running}");
+        return !Running;
     }
 }

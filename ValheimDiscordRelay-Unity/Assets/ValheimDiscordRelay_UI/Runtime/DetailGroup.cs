@@ -2,7 +2,8 @@ using System.Collections.Generic;
 
 namespace ValheimDiscordRelay.Ui
 {
-    /// <summary>A titled block of DetailRows (General, Crafting, ...) shown by DetailsView. Plain data, no Unity / Valheim types.</summary>
+    /// <summary>A titled block of DetailRows (General, Crafting, ...) shown by DetailsView. Plain data, no Unity /
+    /// Valheim types.</summary>
     internal sealed class DetailGroup
     {
         internal readonly string Title;

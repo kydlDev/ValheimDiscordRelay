@@ -3,158 +3,274 @@ using System.Text;
 using KydlCore.Common;
 using ValheimDiscordRelay.Core;
 
-namespace ValheimDiscordRelay.Shared
+namespace ValheimDiscordRelay.Shared;
+
+internal static class RelayProtocol
 {
-    internal static class RelayProtocol
+    public const string RpcName = "ValheimDiscordRelay.Chat.v1";
+    public const string BossDamageRpcName = "ValheimDiscordRelay.BossDamage.v1";
+    public const string BossDeathRpcName = "ValheimDiscordRelay.BossDeath.v1";
+
+    // Client-to-client (routed through the server): the boss owner asks the last attacker to record the boss video, and
+    // the attacker answers. See Client/BossVideoRpc.cs.
+    public const string BossVideoRequestRpcName = "ValheimDiscordRelay.BossVideoRequest.v1";
+    public const string BossVideoReplyRpcName = "ValheimDiscordRelay.BossVideoReply.v1";
+    public const int ProtocolVersion = 1;
+    public const int MaxTextChars = 1000;
+
+    public static bool IsRelayedType(Talker.Type type)
     {
-        public const string RpcName = "ValheimDiscordRelay.Chat.v1";
-        public const string BossDamageRpcName = "ValheimDiscordRelay.BossDamage.v1";
-        public const string BossDeathRpcName = "ValheimDiscordRelay.BossDeath.v1";
-
-        // Client-to-client (routed through the server): the boss owner asks the last attacker to record the boss video,
-        // and the attacker answers. See Client/BossVideoRpc.cs.
-        public const string BossVideoRequestRpcName = "ValheimDiscordRelay.BossVideoRequest.v1";
-        public const string BossVideoReplyRpcName = "ValheimDiscordRelay.BossVideoReply.v1";
-        public const int ProtocolVersion = 1;
-        public const int MaxTextChars = 1000;
-
-        public static bool IsRelayedType(Talker.Type type)
+        if (RuleLog.IsOn())
         {
-            if (RuleLog.IsOn()) ModLog.Every("RelayProtocol.IsRelayedType", 2d, $"RelayProtocol.IsRelayedType(type={type})");
-            { var isRelayedType = type == Talker.Type.Normal || type == Talker.Type.Shout; if (RuleLog.IsOn()) ModLog.Every("RelayProtocol.IsRelayedType:24", 2d, $"RelayProtocol.IsRelayedType: returns {isRelayedType} (line 24)"); return isRelayedType; }
+            ModLog.Every("RelayProtocol.IsRelayedType", 2d, $"RelayProtocol.IsRelayedType(type={type})");
         }
 
-        public static string ReadSafeString(ZPackage package, int maxChars)
         {
-            if (RuleLog.IsOn()) ModLog.Every("RelayProtocol.ReadSafeString", 2d, $"RelayProtocol.ReadSafeString(package={package}, maxChars={maxChars})");
-            if (package == null)
-                throw new ArgumentNullException("package");
-
-            string value = package.ReadString() ?? string.Empty;
-            if (value.Length > maxChars)
-                value = value.Substring(0, maxChars);
-            { var readSafeString = value; if (RuleLog.IsOn()) ModLog.Every("RelayProtocol.ReadSafeString:36", 2d, $"RelayProtocol.ReadSafeString: returns {readSafeString} (line 36)"); return readSafeString; }
-        }
-    }
-
-    internal sealed class RelayMessage
-    {
-        public Talker.Type Type;
-        public string Text;
-        public string PlayerName;
-        public string PlatformId;
-        public string CharacterKey;
-    }
-
-    internal static class DiscordFormatting
-    {
-        public static string BuildContent(RelayMessage message, string shoutAnsi, string normalAnsi, int maxContentChars)
-        {
-            if (RuleLog.IsOn()) ModLog.Every("DiscordFormatting.BuildContent", 2d, $"DiscordFormatting.BuildContent(message={message}, shoutAnsi={shoutAnsi}, normalAnsi={normalAnsi}, maxContentChars={maxContentChars})");
-            string ansi = message.Type == Talker.Type.Shout ? shoutAnsi : normalAnsi;
-            if (string.IsNullOrEmpty(ansi))
-                ansi = "\u001b[2;36m";
-
-            string text = message.Text ?? string.Empty;
-            text = text.Replace("\r\n", "\n").Replace("\r", "\n");
-
-            // A Discord triple-backtick sequence would terminate the ANSI code block.
-            text = text.Replace("```", "`\u200b``");
-
-            int overhead = 16 + ansi.Length + 4;
-            int allowed = Math.Max(1, maxContentChars - overhead);
-            if (text.Length > allowed)
-                text = text.Substring(0, allowed - 1) + "…";
-
-            { var buildContent = "```ansi\n" + ansi + text + "\u001b[0m\n```"; if (RuleLog.IsOn()) ModLog.Every("DiscordFormatting.BuildContent:69", 2d, $"DiscordFormatting.BuildContent: returns {buildContent} (line 69)"); return buildContent; }
-        }
-
-        public static string JsonEscape(string value)
-        {
-            if (RuleLog.IsOn()) ModLog.Every("DiscordFormatting.JsonEscape", 2d, $"DiscordFormatting.JsonEscape(value={value})");
-            if (value == null)
-            { var jsonEscape = string.Empty; if (RuleLog.IsOn()) ModLog.Every("DiscordFormatting.JsonEscape:76", 2d, $"DiscordFormatting.JsonEscape: returns {jsonEscape} (line 76)"); return jsonEscape; }
-
-            StringBuilder sb = new StringBuilder(value.Length + 16);
-            foreach (char c in value)
+            bool isRelayedType = type == Talker.Type.Normal || type == Talker.Type.Shout;
+            if (RuleLog.IsOn())
             {
-                switch (c)
-                {
-                    case '\\': sb.Append("\\\\"); break;
-                    case '"': sb.Append("\\\""); break;
-                    case '\b': sb.Append("\\b"); break;
-                    case '\f': sb.Append("\\f"); break;
-                    case '\n': sb.Append("\\n"); break;
-                    case '\r': sb.Append("\\r"); break;
-                    case '\t': sb.Append("\\t"); break;
-                    default:
-                        if (c < 0x20)
-                            sb.Append("\\u").Append(((int)c).ToString("x4"));
-                        else
-                            sb.Append(c);
-                        break;
-                }
+                ModLog.Every("RelayProtocol.IsRelayedType:24", 2d,
+                    $"RelayProtocol.IsRelayedType: returns {isRelayedType} (line 24)");
             }
-            { var toString = sb.ToString(); if (RuleLog.IsOn()) ModLog.Every("DiscordFormatting.JsonEscape:98", 2d, $"DiscordFormatting.JsonEscape: returns {toString} (line 98)"); return toString; }
-        }
 
-        public static string BuildWebhookJson(string username, string content)
+            return isRelayedType;
+        }
+    }
+
+    public static string ReadSafeString(ZPackage package, int maxChars)
+    {
+        if (RuleLog.IsOn())
         {
-            if (RuleLog.IsOn()) ModLog.Every("DiscordFormatting.BuildWebhookJson", 2d, $"DiscordFormatting.BuildWebhookJson(username={username}, content={content})");
-            { var buildWebhookJson = BuildWebhookJson(username, content, null); if (RuleLog.IsOn()) ModLog.Every("DiscordFormatting.BuildWebhookJson:104", 2d, $"DiscordFormatting.BuildWebhookJson: returns {buildWebhookJson} (line 104)"); return buildWebhookJson; }
+            ModLog.Every("RelayProtocol.ReadSafeString", 2d,
+                $"RelayProtocol.ReadSafeString(package={package}, maxChars={maxChars})");
         }
 
-        /// <summary>
-        /// Builds a plain-text webhook payload. An empty/null username is omitted, so Discord shows the name set on the
-        /// webhook itself; an empty/null avatar URL is omitted, so Discord shows the webhook's own icon.
-        /// </summary>
-        public static string BuildWebhookJson(string username, string content, string avatarUrl)
+        if (package == null)
         {
-            if (RuleLog.IsOn()) ModLog.Every("DiscordFormatting.BuildWebhookJson", 2d, $"DiscordFormatting.BuildWebhookJson(username={username}, content={content}, avatarUrl={avatarUrl})");
-            StringBuilder sb = new StringBuilder((content == null ? 0 : content.Length) + 128);
-
-            sb.Append('{');
-
-            if (!string.IsNullOrWhiteSpace(username))
-                sb.Append("\"username\":\"").Append(JsonEscape(username)).Append("\",");
-
-            if (!string.IsNullOrWhiteSpace(avatarUrl))
-                sb.Append("\"avatar_url\":\"").Append(JsonEscape(avatarUrl)).Append("\",");
-
-            sb.Append("\"content\":\"").Append(JsonEscape(content)).Append("\",\"allowed_mentions\":{\"parse\":[]}}");
-            { var toString = sb.ToString(); if (RuleLog.IsOn()) ModLog.Every("DiscordFormatting.BuildWebhookJson:125", 2d, $"DiscordFormatting.BuildWebhookJson: returns {toString} (line 125)"); return toString; }
+            throw new ArgumentNullException("package");
         }
 
-        /// <summary>
-        /// Builds a webhook payload carrying a single embed. Empty avatar/thumbnail/image URLs are omitted.
-        /// </summary>
-        public static string BuildEmbedWebhookJson(
-            string username,
-            string avatarUrl,
-            string title,
-            string description,
-            string thumbnailUrl,
-            string imageUrl)
+        string value = package.ReadString() ?? string.Empty;
+        if (value.Length > maxChars)
         {
-            StringBuilder sb = new StringBuilder(512);
-
-            sb.Append("{\"username\":\"").Append(JsonEscape(username)).Append('"');
-
-            if (!string.IsNullOrEmpty(avatarUrl))
-                sb.Append(",\"avatar_url\":\"").Append(JsonEscape(avatarUrl)).Append('"');
-
-            sb.Append(",\"allowed_mentions\":{\"parse\":[]},\"embeds\":[{");
-            sb.Append("\"title\":\"").Append(JsonEscape(title)).Append('"');
-            sb.Append(",\"description\":\"").Append(JsonEscape(description)).Append('"');
-
-            if (!string.IsNullOrEmpty(thumbnailUrl))
-                sb.Append(",\"thumbnail\":{\"url\":\"").Append(JsonEscape(thumbnailUrl)).Append("\"}");
-
-            if (!string.IsNullOrEmpty(imageUrl))
-                sb.Append(",\"image\":{\"url\":\"").Append(JsonEscape(imageUrl)).Append("\"}");
-
-            sb.Append("}]}");
-            return sb.ToString();
+            value = value.Substring(0, maxChars);
         }
+
+        {
+            string readSafeString = value;
+            if (RuleLog.IsOn())
+            {
+                ModLog.Every("RelayProtocol.ReadSafeString:36", 2d,
+                    $"RelayProtocol.ReadSafeString: returns {readSafeString} (line 36)");
+            }
+
+            return readSafeString;
+        }
+    }
+}
+
+internal sealed class RelayMessage
+{
+    public string CharacterKey;
+    public string PlatformId;
+    public string PlayerName;
+    public string Text;
+    public Talker.Type Type;
+}
+
+internal static class DiscordFormatting
+{
+    public static string BuildContent(RelayMessage message, string shoutAnsi, string normalAnsi, int maxContentChars)
+    {
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("DiscordFormatting.BuildContent", 2d,
+                $"DiscordFormatting.BuildContent(message={message}, shoutAnsi={shoutAnsi}, normalAnsi={normalAnsi}, " +
+                $"maxContentChars={maxContentChars})");
+        }
+
+        string ansi = message.Type == Talker.Type.Shout ? shoutAnsi : normalAnsi;
+        if (string.IsNullOrEmpty(ansi))
+        {
+            ansi = "\u001b[2;36m";
+        }
+
+        string text = message.Text ?? string.Empty;
+        text = text.Replace("\r\n", "\n").Replace("\r", "\n");
+
+        // A Discord triple-backtick sequence would terminate the ANSI code block.
+        text = text.Replace("```", "`\u200b``");
+
+        int overhead = 16 + ansi.Length + 4;
+        int allowed = Math.Max(1, maxContentChars - overhead);
+        if (text.Length > allowed)
+        {
+            text = text.Substring(0, allowed - 1) + "…";
+        }
+
+        {
+            string buildContent = "```ansi\n" + ansi + text + "\u001b[0m\n```";
+            if (RuleLog.IsOn())
+            {
+                ModLog.Every("DiscordFormatting.BuildContent:69", 2d,
+                    $"DiscordFormatting.BuildContent: returns {buildContent} (line 69)");
+            }
+
+            return buildContent;
+        }
+    }
+
+    public static string JsonEscape(string value)
+    {
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("DiscordFormatting.JsonEscape", 2d, $"DiscordFormatting.JsonEscape(value={value})");
+        }
+
+        if (value == null)
+        {
+            string jsonEscape = string.Empty;
+            if (RuleLog.IsOn())
+            {
+                ModLog.Every("DiscordFormatting.JsonEscape:76", 2d,
+                    $"DiscordFormatting.JsonEscape: returns {jsonEscape} (line 76)");
+            }
+
+            return jsonEscape;
+        }
+
+        var sb = new StringBuilder(value.Length + 16);
+        foreach (char c in value)
+        {
+            switch (c)
+            {
+                case '\\': sb.Append("\\\\"); break;
+                case '"': sb.Append("\\\""); break;
+                case '\b': sb.Append("\\b"); break;
+                case '\f': sb.Append("\\f"); break;
+                case '\n': sb.Append("\\n"); break;
+                case '\r': sb.Append("\\r"); break;
+                case '\t': sb.Append("\\t"); break;
+                default:
+                    if (c < 0x20)
+                    {
+                        sb.Append("\\u").Append(((int)c).ToString("x4"));
+                    }
+                    else
+                    {
+                        sb.Append(c);
+                    }
+
+                    break;
+            }
+        }
+
+        {
+            string toString = sb.ToString();
+            if (RuleLog.IsOn())
+            {
+                ModLog.Every("DiscordFormatting.JsonEscape:98", 2d,
+                    $"DiscordFormatting.JsonEscape: returns {toString} (line 98)");
+            }
+
+            return toString;
+        }
+    }
+
+    public static string BuildWebhookJson(string username, string content)
+    {
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("DiscordFormatting.BuildWebhookJson", 2d,
+                $"DiscordFormatting.BuildWebhookJson(username={username}, content={content})");
+        }
+
+        {
+            string buildWebhookJson = BuildWebhookJson(username, content, null);
+            if (RuleLog.IsOn())
+            {
+                ModLog.Every("DiscordFormatting.BuildWebhookJson:104", 2d,
+                    $"DiscordFormatting.BuildWebhookJson: returns {buildWebhookJson} (line 104)");
+            }
+
+            return buildWebhookJson;
+        }
+    }
+
+    /// <summary>
+    ///     Builds a plain-text webhook payload. An empty/null username is omitted, so Discord shows the name set on the
+    ///     webhook itself; an empty/null avatar URL is omitted, so Discord shows the webhook's own icon.
+    /// </summary>
+    public static string BuildWebhookJson(string username, string content, string avatarUrl)
+    {
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("DiscordFormatting.BuildWebhookJson", 2d,
+                $"DiscordFormatting.BuildWebhookJson(username={username}, content={content}, avatarUrl={avatarUrl})");
+        }
+
+        var sb = new StringBuilder((content == null ? 0 : content.Length) + 128);
+
+        sb.Append('{');
+
+        if (!string.IsNullOrWhiteSpace(username))
+        {
+            sb.Append("\"username\":\"").Append(JsonEscape(username)).Append("\",");
+        }
+
+        if (!string.IsNullOrWhiteSpace(avatarUrl))
+        {
+            sb.Append("\"avatar_url\":\"").Append(JsonEscape(avatarUrl)).Append("\",");
+        }
+
+        sb.Append("\"content\":\"").Append(JsonEscape(content)).Append("\",\"allowed_mentions\":{\"parse\":[]}}");
+        {
+            string toString = sb.ToString();
+            if (RuleLog.IsOn())
+            {
+                ModLog.Every("DiscordFormatting.BuildWebhookJson:125", 2d,
+                    $"DiscordFormatting.BuildWebhookJson: returns {toString} (line 125)");
+            }
+
+            return toString;
+        }
+    }
+
+    /// <summary>
+    ///     Builds a webhook payload carrying a single embed. Empty avatar/thumbnail/image URLs are omitted.
+    /// </summary>
+    public static string BuildEmbedWebhookJson(
+        string username,
+        string avatarUrl,
+        string title,
+        string description,
+        string thumbnailUrl,
+        string imageUrl)
+    {
+        var sb = new StringBuilder(512);
+
+        sb.Append("{\"username\":\"").Append(JsonEscape(username)).Append('"');
+
+        if (!string.IsNullOrEmpty(avatarUrl))
+        {
+            sb.Append(",\"avatar_url\":\"").Append(JsonEscape(avatarUrl)).Append('"');
+        }
+
+        sb.Append(",\"allowed_mentions\":{\"parse\":[]},\"embeds\":[{");
+        sb.Append("\"title\":\"").Append(JsonEscape(title)).Append('"');
+        sb.Append(",\"description\":\"").Append(JsonEscape(description)).Append('"');
+
+        if (!string.IsNullOrEmpty(thumbnailUrl))
+        {
+            sb.Append(",\"thumbnail\":{\"url\":\"").Append(JsonEscape(thumbnailUrl)).Append("\"}");
+        }
+
+        if (!string.IsNullOrEmpty(imageUrl))
+        {
+            sb.Append(",\"image\":{\"url\":\"").Append(JsonEscape(imageUrl)).Append("\"}");
+        }
+
+        sb.Append("}]}");
+        return sb.ToString();
     }
 }

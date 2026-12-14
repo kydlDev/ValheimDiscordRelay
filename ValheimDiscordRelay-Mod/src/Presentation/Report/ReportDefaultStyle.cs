@@ -2,23 +2,22 @@ using KydlCore.Common;
 using ValheimDiscordRelay.Configuration;
 using ValheimDiscordRelay.Core;
 
-namespace ValheimDiscordRelay.Presentation.Report
-{
-    /// <summary>
-    /// The look of the in-game report window, as style sheet text (see ReportStyleSheet for what is supported).
-    ///
-    /// <see cref="Text"/> is always applied first. The same text, with an explanation on top, is written once to
-    /// BepInEx/config/ValheimDiscordRelay.report.uss; that file is read after the built-in rules, so anything in it wins,
-    /// and it is read again each time the window opens (edit, close the window, press the key again).
-    ///
-    /// Sizes that decide the layout (the heights of rows, tiles and tabs, the window's minimum size) are fixed in the code;
-    /// colours, fonts, text alignment, padding and borders are meant to be changed here.
-    /// </summary>
-    internal static class ReportDefaultStyle
-    {
-        internal const string FileName = "ValheimDiscordRelay.report.uss";
+namespace ValheimDiscordRelay.Presentation.Report;
 
-        internal const string FileHeader = @"/*
+/// <summary>
+///     The look of the in-game report window, as style sheet text (see ReportStyleSheet for what is supported).
+///     <see cref="Text" /> is always applied first. The same text, with an explanation on top, is written once to
+///     BepInEx/config/ValheimDiscordRelay.report.uss; that file is read after the built-in rules, so anything in it
+///     wins, and it is read again each time the window opens (edit, close the window, press the key again). Sizes that
+///     decide the layout (the heights of rows, tiles and tabs, the window's minimum size) are fixed in the
+///     code;
+///     colours, fonts, text alignment, padding and borders are meant to be changed here.
+/// </summary>
+internal static class ReportDefaultStyle
+{
+    internal const string FileName = "ValheimDiscordRelay.report.uss";
+
+    internal const string FileHeader = @"/*
   Valheim Discord Relay - style sheet of the in-game weekly report window.
 
   This file is read when the window opens (so: edit, close the window, open it again - no game restart needed).
@@ -43,7 +42,7 @@ namespace ValheimDiscordRelay.Presentation.Report
 
 ";
 
-        internal const string Text = @"
+    internal const string Text = @"
 :root {
     --vdr-panel: rgba(19, 16, 13, 0.97);
     --vdr-tile: #221D17;
@@ -300,33 +299,68 @@ namespace ValheimDiscordRelay.Presentation.Report
 }
 ";
 
-        /// <summary>What is written to the config folder the first time: the explanation, then the default rules.</summary>
-        internal static string FileText
+    /// <summary>What is written to the config folder the first time: the explanation, then the default rules.</summary>
+    internal static string FileText => FileHeader + Text.TrimStart();
+
+    // ---------------------------------------------------------------- the two styles
+
+    /// <summary>The built-in rules of a style (always applied first).</summary>
+    internal static string BuiltInText(ReportWindowStyle style)
+    {
+        if (RuleLog.IsOn())
         {
-            get { return FileHeader + Text.TrimStart(); }
+            ModLog.Every("ReportDefaultStyle.BuiltInText", 2d, $"ReportDefaultStyle.BuiltInText(style={style})");
         }
 
-        // ---------------------------------------------------------------- the two styles
-
-        /// <summary>The built-in rules of a style (always applied first).</summary>
-        internal static string BuiltInText(ReportWindowStyle style)
         {
-            if (RuleLog.IsOn()) ModLog.Every("ReportDefaultStyle.BuiltInText", 2d, $"ReportDefaultStyle.BuiltInText(style={style})");
-            { var builtInText = style == ReportWindowStyle.Modern ? ReportModernStyle.Text : Text; if (RuleLog.IsOn()) ModLog.Every("ReportDefaultStyle.BuiltInText:313", 2d, $"ReportDefaultStyle.BuiltInText: returns {builtInText} (line 313)"); return builtInText; }
+            string builtInText = style == ReportWindowStyle.Modern ? ReportModernStyle.Text : Text;
+            if (RuleLog.IsOn())
+            {
+                ModLog.Every("ReportDefaultStyle.BuiltInText:313", 2d,
+                    $"ReportDefaultStyle.BuiltInText: returns {builtInText} (line 313)");
+            }
+
+            return builtInText;
+        }
+    }
+
+    /// <summary>The player's style sheet file of a style, in the BepInEx config folder.</summary>
+    internal static string FileNameFor(ReportWindowStyle style)
+    {
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ReportDefaultStyle.FileNameFor", 2d, $"ReportDefaultStyle.FileNameFor(style={style})");
         }
 
-        /// <summary>The player's style sheet file of a style, in the BepInEx config folder.</summary>
-        internal static string FileNameFor(ReportWindowStyle style)
         {
-            if (RuleLog.IsOn()) ModLog.Every("ReportDefaultStyle.FileNameFor", 2d, $"ReportDefaultStyle.FileNameFor(style={style})");
-            { var fileNameFor = style == ReportWindowStyle.Modern ? ReportModernStyle.FileName : FileName; if (RuleLog.IsOn()) ModLog.Every("ReportDefaultStyle.FileNameFor:320", 2d, $"ReportDefaultStyle.FileNameFor: returns {fileNameFor} (line 320)"); return fileNameFor; }
+            string fileNameFor = style == ReportWindowStyle.Modern ? ReportModernStyle.FileName : FileName;
+            if (RuleLog.IsOn())
+            {
+                ModLog.Every("ReportDefaultStyle.FileNameFor:320", 2d,
+                    $"ReportDefaultStyle.FileNameFor: returns {fileNameFor} (line 320)");
+            }
+
+            return fileNameFor;
+        }
+    }
+
+    /// <summary>The text written to that file the first time (explanation, then the built-in rules).</summary>
+    internal static string FileTextFor(ReportWindowStyle style)
+    {
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ReportDefaultStyle.FileTextFor", 2d, $"ReportDefaultStyle.FileTextFor(style={style})");
         }
 
-        /// <summary>The text written to that file the first time (explanation, then the built-in rules).</summary>
-        internal static string FileTextFor(ReportWindowStyle style)
         {
-            if (RuleLog.IsOn()) ModLog.Every("ReportDefaultStyle.FileTextFor", 2d, $"ReportDefaultStyle.FileTextFor(style={style})");
-            { var fileTextFor = style == ReportWindowStyle.Modern ? ReportModernStyle.FileText : FileText; if (RuleLog.IsOn()) ModLog.Every("ReportDefaultStyle.FileTextFor:327", 2d, $"ReportDefaultStyle.FileTextFor: returns {fileTextFor} (line 327)"); return fileTextFor; }
+            string fileTextFor = style == ReportWindowStyle.Modern ? ReportModernStyle.FileText : FileText;
+            if (RuleLog.IsOn())
+            {
+                ModLog.Every("ReportDefaultStyle.FileTextFor:327", 2d,
+                    $"ReportDefaultStyle.FileTextFor: returns {fileTextFor} (line 327)");
+            }
+
+            return fileTextFor;
         }
     }
 }

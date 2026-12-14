@@ -12,139 +12,265 @@ using HarmonyLib;
 using KydlCore.Common;
 using ValheimDiscordRelay.Core;
 
-namespace ValheimDiscordRelay.Integrations.Harmony.ServerSync
+namespace ValheimDiscordRelay.Integrations.Harmony.ServerSync;
+
+public partial class ConfigSync
 {
-    public partial class ConfigSync
+    private static ZPackage ConfigsToPackage(IEnumerable<ConfigEntryBase>? configs = null,
+        IEnumerable<CustomSyncedValueBase>? customValues = null, IEnumerable<PackageEntry>? packageEntries = null,
+        bool partial = true)
     {
-        private static ZPackage ConfigsToPackage(IEnumerable<ConfigEntryBase>? configs = null, IEnumerable<CustomSyncedValueBase>? customValues = null, IEnumerable<PackageEntry>? packageEntries = null, bool partial = true)
+        if (RuleLog.IsOn())
         {
-            if (RuleLog.IsOn()) ModLog.Every("ConfigSync.ConfigsToPackage", 2d, $"ConfigSync.ConfigsToPackage(configs={configs}, customValues={customValues}, packageEntries={packageEntries}, partial={partial})");
-            List<ConfigEntryBase> configList = configs?.Where(config => configData(config)!.SynchronizedConfig).ToList() ?? new List<ConfigEntryBase>();
-            List<CustomSyncedValueBase> customValueList = customValues?.ToList() ?? new List<CustomSyncedValueBase>();
-            ZPackage package = new();
-            package.Write(partial ? PARTIAL_CONFIGS : (byte)0);
-            package.Write(configList.Count + customValueList.Count + (packageEntries?.Count() ?? 0));
-            foreach (PackageEntry packageEntry in packageEntries ?? Array.Empty<PackageEntry>())
-            {
-                AddEntryToPackage(package, packageEntry);
-            }
-            foreach (CustomSyncedValueBase customValue in customValueList)
-            {
-                AddEntryToPackage(package, new PackageEntry { section = "Internal", key = customValue.Identifier, type = customValue.Type, value = customValue.BoxedValue });
-            }
-            foreach (ConfigEntryBase config in configList)
-            {
-                AddEntryToPackage(package, new PackageEntry { section = config.Definition.Section, key = config.Definition.Key, type = configType(config), value = config.BoxedValue });
-            }
-
-            { var configsToPackage = package; if (RuleLog.IsOn()) ModLog.Every("ConfigSync.ConfigsToPackage:48", 2d, $"ConfigSync.ConfigsToPackage: returns {configsToPackage} (line 48)"); return configsToPackage; }
+            ModLog.Every("ConfigSync.ConfigsToPackage", 2d,
+                $"ConfigSync.ConfigsToPackage(configs={configs}, customValues={customValues}, " +
+                $"packageEntries={packageEntries}, partial={partial})");
         }
 
-        private static void AddEntryToPackage(ZPackage package, PackageEntry entry)
+        List<ConfigEntryBase> configList = configs?.Where(config => configData(config)!.SynchronizedConfig).ToList() ??
+                                           new List<ConfigEntryBase>();
+        List<CustomSyncedValueBase> customValueList = customValues?.ToList() ?? new List<CustomSyncedValueBase>();
+        ZPackage package = new();
+        package.Write(partial ? PARTIAL_CONFIGS : (byte)0);
+        package.Write(configList.Count + customValueList.Count + (packageEntries?.Count() ?? 0));
+        foreach (PackageEntry packageEntry in packageEntries ?? Array.Empty<PackageEntry>())
         {
-            if (RuleLog.IsOn()) ModLog.Every("ConfigSync.AddEntryToPackage", 2d, $"ConfigSync.AddEntryToPackage(package={package}, entry={entry})");
-            package.Write(entry.section);
-            package.Write(entry.key);
-            package.Write(entry.value == null ? "" : GetZPackageTypeString(entry.type));
-            AddValueToZPackage(package, entry.value);
+            AddEntryToPackage(package, packageEntry);
         }
 
-        private static string GetZPackageTypeString(Type type) => type.AssemblyQualifiedName!;
-
-        private static void AddValueToZPackage(ZPackage package, object? value)
+        foreach (CustomSyncedValueBase customValue in customValueList)
         {
-            if (RuleLog.IsOn()) ModLog.Every("ConfigSync.AddValueToZPackage", 2d, $"ConfigSync.AddValueToZPackage(package={package}, value={value})");
-            Type? type = value?.GetType();
-            if (value is Enum)
-            {
-                value = ((IConvertible)value).ToType(Enum.GetUnderlyingType(value.GetType()), CultureInfo.InvariantCulture);
-            }
-            else if (value is ICollection collection)
-            {
-                package.Write(collection.Count);
-                foreach (object item in collection)
+            AddEntryToPackage(package,
+                new PackageEntry
                 {
-                    AddValueToZPackage(package, item);
-                }
-                { if (RuleLog.IsOn()) ModLog.Every("ConfigSync.AddValueToZPackage:77", 2d, $"ConfigSync.AddValueToZPackage: returns (line 77) - inputs (package={package}, value={value})"); return; }
-            }
-            else if (type is { IsValueType: true, IsPrimitive: false })
-            {
-                FieldInfo[] fields = type.GetFields(BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
-                package.Write(fields.Length);
-                foreach (FieldInfo field in fields)
-                {
-                    package.Write(GetZPackageTypeString(field.FieldType));
-                    AddValueToZPackage(package, field.GetValue(value));
-                }
-                { if (RuleLog.IsOn()) ModLog.Every("ConfigSync.AddValueToZPackage:88", 2d, $"ConfigSync.AddValueToZPackage: returns (line 88) - inputs (package={package}, value={value})"); return; }
-            }
-
-            ZRpc.Serialize(new[] { value }, ref package);
+                    section = "Internal",
+                    key = customValue.Identifier,
+                    type = customValue.Type,
+                    value = customValue.BoxedValue
+                });
         }
 
-        private static object ReadValueWithTypeFromZPackage(ZPackage package, Type type)
+        foreach (ConfigEntryBase config in configList)
         {
-            if (RuleLog.IsOn()) ModLog.Verbose($"ConfigSync.ReadValueWithTypeFromZPackage(package={package}, type={type})");
-            if (type is { IsValueType: true, IsPrimitive: false, IsEnum: false })
-            {
-                FieldInfo[] fields = type.GetFields(BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
-                int fieldCount = package.ReadInt();
-                if (fieldCount != fields.Length)
+            AddEntryToPackage(package,
+                new PackageEntry
                 {
-                    throw new InvalidDeserializationTypeException { received = $"(field count: {fieldCount})", expected = $"(field count: {fields.Length})" };
+                    section = config.Definition.Section,
+                    key = config.Definition.Key,
+                    type = configType(config),
+                    value = config.BoxedValue
+                });
+        }
+
+        {
+            ZPackage configsToPackage = package;
+            if (RuleLog.IsOn())
+            {
+                ModLog.Every("ConfigSync.ConfigsToPackage:48", 2d,
+                    $"ConfigSync.ConfigsToPackage: returns {configsToPackage} (line 48)");
+            }
+
+            return configsToPackage;
+        }
+    }
+
+    private static void AddEntryToPackage(ZPackage package, PackageEntry entry)
+    {
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ConfigSync.AddEntryToPackage", 2d,
+                $"ConfigSync.AddEntryToPackage(package={package}, entry={entry})");
+        }
+
+        package.Write(entry.section);
+        package.Write(entry.key);
+        package.Write(entry.value == null ? "" : GetZPackageTypeString(entry.type));
+        AddValueToZPackage(package, entry.value);
+    }
+
+    private static string GetZPackageTypeString(Type type)
+    {
+        return type.AssemblyQualifiedName!;
+    }
+
+    private static void AddValueToZPackage(ZPackage package, object? value)
+    {
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ConfigSync.AddValueToZPackage", 2d,
+                $"ConfigSync.AddValueToZPackage(package={package}, value={value})");
+        }
+
+        Type? type = value?.GetType();
+        if (value is Enum)
+        {
+            value = ((IConvertible)value).ToType(Enum.GetUnderlyingType(value.GetType()), CultureInfo.InvariantCulture);
+        }
+        else if (value is ICollection collection)
+        {
+            package.Write(collection.Count);
+            foreach (object item in collection)
+            {
+                AddValueToZPackage(package, item);
+            }
+
+            {
+                if (RuleLog.IsOn())
+                {
+                    ModLog.Every("ConfigSync.AddValueToZPackage:77", 2d,
+                        $"ConfigSync.AddValueToZPackage: returns (line 77) - inputs (package={package}, " +
+                        $"value={value})");
                 }
 
-                object value = FormatterServices.GetUninitializedObject(type);
-                foreach (FieldInfo field in fields)
+                return;
+            }
+        }
+        else if (type is { IsValueType: true, IsPrimitive: false })
+        {
+            FieldInfo[] fields = type.GetFields(BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
+            package.Write(fields.Length);
+            foreach (FieldInfo field in fields)
+            {
+                package.Write(GetZPackageTypeString(field.FieldType));
+                AddValueToZPackage(package, field.GetValue(value));
+            }
+
+            {
+                if (RuleLog.IsOn())
                 {
-                    string typeName = package.ReadString();
-                    if (typeName != GetZPackageTypeString(field.FieldType))
+                    ModLog.Every("ConfigSync.AddValueToZPackage:88", 2d,
+                        $"ConfigSync.AddValueToZPackage: returns (line 88) - inputs (package={package}, " +
+                        $"value={value})");
+                }
+
+                return;
+            }
+        }
+
+        ZRpc.Serialize(new[] { value }, ref package);
+    }
+
+    private static object ReadValueWithTypeFromZPackage(ZPackage package, Type type)
+    {
+        if (RuleLog.IsOn())
+        {
+            ModLog.Verbose($"ConfigSync.ReadValueWithTypeFromZPackage(package={package}, type={type})");
+        }
+
+        if (type is { IsValueType: true, IsPrimitive: false, IsEnum: false })
+        {
+            FieldInfo[] fields = type.GetFields(BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
+            int fieldCount = package.ReadInt();
+            if (fieldCount != fields.Length)
+            {
+                throw new InvalidDeserializationTypeException
+                {
+                    received = $"(field count: {fieldCount})",
+                    expected = $"(field count: {fields.Length})"
+                };
+            }
+
+            object value = FormatterServices.GetUninitializedObject(type);
+            foreach (FieldInfo field in fields)
+            {
+                string typeName = package.ReadString();
+                if (typeName != GetZPackageTypeString(field.FieldType))
+                {
+                    throw new InvalidDeserializationTypeException
                     {
-                        throw new InvalidDeserializationTypeException { received = typeName, expected = GetZPackageTypeString(field.FieldType), field = field.Name };
-                    }
-                    field.SetValue(value, ReadValueWithTypeFromZPackage(package, field.FieldType));
+                        received = typeName,
+                        expected = GetZPackageTypeString(field.FieldType),
+                        field = field.Name
+                    };
                 }
-                { var readValueWithTypeFromZPackage = value; if (RuleLog.IsOn()) ModLog.Verbose($"ConfigSync.ReadValueWithTypeFromZPackage: returns {readValueWithTypeFromZPackage} (line 116)"); return readValueWithTypeFromZPackage; }
-            }
-            if (type.IsGenericType && type.GetGenericTypeDefinition() == typeof(Dictionary<,>))
-            {
-                int entriesCount = package.ReadInt();
-                IDictionary dict = (IDictionary)Activator.CreateInstance(type);
-                Type kvType = typeof(KeyValuePair<,>).MakeGenericType(type.GenericTypeArguments);
-                FieldInfo keyField = kvType.GetField("key", BindingFlags.NonPublic | BindingFlags.Instance)!;
-                FieldInfo valueField = kvType.GetField("value", BindingFlags.NonPublic | BindingFlags.Instance)!;
-                for (int i = 0; i < entriesCount; ++i)
-                {
-                    object kv = ReadValueWithTypeFromZPackage(package, kvType);
-                    dict.Add(keyField.GetValue(kv), valueField.GetValue(kv));
-                }
-                { var readValueWithTypeFromZPackageResult = dict; if (RuleLog.IsOn()) ModLog.Verbose($"ConfigSync.ReadValueWithTypeFromZPackage: returns {readValueWithTypeFromZPackageResult} (line 130)"); return readValueWithTypeFromZPackageResult; }
-            }
-            if (type != typeof(List<string>) && type.IsGenericType && typeof(ICollection<>).MakeGenericType(type.GenericTypeArguments[0]) is { } collectionType && collectionType.IsAssignableFrom(type))
-            {
-                int entriesCount = package.ReadInt();
-                object list = Activator.CreateInstance(type);
-                MethodInfo adder = collectionType.GetMethod("Add")!;
-                for (int i = 0; i < entriesCount; ++i)
-                {
-                    adder.Invoke(list, new[] { ReadValueWithTypeFromZPackage(package, type.GenericTypeArguments[0]) });
-                }
-                { var readValueWithTypeFromZPackageValue = list; if (RuleLog.IsOn()) ModLog.Verbose($"ConfigSync.ReadValueWithTypeFromZPackage: returns {readValueWithTypeFromZPackageValue} (line 141)"); return readValueWithTypeFromZPackageValue; }
+
+                field.SetValue(value, ReadValueWithTypeFromZPackage(package, field.FieldType));
             }
 
-            ParameterInfo param = (ParameterInfo)FormatterServices.GetUninitializedObject(typeof(ParameterInfo));
-            AccessTools.DeclaredField(typeof(ParameterInfo), "ClassImpl").SetValue(param, type);
-            List<object> data = new();
-            ZRpc.Deserialize(new[] { null, param }, package, ref data);
-            { var readValueWithTypeFromZPackage2 = data.First(); if (RuleLog.IsOn()) ModLog.Verbose($"ConfigSync.ReadValueWithTypeFromZPackage: returns {readValueWithTypeFromZPackage2} (line 148)"); return readValueWithTypeFromZPackage2; }
+            {
+                object readValueWithTypeFromZPackage = value;
+                if (RuleLog.IsOn())
+                {
+                    ModLog.Verbose(
+                        $"ConfigSync.ReadValueWithTypeFromZPackage: returns {readValueWithTypeFromZPackage} (line " +
+                        $"116)");
+                }
+
+                return readValueWithTypeFromZPackage;
+            }
         }
 
-        private class InvalidDeserializationTypeException : Exception
+        if (type.IsGenericType && type.GetGenericTypeDefinition() == typeof(Dictionary<,>))
         {
-            public string expected = null!;
-            public string received = null!;
-            public string field = "";
+            int entriesCount = package.ReadInt();
+            var dict = (IDictionary)Activator.CreateInstance(type);
+            Type kvType = typeof(KeyValuePair<,>).MakeGenericType(type.GenericTypeArguments);
+            FieldInfo keyField = kvType.GetField("key", BindingFlags.NonPublic | BindingFlags.Instance)!;
+            FieldInfo valueField = kvType.GetField("value", BindingFlags.NonPublic | BindingFlags.Instance)!;
+            for (int i = 0; i < entriesCount; ++i)
+            {
+                object kv = ReadValueWithTypeFromZPackage(package, kvType);
+                dict.Add(keyField.GetValue(kv), valueField.GetValue(kv));
+            }
+
+            {
+                IDictionary readValueWithTypeFromZPackageResult = dict;
+                if (RuleLog.IsOn())
+                {
+                    ModLog.Verbose(
+                        $"ConfigSync.ReadValueWithTypeFromZPackage: returns {readValueWithTypeFromZPackageResult} " +
+                        $"(line 130)");
+                }
+
+                return readValueWithTypeFromZPackageResult;
+            }
         }
+
+        if (type != typeof(List<string>) && type.IsGenericType &&
+            typeof(ICollection<>).MakeGenericType(type.GenericTypeArguments[0]) is { } collectionType &&
+            collectionType.IsAssignableFrom(type))
+        {
+            int entriesCount = package.ReadInt();
+            object list = Activator.CreateInstance(type);
+            MethodInfo adder = collectionType.GetMethod("Add")!;
+            for (int i = 0; i < entriesCount; ++i)
+            {
+                adder.Invoke(list, new[] { ReadValueWithTypeFromZPackage(package, type.GenericTypeArguments[0]) });
+            }
+
+            {
+                object readValueWithTypeFromZPackageValue = list;
+                if (RuleLog.IsOn())
+                {
+                    ModLog.Verbose(
+                        $"ConfigSync.ReadValueWithTypeFromZPackage: returns {readValueWithTypeFromZPackageValue} " +
+                        $"(line 141)");
+                }
+
+                return readValueWithTypeFromZPackageValue;
+            }
+        }
+
+        var param = (ParameterInfo)FormatterServices.GetUninitializedObject(typeof(ParameterInfo));
+        AccessTools.DeclaredField(typeof(ParameterInfo), "ClassImpl").SetValue(param, type);
+        List<object> data = new();
+        ZRpc.Deserialize(new[] { null, param }, package, ref data);
+        {
+            object readValueWithTypeFromZPackage2 = data.First();
+            if (RuleLog.IsOn())
+            {
+                ModLog.Verbose(
+                    $"ConfigSync.ReadValueWithTypeFromZPackage: returns {readValueWithTypeFromZPackage2} (line 148)");
+            }
+
+            return readValueWithTypeFromZPackage2;
+        }
+    }
+
+    private class InvalidDeserializationTypeException : Exception
+    {
+        public string expected = null!;
+        public string field = "";
+        public string received = null!;
     }
 }

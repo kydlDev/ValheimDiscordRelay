@@ -6,117 +6,186 @@ using UnityEngine;
 using ValheimDiscordRelay.Core;
 using ValheimDiscordRelay.Shared;
 
-namespace ValheimDiscordRelay.Features.Screenshots.Infrastructure
+namespace ValheimDiscordRelay.Features.Screenshots.Infrastructure;
+
+/// <summary>What a manual screenshot shows.</summary>
+internal enum ScreenshotMode
 {
-    /// <summary>What a manual screenshot shows.</summary>
-    internal enum ScreenshotMode
-    {
-        /// <summary>The screen as the player sees it, HUD included.</summary>
-        Normal = 0,
+    /// <summary>The screen as the player sees it, HUD included.</summary>
+    Normal = 0,
 
-        /// <summary>The HUD is hidden the way Ctrl+F3 hides it.</summary>
-        HudHidden = 1,
+    /// <summary>The HUD is hidden the way Ctrl+F3 hides it.</summary>
+    HudHidden = 1,
 
-        /// <summary>The HUD and the player's own character are hidden.</summary>
-        HudAndPlayerHidden = 2,
-    }
+    /// <summary>The HUD and the player's own character are hidden.</summary>
+    HudAndPlayerHidden = 2
+}
+
+/// <summary>
+///     Hides the HUD (and optionally the local player's character) for the length of one screenshot and puts everything
+///     back exactly as it was. Safe to call <see cref="Restore" /> at any time, any number of times.
+/// </summary>
+internal sealed class ScreenshotSceneHider
+{
+    // Ctrl+F3 in Valheim flips Hud.m_userHidden; setting it is the same thing as pressing the key.
+    private static readonly FieldInfo UserHiddenField =
+        typeof(Hud).GetField("m_userHidden", BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public);
+
+    private readonly List<Renderer> _hiddenRenderers = new();
+    private bool _hudChanged;
+    private bool _hudWasUserHidden;
+
+    /// <summary>True between <see cref="Apply" /> and <see cref="Restore" />.</summary>
+    internal bool Active { get; private set; }
 
     /// <summary>
-    /// Hides the HUD (and optionally the local player's character) for the length of one screenshot and puts everything back
-    /// exactly as it was. Safe to call <see cref="Restore"/> at any time, any number of times.
+    ///     Hides what <paramref name="mode" /> asks for. Returns false (and changes nothing) when the HUD cannot be
+    ///     hidden, so the caller can skip the screenshot instead of sending a picture that is not what was asked for.
     /// </summary>
-    internal sealed class ScreenshotSceneHider
+    internal bool Apply(ScreenshotMode mode)
     {
-        // Ctrl+F3 in Valheim flips Hud.m_userHidden; setting it is the same thing as pressing the key.
-        private static readonly FieldInfo UserHiddenField =
-            typeof(Hud).GetField("m_userHidden", BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public);
-
-        private readonly List<Renderer> _hiddenRenderers = new List<Renderer>();
-        private bool _hudChanged;
-        private bool _hudWasUserHidden;
-
-        /// <summary>True between <see cref="Apply"/> and <see cref="Restore"/>.</summary>
-        internal bool Active { get; private set; }
-
-        /// <summary>
-        /// Hides what <paramref name="mode"/> asks for. Returns false (and changes nothing) when the HUD cannot be hidden,
-        /// so the caller can skip the screenshot instead of sending a picture that is not what was asked for.
-        /// </summary>
-        internal bool Apply(ScreenshotMode mode)
+        if (RuleLog.IsOn())
         {
-            if (RuleLog.IsOn()) ModLog.Every("ScreenshotSceneHider.Apply", 2d, $"ScreenshotSceneHider.Apply(mode={mode})");
+            ModLog.Every("ScreenshotSceneHider.Apply", 2d, $"ScreenshotSceneHider.Apply(mode={mode})");
+        }
+
+        Restore();
+
+        if (mode == ScreenshotMode.Normal)
+        {
+            if (RuleLog.IsOn())
+            {
+                ModLog.Every("ScreenshotSceneHider.Apply:50", 2d,
+                    $"ScreenshotSceneHider.Apply: returns true (line 50) - inputs (mode={mode})");
+            }
+
+            return true;
+        }
+
+        try
+        {
+            if (Hud.instance == null || UserHiddenField == null)
+            {
+                if (RuleLog.IsOn())
+                {
+                    ModLog.Every("ScreenshotSceneHider.Apply:55", 2d,
+                        $"ScreenshotSceneHider.Apply: returns false (line 55) - inputs (mode={mode})");
+                }
+
+                return false;
+            }
+
+            _hudWasUserHidden = (bool)UserHiddenField.GetValue(Hud.instance);
+            UserHiddenField.SetValue(Hud.instance, true);
+            _hudChanged = true;
+            Active = true;
+
+            if (mode == ScreenshotMode.HudAndPlayerHidden)
+            {
+                HidePlayer();
+            }
+
+            {
+                if (RuleLog.IsOn())
+                {
+                    ModLog.Every("ScreenshotSceneHider.Apply:65", 2d,
+                        $"ScreenshotSceneHider.Apply: returns true (line 65) - inputs (mode={mode})");
+                }
+
+                return true;
+            }
+        }
+        catch (Exception ex)
+        {
+            if (RuleLog.IsOn())
+            {
+                RuleLog.Verbose($"ScreenshotSceneHider.67: caught {ex.GetType().FullName}: {ex.Message}");
+            }
+
+            RelayDiagnostics.Error("Could not hide the HUD for a screenshot.", ex);
             Restore();
-
-            if (mode == ScreenshotMode.Normal)
-            { if (RuleLog.IsOn()) ModLog.Every("ScreenshotSceneHider.Apply:50", 2d, $"ScreenshotSceneHider.Apply: returns true (line 50) - inputs (mode={mode})"); return true; }
-
-            try
             {
-                if (Hud.instance == null || UserHiddenField == null)
-                { if (RuleLog.IsOn()) ModLog.Every("ScreenshotSceneHider.Apply:55", 2d, $"ScreenshotSceneHider.Apply: returns false (line 55) - inputs (mode={mode})"); return false; }
+                if (RuleLog.IsOn())
+                {
+                    ModLog.Every("ScreenshotSceneHider.Apply:71", 2d,
+                        $"ScreenshotSceneHider.Apply: returns false (line 71) - inputs (mode={mode})");
+                }
 
-                _hudWasUserHidden = (bool)UserHiddenField.GetValue(Hud.instance);
-                UserHiddenField.SetValue(Hud.instance, true);
-                _hudChanged = true;
-                Active = true;
-
-                if (mode == ScreenshotMode.HudAndPlayerHidden)
-                    HidePlayer();
-
-                { if (RuleLog.IsOn()) ModLog.Every("ScreenshotSceneHider.Apply:65", 2d, $"ScreenshotSceneHider.Apply: returns true (line 65) - inputs (mode={mode})"); return true; }
+                return false;
             }
-            catch (Exception ex)
+        }
+    }
+
+    /// <summary>Puts the HUD and the player back. Does nothing when nothing is hidden.</summary>
+    internal void Restore()
+    {
+        if (!Active && !_hudChanged && _hiddenRenderers.Count == 0)
+        {
+            if (RuleLog.IsOn())
             {
-                if (RuleLog.IsOn()) RuleLog.Verbose($"ScreenshotSceneHider.67: caught {ex.GetType().FullName}: {ex.Message}");
-                RelayDiagnostics.Error("Could not hide the HUD for a screenshot.", ex);
-                Restore();
-                { if (RuleLog.IsOn()) ModLog.Every("ScreenshotSceneHider.Apply:71", 2d, $"ScreenshotSceneHider.Apply: returns false (line 71) - inputs (mode={mode})"); return false; }
+                ModLog.Every("ScreenshotSceneHider.Restore:80", 2d,
+                    $"ScreenshotSceneHider.Restore: returns (line 80) - when !Active && !_hudChanged && " +
+                    $"_hiddenRenderers.Count == 0: Active={Active}, _hudChanged={_hudChanged}, " +
+                    $"_hiddenRenderers.Count={_hiddenRenderers.Count}");
+            }
+
+            return;
+        }
+
+        try
+        {
+            if (_hudChanged && Hud.instance != null && UserHiddenField != null)
+            {
+                UserHiddenField.SetValue(Hud.instance, _hudWasUserHidden);
+            }
+        }
+        catch (Exception ex)
+        {
+            if (RuleLog.IsOn())
+            {
+                RuleLog.Verbose($"ScreenshotSceneHider.87: caught {ex.GetType().FullName}: {ex.Message}");
+            }
+
+            RelayDiagnostics.Error("Could not bring the HUD back after a screenshot.", ex);
+        }
+
+        foreach (Renderer renderer in _hiddenRenderers)
+        {
+            // A renderer the game destroyed in the meantime (an unequipped item) compares equal to null.
+            if (renderer != null)
+            {
+                renderer.enabled = true;
             }
         }
 
-        /// <summary>Puts the HUD and the player back. Does nothing when nothing is hidden.</summary>
-        internal void Restore()
+        _hiddenRenderers.Clear();
+        _hudChanged = false;
+        Active = false;
+    }
+
+    private void HidePlayer()
+    {
+        Player player = Player.m_localPlayer;
+        if (player == null)
         {
-            if (!Active && !_hudChanged && _hiddenRenderers.Count == 0)
-            { if (RuleLog.IsOn()) ModLog.Every("ScreenshotSceneHider.Restore:80", 2d, $"ScreenshotSceneHider.Restore: returns (line 80) - when !Active && !_hudChanged && _hiddenRenderers.Count == 0: Active={(Active)}, _hudChanged={(_hudChanged)}, _hiddenRenderers.Count={(_hiddenRenderers.Count)}"); return; }
-
-            try
+            if (RuleLog.IsOn())
             {
-                if (_hudChanged && Hud.instance != null && UserHiddenField != null)
-                    UserHiddenField.SetValue(Hud.instance, _hudWasUserHidden);
-            }
-            catch (Exception ex)
-            {
-                if (RuleLog.IsOn()) RuleLog.Verbose($"ScreenshotSceneHider.87: caught {ex.GetType().FullName}: {ex.Message}");
-                RelayDiagnostics.Error("Could not bring the HUD back after a screenshot.", ex);
+                ModLog.Every("ScreenshotSceneHider.HidePlayer:109", 2d,
+                    $"ScreenshotSceneHider.HidePlayer: returns (line 109) - when player == null: player={player}");
             }
 
-            foreach (Renderer renderer in _hiddenRenderers)
-            {
-                // A renderer the game destroyed in the meantime (an unequipped item) compares equal to null.
-                if (renderer != null)
-                    renderer.enabled = true;
-            }
-
-            _hiddenRenderers.Clear();
-            _hudChanged = false;
-            Active = false;
+            return;
         }
 
-        private void HidePlayer()
+        foreach (Renderer renderer in player.GetComponentsInChildren<Renderer>(false))
         {
-            Player player = Player.m_localPlayer;
-            if (player == null)
-            { if (RuleLog.IsOn()) ModLog.Every("ScreenshotSceneHider.HidePlayer:109", 2d, $"ScreenshotSceneHider.HidePlayer: returns (line 109) - when player == null: player={(player)}"); return; }
-
-            foreach (Renderer renderer in player.GetComponentsInChildren<Renderer>(false))
+            if (renderer == null || !renderer.enabled)
             {
-                if (renderer == null || !renderer.enabled)
-                    continue;
-
-                renderer.enabled = false;
-                _hiddenRenderers.Add(renderer);
+                continue;
             }
+
+            renderer.enabled = false;
+            _hiddenRenderers.Add(renderer);
         }
     }
 }

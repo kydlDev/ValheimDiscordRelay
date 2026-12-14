@@ -2,38 +2,44 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Text;
-using NUnit.Framework;
 using ValheimDiscordRelay.Shared.Video;
 
 namespace ValheimDiscordRelay.Tests.Unit;
 
 /// <summary>
-/// Reading the frame durations back out of an animated WebP. The files here are built by hand (RIFF container,
-/// ANMF frame chunks); the real encoder output is checked in game.
+///     Reading the frame durations back out of an animated WebP. The files here are built by hand (RIFF container, ANMF
+///     frame chunks); the real encoder output is checked in game.
 /// </summary>
 [TestFixture]
 public class WebPAnimationInfoTests
 {
     private static byte[] Chunk(string id, byte[] payload)
     {
-        List<byte> bytes = new List<byte>();
+        var bytes = new List<byte>();
         bytes.AddRange(Encoding.ASCII.GetBytes(id));
         bytes.AddRange(BitConverter.GetBytes((uint)payload.Length));
         bytes.AddRange(payload);
         if (payload.Length % 2 == 1)
+        {
             bytes.Add(0);
+        }
 
         return bytes.ToArray();
     }
 
-    /// <summary>An ANMF payload: X, Y, width-1, height-1, duration (3 bytes each, little endian), flags, then image bytes.</summary>
+    /// <summary>
+    ///     An ANMF payload: X, Y, width-1, height-1, duration (3 bytes each, little endian), flags, then image bytes.
+    /// </summary>
     private static byte[] FramePayload(int durationMs, int imageBytes)
     {
-        List<byte> payload = new List<byte>();
+        var payload = new List<byte>();
         for (int i = 0; i < 4; i++)
+        {
             payload.AddRange(new byte[] { 0, 0, 0 });
+        }
 
-        payload.AddRange(new[] { (byte)(durationMs & 0xFF), (byte)((durationMs >> 8) & 0xFF), (byte)((durationMs >> 16) & 0xFF) });
+        payload.AddRange(new[]
+            { (byte)(durationMs & 0xFF), (byte)((durationMs >> 8) & 0xFF), (byte)((durationMs >> 16) & 0xFF) });
         payload.Add(0);
         payload.AddRange(new byte[imageBytes]);
         return payload.ToArray();
@@ -41,12 +47,14 @@ public class WebPAnimationInfoTests
 
     private static MemoryStream Animation(IEnumerable<byte[]> chunks)
     {
-        List<byte> body = new List<byte>();
+        var body = new List<byte>();
         body.AddRange(Encoding.ASCII.GetBytes("WEBP"));
         foreach (byte[] chunk in chunks)
+        {
             body.AddRange(chunk);
+        }
 
-        List<byte> file = new List<byte>();
+        var file = new List<byte>();
         file.AddRange(Encoding.ASCII.GetBytes("RIFF"));
         file.AddRange(BitConverter.GetBytes((uint)body.Count));
         file.AddRange(body);
@@ -94,8 +102,8 @@ public class WebPAnimationInfoTests
     public void AFileThatIsNotAnAnimation_HasNoFrames()
     {
         using MemoryStream stillImage = Animation(new[] { Chunk("VP8 ", new byte[30]) });
-        using MemoryStream notWebP = new MemoryStream(Encoding.ASCII.GetBytes("GIF89a, definitely not a WebP file"));
-        using MemoryStream empty = new MemoryStream();
+        using var notWebP = new MemoryStream(Encoding.ASCII.GetBytes("GIF89a, definitely not a WebP file"));
+        using var empty = new MemoryStream();
 
         using (Assert.EnterMultipleScope())
         {
@@ -114,7 +122,7 @@ public class WebPAnimationInfoTests
             Chunk("ANMF", FramePayload(66, 20))
         }).ToArray();
 
-        using MemoryStream cut = new MemoryStream(whole, 0, whole.Length - 30);
+        using var cut = new MemoryStream(whole, 0, whole.Length - 30);
 
         Assert.That(WebPAnimationInfo.ReadFrameDurationsMs(cut), Is.EqualTo(new[] { 33 }));
     }

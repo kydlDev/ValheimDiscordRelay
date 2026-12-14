@@ -1,6 +1,5 @@
 using System.Globalization;
 using System.Threading;
-using NUnit.Framework;
 using ValheimDiscordRelay.Features.Clips.Domain;
 
 namespace ValheimDiscordRelay.Tests.Unit;
@@ -9,8 +8,6 @@ namespace ValheimDiscordRelay.Tests.Unit;
 [TestFixture]
 public class CaptureRateTests
 {
-    private CultureInfo _previousCulture;
-
     [SetUp]
     public void UseAGermanPc()
     {
@@ -24,10 +21,12 @@ public class CaptureRateTests
         Thread.CurrentThread.CurrentCulture = _previousCulture;
     }
 
+    private CultureInfo _previousCulture;
+
     [Test]
     public void TheLogText_NamesFramesSpanAndRatesWithDecimalPoints_WhateverThePcLanguageIs()
     {
-        CaptureRate rate = new CaptureRate(162, 7.98d, 30);
+        var rate = new CaptureRate(162, 7.98d, 30);
 
         Assert.That(rate.ToString(), Is.EqualTo("162 frames over 7.98 s = 20.2 fps (target 30 fps)"));
     }
@@ -35,7 +34,7 @@ public class CaptureRateTests
     [Test]
     public void NegativeInput_IsTreatedAsZero()
     {
-        CaptureRate rate = new CaptureRate(-4, -1d, 30);
+        var rate = new CaptureRate(-4, -1d, 30);
 
         using (Assert.EnterMultipleScope())
         {
@@ -54,7 +53,7 @@ public class CaptureRateTests
     [Test]
     public void TheTargetRate_IsReachedExactlyWhenEveryGapIsOneFrame()
     {
-        CaptureRate rate = new CaptureRate(31, 1d, 30);
+        var rate = new CaptureRate(31, 1d, 30);
 
         using (Assert.EnterMultipleScope())
         {

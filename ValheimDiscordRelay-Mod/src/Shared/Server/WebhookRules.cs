@@ -1,60 +1,142 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Net;
 using KydlCore.Common;
 using ValheimDiscordRelay.Core;
 
-namespace ValheimDiscordRelay.Shared.Server
+namespace ValheimDiscordRelay.Shared.Server;
+
+/// <summary>
+///     Completion, queue-limit and Retry-After rules of the webhook worker (split out of WebhookWorker, release gate
+///     G04).
+/// </summary>
+internal static class WebhookRules
 {
-    /// <summary>Completion, queue-limit and Retry-After rules of the webhook worker (split out of WebhookWorker, release gate G04).</summary>
-    internal static class WebhookRules
+    internal static void Complete(WebhookItem item, bool success)
     {
-        internal static void Complete(WebhookItem item, bool success)
+        if (RuleLog.IsOn())
         {
-            if (RuleLog.IsOn()) ModLog.Every("Item.Complete", 2d, $"Item.Complete(item={item}, success={success})");
-            Action<bool> callback = item.OnComplete;
-            if (callback == null)
-            { if (RuleLog.IsOn()) ModLog.Every("Item.Complete:116", 2d, $"Item.Complete: returns (line 116) - inputs (item={item}, success={success})"); return; }
-
-            item.OnComplete = null;
-
-            try { callback(success); }
-            catch (Exception ex) { if (RuleLog.IsOn()) RuleLog.Verbose($"WebhookRules.121: caught {ex.GetType().FullName}: {ex.Message}"); RelayDiagnostics.Warning("A delivery callback failed: " + ex.Message); }
+            ModLog.Every("Item.Complete", 2d, $"Item.Complete(item={item}, success={success})");
         }
 
-        internal static bool IsLimited(WebhookItem item)
+        Action<bool> callback = item.OnComplete;
+        if (callback == null)
         {
-            if (RuleLog.IsOn()) ModLog.Verbose($"Item.IsLimited(item={item})");
-            { var isLimited = !item.ExemptFromLimit; if (RuleLog.IsOn()) ModLog.Verbose($"Item.IsLimited: returns {isLimited} (line 185)"); return isLimited; }
-        }
-
-        internal static void CompleteAll(List<WebhookItem> items)
-        {
-            if (RuleLog.IsOn()) ModLog.Every("Item.CompleteAll", 2d, $"Item.CompleteAll(items={items})");
-            if (items == null)
-            { if (RuleLog.IsOn()) ModLog.Every("Item.CompleteAll:192", 2d, $"Item.CompleteAll: returns (line 192) - inputs (items={items})"); return; }
-
-            foreach (WebhookItem item in items)
-                Complete(item, false);
-        }
-
-        internal static int GetRetryAfterMilliseconds(HttpWebResponse response)
-        {
-            if (RuleLog.IsOn()) ModLog.Every("SendOutcome.GetRetryAfterMilliseconds", 2d, $"SendOutcome.GetRetryAfterMilliseconds(response={response})");
-            if (response == null)
-            { if (RuleLog.IsOn()) ModLog.Every("SendOutcome.GetRetryAfterMilliseconds:481", 2d, $"SendOutcome.GetRetryAfterMilliseconds: returns 2000 (line 481) - inputs (response={response})"); return 2000; }
-
-            string retryAfter = response.Headers["Retry-After"];
-            double seconds;
-
-            if (!string.IsNullOrWhiteSpace(retryAfter) &&
-                double.TryParse(retryAfter, System.Globalization.NumberStyles.Float,
-                    System.Globalization.CultureInfo.InvariantCulture, out seconds))
+            if (RuleLog.IsOn())
             {
-                { var getRetryAfterMilliseconds = Math.Max(500, Math.Min(30000, (int)(seconds * 1000.0))); if (RuleLog.IsOn()) ModLog.Every("SendOutcome.GetRetryAfterMilliseconds:490", 2d, $"SendOutcome.GetRetryAfterMilliseconds: returns {getRetryAfterMilliseconds} (line 490)"); return getRetryAfterMilliseconds; }
+                ModLog.Every("Item.Complete:116", 2d,
+                    $"Item.Complete: returns (line 116) - inputs (item={item}, success={success})");
             }
 
-            { if (RuleLog.IsOn()) ModLog.Every("SendOutcome.GetRetryAfterMilliseconds:493", 2d, $"SendOutcome.GetRetryAfterMilliseconds: returns 2000 (line 493) - inputs (response={response})"); return 2000; }
+            return;
+        }
+
+        item.OnComplete = null;
+
+        try
+        {
+            callback(success);
+        }
+        catch (Exception ex)
+        {
+            if (RuleLog.IsOn())
+            {
+                RuleLog.Verbose($"WebhookRules.121: caught {ex.GetType().FullName}: {ex.Message}");
+            }
+
+            RelayDiagnostics.Warning("A delivery callback failed: " + ex.Message);
+        }
+    }
+
+    internal static bool IsLimited(WebhookItem item)
+    {
+        if (RuleLog.IsOn())
+        {
+            ModLog.Verbose($"Item.IsLimited(item={item})");
+        }
+
+        {
+            bool isLimited = !item.ExemptFromLimit;
+            if (RuleLog.IsOn())
+            {
+                ModLog.Verbose($"Item.IsLimited: returns {isLimited} (line 185)");
+            }
+
+            return isLimited;
+        }
+    }
+
+    internal static void CompleteAll(List<WebhookItem> items)
+    {
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("Item.CompleteAll", 2d, $"Item.CompleteAll(items={items})");
+        }
+
+        if (items == null)
+        {
+            if (RuleLog.IsOn())
+            {
+                ModLog.Every("Item.CompleteAll:192", 2d,
+                    $"Item.CompleteAll: returns (line 192) - inputs (items={items})");
+            }
+
+            return;
+        }
+
+        foreach (WebhookItem item in items)
+        {
+            Complete(item, false);
+        }
+    }
+
+    internal static int GetRetryAfterMilliseconds(HttpWebResponse response)
+    {
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("SendOutcome.GetRetryAfterMilliseconds", 2d,
+                $"SendOutcome.GetRetryAfterMilliseconds(response={response})");
+        }
+
+        if (response == null)
+        {
+            if (RuleLog.IsOn())
+            {
+                ModLog.Every("SendOutcome.GetRetryAfterMilliseconds:481", 2d,
+                    $"SendOutcome.GetRetryAfterMilliseconds: returns 2000 (line 481) - inputs (response={response})");
+            }
+
+            return 2000;
+        }
+
+        string retryAfter = response.Headers["Retry-After"];
+        double seconds;
+
+        if (!string.IsNullOrWhiteSpace(retryAfter) &&
+            double.TryParse(retryAfter, NumberStyles.Float,
+                CultureInfo.InvariantCulture, out seconds))
+        {
+            {
+                int getRetryAfterMilliseconds = Math.Max(500, Math.Min(30000, (int)(seconds * 1000.0)));
+                if (RuleLog.IsOn())
+                {
+                    ModLog.Every("SendOutcome.GetRetryAfterMilliseconds:490", 2d,
+                        $"SendOutcome.GetRetryAfterMilliseconds: returns {getRetryAfterMilliseconds} (line 490)");
+                }
+
+                return getRetryAfterMilliseconds;
+            }
+        }
+
+        {
+            if (RuleLog.IsOn())
+            {
+                ModLog.Every("SendOutcome.GetRetryAfterMilliseconds:493", 2d,
+                    $"SendOutcome.GetRetryAfterMilliseconds: returns 2000 (line 493) - inputs (response={response})");
+            }
+
+            return 2000;
         }
     }
 }

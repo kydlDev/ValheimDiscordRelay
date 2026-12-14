@@ -2,16 +2,18 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
 using System.Text.RegularExpressions;
-using NUnit.Framework;
 using ValheimDiscordRelay.Features.BossDeath.Infrastructure;
 
 namespace ValheimDiscordRelay.Tests.Unit;
 
-/// <summary>The boss kill messages of the Discord embed: how many there are, their placeholders, and that picking fills every one.</summary>
+/// <summary>
+///     The boss kill messages of the Discord embed: how many there are, their placeholders, and that picking fills
+///     every one.
+/// </summary>
 [TestFixture]
 public class BossQuotesTests
 {
-    private const int SoloQuoteCount = 26;    // 11 older ones plus 15 added ones
+    private const int SoloQuoteCount = 26; // 11 older ones plus 15 added ones
     private const int PartyQuoteCount = 26;
     private const int OlderQuoteCount = 11;
 
@@ -62,7 +64,9 @@ public class BossQuotesTests
     {
         // The first 11 of each list are the older quotes; two of them deliberately do not name the boss.
         foreach (string quote in List(field).Skip(OlderQuoteCount))
+        {
             Assert.That(quote, Does.Contain("{Boss}"), quote);
+        }
     }
 
     [TestCase("Solo")]
@@ -77,7 +81,10 @@ public class BossQuotesTests
     public void SoloQuotes_AllEndWithTheThankYouParagraph()
     {
         foreach (string quote in List("Solo"))
-            Assert.That(quote, Does.EndWith("\n\nGood job, {Player}! You've somehow managed to deal {Damage} damage to it."), quote);
+        {
+            Assert.That(quote,
+                Does.EndWith("\n\nGood job, {Player}! You've somehow managed to deal {Damage} damage to it."), quote);
+        }
     }
 
     [Test]

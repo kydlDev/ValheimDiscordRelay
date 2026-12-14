@@ -1,8 +1,9 @@
 namespace ValheimDiscordRelay.Ui
 {
     /// <summary>
-    /// One line of a DetailsView block: a label and its value at quality 1; MaxValue is the value at the item's max quality and is empty when
-    /// the value does not change with quality (from WhipItUp, shared through the mod template). Plain data, no Unity / Valheim types.
+    /// One line of a DetailsView block: a label and its value at quality 1; MaxValue is the value at the item's max
+    /// quality and is empty when the value does not change with quality (from WhipItUp, shared through the mod
+    /// template). Plain data, no Unity / Valheim types.
     /// </summary>
     internal sealed class DetailRow
     {

@@ -4,141 +4,213 @@ using KydlCore.Common;
 using ValheimDiscordRelay.Core;
 using ValheimDiscordRelay.Shared;
 
-namespace ValheimDiscordRelay.Features.WeeklyReport.Infrastructure
+namespace ValheimDiscordRelay.Features.WeeklyReport.Infrastructure;
+
+internal static partial class ReportTracker
 {
-    internal static partial class ReportTracker
+    private static void FlushActivity()
     {
-        private static void FlushActivity()
+        if (Pending.Count == 0)
         {
-            if (Pending.Count == 0)
-            { if (RuleLog.IsOn()) ModLog.Every("ReportTracker.FlushActivity:16", 2d, $"ReportTracker.FlushActivity: returns (line 16) - when Pending.Count == 0: Pending.Count={(Pending.Count)}"); return; }
+            if (RuleLog.IsOn())
+            {
+                ModLog.Every("ReportTracker.FlushActivity:16", 2d,
+                    $"ReportTracker.FlushActivity: returns (line 16) - when Pending.Count == 0: " +
+                    $"Pending.Count={Pending.Count}");
+            }
 
-            // No connection to a server right now (loading screen, reconnecting): keep the batch and try again at the next
-            // flush instead of throwing the numbers away. It is dropped when a new connection begins (ResetBestHitMemory),
-            // because by then it would be credited to another server.
-            if (!HasServerConnection())
-            { if (RuleLog.IsOn()) ModLog.Every("ReportTracker.FlushActivity:22", 2d, $"ReportTracker.FlushActivity: returns (line 22) - no server connection: connected={HasServerConnection()}"); return; }
+            return;
+        }
 
-            List<KeyValuePair<string, PendingActivity>> batch = new List<KeyValuePair<string, PendingActivity>>(Pending);
-            Pending.Clear();
+        // No connection to a server right now (loading screen, reconnecting): keep the batch and try again at the next
+        // flush instead of throwing the numbers away. It is dropped when a new connection begins (ResetBestHitMemory),
+        // because by then it would be credited to another server.
+        if (!HasServerConnection())
+        {
+            if (RuleLog.IsOn())
+            {
+                ModLog.Every("ReportTracker.FlushActivity:22", 2d,
+                    $"ReportTracker.FlushActivity: returns (line 22) - no server connection: " +
+                    $"connected={HasServerConnection()}");
+            }
 
+            return;
+        }
+
+        var batch = new List<KeyValuePair<string, PendingActivity>>(Pending);
+        Pending.Clear();
+
+        try
+        {
+            var package = new ZPackage();
+            package.Write(ReportProtocol.ProtocolVersion);
+            package.Write(batch.Count);
+
+            foreach (KeyValuePair<string, PendingActivity> entry in batch)
+            {
+                package.Write(entry.Key);
+                package.Write(entry.Value.Damage);
+                package.Write(entry.Value.Kills);
+            }
+
+            SendToServer(ReportProtocol.ActivityRpcName, package);
+        }
+        catch (Exception ex)
+        {
+            if (RuleLog.IsOn())
+            {
+                RuleLog.Verbose($"ReportTracker.Flush.41: caught {ex.GetType().FullName}: {ex.Message}");
+            }
+
+            RelayDiagnostics.Error("[Report] Could not send the activity batch.", ex);
+        }
+    }
+
+    /// <summary>
+    ///     Sends at most one highest-hit event per player (the best since the last flush), and remembers what was sent.
+    /// </summary>
+    private static void FlushHighestHits()
+    {
+        if (PendingHits.Count == 0)
+        {
+            if (RuleLog.IsOn())
+            {
+                ModLog.Every("ReportTracker.FlushHighestHits:55", 2d,
+                    $"ReportTracker.FlushHighestHits: returns (line 55) - when PendingHits.Count == 0: " +
+                    $"PendingHits.Count={PendingHits.Count}");
+            }
+
+            return;
+        }
+
+        var batch = new List<KeyValuePair<string, PendingHit>>(PendingHits);
+        PendingHits.Clear();
+
+        foreach (KeyValuePair<string, PendingHit> entry in batch)
+        {
             try
             {
-                ZPackage package = new ZPackage();
-                package.Write(ReportProtocol.ProtocolVersion);
-                package.Write(batch.Count);
-
-                foreach (KeyValuePair<string, PendingActivity> entry in batch)
+                if (!SendHighestHit(entry.Key, entry.Value.Damage, entry.Value.Weapon, entry.Value.Enemy))
                 {
-                    package.Write(entry.Key);
-                    package.Write(entry.Value.Damage);
-                    package.Write(entry.Value.Kills);
+                    continue;
                 }
 
-                SendToServer(ReportProtocol.ActivityRpcName, package);
+                // Only a hit that really left this game counts as known to the server.
+                if (SentBestHit.Count >= MaxRememberedBestHits && !SentBestHit.ContainsKey(entry.Key))
+                {
+                    SentBestHit.Clear();
+                }
+
+                SentBestHit[entry.Key] = entry.Value.Damage;
             }
             catch (Exception ex)
             {
-                if (RuleLog.IsOn()) RuleLog.Verbose($"ReportTracker.Flush.41: caught {ex.GetType().FullName}: {ex.Message}");
-                RelayDiagnostics.Error("[Report] Could not send the activity batch.", ex);
+                if (RuleLog.IsOn())
+                {
+                    RuleLog.Verbose($"ReportTracker.Flush.72: caught {ex.GetType().FullName}: {ex.Message}");
+                }
+
+                RelayDiagnostics.Error("[Report] Could not send a highest hit.", ex);
             }
         }
+    }
 
-        /// <summary>
-        /// Sends at most one highest-hit event per player (the best since the last flush), and remembers what was sent.
-        /// </summary>
-        private static void FlushHighestHits()
+    /// <summary>
+    ///     Sends the best hit of every boss that has one waiting, and remembers what was sent. Also called right before
+    ///     a boss kill is reported, so the server has the boss's best hit when it records the kill.
+    /// </summary>
+    private static void FlushBossHits()
+    {
+        if (PendingBossHits.Count == 0)
         {
-            if (PendingHits.Count == 0)
-            { if (RuleLog.IsOn()) ModLog.Every("ReportTracker.FlushHighestHits:55", 2d, $"ReportTracker.FlushHighestHits: returns (line 55) - when PendingHits.Count == 0: PendingHits.Count={(PendingHits.Count)}"); return; }
-
-            List<KeyValuePair<string, PendingHit>> batch = new List<KeyValuePair<string, PendingHit>>(PendingHits);
-            PendingHits.Clear();
-
-            foreach (KeyValuePair<string, PendingHit> entry in batch)
+            if (RuleLog.IsOn())
             {
-                try
-                {
-                    if (!SendHighestHit(entry.Key, entry.Value.Damage, entry.Value.Weapon, entry.Value.Enemy))
-                        continue;
-
-                    // Only a hit that really left this game counts as known to the server.
-                    if (SentBestHit.Count >= MaxRememberedBestHits && !SentBestHit.ContainsKey(entry.Key))
-                        SentBestHit.Clear();
-
-                    SentBestHit[entry.Key] = entry.Value.Damage;
-                }
-                catch (Exception ex)
-                {
-                    if (RuleLog.IsOn()) RuleLog.Verbose($"ReportTracker.Flush.72: caught {ex.GetType().FullName}: {ex.Message}");
-                    RelayDiagnostics.Error("[Report] Could not send a highest hit.", ex);
-                }
+                ModLog.Every("ReportTracker.FlushBossHits:88", 2d,
+                    $"ReportTracker.FlushBossHits: returns (line 88) - when PendingBossHits.Count == 0: " +
+                    $"PendingBossHits.Count={PendingBossHits.Count}");
             }
+
+            return;
         }
 
-        /// <summary>
-        /// Sends the best hit of every boss that has one waiting, and remembers what was sent. Also called right before a boss kill
-        /// is reported, so the server has the boss's best hit when it records the kill.
-        /// </summary>
-        private static void FlushBossHits()
+        var batch = new List<KeyValuePair<string, PendingBossHit>>(PendingBossHits);
+        PendingBossHits.Clear();
+
+        foreach (KeyValuePair<string, PendingBossHit> entry in batch)
         {
-            if (PendingBossHits.Count == 0)
-            { if (RuleLog.IsOn()) ModLog.Every("ReportTracker.FlushBossHits:88", 2d, $"ReportTracker.FlushBossHits: returns (line 88) - when PendingBossHits.Count == 0: PendingBossHits.Count={(PendingBossHits.Count)}"); return; }
-
-            List<KeyValuePair<string, PendingBossHit>> batch = new List<KeyValuePair<string, PendingBossHit>>(PendingBossHits);
-            PendingBossHits.Clear();
-
-            foreach (KeyValuePair<string, PendingBossHit> entry in batch)
+            try
             {
-                try
+                if (!SendBossHit(entry.Key, entry.Value.Damage, entry.Value.Weapon, entry.Value.Player))
                 {
-                    if (!SendBossHit(entry.Key, entry.Value.Damage, entry.Value.Weapon, entry.Value.Player))
-                        continue;
-
-                    // Only a hit that really left this game counts as known to the server.
-                    if (SentBossBest.Count >= MaxRememberedBestHits && !SentBossBest.ContainsKey(entry.Key))
-                        SentBossBest.Clear();
-
-                    SentBossBest[entry.Key] = entry.Value.Damage;
+                    continue;
                 }
-                catch (Exception ex)
+
+                // Only a hit that really left this game counts as known to the server.
+                if (SentBossBest.Count >= MaxRememberedBestHits && !SentBossBest.ContainsKey(entry.Key))
                 {
-                    if (RuleLog.IsOn()) RuleLog.Verbose($"ReportTracker.Flush.105: caught {ex.GetType().FullName}: {ex.Message}");
-                    RelayDiagnostics.Error("[Report] Could not send a boss's highest hit.", ex);
+                    SentBossBest.Clear();
                 }
+
+                SentBossBest[entry.Key] = entry.Value.Damage;
+            }
+            catch (Exception ex)
+            {
+                if (RuleLog.IsOn())
+                {
+                    RuleLog.Verbose($"ReportTracker.Flush.105: caught {ex.GetType().FullName}: {ex.Message}");
+                }
+
+                RelayDiagnostics.Error("[Report] Could not send a boss's highest hit.", ex);
             }
         }
+    }
 
-        /// <summary>
-        /// Sends the best hit of every (player, kind of mob) that has one waiting, and remembers what was sent.
-        /// </summary>
-        private static void FlushMobHits()
+    /// <summary>
+    ///     Sends the best hit of every (player, kind of mob) that has one waiting, and remembers what was sent.
+    /// </summary>
+    private static void FlushMobHits()
+    {
+        if (PendingMobHits.Count == 0)
         {
-            if (PendingMobHits.Count == 0)
-            { if (RuleLog.IsOn()) ModLog.Every("ReportTracker.FlushMobHits:120", 2d, $"ReportTracker.FlushMobHits: returns (line 120) - when PendingMobHits.Count == 0: PendingMobHits.Count={(PendingMobHits.Count)}"); return; }
-
-            List<KeyValuePair<string, PendingMobHit>> batch = new List<KeyValuePair<string, PendingMobHit>>(PendingMobHits);
-            PendingMobHits.Clear();
-
-            foreach (KeyValuePair<string, PendingMobHit> entry in batch)
+            if (RuleLog.IsOn())
             {
-                try
-                {
-                    PendingMobHit hit = entry.Value;
-                    if (!SendMobHit(hit.Prefab, hit.Enemy, hit.Player, hit.Damage))
-                        continue;
+                ModLog.Every("ReportTracker.FlushMobHits:120", 2d,
+                    $"ReportTracker.FlushMobHits: returns (line 120) - when PendingMobHits.Count == 0: " +
+                    $"PendingMobHits.Count={PendingMobHits.Count}");
+            }
 
-                    // Only a hit that really left this game counts as known to the server.
-                    if (SentMobBest.Count >= MaxRememberedMobHits && !SentMobBest.ContainsKey(entry.Key))
-                        SentMobBest.Clear();
+            return;
+        }
 
-                    SentMobBest[entry.Key] = hit.Damage;
-                }
-                catch (Exception ex)
+        var batch = new List<KeyValuePair<string, PendingMobHit>>(PendingMobHits);
+        PendingMobHits.Clear();
+
+        foreach (KeyValuePair<string, PendingMobHit> entry in batch)
+        {
+            try
+            {
+                PendingMobHit hit = entry.Value;
+                if (!SendMobHit(hit.Prefab, hit.Enemy, hit.Player, hit.Damage))
                 {
-                    if (RuleLog.IsOn()) RuleLog.Verbose($"ReportTracker.Flush.138: caught {ex.GetType().FullName}: {ex.Message}");
-                    RelayDiagnostics.Error("[Report] Could not send a mob hit.", ex);
+                    continue;
                 }
+
+                // Only a hit that really left this game counts as known to the server.
+                if (SentMobBest.Count >= MaxRememberedMobHits && !SentMobBest.ContainsKey(entry.Key))
+                {
+                    SentMobBest.Clear();
+                }
+
+                SentMobBest[entry.Key] = hit.Damage;
+            }
+            catch (Exception ex)
+            {
+                if (RuleLog.IsOn())
+                {
+                    RuleLog.Verbose($"ReportTracker.Flush.138: caught {ex.GetType().FullName}: {ex.Message}");
+                }
+
+                RelayDiagnostics.Error("[Report] Could not send a mob hit.", ex);
             }
         }
     }

@@ -3,62 +3,106 @@ using System.Threading;
 using KydlCore.Common;
 using UnityEngine;
 using ValheimDiscordRelay.Core;
-using ValheimDiscordRelay.Shared;
-using ValheimDiscordRelay.Features.Screenshots.Infrastructure;
+using Object = UnityEngine.Object;
 
-namespace ValheimDiscordRelay.Shared.Capture
+namespace ValheimDiscordRelay.Shared.Capture;
+
+internal sealed partial class ClientCaptureService
 {
-    internal sealed partial class ClientCaptureService
+    // ---------------------------------------------------------------------------------------------------------
+    // Encoding and upload
+    // ---------------------------------------------------------------------------------------------------------
+
+    private byte[] EncodeScreenshotPng(byte[] rgb24, int width, int height)
     {
-        // ---------------------------------------------------------------------------------------------------------
-        // Encoding and upload
-        // ---------------------------------------------------------------------------------------------------------
-
-        private byte[] EncodeScreenshotPng(byte[] rgb24, int width, int height)
+        if (RuleLog.IsOn())
         {
-            if (RuleLog.IsOn()) ModLog.Every("ClientCaptureService.EncodeScreenshotPng", 2d, $"ClientCaptureService.EncodeScreenshotPng(rgb24={rgb24}, width={width}, height={height})");
-            EnsureScreenshotEncodeTexture(width, height);
-            _screenshotEncodeTexture.LoadRawTextureData(rgb24);
-            _screenshotEncodeTexture.Apply(false, false);
-
-            byte[] image = ImageConversion.EncodeToPNG(_screenshotEncodeTexture);
-            if (image == null || image.Length == 0)
-                throw new InvalidOperationException("PNG encoding returned no data.");
-
-            { var encodeScreenshotPng = image; if (RuleLog.IsOn()) ModLog.Every("ClientCaptureService.EncodeScreenshotPng:30", 2d, $"ClientCaptureService.EncodeScreenshotPng: returns {encodeScreenshotPng} (line 30)"); return encodeScreenshotPng; }
+            ModLog.Every("ClientCaptureService.EncodeScreenshotPng", 2d,
+                $"ClientCaptureService.EncodeScreenshotPng(rgb24={rgb24}, width={width}, height={height})");
         }
 
-        private static void QueueScreenshotUpload(string webhookUrl, string playerName, byte[] image, string extension, string contentType, string filenameSuffix)
-        {
-            if (RuleLog.IsOn()) ModLog.Every("ClientCaptureService.QueueScreenshotUpload", 2d, $"ClientCaptureService.QueueScreenshotUpload(webhookUrl={webhookUrl}, playerName={playerName}, image={image}, extension={extension}, contentType={contentType}, filenameSuffix={filenameSuffix})");
-            string filename = "valheim-screenshot-" + DateTime.Now.ToString("yyyyMMdd-HHmmss") + filenameSuffix + "." + extension;
+        EnsureScreenshotEncodeTexture(width, height);
+        _screenshotEncodeTexture.LoadRawTextureData(rgb24);
+        _screenshotEncodeTexture.Apply(false, false);
 
-            ThreadPool.QueueUserWorkItem(delegate
+        byte[] image = _screenshotEncodeTexture.EncodeToPNG();
+        if (image == null || image.Length == 0)
+        {
+            throw new InvalidOperationException("PNG encoding returned no data.");
+        }
+
+        {
+            byte[] encodeScreenshotPng = image;
+            if (RuleLog.IsOn())
             {
-                try
-                {
-                    ClientCaptureService.SendWebhookFile(webhookUrl, playerName, filename, contentType, image);
-                }
-                catch (Exception ex)
-                {
-                    if (RuleLog.IsOn()) RuleLog.Verbose($"ClientCaptureService.ScreenshotUpload.44: caught {ex.GetType().FullName}: {ex.Message}");
-                    RelayDiagnostics.Error("Screenshot upload failed.", ex);
-                }
-            });
-        }
+                ModLog.Every("ClientCaptureService.EncodeScreenshotPng:30", 2d,
+                    $"ClientCaptureService.EncodeScreenshotPng: returns {encodeScreenshotPng} (line 30)");
+            }
 
-        private void EnsureScreenshotEncodeTexture(int width, int height)
+            return encodeScreenshotPng;
+        }
+    }
+
+    private static void QueueScreenshotUpload(string webhookUrl, string playerName, byte[] image, string extension,
+        string contentType, string filenameSuffix)
+    {
+        if (RuleLog.IsOn())
         {
-            if (RuleLog.IsOn()) ModLog.Every("ClientCaptureService.EnsureScreenshotEncodeTexture", 2d, $"ClientCaptureService.EnsureScreenshotEncodeTexture(width={width}, height={height})");
-            if (_screenshotEncodeTexture != null && _screenshotEncodeWidth == width && _screenshotEncodeHeight == height)
-            { if (RuleLog.IsOn()) ModLog.Every("ClientCaptureService.EnsureScreenshotEncodeTexture:55", 2d, $"ClientCaptureService.EnsureScreenshotEncodeTexture: returns (line 55) - inputs (width={width}, height={height})"); return; }
-
-            if (_screenshotEncodeTexture != null)
-                UnityEngine.Object.Destroy(_screenshotEncodeTexture);
-
-            _screenshotEncodeTexture = new Texture2D(width, height, TextureFormat.RGB24, false);
-            _screenshotEncodeWidth = width;
-            _screenshotEncodeHeight = height;
+            ModLog.Every("ClientCaptureService.QueueScreenshotUpload", 2d,
+                $"ClientCaptureService.QueueScreenshotUpload(webhookUrl={webhookUrl}, playerName={playerName}, " +
+                $"image={image}, extension={extension}, contentType={contentType}, " +
+                $"filenameSuffix={filenameSuffix})");
         }
+
+        string filename = "valheim-screenshot-" + DateTime.Now.ToString("yyyyMMdd-HHmmss") + filenameSuffix + "." +
+                          extension;
+
+        ThreadPool.QueueUserWorkItem(delegate
+        {
+            try
+            {
+                SendWebhookFile(webhookUrl, playerName, filename, contentType, image);
+            }
+            catch (Exception ex)
+            {
+                if (RuleLog.IsOn())
+                {
+                    RuleLog.Verbose(
+                        $"ClientCaptureService.ScreenshotUpload.44: caught {ex.GetType().FullName}: {ex.Message}");
+                }
+
+                RelayDiagnostics.Error("Screenshot upload failed.", ex);
+            }
+        });
+    }
+
+    private void EnsureScreenshotEncodeTexture(int width, int height)
+    {
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ClientCaptureService.EnsureScreenshotEncodeTexture", 2d,
+                $"ClientCaptureService.EnsureScreenshotEncodeTexture(width={width}, height={height})");
+        }
+
+        if (_screenshotEncodeTexture != null && _screenshotEncodeWidth == width && _screenshotEncodeHeight == height)
+        {
+            if (RuleLog.IsOn())
+            {
+                ModLog.Every("ClientCaptureService.EnsureScreenshotEncodeTexture:55", 2d,
+                    $"ClientCaptureService.EnsureScreenshotEncodeTexture: returns (line 55) - inputs (width={width}, " +
+                    $"height={height})");
+            }
+
+            return;
+        }
+
+        if (_screenshotEncodeTexture != null)
+        {
+            Object.Destroy(_screenshotEncodeTexture);
+        }
+
+        _screenshotEncodeTexture = new Texture2D(width, height, TextureFormat.RGB24, false);
+        _screenshotEncodeWidth = width;
+        _screenshotEncodeHeight = height;
     }
 }

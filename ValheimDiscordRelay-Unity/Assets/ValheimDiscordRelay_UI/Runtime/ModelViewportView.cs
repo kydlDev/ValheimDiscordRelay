@@ -7,14 +7,17 @@ using UnityEngine.UIElements;
 namespace ValheimDiscordRelay.Ui
 {
     /// <summary>
-    /// A fixed-size viewport with one model in 3D (IModelScene renders it into a texture; from WhipItUp's WeaponViewportView, shared through the
-    /// mod template). Left-drag turns it, right-drag moves it inside the view, the mouse wheel and [+] / [-] zoom, [Reset] returns to the default
-    /// view. Zoomed in, the model simply runs past the edges. Without a scene (null) the frame only shows the title and the `unavailable` note.
+    /// A fixed-size viewport with one model in 3D (IModelScene renders it into a texture; from WhipItUp's
+    /// WeaponViewportView, shared through the mod template). Left-drag turns it, right-drag moves it inside the view,
+    /// the mouse wheel and [+] / [-] zoom, [Reset] returns to the default view. Zoomed in, the model simply runs past
+    /// the edges. Without a scene (null) the frame only shows the title and the `unavailable` note.
     /// </summary>
     internal static class ModelViewportView
     {
-        /// `title` = shown top-left, `modelId` = what makeScene's rig shows, `hint` / `reset` / `unavailable` = the texts (the caller localizes).
-        internal static VisualElement Build(string title, string modelId, Func<IModelScene> makeScene, ViewerSettings settings, string hint, string reset, string unavailable)
+        /// `title` = shown top-left, `modelId` = what makeScene's rig shows, `hint` / `reset` / `unavailable` = the
+        /// texts (the caller localizes).
+        internal static VisualElement Build(string title, string modelId, Func<IModelScene> makeScene,
+            ViewerSettings settings, string hint, string reset, string unavailable)
         {
             settings = settings ?? new ViewerSettings();
             settings.Clamp(UiLog.Verbose);
@@ -26,7 +29,8 @@ namespace ValheimDiscordRelay.Ui
 
             IModelScene scene = null;
             try { scene = makeScene != null ? makeScene() : null; }
-            catch (Exception e) { UiLog.Error("ModelViewportView: making the 3D scene failed: " + e.GetType().Name + ": " + e.Message); }
+            catch (Exception e) { UiLog.Error("ModelViewportView: making the 3D scene " +
+                "failed: " + e.GetType().Name + ": " + e.Message); }
             if (scene == null)
             {
                 frame.style.justifyContent = Justify.Center; frame.style.alignItems = Align.Center;
@@ -48,12 +52,14 @@ namespace ValheimDiscordRelay.Ui
             readonly VisualElement _frame;
             readonly string _modelId;
             bool _dragging;
-            bool _panning;                                              // the drag in progress: right button = pan, left button = rotate
+            // the drag in progress: right button = pan, left button = rotate
+            bool _panning;
             int _dragButton = -1;
             Vector2 _last;
             int _pointer = -1;
 
-            internal Viewport(string title, string modelId, IModelScene scene, ViewerSettings settings, VisualElement frame, string hint, string reset)
+            internal Viewport(string title, string modelId, IModelScene scene, ViewerSettings settings,
+                VisualElement frame, string hint, string reset)
             {
                 _scene = scene;
                 _frame = frame;
@@ -93,15 +99,18 @@ namespace ValheimDiscordRelay.Ui
 
                 bool shown = _scene.Show(_modelId);
                 _orbit.Reset();
-                UiLog.Verbose("ModelViewportView: 3D viewport built for '" + _modelId + "', model " + (shown ? "shown" : "NOT shown (see the ModelViewerRig lines above)") + " (" + settings + ")");
+                UiLog.Verbose("ModelViewportView: 3D viewport built for '" + _modelId + "', model " + (shown ? "show" +
+                    "n" : "NOT shown (see the ModelViewerRig lines above)") + " (" + settings + ")");
             }
 
             void OnDown(PointerDownEvent e)
             {
-                if (e.button != 0 && e.button != 1) return;                // left = rotate, right = pan, other buttons are not ours
+                // left = rotate, right = pan, other buttons are not ours
+                if (e.button != 0 && e.button != 1) return;
                 if (_dragging)
                 {
-                    UiLog.Verbose("ModelViewportView: button " + e.button + " pressed during a " + (_panning ? "pan" : "rotate") + " drag (button " + _dragButton + ") - ignored");
+                    UiLog.Verbose("ModelViewportView: button " + e.button + " pressed during a " + (_panning ? "pa" +
+                        "n" : "rotate") + " drag (button " + _dragButton + ") - ignored");
                     return;
                 }
                 _dragging = true;
@@ -111,7 +120,9 @@ namespace ValheimDiscordRelay.Ui
                 _last = new Vector2(e.position.x, e.position.y);
                 _image.CapturePointer(e.pointerId);
                 e.StopPropagation();
-                UiLog.Verbose("ModelViewportView: " + (_panning ? "pan" : "rotate") + " drag started at " + P(_last) + " (button " + e.button + ", pointer " + e.pointerId + ", frame " + FrameHeightPx().ToString("0", CultureInfo.InvariantCulture) + " UI px high)");
+                UiLog.Verbose("ModelViewportView: " + (_panning ? "pan" : "rotate") + " drag started " +
+                    "at " + P(_last) + " (button " + e.button + ", pointer " + e.pointerId + ", " +
+                        "frame " + FrameHeightPx().ToString("0", CultureInfo.InvariantCulture) + " UI px high)");
             }
 
             void OnMove(PointerMoveEvent e)
@@ -139,18 +150,21 @@ namespace ValheimDiscordRelay.Ui
                 if (!_dragging) return;
                 _dragging = false;
                 _pointer = -1;
-                UiLog.Verbose("ModelViewportView: " + (_panning ? "pan" : "rotate") + " drag ended (" + why + "), view " + _orbit);
+                UiLog.Verbose("ModelViewportView: " + (_panning ? "pan" : "rotate") + " drag ended (" + why + "), " +
+                    "view " + _orbit);
                 _panning = false;
                 _dragButton = -1;
             }
 
-            // The frame's height in UI pixels: what a dragged pixel is measured against, so the model follows the mouse.
+            // The frame's height in UI pixels: what a dragged pixel is measured against, so the model follows the
+            // mouse.
             float FrameHeightPx() { return _frame.contentRect.height; }
 
             void OnWheel(WheelEvent e)
             {
                 Changed(_orbit.Wheel(e.delta.y), "wheel " + e.delta.y.ToString("0.##", CultureInfo.InvariantCulture));
-                e.StopPropagation();                                      // the window's scroll view must not scroll while zooming
+                // the window's scroll view must not scroll while zooming
+                e.StopPropagation();
             }
 
             void OnResized(VisualElement frame)
@@ -158,9 +172,14 @@ namespace ValheimDiscordRelay.Ui
                 var r = frame.contentRect;
                 float scale = PixelsPerPoint();
                 int w = Mathf.RoundToInt(r.width * scale), h = Mathf.RoundToInt(r.height * scale);
-                if (w < 16 || h < 16) { UiLog.Verbose("ModelViewportView: frame " + r.width + "x" + r.height + " UI px is too small (hidden tab?), no texture"); return; }
-                UiLog.Verbose("ModelViewportView: frame " + r.width.ToString("0", CultureInfo.InvariantCulture) + "x" + r.height.ToString("0", CultureInfo.InvariantCulture)
-                    + " UI px x " + scale.ToString("0.###", CultureInfo.InvariantCulture) + " = " + w + "x" + h + " screen px");
+                if (w < 16 || h < 16) { UiLog.Verbose("ModelViewportView: frame " + r.width + "x" + r.height + " UI " +
+                    "px is too small (hidden tab?), no texture"); return; }
+                UiLog.Verbose("ModelViewportView: " +
+                    "frame" +
+                        " " + r.width.ToString("0", CultureInfo.InvariantCulture) + "x" +
+                        r.height.ToString("0", CultureInfo.InvariantCulture)
+                    + " UI px x " + scale.ToString("0.###", CultureInfo.InvariantCulture) + " = " + w + "x" + h + " s" +
+                        "creen px");
                 if (_scene.Resize(w, h)) _image.image = _scene.Texture;
                 Draw("resized");
             }
@@ -169,7 +188,8 @@ namespace ValheimDiscordRelay.Ui
             static float PixelsPerPoint()
             {
                 var s = UiKit.Settings;
-                if (s == null || s.scaleMode != PanelScaleMode.ScaleWithScreenSize || s.referenceResolution.y <= 0) return 1f;
+                if (s == null || s.scaleMode != PanelScaleMode.ScaleWithScreenSize ||
+                    s.referenceResolution.y <= 0) return 1f;
                 float height = s.targetTexture != null ? s.targetTexture.height : Screen.height;
                 return Mathf.Clamp(height / s.referenceResolution.y, 0.25f, 8f);
             }
@@ -185,7 +205,8 @@ namespace ValheimDiscordRelay.Ui
             {
                 bool done = _scene.Render(_orbit.Yaw, _orbit.Pitch, _orbit.Zoom, _orbit.PanX, _orbit.PanY, _orbit.PanZ);
                 _image.MarkDirtyRepaint();
-                if (why != null) UiLog.Verbose("ModelViewportView: drawn after " + why + " (" + _orbit + ")" + (done ? "" : " - scene did not render"));
+                if (why != null) UiLog.Verbose("ModelViewportView: drawn " +
+                    "after " + why + " (" + _orbit + ")" + (done ? "" : " - scene did not render"));
             }
 
             void Teardown()
@@ -195,7 +216,11 @@ namespace ValheimDiscordRelay.Ui
                 UiLog.Verbose("ModelViewportView: viewport closed, 3D scene of '" + _modelId + "' disposed");
             }
 
-            static string P(Vector2 v) { return "(" + v.x.ToString("0", CultureInfo.InvariantCulture) + ", " + v.y.ToString("0", CultureInfo.InvariantCulture) + ")"; }
+            static string P(Vector2 v)
+            {
+                return "(" + v.x.ToString("0", CultureInfo.InvariantCulture) + ", " +
+                    v.y.ToString("0", CultureInfo.InvariantCulture) + ")";
+            }
         }
     }
 }

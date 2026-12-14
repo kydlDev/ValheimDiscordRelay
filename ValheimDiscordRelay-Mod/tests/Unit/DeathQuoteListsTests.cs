@@ -2,19 +2,19 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text.RegularExpressions;
-using NUnit.Framework;
 using ValheimDiscordRelay.Features.PlayerDeaths.Domain;
 
 namespace ValheimDiscordRelay.Tests.Unit;
 
 /// <summary>
-/// The quote pools of the deaths that have their own list (crushing, water, a boss killing the player): how many quotes each
-/// has, that every placeholder is one the picker fills, and that the pool never hands out the same quote twice in a row.
+///     The quote pools of the deaths that have their own list (crushing, water, a boss killing the player): how many
+///     quotes each has, that every placeholder is one the picker fills, and that the pool never hands out the same
+///     quote twice in a row.
 /// </summary>
 [TestFixture]
 public class DeathQuoteListsTests
 {
-    private const int CrushQuoteCount = 16;   // the original message plus 15 added ones
+    private const int CrushQuoteCount = 16; // the original message plus 15 added ones
     private const int WaterQuoteCount = 15;
     private const int BossKillerQuoteCount = 16;
 
@@ -108,7 +108,9 @@ public class DeathQuoteListsTests
     {
         Assert.That(
             BossKillerQuotes.Pool.Quotes[0],
-            Is.EqualTo("{Creature.name}{level} managed to get one over {Player.name}. {Creature.name} roams triumphant, for now...You got this!"));
+            Is.EqualTo(
+                "{Creature.name}{level} managed to get one over {Player.name}. {Creature.name} roams triumphant, for " +
+                "now...You got this!"));
     }
 
     [TestCaseSource(nameof(AllKinds))]
@@ -190,7 +192,9 @@ public class DeathQuoteListsTests
         var pool = new QuotePool("a", "b", "c", "d");
         var seen = new HashSet<string>();
         for (int i = 0; i < 500; i++)
+        {
             seen.Add(pool.Pick());
+        }
 
         Assert.That(seen, Is.EquivalentTo(new[] { "a", "b", "c", "d" }));
     }
@@ -211,7 +215,7 @@ public class DeathQuoteListsTests
     [Test]
     public void Pool_NeverRepeatsAQuoteWithinTheLastSevenPicks()
     {
-        QuotePool pool = new QuotePool(Enumerable.Range(0, 16).Select(n => "quote " + n).ToArray());
+        var pool = new QuotePool(Enumerable.Range(0, 16).Select(n => "quote " + n).ToArray());
         var recent = new Queue<string>();
         for (int i = 0; i < 3000; i++)
         {
@@ -219,7 +223,9 @@ public class DeathQuoteListsTests
             Assert.That(recent, Does.Not.Contain(quote), "pick " + i);
             recent.Enqueue(quote);
             if (recent.Count > 7)
+            {
                 recent.Dequeue();
+            }
         }
     }
 
@@ -227,7 +233,7 @@ public class DeathQuoteListsTests
     public void RecentPicker_InAShortList_KeepsOutEverythingButOne()
     {
         var picker = new RecentPicker();
-        var random = new System.Random(1);
+        var random = new Random(1);
         var recent = new Queue<int>();
         for (int i = 0; i < 1000; i++)
         {
@@ -235,13 +241,15 @@ public class DeathQuoteListsTests
             Assert.That(recent, Does.Not.Contain(index), "pick " + i);
             recent.Enqueue(index);
             if (recent.Count > 4)
+            {
                 recent.Dequeue();
+            }
         }
     }
 
     [Test]
     public void RecentPicker_WithOneEntry_AlwaysReturnsZero()
     {
-        Assert.That(new RecentPicker().Next(1, new System.Random(1)), Is.EqualTo(0));
+        Assert.That(new RecentPicker().Next(1, new Random(1)), Is.EqualTo(0));
     }
 }

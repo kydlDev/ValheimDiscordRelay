@@ -1,4 +1,3 @@
-using NUnit.Framework;
 using ValheimDiscordRelay.Features.Chat.Domain;
 
 namespace ValheimDiscordRelay.Tests.Unit;
@@ -68,7 +67,7 @@ public class DiscordNameFallbackTests
     [Test]
     public void TextExactlyAtTheLimit_IsNotCut()
     {
-        string body = new string('x', 2000 - "**Clyde:** ".Length);
+        string body = new('x', 2000 - "**Clyde:** ".Length);
         DiscordNameFallback.TryBuild("Clyde", body, out _, out string content);
 
         Assert.That(content, Has.Length.EqualTo(2000));

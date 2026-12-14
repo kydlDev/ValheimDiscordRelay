@@ -10,16 +10,15 @@ namespace ValheimDiscordRelay.Benchmarks;
 [MemoryDiagnoser]
 public class RelayBenchmarks
 {
-    RecentPicker _picker;
-    Random _random;
-    CaptureScheduler _scheduler;
-    float[] _times;
-    DateTime _now;
-    double _t;
-    static readonly Action<string> _noWarn = s => { };
+    private static readonly Action<string> _noWarn = s => { };
+    private DateTime _now;
+    private RecentPicker _picker;
+    private Random _random;
+    private CaptureScheduler _scheduler;
+    private double _t;
+    private float[] _times;
 
-    [Params(12, 200)]
-    public int Quotes { get; set; }
+    [Params(12, 200)] public int Quotes { get; set; }
 
     [GlobalSetup]
     public void Setup()
@@ -36,12 +35,15 @@ public class RelayBenchmarks
     }
 
     [Benchmark]
-    public int PickQuote() => _picker.Next(Quotes, _random);
+    public int PickQuote()
+    {
+        return _picker.Next(Quotes, _random);
+    }
 
     [Benchmark]
     public bool ChatAllow()
     {
-        _now = _now.AddSeconds(2);   // the sender stays within its allowance
+        _now = _now.AddSeconds(2); // the sender stays within its allowance
         return ChatRateLimiter.Allow(42, "Kydl", _now, _noWarn);
     }
 
@@ -50,10 +52,17 @@ public class RelayBenchmarks
     {
         _t += 0.05;
         bool ok = _scheduler.TryBegin(_t, 20);
-        if (ok) _scheduler.End();
+        if (ok)
+        {
+            _scheduler.End();
+        }
+
         return ok;
     }
 
     [Benchmark]
-    public int ClipDurations() => FrameTiming.ComputeDurationsMs(_times, 30).Length;
+    public int ClipDurations()
+    {
+        return FrameTiming.ComputeDurationsMs(_times, 30).Length;
+    }
 }

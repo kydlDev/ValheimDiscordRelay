@@ -1,6 +1,3 @@
-using System;
-using NUnit.Framework;
-using ValheimDiscordRelay;
 using ValheimDiscordRelay.Features.BossDeath.Domain;
 
 namespace ValheimDiscordRelay.Tests.Unit;
@@ -11,14 +8,47 @@ public class BossCatalogTests
 {
     private static readonly object[] Bosses =
     {
-        new object[] { "Eikthyr", "Eikthyr", "https://valheim.weirdgloop.org/images/Boss1Eikthyr_unlocked.jpg?44822", "https://www.valheim.tools/renders/creatures/Eikthyr.png" },
-        new object[] { "gd_king", "The Elder", "https://valheim.weirdgloop.org/images/Boss2Elder_unlocked.jpg?9180f", "https://www.valheim.tools/renders/creatures/gd_king.png" },
-        new object[] { "Bonemass", "Bonemass", "https://valheim.weirdgloop.org/images/Boss3Bonemass_unlocked.jpg?44822", "https://www.valheim.tools/renders/creatures/Bonemass.png" },
-        new object[] { "Dragon", "Moder", "https://valheim.weirdgloop.org/images/Boss4Moder_unlocked.jpg?44822", "https://www.valheim.tools/renders/creatures/Dragon.png" },
-        new object[] { "GoblinKing", "Yagluth", "https://valheim.weirdgloop.org/images/Boss5Yagluth_unlocked.jpg?9180f", "https://www.valheim.tools/renders/creatures/GoblinKing.png" },
-        new object[] { "SeekerQueen", "The Queen", "https://valheim.weirdgloop.org/images/Boss6Queen_unlocked.jpg?9180f", "https://www.valheim.tools/renders/creatures/SeekerQueen.png" },
-        new object[] { "Fader", "Fader", "https://valheim.weirdgloop.org/images/Boss7Fader_unlocked.jpg?9180f", "https://www.valheim.tools/renders/creatures/Fader.png" },
-        new object[] { "FrozenKing_p3", "Kall Fimbulbringer", "https://valheim.weirdgloop.org/images/Boss8FrozenKing_unlocked.jpg?9180f", "https://www.valheim.tools/renders/creatures/FrozenKing.png" },
+        new object[]
+        {
+            "Eikthyr", "Eikthyr", "https://valheim.weirdgloop.org/images/Boss1Eikthyr_unlocked.jpg?44822",
+            "https://www.valheim.tools/renders/creatures/Eikthyr.png"
+        },
+        new object[]
+        {
+            "gd_king", "The Elder", "https://valheim.weirdgloop.org/images/Boss2Elder_unlocked.jpg?9180f",
+            "https://www.valheim.tools/renders/creatures/gd_king.png"
+        },
+        new object[]
+        {
+            "Bonemass", "Bonemass", "https://valheim.weirdgloop.org/images/Boss3Bonemass_unlocked.jpg?44822",
+            "https://www.valheim.tools/renders/creatures/Bonemass.png"
+        },
+        new object[]
+        {
+            "Dragon", "Moder", "https://valheim.weirdgloop.org/images/Boss4Moder_unlocked.jpg?44822",
+            "https://www.valheim.tools/renders/creatures/Dragon.png"
+        },
+        new object[]
+        {
+            "GoblinKing", "Yagluth", "https://valheim.weirdgloop.org/images/Boss5Yagluth_unlocked.jpg?9180f",
+            "https://www.valheim.tools/renders/creatures/GoblinKing.png"
+        },
+        new object[]
+        {
+            "SeekerQueen", "The Queen", "https://valheim.weirdgloop.org/images/Boss6Queen_unlocked.jpg?9180f",
+            "https://www.valheim.tools/renders/creatures/SeekerQueen.png"
+        },
+        new object[]
+        {
+            "Fader", "Fader", "https://valheim.weirdgloop.org/images/Boss7Fader_unlocked.jpg?9180f",
+            "https://www.valheim.tools/renders/creatures/Fader.png"
+        },
+        new object[]
+        {
+            "FrozenKing_p3", "Kall Fimbulbringer",
+            "https://valheim.weirdgloop.org/images/Boss8FrozenKing_unlocked.jpg?9180f",
+            "https://www.valheim.tools/renders/creatures/FrozenKing.png"
+        }
     };
 
     [TestCaseSource(nameof(Bosses))]
@@ -91,7 +121,8 @@ public class BossCatalogTests
     [TestCase(null, "obj-7", "obj-7")]
     [TestCase("", "obj-7", "obj-7")]
     [TestCase("  ", "obj-7", "obj-7")]
-    public void InstanceKey_AllPhasesShareOneKey_OtherBossesKeepTheirObjectKey(string prefab, string objectKey, string expected)
+    public void InstanceKey_AllPhasesShareOneKey_OtherBossesKeepTheirObjectKey(string prefab, string objectKey,
+        string expected)
     {
         Assert.That(BossCatalog.InstanceKey(prefab, objectKey), Is.EqualTo(expected));
     }
@@ -105,7 +136,8 @@ public class BossCatalogTests
     [TestCase(null, "k1", "k1")]
     [TestCase("  ", "k1", "k1")]
     [TestCase("<b></b>", "k1", "k1")]
-    public void InstanceKeyForName_FindsTheMultiPhaseBossByItsDisplayName(string name, string objectKey, string expected)
+    public void InstanceKeyForName_FindsTheMultiPhaseBossByItsDisplayName(string name, string objectKey,
+        string expected)
     {
         Assert.That(BossCatalog.InstanceKeyForName(name, objectKey), Is.EqualTo(expected));
     }
@@ -149,7 +181,8 @@ public class BossCatalogTests
     }
 
     [TestCase("plain", "https://wsrv.nl/?url=plain&w=800&h=600&fit=contain&cbg=00000000&output=png")]
-    [TestCase("https://x.test/a b.png", "https://wsrv.nl/?url=https%3A%2F%2Fx.test%2Fa%20b.png&w=800&h=600&fit=contain&cbg=00000000&output=png")]
+    [TestCase("https://x.test/a b.png",
+        "https://wsrv.nl/?url=https%3A%2F%2Fx.test%2Fa%20b.png&w=800&h=600&fit=contain&cbg=00000000&output=png")]
     public void CenteredPhotoUrl_GoesThroughTheImageProxy(string url, string expected)
     {
         Assert.That(BossCatalog.CenteredPhotoUrl(url), Is.EqualTo(expected));

@@ -1,5 +1,5 @@
-// Editor-only. Installs "MCP for Unity" (CoplayDev/unity-mcp) into this project the first time it is opened,
-// so every project created from the scaffold can talk to Claude without a manual Package Manager step.
+// Editor-only. Installs "MCP for Unity" (CoplayDev/unity-mcp) into this project the first time it is opened, so every
+// project created from the scaffold can talk to Claude without a manual Package Manager step.
 //
 //  * Checks Packages/manifest.json for the package; if missing, calls Package Manager's Add with the git URL.
 //  * Runs once per machine+project: after a successful install it will not re-add the package, so removing it on
@@ -78,12 +78,15 @@ namespace ValheimDiscordRelay.EditorTools
             if (_request.Status == StatusCode.Success)
             {
                 EditorPrefs.SetBool(DoneKey, true);
-                Debug.Log("[UnityMcpInstaller] MCP for Unity installed. Next: Window > MCP for Unity > Configure All Detected Clients.");
+                Debug.Log("[UnityMcpInstaller] MCP for Unity installed. Next: Window > MCP for Unity > Configure All " +
+                    "Detected Clients.");
             }
             else
             {
                 string reason = _request.Error != null ? _request.Error.message : "unknown error";
-                Debug.LogWarning($"[UnityMcpInstaller] Install failed: {reason}. Is Git installed and on PATH? Retrying next Editor start, or add it manually: Package Manager > + > Add package from git URL > {PackageUrl}");
+                Debug.LogWarning($"[UnityMcpInstaller] Install failed: {reason}. Is Git installed and on PATH? " +
+                    $"Retrying next Editor start, or add it manually: Package Manager > + > Add package from git URL " +
+                        $"> {PackageUrl}");
             }
 
             _request = null;

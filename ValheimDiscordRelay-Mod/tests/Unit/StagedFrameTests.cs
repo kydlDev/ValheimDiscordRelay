@@ -1,6 +1,5 @@
 using System;
 using System.Linq;
-using NUnit.Framework;
 using ValheimDiscordRelay.Features.Clips.Domain;
 
 namespace ValheimDiscordRelay.Tests.Unit;
@@ -31,7 +30,7 @@ public class StagedFrameTests
     [Test]
     public void ASkippedNeighbour_LengthensTheFrameBeforeIt()
     {
-        StagedFrame frame = new StagedFrame("frame-00001.jpg", 33);
+        var frame = new StagedFrame("frame-00001.jpg", 33);
 
         StagedFrame longer = frame.WithAddedDuration(34);
 
@@ -46,7 +45,7 @@ public class StagedFrameTests
     [Test]
     public void TheLengthenedFrame_NeverExceedsTheMaximumOrShrinks()
     {
-        StagedFrame frame = new StagedFrame("a.jpg", 400);
+        var frame = new StagedFrame("a.jpg", 400);
 
         using (Assert.EnterMultipleScope())
         {
@@ -60,9 +59,9 @@ public class StagedFrameTests
     {
         StagedFrame[] frames =
         {
-            new StagedFrame("frame-00010.jpg", 33),
-            new StagedFrame("FRAME-00002.jpg", 33),
-            new StagedFrame("frame-00001.jpg", 33)
+            new("frame-00010.jpg", 33),
+            new("FRAME-00002.jpg", 33),
+            new("frame-00001.jpg", 33)
         };
 
         Array.Sort(frames, StagedFrame.CompareByFilePath);

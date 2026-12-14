@@ -4,11 +4,13 @@ using ValheimDiscordRelay.Ui;
 
 namespace ValheimDiscordRelay.Tests.Unit;
 
-/// <summary>The 3D viewer's pure math, orbit state and settings ranges (from WhipItUp, shared through the mod template).</summary>
+/// <summary>
+///     The 3D viewer's pure math, orbit state and settings ranges (from WhipItUp, shared through the mod template).
+/// </summary>
 [TestFixture]
 public class ViewerMathTests
 {
-    const float Eps = 1e-3f;
+    private const float Eps = 1e-3f;
 
     [Test]
     public void FitDistance_TallViewport_IsLimitedByWidth()
@@ -121,6 +123,7 @@ public class ViewerMathTests
             Assert.That(o.Pitch, Is.EqualTo(12f).Within(Eps));
             Assert.That(o.Zoom, Is.EqualTo(1f).Within(Eps));
         }
+
         Assert.That(o.Reset(), Is.False, "a second reset changes nothing");
     }
 
@@ -134,6 +137,7 @@ public class ViewerMathTests
             Assert.That(o.Drag(20f, 0f), Is.True);
             Assert.That(o.Yaw, Is.EqualTo(-10f).Within(Eps));
         }
+
         o.Drag(0f, 1000f);
         using (Assert.EnterMultipleScope())
         {
@@ -162,7 +166,15 @@ public class ViewerMathTests
     [Test]
     public void Settings_Clamp_PutsEveryValueIntoItsRange()
     {
-        var s = new ViewerSettings { RotateSpeed = 99f, ZoomStep = 0f, ZoomMax = float.NaN, FrameHeight = 5f, PitchLimit = 10f, StartPitch = 45f };
+        var s = new ViewerSettings
+        {
+            RotateSpeed = 99f,
+            ZoomStep = 0f,
+            ZoomMax = float.NaN,
+            FrameHeight = 5f,
+            PitchLimit = 10f,
+            StartPitch = 45f
+        };
         var log = new List<string>();
         int changed = s.Clamp(log.Add);
         using (Assert.EnterMultipleScope())
@@ -194,8 +206,9 @@ public class ViewerMathTests
     [Test]
     public void DefaultLight_KeepsAPaleColourBelowWhite()
     {
-        // user 2026-10-28: the pale-blue costume (brightest channel ~0.85 with the fur tips' x1.3) showed white: key + fill + ambient
-        // facing the camera must stay below 1 for such a colour (the view has no tone mapping, every channel above 1 clips)
+        // user 2026-10-28: the pale-blue costume (brightest channel ~0.85 with the fur tips' x1.3) showed white: key +
+        // fill + ambient facing the camera must stay below 1 for such a colour (the view has no tone mapping, every
+        // channel above 1 clips)
         float lit = ViewerSettings.KeyLightDefault + ViewerSettings.FillLightDefault + ViewerSettings.AmbientDefault;
         using (Assert.EnterMultipleScope())
         {
@@ -207,7 +220,8 @@ public class ViewerMathTests
     [Test]
     public void CameraAxes_FrontView_RightIsX_UpIsY()
     {
-        ViewerMath.CameraAxes(0f, 0f, out float rx, out float ry, out float rz, out float ux, out float uy, out float uz);
+        ViewerMath.CameraAxes(0f, 0f, out float rx, out float ry, out float rz, out float ux, out float uy,
+            out float uz);
         Assert.That(new[] { rx, ry, rz, ux, uy, uz }, Is.EqualTo(new[] { 1f, 0f, 0f, 0f, 1f, 0f }).Within(Eps));
     }
 
@@ -218,15 +232,20 @@ public class ViewerMathTests
         {
             foreach (float pitch in new[] { -80f, -12f, 0f, 30f, 80f })
             {
-                ViewerMath.CameraAxes(yaw, pitch, out float rx, out float ry, out float rz, out float ux, out float uy, out float uz);
-                ViewerMath.Orbit(yaw, pitch, 1f, out float cx, out float cy, out float cz);   // camera position = minus the view direction
+                ViewerMath.CameraAxes(yaw, pitch, out float rx, out float ry, out float rz, out float ux, out float uy,
+                    out float uz);
+                ViewerMath.Orbit(yaw, pitch, 1f, out float cx, out float cy,
+                    out float cz); // camera position = minus the view direction
                 using (Assert.EnterMultipleScope())
                 {
                     Assert.That(Math.Sqrt(rx * rx + ry * ry + rz * rz), Is.EqualTo(1.0).Within(Eps));
                     Assert.That(Math.Sqrt(ux * ux + uy * uy + uz * uz), Is.EqualTo(1.0).Within(Eps));
-                    Assert.That(rx * ux + ry * uy + rz * uz, Is.EqualTo(0f).Within(Eps), "right and up are square, yaw " + yaw + " pitch " + pitch);
-                    Assert.That(rx * cx + ry * cy + rz * cz, Is.EqualTo(0f).Within(Eps), "right is square to the view direction");
-                    Assert.That(ux * cx + uy * cy + uz * cz, Is.EqualTo(0f).Within(Eps), "up is square to the view direction");
+                    Assert.That(rx * ux + ry * uy + rz * uz, Is.EqualTo(0f).Within(Eps),
+                        "right and up are square, yaw " + yaw + " pitch " + pitch);
+                    Assert.That(rx * cx + ry * cy + rz * cz, Is.EqualTo(0f).Within(Eps),
+                        "right is square to the view direction");
+                    Assert.That(ux * cx + uy * cy + uz * cz, Is.EqualTo(0f).Within(Eps),
+                        "up is square to the view direction");
                 }
             }
         }
@@ -242,6 +261,7 @@ public class ViewerMathTests
             Assert.That(x, Is.EqualTo(0.6f).Within(Eps));
             Assert.That(y, Is.EqualTo(0.8f).Within(Eps));
         }
+
         float a = 0.1f, b = 0.1f, c = 0f;
         Assert.That(ViewerMath.ClampLength(ref a, ref b, ref c, 1f), Is.False, "inside the limit nothing changes");
         float n = float.NaN, m = 1f, o = 1f;
@@ -260,10 +280,12 @@ public class ViewerMathTests
         using (Assert.EnterMultipleScope())
         {
             Assert.That(o.Pan(100f, 0f, 400f), Is.True);
-            Assert.That(o.PanX, Is.EqualTo(-0.25f).Within(Eps), "100 px of a 400 px frame = a quarter of the view height, model follows the mouse right");
+            Assert.That(o.PanX, Is.EqualTo(-0.25f).Within(Eps),
+                "100 px of a 400 px frame = a quarter of the view height, model follows the mouse right");
             Assert.That(o.PanY, Is.EqualTo(0f).Within(Eps));
             Assert.That(o.PanZ, Is.EqualTo(0f).Within(Eps));
         }
+
         o.Pan(0f, 40f, 400f);
         Assert.That(o.PanY, Is.EqualTo(0.1f).Within(Eps), "the model moved down, so the look-at point went up");
     }
@@ -277,10 +299,15 @@ public class ViewerMathTests
         o.Pan(100f, 0f, 400f);
         Assert.That(o.PanX, Is.EqualTo(-0.5f).Within(Eps), "speed x2");
         var z = new ViewerOrbit(new ViewerSettings { StartYaw = 0f, StartPitch = 0f, PanSpeed = 1f, PanLimit = 3f });
-        while (z.Zoom < 2f) z.StepZoom(1f);
+        while (z.Zoom < 2f)
+        {
+            z.StepZoom(1f);
+        }
+
         float zoom = z.Zoom;
         z.Pan(100f, 0f, 400f);
-        Assert.That(z.PanX, Is.EqualTo(-0.25f / zoom).Within(Eps), "zoomed in x" + zoom + " the same drag moves the world point less");
+        Assert.That(z.PanX, Is.EqualTo(-0.25f / zoom).Within(Eps),
+            "zoomed in x" + zoom + " the same drag moves the world point less");
     }
 
     [Test]
@@ -288,12 +315,13 @@ public class ViewerMathTests
     {
         var s = new ViewerSettings { StartYaw = 90f, StartPitch = 0f, PanSpeed = 1f, PanLimit = 0.5f };
         var o = new ViewerOrbit(s);
-        o.Pan(100f, 0f, 400f);                                      // camera on -X looking +X: its right is -Z, so the look-at point moves +Z
+        o.Pan(100f, 0f, 400f); // camera on -X looking +X: its right is -Z, so the look-at point moves +Z
         using (Assert.EnterMultipleScope())
         {
             Assert.That(o.PanX, Is.EqualTo(0f).Within(Eps));
             Assert.That(o.PanZ, Is.EqualTo(0.25f).Within(Eps));
         }
+
         o.Pan(1000f, 0f, 400f);
         Assert.That(o.PanZ, Is.EqualTo(0.5f).Within(Eps), "limited to PanLimit");
         var log = new List<string>();
@@ -301,7 +329,8 @@ public class ViewerMathTests
         l.Pan(1000f, 0f, 400f);
         using (Assert.EnterMultipleScope())
         {
-            Assert.That(l.Pan(10f, 0f, 400f), Is.False, "at the limit a further drag in the same direction changes nothing");
+            Assert.That(l.Pan(10f, 0f, 400f), Is.False,
+                "at the limit a further drag in the same direction changes nothing");
             Assert.That(log.Exists(t => t.Contains("pan at the limit")), Is.True);
         }
     }
@@ -317,6 +346,7 @@ public class ViewerMathTests
             Assert.That(o.Pan(10f, 10f, 0f), Is.False, "no frame height, nothing to measure against");
             Assert.That(log.Exists(t => t.Contains("frame height")), Is.True);
         }
+
         o.Pan(50f, 30f, 400f);
         using (Assert.EnterMultipleScope())
         {

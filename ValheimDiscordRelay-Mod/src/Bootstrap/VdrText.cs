@@ -29,7 +29,10 @@ internal static class VdrText
         { "vdr_col_weapon", "Weapon" },
         { "vdr_col_when", "When" },
         { "vdr_legend_bosses", "Kills = players this boss killed    Gold = you" },
-        { "vdr_legend_causes", "Finishing hit/damage = the hit that killed the player (the biggest one per cause)    Gold = you" },
+        {
+            "vdr_legend_causes",
+            "Finishing hit/damage = the hit that killed the player (the biggest one per cause)    Gold = you"
+        },
         { "vdr_legend_killers", "Most deaths by whom = who died to that mob most (bosses included)    Gold = you" },
         { "vdr_legend_mobs", "Highest hit = biggest single hit on that kind of mob    Gold = you" },
         { "vdr_legend_players", "Green = online    Gold = you" },
@@ -42,7 +45,11 @@ internal static class VdrText
         { "vdr_shot_hud", "Screenshot with HUD ({0})" },
         { "vdr_shot_nohud", "Screenshot without HUD ({0})" },
         { "vdr_shot_nohud_noplayer", "Screenshot without HUD and without your character ({0})" },
-        { "vdr_shot_note", "Each button closes this window and sends the screenshot to Discord, the same as pressing its key. A kind you switched off, or that has no webhook, has no button." },
+        {
+            "vdr_shot_note",
+            "Each button closes this window and sends the screenshot to Discord, the same as pressing its key. A " +
+            "kind you switched off, or that has no webhook, has no button."
+        },
         { "vdr_tab_bosses", "Bosses" },
         { "vdr_tab_bosses_n", "Bosses ({0})" },
         { "vdr_tab_death_causes", "Death causes" },
@@ -54,6 +61,6 @@ internal static class VdrText
         { "vdr_title", "WEEKLY REPORT" },
         { "vdr_top_damage", "Top damage" },
         { "vdr_top_damage_name", "Top damage: {0}" },
-        { "vdr_updated", "Updated {0}" },
+        { "vdr_updated", "Updated {0}" }
     };
 }

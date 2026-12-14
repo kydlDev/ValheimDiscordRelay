@@ -6,29 +6,38 @@ using System.Text.RegularExpressions;
 namespace ValheimDiscordRelay.Tests.Integration;
 
 /// <summary>
-/// The death quote lists inside the built mod DLL: the five older lists with their 15 added quotes, and the new death kinds picked
-/// through the real picker. What needs the running game (the choice of list from the killing hit) is tested in game.
+///     The death quote lists inside the built mod DLL: the five older lists with their 15 added quotes, and the new
+///     death kinds picked through the real picker. What needs the running game (the choice of list from the killing
+///     hit) is tested in game.
 /// </summary>
 [TestFixture]
 public class DeathQuoteListsInModTests
 {
-    const string Quotes = "ValheimDiscordRelay.Features.PlayerDeaths.Infrastructure.DeathQuotes";
-    const string KindType = "ValheimDiscordRelay.Features.PlayerDeaths.Domain.DeathQuoteKind";
+    private const string Quotes = "ValheimDiscordRelay.Features.PlayerDeaths.Infrastructure.DeathQuotes";
+    private const string KindType = "ValheimDiscordRelay.Features.PlayerDeaths.Domain.DeathQuoteKind";
 
-    static readonly Regex Token = new(@"\{([^{}]*)\}", RegexOptions.CultureInvariant);
+    private static readonly Regex Token = new(@"\{([^{}]*)\}", RegexOptions.CultureInvariant);
 
-    static readonly string[] CreatureTokens = { "Player.name", "Creature.name", "level", "star" };
-    static readonly string[] EnvironmentalTokens = { "Player.name", "Cause" };
+    private static readonly string[] CreatureTokens = { "Player.name", "Creature.name", "level", "star" };
+    private static readonly string[] EnvironmentalTokens = { "Player.name", "Cause" };
 
-    static string[] List(string field) { return (string[])ModAssembly.GetStatic(Quotes, field); }
+    private static string[] List(string field)
+    {
+        return (string[])ModAssembly.GetStatic(Quotes, field);
+    }
 
-    static IEnumerable<string> TokensOf(string template) { return Token.Matches(template).Cast<Match>().Select(m => m.Groups[1].Value); }
+    private static IEnumerable<string> TokensOf(string template)
+    {
+        return Token.Matches(template).Cast<Match>().Select(m => m.Groups[1].Value);
+    }
 
-    static IEnumerable<object> AllKinds()
+    private static IEnumerable<object> AllKinds()
     {
         Type kind = ModAssembly.Type(KindType);
         foreach (object value in Enum.GetValues(kind))
+        {
             yield return value;
+        }
     }
 
     [TestCase("AnimalNoStar", 25)]
@@ -45,15 +54,20 @@ public class DeathQuoteListsInModTests
     [TestCase("AnimalOneStar", 10)]
     [TestCase("AnimalMultiStar", 10)]
     [TestCase("NonAnimal", 11)]
-    public void CreatureQuotes_UseOnlyKnownPlaceholders_AndTheAddedOnesNameThePlayerAndTheCreature(string field, int olderCount)
+    public void CreatureQuotes_UseOnlyKnownPlaceholders_AndTheAddedOnesNameThePlayerAndTheCreature(string field,
+        int olderCount)
     {
         string[] quotes = List(field);
         foreach (string quote in quotes)
+        {
             Assert.That(TokensOf(quote).Distinct(), Is.SubsetOf(CreatureTokens), quote);
+        }
 
         // The older quotes are as they were (one of them names neither); the added ones all name both.
         foreach (string quote in quotes.Skip(olderCount))
+        {
             Assert.That(quote, Does.Contain("{Player.name}").And.Contain("{Creature.name}"), quote);
+        }
     }
 
     [Test]
@@ -81,7 +95,9 @@ public class DeathQuoteListsInModTests
     public void NonAnimalQuotes_NeverPutAnArticleInFrontOfTheCreatureName_BecauseItCanBeAnotherPlayer()
     {
         foreach (string quote in List("NonAnimal").Skip(11))
+        {
             Assert.That(quote, Does.Not.Match(@"\b[Aa]n? \{Creature\.name\}"), quote);
+        }
     }
 
     [Test]
@@ -116,7 +132,9 @@ public class DeathQuoteListsInModTests
         {
             var seen = new HashSet<string>();
             for (int i = 0; i < 300; i++)
+            {
                 seen.Add((string)ModAssembly.Call(Quotes, "PickKind", "Bob", kind));
+            }
 
             Assert.That(seen.Count, Is.GreaterThan(5), kind.ToString());
         }

@@ -5,129 +5,180 @@ using KydlCore.Common;
 using UnityEngine;
 using ValheimDiscordRelay.Configuration;
 using ValheimDiscordRelay.Core;
-using ValheimDiscordRelay.Shared;
-using ValheimDiscordRelay.Features.Clips.Infrastructure;
+using Object = UnityEngine.Object;
 
-namespace ValheimDiscordRelay.Shared.Capture
+namespace ValheimDiscordRelay.Shared.Capture;
+
+/// <summary>
+///     The in-memory rolling pre/post-death frame buffer.
+/// </summary>
+internal sealed partial class ClientCaptureService
 {
     /// <summary>
-    /// The in-memory rolling pre/post-death frame buffer.
+    ///     How much footage the buffer keeps behind "now" while nothing is being recorded: 4 seconds, the largest
+    ///     allowed Pre Duration of the death, boss and clip videos, plus a 0.1 s margin. Nothing older is ever kept, so
+    ///     no video can reach further back than this. (While a death, boss or clip video waits for its post part,
+    ///     pruning is paused and the buffer grows by that part; the next frame after it prunes back to this size.)
     /// </summary>
-    internal sealed partial class ClientCaptureService
+    private const float RollingBufferSeconds = 4.1f;
+
+    private readonly List<FrameEntry> _frames = new();
+
+    private IEnumerator CaptureRollingFrame()
     {
-        /// <summary>
-        /// One buffered frame, held in memory rather than written to disk continuously.
-        /// </summary>
-        private sealed class FrameEntry
+        if (RuleLog.IsOn())
         {
-            public byte[] Data;
-            public float Time;
+            ModLog.Every("FrameEntry.CaptureRollingFrame", 2d,
+                $"FrameEntry.CaptureRollingFrame: _clipRecording={_clipRecording}");
         }
 
-        private readonly List<FrameEntry> _frames = new();
+        // Tick has already counted this capture as in flight; it is released exactly once, when it delivers or fails.
+        Action release = CreateSlotRelease(_rollingScheduler);
+        yield return new WaitForEndOfFrame();
 
-        /// <summary>
-        /// How much footage the buffer keeps behind "now" while nothing is being recorded: 4 seconds, the largest allowed
-        /// Pre Duration of the death, boss and clip videos, plus a 0.1 s margin. Nothing older is ever kept, so no video can
-        /// reach further back than this. (While a death, boss or clip video waits for its post part, pruning is paused and the
-        /// buffer grows by that part; the next frame after it prunes back to this size.)
-        /// </summary>
-        private const float RollingBufferSeconds = 4.1f;
+        int width, height;
+        ClientConfig.TryGetDeathResolution(out width, out height);
 
-        private IEnumerator CaptureRollingFrame()
+        float capturedAt = Time.unscaledTime;
+
+        // Capture never stops (see Tick); only pruning is paused, and only while a clip is still waiting for its
+        // post-death frames. Once a clip has copied its window, processing/upload no longer touches the buffer. The
+        // boss video and the manual clips are cut from this same buffer (see ClientCaptureService.BossVideo.cs and
+        // ClientCaptureService.Clip.cs).
+        bool pruneAfterCapture = !_deathRecording && !_bossRecording && !_clipRecording;
+
+        _capturePipeline.CaptureAsync(
+            width,
+            height,
+            (rgb24, w, h) => OnRollingFrameCaptured(rgb24, w, h, capturedAt, pruneAfterCapture, release),
+            release);
+    }
+
+    /// <summary>
+    ///     Encodes a captured frame to JPEG and appends it to the rolling buffer.
+    /// </summary>
+    /// <param name="rgb24">Raw RGB24 pixel bytes for the captured frame.</param>
+    /// <param name="width">Frame width in pixels.</param>
+    /// <param name="height">Frame height in pixels.</param>
+    /// <param name="capturedAt">Unscaled time at which the frame was captured.</param>
+    /// <param name="pruneAfterCapture">Whether to prune old frames after appending this one.</param>
+    /// <param name="release">
+    ///     Frees the capture slot this frame used; called whether or not the frame could be stored.
+    /// </param>
+    private void OnRollingFrameCaptured(byte[] rgb24, int width, int height, float capturedAt, bool pruneAfterCapture,
+        Action release)
+    {
+        if (RuleLog.IsOn())
         {
-            if (RuleLog.IsOn()) ModLog.Every("FrameEntry.CaptureRollingFrame", 2d, $"FrameEntry.CaptureRollingFrame: _clipRecording={(_clipRecording)}");
-            // Tick has already counted this capture as in flight; it is released exactly once, when it delivers or fails.
-            Action release = ClientCaptureService.CreateSlotRelease(_rollingScheduler);
-            yield return new WaitForEndOfFrame();
-
-            int width, height;
-            ClientConfig.TryGetDeathResolution(out width, out height);
-
-            float capturedAt = Time.unscaledTime;
-
-            // Capture never stops (see Tick); only pruning is paused, and only while a clip is still waiting for its
-            // post-death frames. Once a clip has copied its window, processing/upload no longer touches the buffer.
-            // The boss video and the manual clips are cut from this same buffer (see ClientCaptureService.BossVideo.cs
-            // and ClientCaptureService.Clip.cs).
-            bool pruneAfterCapture = !_deathRecording && !_bossRecording && !_clipRecording;
-
-            _capturePipeline.CaptureAsync(
-                width,
-                height,
-                (rgb24, w, h) => OnRollingFrameCaptured(rgb24, w, h, capturedAt, pruneAfterCapture, release),
-                release);
+            ModLog.Every("FrameEntry.OnRollingFrameCaptured", 2d,
+                $"FrameEntry.OnRollingFrameCaptured(rgb24={rgb24}, width={width}, height={height}, " +
+                $"capturedAt={capturedAt}, pruneAfterCapture={pruneAfterCapture}, release={release})");
         }
 
-        /// <summary>
-        /// Encodes a captured frame to JPEG and appends it to the rolling buffer.
-        /// </summary>
-        /// <param name="rgb24">Raw RGB24 pixel bytes for the captured frame.</param>
-        /// <param name="width">Frame width in pixels.</param>
-        /// <param name="height">Frame height in pixels.</param>
-        /// <param name="capturedAt">Unscaled time at which the frame was captured.</param>
-        /// <param name="pruneAfterCapture">Whether to prune old frames after appending this one.</param>
-        /// <param name="release">Frees the capture slot this frame used; called whether or not the frame could be stored.</param>
-        private void OnRollingFrameCaptured(byte[] rgb24, int width, int height, float capturedAt, bool pruneAfterCapture, Action release)
+        try
         {
-            if (RuleLog.IsOn()) ModLog.Every("FrameEntry.OnRollingFrameCaptured", 2d, $"FrameEntry.OnRollingFrameCaptured(rgb24={rgb24}, width={width}, height={height}, capturedAt={capturedAt}, pruneAfterCapture={pruneAfterCapture}, release={release})");
-            try
+            EnsureFrameEncodeTexture(width, height);
+            _frameEncodeTexture.LoadRawTextureData(rgb24);
+            _frameEncodeTexture.Apply(false, false);
+
+            byte[] jpg = _frameEncodeTexture.EncodeToJPG(85);
+            if (jpg == null || jpg.Length == 0)
             {
-                EnsureFrameEncodeTexture(width, height);
-                _frameEncodeTexture.LoadRawTextureData(rgb24);
-                _frameEncodeTexture.Apply(false, false);
-
-                byte[] jpg = ImageConversion.EncodeToJPG(_frameEncodeTexture, 85);
-                if (jpg == null || jpg.Length == 0)
-                { if (RuleLog.IsOn()) ModLog.Every("FrameEntry.OnRollingFrameCaptured:79", 2d, $"FrameEntry.OnRollingFrameCaptured: returns (line 79) - inputs (rgb24={rgb24}, width={width}, height={height}, capturedAt={capturedAt}, pruneAfterCapture={pruneAfterCapture}, release={release})"); return; }
-
-                float pruneCutoff = capturedAt - RollingBufferSeconds;
-
-                lock (_sync)
+                if (RuleLog.IsOn())
                 {
-                    _frames.Add(new FrameEntry
-                    {
-                        Data = jpg,
-                        Time = capturedAt
-                    });
+                    ModLog.Every("FrameEntry.OnRollingFrameCaptured:79", 2d,
+                        $"FrameEntry.OnRollingFrameCaptured: returns (line 79) - inputs (rgb24={rgb24}, " +
+                        $"width={width}, height={height}, capturedAt={capturedAt}, " +
+                        $"pruneAfterCapture={pruneAfterCapture}, release={release})");
+                }
 
-                    if (pruneAfterCapture)
-                        PruneRollingFramesLocked(pruneCutoff);
+                return;
+            }
+
+            float pruneCutoff = capturedAt - RollingBufferSeconds;
+
+            lock (_sync)
+            {
+                _frames.Add(new FrameEntry
+                {
+                    Data = jpg,
+                    Time = capturedAt
+                });
+
+                if (pruneAfterCapture)
+                {
+                    PruneRollingFramesLocked(pruneCutoff);
                 }
             }
-            catch (Exception ex)
-            {
-                if (RuleLog.IsOn()) RuleLog.Verbose($"ClientCaptureService.RollingBuffer.95: caught {ex.GetType().FullName}: {ex.Message}");
-                RelayDiagnostics.Error("Death frame capture failed.", ex);
-            }
-            finally
-            {
-                release();
-            }
         }
-
-        private void EnsureFrameEncodeTexture(int width, int height)
+        catch (Exception ex)
         {
-            if (RuleLog.IsOn()) ModLog.Every("FrameEntry.EnsureFrameEncodeTexture", 2d, $"FrameEntry.EnsureFrameEncodeTexture(width={width}, height={height})");
-            if (_frameEncodeTexture != null && _frameEncodeWidth == width && _frameEncodeHeight == height)
-            { if (RuleLog.IsOn()) ModLog.Every("FrameEntry.EnsureFrameEncodeTexture:109", 2d, $"FrameEntry.EnsureFrameEncodeTexture: returns (line 109) - inputs (width={width}, height={height})"); return; }
+            if (RuleLog.IsOn())
+            {
+                RuleLog.Verbose($"ClientCaptureService.RollingBuffer.95: caught {ex.GetType().FullName}: {ex.Message}");
+            }
 
-            if (_frameEncodeTexture != null)
-                UnityEngine.Object.Destroy(_frameEncodeTexture);
+            RelayDiagnostics.Error("Death frame capture failed.", ex);
+        }
+        finally
+        {
+            release();
+        }
+    }
 
-            _frameEncodeTexture = new Texture2D(width, height, TextureFormat.RGB24, false);
-            _frameEncodeWidth = width;
-            _frameEncodeHeight = height;
+    private void EnsureFrameEncodeTexture(int width, int height)
+    {
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("FrameEntry.EnsureFrameEncodeTexture", 2d,
+                $"FrameEntry.EnsureFrameEncodeTexture(width={width}, height={height})");
         }
 
-        private void PruneRollingFramesLocked(float cutoff)
+        if (_frameEncodeTexture != null && _frameEncodeWidth == width && _frameEncodeHeight == height)
         {
-            if (RuleLog.IsOn()) ModLog.Every("FrameEntry.PruneRollingFramesLocked", 2d, $"FrameEntry.PruneRollingFramesLocked(cutoff={cutoff})");
-            for (int i = _frames.Count - 1; i >= 0; i--)
+            if (RuleLog.IsOn())
             {
-                if (_frames[i].Time < cutoff)
-                    _frames.RemoveAt(i);
+                ModLog.Every("FrameEntry.EnsureFrameEncodeTexture:109", 2d,
+                    $"FrameEntry.EnsureFrameEncodeTexture: returns (line 109) - inputs (width={width}, " +
+                    $"height={height})");
+            }
+
+            return;
+        }
+
+        if (_frameEncodeTexture != null)
+        {
+            Object.Destroy(_frameEncodeTexture);
+        }
+
+        _frameEncodeTexture = new Texture2D(width, height, TextureFormat.RGB24, false);
+        _frameEncodeWidth = width;
+        _frameEncodeHeight = height;
+    }
+
+    private void PruneRollingFramesLocked(float cutoff)
+    {
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("FrameEntry.PruneRollingFramesLocked", 2d,
+                $"FrameEntry.PruneRollingFramesLocked(cutoff={cutoff})");
+        }
+
+        for (int i = _frames.Count - 1; i >= 0; i--)
+        {
+            if (_frames[i].Time < cutoff)
+            {
+                _frames.RemoveAt(i);
             }
         }
+    }
+
+    /// <summary>
+    ///     One buffered frame, held in memory rather than written to disk continuously.
+    /// </summary>
+    private sealed class FrameEntry
+    {
+        public byte[] Data;
+        public float Time;
     }
 }

@@ -1,5 +1,4 @@
 using System;
-using NUnit.Framework;
 using ValheimDiscordRelay.Features.Clips.Domain;
 
 namespace ValheimDiscordRelay.Tests.Unit;
@@ -14,7 +13,7 @@ public class CaptureSchedulerTests
     [Test]
     public void TheFirstTick_StartsACapture()
     {
-        CaptureScheduler scheduler = new CaptureScheduler();
+        var scheduler = new CaptureScheduler();
 
         Assert.That(scheduler.TryBegin(100d, Fps), Is.True);
         Assert.That(scheduler.InFlight, Is.EqualTo(1));
@@ -23,17 +22,17 @@ public class CaptureSchedulerTests
     [Test]
     public void ATickBeforeTheNextSlot_StartsNothing()
     {
-        CaptureScheduler scheduler = new CaptureScheduler();
+        var scheduler = new CaptureScheduler();
         scheduler.TryBegin(100d, Fps);
         scheduler.End();
 
-        Assert.That(scheduler.TryBegin(100d + (Interval / 2), Fps), Is.False);
+        Assert.That(scheduler.TryBegin(100d + Interval / 2, Fps), Is.False);
     }
 
     [Test]
     public void ALateTick_DoesNotPushTheLaterSlotsBack()
     {
-        CaptureScheduler scheduler = new CaptureScheduler();
+        var scheduler = new CaptureScheduler();
         scheduler.TryBegin(100d, Fps);
         scheduler.End();
 
@@ -42,18 +41,18 @@ public class CaptureSchedulerTests
         scheduler.End();
 
         // ... the third slot is still due 2 intervals after the start, not 2 intervals + 10 ms.
-        Assert.That(scheduler.TryBegin(100d + (2 * Interval) + 0.0001d, Fps), Is.True);
+        Assert.That(scheduler.TryBegin(100d + 2 * Interval + 0.0001d, Fps), Is.True);
     }
 
     [Test]
     public void AGameRunningAtThirtyFramesPerSecond_CapturesEveryFrame()
     {
-        CaptureScheduler scheduler = new CaptureScheduler();
+        var scheduler = new CaptureScheduler();
         int captures = 0;
 
         for (int frame = 0; frame < 300; frame++)
         {
-            if (scheduler.TryBegin(100d + (frame * Interval), Fps))
+            if (scheduler.TryBegin(100d + frame * Interval, Fps))
             {
                 captures++;
                 scheduler.End();
@@ -66,13 +65,13 @@ public class CaptureSchedulerTests
     [Test]
     public void AGameRunningAtSixtyFramesPerSecond_CapturesHalfOfThem()
     {
-        CaptureScheduler scheduler = new CaptureScheduler();
+        var scheduler = new CaptureScheduler();
         double frameTime = 1d / 60d;
         int captures = 0;
 
         for (int frame = 0; frame < 600; frame++)
         {
-            if (scheduler.TryBegin(100d + (frame * frameTime), Fps))
+            if (scheduler.TryBegin(100d + frame * frameTime, Fps))
             {
                 captures++;
                 scheduler.End();
@@ -86,13 +85,13 @@ public class CaptureSchedulerTests
     [Test]
     public void AGameRunningAtFortyFramesPerSecond_StillAveragesThirtyCapturesPerSecond()
     {
-        CaptureScheduler scheduler = new CaptureScheduler();
+        var scheduler = new CaptureScheduler();
         double frameTime = 1d / 40d;
         int captures = 0;
 
         for (int frame = 0; frame < 400; frame++)
         {
-            if (scheduler.TryBegin(100d + (frame * frameTime), Fps))
+            if (scheduler.TryBegin(100d + frame * frameTime, Fps))
             {
                 captures++;
                 scheduler.End();
@@ -106,7 +105,7 @@ public class CaptureSchedulerTests
     [Test]
     public void AHitch_DoesNotCauseABurstOfCaptures()
     {
-        CaptureScheduler scheduler = new CaptureScheduler();
+        var scheduler = new CaptureScheduler();
         scheduler.TryBegin(100d, Fps);
         scheduler.End();
 
@@ -115,24 +114,24 @@ public class CaptureSchedulerTests
         Assert.That(scheduler.TryBegin(now, Fps), Is.True);
         scheduler.End();
         Assert.That(scheduler.TryBegin(now + 0.001d, Fps), Is.False);
-        Assert.That(scheduler.TryBegin(now + (Interval / 2), Fps), Is.False);
+        Assert.That(scheduler.TryBegin(now + Interval / 2, Fps), Is.False);
     }
 
     [Test]
     public void NoMoreCapturesThanAllowedRunAtOnce()
     {
-        CaptureScheduler scheduler = new CaptureScheduler(2);
+        var scheduler = new CaptureScheduler(2);
 
         Assert.That(scheduler.TryBegin(100d, Fps), Is.True);
         Assert.That(scheduler.TryBegin(100d + Interval, Fps), Is.True);
-        Assert.That(scheduler.TryBegin(100d + (2 * Interval), Fps), Is.False);
+        Assert.That(scheduler.TryBegin(100d + 2 * Interval, Fps), Is.False);
         Assert.That(scheduler.InFlight, Is.EqualTo(2));
     }
 
     [Test]
     public void AFinishedCapture_FreesASlot()
     {
-        CaptureScheduler scheduler = new CaptureScheduler(1);
+        var scheduler = new CaptureScheduler(1);
         scheduler.TryBegin(100d, Fps);
 
         Assert.That(scheduler.TryBegin(100d + Interval, Fps), Is.False);
@@ -145,7 +144,7 @@ public class CaptureSchedulerTests
     [Test]
     public void FinishingMoreOftenThanStarted_DoesNotGoNegative()
     {
-        CaptureScheduler scheduler = new CaptureScheduler(1);
+        var scheduler = new CaptureScheduler(1);
         scheduler.TryBegin(100d, Fps);
 
         scheduler.End();
@@ -154,13 +153,13 @@ public class CaptureSchedulerTests
 
         Assert.That(scheduler.InFlight, Is.Zero);
         Assert.That(scheduler.TryBegin(100d + Interval, Fps), Is.True);
-        Assert.That(scheduler.TryBegin(100d + (2 * Interval), Fps), Is.False);
+        Assert.That(scheduler.TryBegin(100d + 2 * Interval, Fps), Is.False);
     }
 
     [Test]
     public void AfterARestart_TheNextTickStartsACapture()
     {
-        CaptureScheduler scheduler = new CaptureScheduler();
+        var scheduler = new CaptureScheduler();
         scheduler.TryBegin(100d, Fps);
         scheduler.End();
 
@@ -172,7 +171,7 @@ public class CaptureSchedulerTests
     [Test]
     public void ARateBelowOne_CountsAsOne()
     {
-        CaptureScheduler scheduler = new CaptureScheduler();
+        var scheduler = new CaptureScheduler();
         scheduler.TryBegin(100d, 0);
         scheduler.End();
 

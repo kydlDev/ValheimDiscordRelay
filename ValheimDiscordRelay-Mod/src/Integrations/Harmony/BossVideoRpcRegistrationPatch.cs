@@ -5,26 +5,34 @@ using ValheimDiscordRelay.Core;
 using ValheimDiscordRelay.Features.BossDeath.Infrastructure;
 using ValheimDiscordRelay.Shared;
 
-namespace ValheimDiscordRelay.Integrations.Harmony
+namespace ValheimDiscordRelay.Integrations.Harmony;
+
+/// <summary>
+///     Registers the boss video RPCs once the game (and with it the routed-RPC object of this connection) exists.
+/// </summary>
+[HarmonyPatch(typeof(Game), "Start")]
+internal static class BossVideoRpcRegistrationPatch
 {
-    /// <summary>
-    /// Registers the boss video RPCs once the game (and with it the routed-RPC object of this connection) exists.
-    /// </summary>
-    [HarmonyPatch(typeof(Game), "Start")]
-    internal static class BossVideoRpcRegistrationPatch
+    private static void Postfix()
     {
-        private static void Postfix()
+        if (RuleLog.IsOn())
         {
-            if (RuleLog.IsOn()) ModLog.Every("BossVideoRpcRegistrationPatch.Postfix", 2d, $"BossVideoRpcRegistrationPatch.Postfix: ZRoutedRpc present={(ZRoutedRpc.instance != null)}");
-            try
+            ModLog.Every("BossVideoRpcRegistrationPatch.Postfix", 2d,
+                $"BossVideoRpcRegistrationPatch.Postfix: ZRoutedRpc present={ZRoutedRpc.instance != null}");
+        }
+
+        try
+        {
+            BossVideoRpc.Register();
+        }
+        catch (Exception ex)
+        {
+            if (RuleLog.IsOn())
             {
-                BossVideoRpc.Register();
+                RuleLog.Verbose($"BossVideoRpcRegistrationPatch.21: caught {ex.GetType().FullName}: {ex.Message}");
             }
-            catch (Exception ex)
-            {
-                if (RuleLog.IsOn()) RuleLog.Verbose($"BossVideoRpcRegistrationPatch.21: caught {ex.GetType().FullName}: {ex.Message}");
-                RelayDiagnostics.Error("Could not register the boss video RPCs.", ex);
-            }
+
+            RelayDiagnostics.Error("Could not register the boss video RPCs.", ex);
         }
     }
 }

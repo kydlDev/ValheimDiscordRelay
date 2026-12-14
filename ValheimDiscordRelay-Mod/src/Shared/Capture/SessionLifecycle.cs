@@ -2,36 +2,43 @@ using System.Threading;
 using KydlCore.Common;
 using ValheimDiscordRelay.Core;
 
-namespace ValheimDiscordRelay.Shared.Capture
+namespace ValheimDiscordRelay.Shared.Capture;
+
+/// <summary>
+///     Synchronously latches session teardown so death detection cannot race Player destruction.
+/// </summary>
+internal static class SessionLifecycle
 {
-    /// <summary>
-    /// Synchronously latches session teardown so death detection cannot race Player destruction.
-    /// </summary>
-    internal static class SessionLifecycle
+    private static int _tearingDown;
+
+    internal static bool IsTearingDown => Volatile.Read(ref _tearingDown) != 0;
+
+    internal static void MarkTearingDown(string reason)
     {
-        private static int _tearingDown;
-
-        internal static bool IsTearingDown
+        if (RuleLog.IsOn())
         {
-            get { return Volatile.Read(ref _tearingDown) != 0; }
+            ModLog.Every("SessionLifecycle.MarkTearingDown", 2d, $"SessionLifecycle.MarkTearingDown(reason={reason})");
         }
 
-        internal static void MarkTearingDown(string reason)
+        if (Interlocked.Exchange(ref _tearingDown, 1) == 0)
         {
-            if (RuleLog.IsOn()) ModLog.Every("SessionLifecycle.MarkTearingDown", 2d, $"SessionLifecycle.MarkTearingDown(reason={reason})");
-            if (Interlocked.Exchange(ref _tearingDown, 1) == 0)
-            {
-                RelayDiagnostics.Debug(
-                    "[DeathVideo] Session teardown detected (" + reason +
-                    "); suppressing death detection.");
-            }
+            RelayDiagnostics.Debug(
+                "[DeathVideo] Session teardown detected (" + reason +
+                "); suppressing death detection.");
+        }
+    }
+
+    internal static void ResetForNewSession()
+    {
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("SessionLifecycle.ResetForNewSession", 2d,
+                $"SessionLifecycle.ResetForNewSession: _tearingDown={_tearingDown}");
         }
 
-        internal static void ResetForNewSession()
+        if (Interlocked.Exchange(ref _tearingDown, 0) != 0)
         {
-            if (RuleLog.IsOn()) ModLog.Every("SessionLifecycle.ResetForNewSession", 2d, $"SessionLifecycle.ResetForNewSession: _tearingDown={(_tearingDown)}");
-            if (Interlocked.Exchange(ref _tearingDown, 0) != 0)
-                RelayDiagnostics.Debug("[DeathVideo] New local-player session detected; death detection re-enabled.");
+            RelayDiagnostics.Debug("[DeathVideo] New local-player session detected; death detection re-enabled.");
         }
     }
 }

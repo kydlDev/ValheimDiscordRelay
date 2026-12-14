@@ -7,120 +7,227 @@ using ValheimDiscordRelay.Core;
 using ValheimDiscordRelay.Shared;
 using ValheimDiscordRelay.Shared.Server;
 
-namespace ValheimDiscordRelay.Integrations.Harmony
+namespace ValheimDiscordRelay.Integrations.Harmony;
+
+/// <summary>
+///     Detects Valheim's own "I have arrived!" shout so it can be intercepted (see ChatSendTextPatch). Detection is
+///     done here on the client because only the client knows the text in its own language.
+/// </summary>
+internal static class ArrivalTextDetector
 {
     /// <summary>
-    /// Detects Valheim's own "I have arrived!" shout so it can be intercepted (see ChatSendTextPatch).
-    /// Detection is done here on the client because only the client knows the text in its own language.
+    ///     Checks whether a chat message is Valheim's own localized player-arrived shout.
     /// </summary>
-    internal static class ArrivalTextDetector
+    /// <param name="type">The chat message's talker type.</param>
+    /// <param name="text">The chat message text.</param>
+    /// <returns>True if this is the native arrival shout.</returns>
+    internal static bool IsPlayerArrivedShout(Talker.Type type, string text)
     {
-        /// <summary>
-        /// Checks whether a chat message is Valheim's own localized player-arrived shout.
-        /// </summary>
-        /// <param name="type">The chat message's talker type.</param>
-        /// <param name="text">The chat message text.</param>
-        /// <returns>True if this is the native arrival shout.</returns>
-        internal static bool IsPlayerArrivedShout(Talker.Type type, string text)
+        if (RuleLog.IsOn())
         {
-            if (RuleLog.IsOn()) ModLog.Every("ArrivalTextDetector.IsPlayerArrivedShout", 2d, $"ArrivalTextDetector.IsPlayerArrivedShout(type={type}, text={text})");
-            if (type != Talker.Type.Shout || string.IsNullOrWhiteSpace(text))
-            { if (RuleLog.IsOn()) ModLog.Every("ArrivalTextDetector.IsPlayerArrivedShout:24", 2d, $"ArrivalTextDetector.IsPlayerArrivedShout: returns false (line 24) - inputs (type={type}, text={text})"); return false; }
+            ModLog.Every("ArrivalTextDetector.IsPlayerArrivedShout", 2d,
+                $"ArrivalTextDetector.IsPlayerArrivedShout(type={type}, text={text})");
+        }
 
-            string expected = text;
-            try
+        if (type != Talker.Type.Shout || string.IsNullOrWhiteSpace(text))
+        {
+            if (RuleLog.IsOn())
             {
-                if (Localization.instance != null)
+                ModLog.Every("ArrivalTextDetector.IsPlayerArrivedShout:24", 2d,
+                    $"ArrivalTextDetector.IsPlayerArrivedShout: returns false (line 24) - inputs (type={type}, " +
+                    $"text={text})");
+            }
+
+            return false;
+        }
+
+        string expected = text;
+        try
+        {
+            if (Localization.instance != null)
+            {
+                string localized = Localization.instance.Localize("$text_player_arrived");
+                if (!string.IsNullOrWhiteSpace(localized))
                 {
-                    string localized = Localization.instance.Localize("$text_player_arrived");
-                    if (!string.IsNullOrWhiteSpace(localized))
-                        expected = localized;
+                    expected = localized;
                 }
             }
-            catch (Exception caught)
+        }
+        catch (Exception caught)
+        {
+            if (RuleLog.IsOn())
             {
-                if (RuleLog.IsOn()) RuleLog.Verbose($"ChatRelayPatches.36: caught {caught.GetType().FullName}: {caught.Message}");
+                RuleLog.Verbose($"ChatRelayPatches.36: caught {caught.GetType().FullName}: {caught.Message}");
+            }
+        }
+
+        {
+            bool equals = string.Equals(text.Trim(), expected.Trim(), StringComparison.Ordinal);
+            if (RuleLog.IsOn())
+            {
+                ModLog.Every("ArrivalTextDetector.IsPlayerArrivedShout:40", 2d,
+                    $"ArrivalTextDetector.IsPlayerArrivedShout: returns {equals} (line 40)");
             }
 
-            { var equals = string.Equals(text.Trim(), expected.Trim(), StringComparison.Ordinal); if (RuleLog.IsOn()) ModLog.Every("ArrivalTextDetector.IsPlayerArrivedShout:40", 2d, $"ArrivalTextDetector.IsPlayerArrivedShout: returns {equals} (line 40)"); return equals; }
+            return equals;
         }
     }
+}
 
+/// <summary>
+///     Relays locally-sent chat messages to the server. Valheim's own arrival shout ("I have arrived!") is handled
+///     according to [Player Notifications] Server - Enabled: ON - it is intercepted and dropped here, never sent to
+///     Discord. The server posts its own join message instead. OFF - it is relayed like any other shout, through the
+///     normal chat webhook.
+/// </summary>
+[HarmonyPatch(typeof(Chat), "SendText")]
+internal static class ChatSendTextPatch
+{
     /// <summary>
-    /// Relays locally-sent chat messages to the server.
-    ///
-    /// Valheim's own arrival shout ("I have arrived!") is handled according to [Player Notifications] Server - Enabled:
-    ///   ON  - it is intercepted and dropped here, never sent to Discord. The server posts its own join message instead.
-    ///   OFF - it is relayed like any other shout, through the normal chat webhook.
+    ///     Forwards a locally-sent chat message to the server via RPC.
     /// </summary>
-    [HarmonyPatch(typeof(Chat), "SendText")]
-    internal static class ChatSendTextPatch
+    /// <param name="type">The chat message's talker type.</param>
+    /// <param name="text">The chat message text.</param>
+    private static void Prefix(Talker.Type type, string text)
     {
-        /// <summary>
-        /// Forwards a locally-sent chat message to the server via RPC.
-        /// </summary>
-        /// <param name="type">The chat message's talker type.</param>
-        /// <param name="text">The chat message text.</param>
-        private static void Prefix(Talker.Type type, string text)
+        if (RuleLog.IsOn())
         {
-            if (RuleLog.IsOn()) ModLog.Every("ChatSendTextPatch.Prefix", 2d, $"ChatSendTextPatch.Prefix(type={type}, text={text})");
-            try
+            ModLog.Every("ChatSendTextPatch.Prefix", 2d, $"ChatSendTextPatch.Prefix(type={type}, text={text})");
+        }
+
+        try
+        {
+            if (ValheimDiscordRelayPlugin.SuppressChatRelay)
             {
-                if (ValheimDiscordRelayPlugin.SuppressChatRelay)
-                { if (RuleLog.IsOn()) ModLog.Every("ChatSendTextPatch.Prefix:65", 2d, $"ChatSendTextPatch.Prefix: returns (line 65) - inputs (type={type}, text={text})"); return; }
-
-                if (!ClientConfig.ChatOn)
-                { if (RuleLog.IsOn()) ModLog.Every("ChatSendTextPatch.Prefix:68", 2d, $"ChatSendTextPatch.Prefix: returns (line 68) - inputs (type={type}, text={text})"); return; }
-
-                if (!RelayProtocol.IsRelayedType(type))
-                { if (RuleLog.IsOn()) ModLog.Every("ChatSendTextPatch.Prefix:71", 2d, $"ChatSendTextPatch.Prefix: returns (line 71) - inputs (type={type}, text={text})"); return; }
-
-                if (string.IsNullOrEmpty(text))
-                { if (RuleLog.IsOn()) ModLog.Every("ChatSendTextPatch.Prefix:74", 2d, $"ChatSendTextPatch.Prefix: returns (line 74) - inputs (type={type}, text={text})"); return; }
-
-                // Valheim's own arrival shout: with Player Notifications on, ignore it (the server announces the join itself).
-                // With it off, fall through and relay it as a normal shout.
-                if (PlayerNotificationConfig.On && ArrivalTextDetector.IsPlayerArrivedShout(type, text))
-                { if (RuleLog.IsOn()) ModLog.Every("ChatSendTextPatch.Prefix:79", 2d, $"ChatSendTextPatch.Prefix: returns (line 79) - inputs (type={type}, text={text})"); return; }
-
-                if (ZNet.instance == null)
-                { if (RuleLog.IsOn()) ModLog.Every("ChatSendTextPatch.Prefix:82", 2d, $"ChatSendTextPatch.Prefix: returns (line 82) - inputs (type={type}, text={text})"); return; }
-
-                // A world hosted from Valheim's own menu: this game is the server, so there is no server peer to
-                // send an RPC to (and the host is not in the peer list). Hand the message straight to the relay.
-                if (ZNet.instance.IsServer())
+                if (RuleLog.IsOn())
                 {
-                    ServerRelay.RelayHostChat(type, text);
-                    { if (RuleLog.IsOn()) ModLog.Every("ChatSendTextPatch.Prefix:89", 2d, $"ChatSendTextPatch.Prefix: returns (line 89) - inputs (type={type}, text={text})"); return; }
+                    ModLog.Every("ChatSendTextPatch.Prefix:65", 2d,
+                        $"ChatSendTextPatch.Prefix: returns (line 65) - inputs (type={type}, text={text})");
                 }
 
-                if (ZRoutedRpc.instance == null)
-                { if (RuleLog.IsOn()) ModLog.Every("ChatSendTextPatch.Prefix:93", 2d, $"ChatSendTextPatch.Prefix: returns (line 93) - inputs (type={type}, text={text})"); return; }
-
-                ZNetPeer serverPeer = ZNet.instance.GetServerPeer();
-                if (serverPeer == null)
-                { if (RuleLog.IsOn()) ModLog.Every("ChatSendTextPatch.Prefix:97", 2d, $"ChatSendTextPatch.Prefix: returns (line 97) - inputs (type={type}, text={text})"); return; }
-
-                string safeText = text;
-                int max = ClientConfig.ChatMaxMessageLength.Value;
-                if (safeText.Length > max)
-                    safeText = safeText.Substring(0, max);
-
-                ZPackage package = new ZPackage();
-                package.Write(RelayProtocol.ProtocolVersion);
-                package.Write((int)type);
-                package.Write(safeText);
-
-                ZRoutedRpc.instance.InvokeRoutedRPC(
-                    serverPeer.m_uid,
-                    RelayProtocol.RpcName,
-                    new object[] { package });
+                return;
             }
-            catch (Exception ex)
+
+            if (!ClientConfig.ChatOn)
             {
-                if (RuleLog.IsOn()) RuleLog.Verbose($"ChatRelayPatches.115: caught {ex.GetType().FullName}: {ex.Message}");
-                RelayDiagnostics.Error("Could not relay chat message.", ex);
+                if (RuleLog.IsOn())
+                {
+                    ModLog.Every("ChatSendTextPatch.Prefix:68", 2d,
+                        $"ChatSendTextPatch.Prefix: returns (line 68) - inputs (type={type}, text={text})");
+                }
+
+                return;
             }
+
+            if (!RelayProtocol.IsRelayedType(type))
+            {
+                if (RuleLog.IsOn())
+                {
+                    ModLog.Every("ChatSendTextPatch.Prefix:71", 2d,
+                        $"ChatSendTextPatch.Prefix: returns (line 71) - inputs (type={type}, text={text})");
+                }
+
+                return;
+            }
+
+            if (string.IsNullOrEmpty(text))
+            {
+                if (RuleLog.IsOn())
+                {
+                    ModLog.Every("ChatSendTextPatch.Prefix:74", 2d,
+                        $"ChatSendTextPatch.Prefix: returns (line 74) - inputs (type={type}, text={text})");
+                }
+
+                return;
+            }
+
+            // Valheim's own arrival shout: with Player Notifications on, ignore it (the server announces the join
+            // itself). With it off, fall through and relay it as a normal shout.
+            if (PlayerNotificationConfig.On && ArrivalTextDetector.IsPlayerArrivedShout(type, text))
+            {
+                if (RuleLog.IsOn())
+                {
+                    ModLog.Every("ChatSendTextPatch.Prefix:79", 2d,
+                        $"ChatSendTextPatch.Prefix: returns (line 79) - inputs (type={type}, text={text})");
+                }
+
+                return;
+            }
+
+            if (ZNet.instance == null)
+            {
+                if (RuleLog.IsOn())
+                {
+                    ModLog.Every("ChatSendTextPatch.Prefix:82", 2d,
+                        $"ChatSendTextPatch.Prefix: returns (line 82) - inputs (type={type}, text={text})");
+                }
+
+                return;
+            }
+
+            // A world hosted from Valheim's own menu: this game is the server, so there is no server peer to send an
+            // RPC to (and the host is not in the peer list). Hand the message straight to the relay.
+            if (ZNet.instance.IsServer())
+            {
+                ServerRelay.RelayHostChat(type, text);
+                {
+                    if (RuleLog.IsOn())
+                    {
+                        ModLog.Every("ChatSendTextPatch.Prefix:89", 2d,
+                            $"ChatSendTextPatch.Prefix: returns (line 89) - inputs (type={type}, text={text})");
+                    }
+
+                    return;
+                }
+            }
+
+            if (ZRoutedRpc.instance == null)
+            {
+                if (RuleLog.IsOn())
+                {
+                    ModLog.Every("ChatSendTextPatch.Prefix:93", 2d,
+                        $"ChatSendTextPatch.Prefix: returns (line 93) - inputs (type={type}, text={text})");
+                }
+
+                return;
+            }
+
+            ZNetPeer serverPeer = ZNet.instance.GetServerPeer();
+            if (serverPeer == null)
+            {
+                if (RuleLog.IsOn())
+                {
+                    ModLog.Every("ChatSendTextPatch.Prefix:97", 2d,
+                        $"ChatSendTextPatch.Prefix: returns (line 97) - inputs (type={type}, text={text})");
+                }
+
+                return;
+            }
+
+            string safeText = text;
+            int max = ClientConfig.ChatMaxMessageLength.Value;
+            if (safeText.Length > max)
+            {
+                safeText = safeText.Substring(0, max);
+            }
+
+            var package = new ZPackage();
+            package.Write(RelayProtocol.ProtocolVersion);
+            package.Write((int)type);
+            package.Write(safeText);
+
+            ZRoutedRpc.instance.InvokeRoutedRPC(
+                serverPeer.m_uid,
+                RelayProtocol.RpcName, package);
+        }
+        catch (Exception ex)
+        {
+            if (RuleLog.IsOn())
+            {
+                RuleLog.Verbose($"ChatRelayPatches.115: caught {ex.GetType().FullName}: {ex.Message}");
+            }
+
+            RelayDiagnostics.Error("Could not relay chat message.", ex);
         }
     }
 }
