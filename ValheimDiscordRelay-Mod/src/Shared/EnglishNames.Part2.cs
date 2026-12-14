@@ -1,0 +1,332 @@
+// EnglishNames.Part2.cs - more members of EnglishNames (class split: no class over 500 lines)
+
+using System;
+using System.Collections.Generic;
+using System.Text;
+using System.Text.RegularExpressions;
+using KydlCore.Common;
+using ValheimDiscordRelay.Core;
+using ValheimDiscordRelay.Features.BossDeath.Domain;
+
+namespace ValheimDiscordRelay.Shared;
+
+internal static partial class EnglishNames
+{
+    /// <summary>
+    ///     The game's English text for a key, or null when this game is not set to English or does not know the key.
+    /// </summary>
+    private static string TryGameEnglish(string key)
+    {
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("EnglishNames.TryGameEnglish", 2d, $"EnglishNames.TryGameEnglish(key={key})");
+        }
+
+        try
+        {
+            Localization localization = Localization.instance;
+            if (localization == null)
+            {
+                if (RuleLog.IsOn())
+                {
+                    ModLog.Every("EnglishNames.TryGameEnglish:255", 2d,
+                        $"EnglishNames.TryGameEnglish: returns null (line 255) - inputs (key={key})");
+                }
+
+                return null;
+            }
+
+            string language = localization.GetSelectedLanguage();
+            if (!string.Equals(language, English, StringComparison.OrdinalIgnoreCase))
+            {
+                if (RuleLog.IsOn())
+                {
+                    ModLog.Every("EnglishNames.TryGameEnglish:259", 2d,
+                        $"EnglishNames.TryGameEnglish: returns null (line 259) - inputs (key={key})");
+                }
+
+                return null;
+            }
+
+            if (!string.Equals(_cacheLanguage, language, StringComparison.Ordinal))
+            {
+                GameCache.Clear();
+                _cacheLanguage = language;
+            }
+
+            string cached;
+            if (GameCache.TryGetValue(key, out cached))
+            {
+                string tryGameEnglish = cached;
+                if (RuleLog.IsOn())
+                {
+                    ModLog.Every("EnglishNames.TryGameEnglish:269", 2d,
+                        $"EnglishNames.TryGameEnglish: returns {tryGameEnglish} (line 269)");
+                }
+
+                return tryGameEnglish;
+            }
+
+            string text = BossCatalog.StripTags(localization.Localize(key));
+
+            // The game answers an unknown key with the key itself or with "[key]".
+            bool usable = text.Length > 0 &&
+                          text[0] != '$' &&
+                          text[0] != '[' &&
+                          !string.Equals(text, key, StringComparison.OrdinalIgnoreCase);
+
+            cached = usable ? text : null;
+
+            if (GameCache.Count < 512)
+            {
+                GameCache[key] = cached;
+            }
+
+            {
+                string tryGameEnglishResult = cached;
+                if (RuleLog.IsOn())
+                {
+                    ModLog.Every("EnglishNames.TryGameEnglish:284", 2d,
+                        $"EnglishNames.TryGameEnglish: returns {tryGameEnglishResult} (line 284)");
+                }
+
+                return tryGameEnglishResult;
+            }
+        }
+        catch (Exception caught)
+        {
+            if (RuleLog.IsOn())
+            {
+                RuleLog.Verbose($"EnglishNames.286: caught {caught.GetType().FullName}: {caught.Message}");
+            }
+
+            // Localization is not ready (or does not exist in this process): the key's own words are used instead.
+            {
+                if (RuleLog.IsOn())
+                {
+                    ModLog.Every("EnglishNames.TryGameEnglish:289", 2d,
+                        $"EnglishNames.TryGameEnglish: returns null (line 289) - inputs (key={key})");
+                }
+
+                return null;
+            }
+        }
+    }
+
+    private static bool IsKey(string text)
+    {
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("EnglishNames.IsKey", 2d, $"EnglishNames.IsKey(text={text})");
+        }
+
+        {
+            bool isKey = text.Length > 1 && text[0] == '$';
+            if (RuleLog.IsOn())
+            {
+                ModLog.Every("EnglishNames.IsKey:298", 2d, $"EnglishNames.IsKey: returns {isKey} (line 298)");
+            }
+
+            return isKey;
+        }
+    }
+
+    /// <summary>
+    ///     A prefab name has no spaces and either uses underscores or runs words together ("SwordIron",
+    ///     "Bow_Huntsman"). A one-word name ("Torch") or any name with a space ("Iron sword") is not one.
+    /// </summary>
+    private static bool LooksLikePrefabName(string text)
+    {
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("EnglishNames.LooksLikePrefabName", 2d, $"EnglishNames.LooksLikePrefabName(text={text})");
+        }
+
+        if (text.Length < 4)
+        {
+            if (RuleLog.IsOn())
+            {
+                ModLog.Every("EnglishNames.LooksLikePrefabName:309", 2d,
+                    $"EnglishNames.LooksLikePrefabName: returns false (line 309) - inputs (text={text})");
+            }
+
+            return false;
+        }
+
+        bool hasInnerCapital = false;
+        for (int i = 0; i < text.Length; i++)
+        {
+            char c = text[i];
+            if (c == '_')
+            {
+                if (RuleLog.IsOn())
+                {
+                    ModLog.Every("EnglishNames.LooksLikePrefabName:316", 2d,
+                        $"EnglishNames.LooksLikePrefabName: returns true (line 316) - inputs (text={text})");
+                }
+
+                return true;
+            }
+
+            if (!char.IsLetterOrDigit(c))
+            {
+                if (RuleLog.IsOn())
+                {
+                    ModLog.Every("EnglishNames.LooksLikePrefabName:319", 2d,
+                        $"EnglishNames.LooksLikePrefabName: returns false (line 319) - inputs (text={text})");
+                }
+
+                return false;
+            }
+
+            if (i > 0 && char.IsUpper(c) && !char.IsUpper(text[i - 1]))
+            {
+                hasInnerCapital = true;
+            }
+        }
+
+        {
+            bool looksLikePrefabName = hasInnerCapital;
+            if (RuleLog.IsOn())
+            {
+                ModLog.Every("EnglishNames.LooksLikePrefabName:325", 2d,
+                    $"EnglishNames.LooksLikePrefabName: returns {looksLikePrefabName} (line 325)");
+            }
+
+            return looksLikePrefabName;
+        }
+    }
+
+    /// <summary>
+    ///     Builds a name from the words of a key or a prefab name. Items: "$item_sword_iron" -> "Iron sword";
+    ///     "SwordIron" -> "Iron sword"; "$item_bow_huntsman" -> "Bow huntsman". Creatures: "$enemy_greydwarf_elite" ->
+    ///     "Greydwarf Elite"; "Skeleton_Poison" -> "Skeleton Poison" (no material reordering, every word capitalised,
+    ///     like the game's own creature names).
+    /// </summary>
+    /// <param name="text">The key or prefab name.</param>
+    /// <param name="item">True for an item (weapon), false for a creature.</param>
+    private static string FromWords(string text, bool item)
+    {
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("EnglishNames.FromWords", 2d, $"EnglishNames.FromWords(text={text}, item={item})");
+        }
+
+        string s = text.Trim().TrimStart('$');
+
+        if (item)
+        {
+            if (s.StartsWith("item_", StringComparison.OrdinalIgnoreCase))
+            {
+                s = s.Substring(5);
+            }
+        }
+        else
+        {
+            foreach (string prefix in CreatureKeyPrefixes)
+            {
+                if (s.StartsWith(prefix, StringComparison.OrdinalIgnoreCase))
+                {
+                    s = s.Substring(prefix.Length);
+                    break;
+                }
+            }
+        }
+
+        s = CamelBoundary.Replace(s, " ").Replace('_', ' ');
+
+        var words = new List<string>();
+        foreach (string part in s.Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries))
+        {
+            // Short all-capital words (an abbreviation) are kept as they are.
+            bool abbreviation = part.Length <= 3 && part == part.ToUpperInvariant();
+            words.Add(abbreviation ? part : part.ToLowerInvariant());
+        }
+
+        if (words.Count == 0)
+        {
+            string fromWords = string.Empty;
+            if (RuleLog.IsOn())
+            {
+                ModLog.Every("EnglishNames.FromWords:369", 2d,
+                    $"EnglishNames.FromWords: returns {fromWords} (line 369)");
+            }
+
+            return fromWords;
+        }
+
+        // "sword iron" -> "iron sword" (items only: "Stone golem" must not become "Golem stone")
+        if (item && words.Count >= 2 && IsMaterial(words[words.Count - 1]))
+        {
+            string material = words[words.Count - 1];
+            words.RemoveAt(words.Count - 1);
+            words.Insert(0, material);
+        }
+
+        var sb = new StringBuilder(s.Length + 2);
+        for (int i = 0; i < words.Count; i++)
+        {
+            if (i > 0)
+            {
+                sb.Append(' ');
+            }
+
+            string word = words[i];
+            bool capitalise = !item || i == 0;
+            if (capitalise && word.Length > 0 && word != word.ToUpperInvariant())
+            {
+                word = char.ToUpperInvariant(word[0]) + word.Substring(1);
+            }
+
+            sb.Append(word);
+        }
+
+        if (item && sb.Length > 0)
+        {
+            sb[0] = char.ToUpperInvariant(sb[0]);
+        }
+
+        {
+            string toString = sb.ToString();
+            if (RuleLog.IsOn())
+            {
+                ModLog.Every("EnglishNames.FromWords:396", 2d,
+                    $"EnglishNames.FromWords: returns {toString} (line 396)");
+            }
+
+            return toString;
+        }
+    }
+
+    private static bool IsMaterial(string word)
+    {
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("EnglishNames.IsMaterial", 2d, $"EnglishNames.IsMaterial(word={word})");
+        }
+
+        foreach (string material in MaterialWords)
+        {
+            if (string.Equals(word, material, StringComparison.Ordinal))
+            {
+                if (RuleLog.IsOn())
+                {
+                    ModLog.Every("EnglishNames.IsMaterial:405", 2d,
+                        $"EnglishNames.IsMaterial: returns true (line 405) - inputs (word={word})");
+                }
+
+                return true;
+            }
+        }
+
+        {
+            if (RuleLog.IsOn())
+            {
+                ModLog.Every("EnglishNames.IsMaterial:408", 2d,
+                    $"EnglishNames.IsMaterial: returns false (line 408) - inputs (word={word})");
+            }
+
+            return false;
+        }
+    }
+}

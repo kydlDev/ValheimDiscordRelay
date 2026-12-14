@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using System.Reflection;
 using System.Text.RegularExpressions;
 
@@ -57,7 +58,8 @@ public class SettingsTests
     [Test]
     public void PlayerConfig_HasDebugLogSwitch()
     {
-        string src = File.ReadAllText(Path.Combine(TestPaths.Src, "Configuration", "ModSettings.cs"));
+        string src = string.Concat(Directory.GetFiles(Path.Combine(TestPaths.Src, "Configuration"), "ModSettings*.cs")
+            .Select(File.ReadAllText));
 
         Assert.That(Regex.IsMatch(src, @"Bind\(\s*""DebugLog""\s*,\s*""Enable""\s*,\s*false"), Is.True,
             "[DebugLog] Enable (off by default) is required in every mod");
@@ -66,7 +68,8 @@ public class SettingsTests
     [Test]
     public void PlayerConfig_HasEnableMod()
     {
-        string src = File.ReadAllText(Path.Combine(TestPaths.Src, "Configuration", "ModSettings.cs"));
+        string src = string.Concat(Directory.GetFiles(Path.Combine(TestPaths.Src, "Configuration"), "ModSettings*.cs")
+            .Select(File.ReadAllText));
 
         Assert.That(Regex.IsMatch(src, @"Bind\(\s*""General""\s*,\s*""Enable Mod""\s*,"), Is.True,
             "[General] Enable Mod (on by default) is the global switch of every mod");
@@ -77,7 +80,8 @@ public class SettingsTests
     {
         // user, 2026-11-17: [General] Enable Mod is the first setting of every mod in the F6 hub (the order the entries
         // are bound in) and in the F1 configuration manager (the Order tag of ConfigOrder.First)
-        string src = File.ReadAllText(Path.Combine(TestPaths.Src, "Configuration", "ModSettings.cs"));
+        string src = string.Concat(Directory.GetFiles(Path.Combine(TestPaths.Src, "Configuration"), "ModSettings*.cs")
+            .Select(File.ReadAllText));
 
         Match first = Regex.Match(src, @"\.Bind\(\s*""General""\s*,\s*""(?<k>[^""]+)""");
         using (Assert.EnterMultipleScope())
@@ -96,7 +100,8 @@ public class SettingsTests
     {
         // PROJECT_RULES 11 (user, 2026-11-16): the switch of every category is [General] "Enable <Category>"; the only
         // "Enable" that stays in its own section is [DebugLog] Enable
-        string src = File.ReadAllText(Path.Combine(TestPaths.Src, "Configuration", "ModSettings.cs"));
+        string src = string.Concat(Directory.GetFiles(Path.Combine(TestPaths.Src, "Configuration"), "ModSettings*.cs")
+            .Select(File.ReadAllText));
 
         foreach (Match m in Regex.Matches(src, @"\.Bind\(\s*""(?<s>[^""]+)""\s*,\s*""(?<k>[^""]+)"""))
         {
@@ -121,7 +126,8 @@ public class SettingsTests
     public void PlayerConfig_NamesSayAppearanceNotLook()
     {
         // user, 2026-11-16: config sections and keys are called "Appearance", never "Look"
-        string src = File.ReadAllText(Path.Combine(TestPaths.Src, "Configuration", "ModSettings.cs"));
+        string src = string.Concat(Directory.GetFiles(Path.Combine(TestPaths.Src, "Configuration"), "ModSettings*.cs")
+            .Select(File.ReadAllText));
 
         foreach (Match m in Regex.Matches(src, @"\.Bind\(\s*""(?<s>[^""]+)""\s*,\s*""(?<k>[^""]+)"""))
         {
@@ -136,7 +142,8 @@ public class SettingsTests
     [Test]
     public void PlayerConfig_HasNoMenuKey()
     {
-        string src = File.ReadAllText(Path.Combine(TestPaths.Src, "Configuration", "ModSettings.cs"));
+        string src = string.Concat(Directory.GetFiles(Path.Combine(TestPaths.Src, "Configuration"), "ModSettings*.cs")
+            .Select(File.ReadAllText));
 
         using (Assert.EnterMultipleScope())
         {
@@ -150,7 +157,8 @@ public class SettingsTests
     [Test]
     public void ConfigDescriptions_DoNotTalkAboutOldVersions()
     {
-        string src = File.ReadAllText(Path.Combine(TestPaths.Src, "Configuration", "ModSettings.cs"));
+        string src = string.Concat(Directory.GetFiles(Path.Combine(TestPaths.Src, "Configuration"), "ModSettings*.cs")
+            .Select(File.ReadAllText));
 
         foreach (Match m in Regex.Matches(src, @"Bind\([^;]*?""(?<d>[^""]{20,})"""))
         {

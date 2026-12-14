@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using System.Text.RegularExpressions;
 
 namespace ValheimDiscordRelay.Tests.Integration;
@@ -14,7 +15,8 @@ namespace ValheimDiscordRelay.Tests.Integration;
 public class ServerOnlySettingsTests
 {
     private static readonly string Src =
-        File.ReadAllText(Path.Combine(TestPaths.Src, "Configuration", "ModSettings.cs"));
+        string.Concat(Directory.GetFiles(Path.Combine(TestPaths.Src, "Configuration"), "ModSettings*.cs")
+            .Select(File.ReadAllText));
 
     // [section, key] -> the Bind helper used for it
     private static Dictionary<string, string> Binds()
