@@ -427,5 +427,4 @@ public sealed partial class ReportWindow
             return deathCausesContentHeight;
         }
     }
-
 }

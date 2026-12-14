@@ -1,11 +1,8 @@
 // ReportStyleSheet.Part3.cs - more members of ReportStyleSheet (class split: no class over 500 lines)
 
 using System;
-using System.Collections.Generic;
-using System.Text;
 using KydlCore.Common;
 using ValheimDiscordRelay.Core;
-using ValheimDiscordRelay.Shared;
 
 namespace ValheimDiscordRelay.Presentation.Report;
 

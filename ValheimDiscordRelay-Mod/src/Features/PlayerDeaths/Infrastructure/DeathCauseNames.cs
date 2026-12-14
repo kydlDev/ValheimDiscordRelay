@@ -225,5 +225,4 @@ internal static partial class DeathCauseNames
             }
         }
     }
-
 }

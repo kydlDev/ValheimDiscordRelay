@@ -1,8 +1,6 @@
 using System;
 using System.Collections.Generic;
-using System.Reflection;
 using BepInEx.Configuration;
-using HarmonyLib;
 using KydlCore.Common;
 using ValheimDiscordRelay.Configuration;
 using ValheimDiscordRelay.Core;
@@ -503,5 +501,4 @@ internal static partial class AdminSettingsChannel
             }
         }
     }
-
 }

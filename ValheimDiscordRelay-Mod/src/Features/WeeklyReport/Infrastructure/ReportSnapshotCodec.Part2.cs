@@ -2,13 +2,9 @@
 
 using System;
 using System.Collections.Generic;
-using System.Globalization;
 using KydlCore.Common;
-using ValheimDiscordRelay.Configuration;
 using ValheimDiscordRelay.Core;
-using ValheimDiscordRelay.Presentation.Report;
 using ValheimDiscordRelay.Shared;
-using ValheimDiscordRelay.Shared.Server;
 
 namespace ValheimDiscordRelay.Features.WeeklyReport.Infrastructure;
 

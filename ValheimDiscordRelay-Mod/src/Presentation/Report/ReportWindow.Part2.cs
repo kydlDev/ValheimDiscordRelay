@@ -3,11 +3,9 @@
 using System;
 using System.IO;
 using System.Text;
-using BepInEx.Configuration;
 using KydlCore.Common;
 using UnityEngine;
 using UnityEngine.UIElements;
-using ValheimDiscordRelay.Configuration;
 using ValheimDiscordRelay.Core;
 using ValheimDiscordRelay.Shared;
 

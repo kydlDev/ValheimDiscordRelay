@@ -1,15 +1,10 @@
 // ServerRelay.Part2.cs - more members of ServerRelay (class split: no class over 500 lines)
 
 using System;
-using System.IO;
-using BepInEx;
 using KydlCore.Common;
 using ValheimDiscordRelay.Configuration;
 using ValheimDiscordRelay.Core;
-using ValheimDiscordRelay.Features.BossDeath.Infrastructure;
-using ValheimDiscordRelay.Features.Chat.Domain;
 using ValheimDiscordRelay.Features.Chat.Infrastructure;
-using ValheimDiscordRelay.Features.WeeklyReport.Infrastructure;
 
 namespace ValheimDiscordRelay.Shared.Server;
 

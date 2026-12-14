@@ -1,11 +1,8 @@
 // ReportWindow.Part5.cs - more members of ReportWindow (class split: no class over 500 lines)
 
-using System;
-using BepInEx.Configuration;
 using KydlCore.Common;
 using UnityEngine;
 using UnityEngine.UIElements;
-using ValheimDiscordRelay.Configuration;
 using ValheimDiscordRelay.Core;
 
 namespace ValheimDiscordRelay.Presentation.Report;

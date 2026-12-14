@@ -369,5 +369,4 @@ internal sealed partial class ReportStyleSheet
     }
 
     // ---------------------------------------------------------------- selectors
-
 }

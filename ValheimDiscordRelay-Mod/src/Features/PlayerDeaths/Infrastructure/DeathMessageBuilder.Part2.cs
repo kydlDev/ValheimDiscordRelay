@@ -3,9 +3,7 @@
 using System;
 using System.Reflection;
 using KydlCore.Common;
-using UnityEngine;
 using ValheimDiscordRelay.Core;
-using ValheimDiscordRelay.Features.PlayerDeaths.Domain;
 using ValheimDiscordRelay.Shared;
 
 namespace ValheimDiscordRelay.Features.PlayerDeaths.Infrastructure;

@@ -1,6 +1,5 @@
 using System;
 using System.IO;
-using System.Text;
 using BepInEx.Configuration;
 using KydlCore.Common;
 using UnityEngine;
@@ -416,5 +415,4 @@ public sealed partial class ReportWindow
             return stylePath;
         }
     }
-
 }

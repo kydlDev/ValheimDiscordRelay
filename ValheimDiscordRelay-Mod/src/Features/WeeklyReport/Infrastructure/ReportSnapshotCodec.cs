@@ -5,7 +5,6 @@ using KydlCore.Common;
 using ValheimDiscordRelay.Configuration;
 using ValheimDiscordRelay.Core;
 using ValheimDiscordRelay.Presentation.Report;
-using ValheimDiscordRelay.Shared;
 using ValheimDiscordRelay.Shared.Server;
 
 namespace ValheimDiscordRelay.Features.WeeklyReport.Infrastructure;
@@ -453,5 +452,4 @@ internal static partial class ReportSnapshotCodec
     }
 
     // ---------------------------------------------------------------- helpers
-
 }

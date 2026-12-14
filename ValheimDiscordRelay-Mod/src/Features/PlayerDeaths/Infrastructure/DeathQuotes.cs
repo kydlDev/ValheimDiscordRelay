@@ -415,5 +415,4 @@ internal static partial class DeathQuotes
             return pick;
         }
     }
-
 }

@@ -1,8 +1,6 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
-using System.IO;
-using System.Net;
 using System.Threading;
 using BepInEx.Configuration;
 using KydlCore.Common;
@@ -10,7 +8,6 @@ using UnityEngine;
 using ValheimDiscordRelay.Configuration;
 using ValheimDiscordRelay.Core;
 using ValheimDiscordRelay.Features.Clips.Domain;
-using ValheimDiscordRelay.Shared.Video;
 
 namespace ValheimDiscordRelay.Shared.Capture;
 
@@ -374,5 +371,4 @@ internal sealed partial class ClientCaptureService
     // Shown when the clip is finished, never when the key is pressed: a message at the moment of the press would sit in
     // the top-left corner of the very footage that is still being recorded.
     // ---------------------------------------------------------------------------------------------------------
-
 }

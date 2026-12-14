@@ -2,15 +2,12 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
-using System.Text;
 using BepInEx;
 using KydlCore.Common;
 using ValheimDiscordRelay.Configuration;
 using ValheimDiscordRelay.Core;
 using ValheimDiscordRelay.Features.BossDeath.Domain;
-using ValheimDiscordRelay.Features.Chat.Infrastructure;
 using ValheimDiscordRelay.Shared;
-using ValheimDiscordRelay.Shared.Server;
 
 namespace ValheimDiscordRelay.Features.BossDeath.Infrastructure;
 

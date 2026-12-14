@@ -1,17 +1,12 @@
 using System;
-using System.Collections;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
-using System.Globalization;
 using System.Linq;
 using System.Reflection;
-using System.Runtime.CompilerServices;
 using BepInEx;
-using BepInEx.Configuration;
 using HarmonyLib;
 using JetBrains.Annotations;
 using KydlCore.Common;
-using UnityEngine;
 using ValheimDiscordRelay.Core;
 
 namespace ValheimDiscordRelay.Integrations.Harmony.ServerSync;

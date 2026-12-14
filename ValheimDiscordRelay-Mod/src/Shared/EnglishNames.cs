@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Text;
 using System.Text.RegularExpressions;
 using KydlCore.Common;
 using ValheimDiscordRelay.Core;
@@ -451,5 +450,4 @@ internal static partial class EnglishNames
     // ---------------------------------------------------------------- the game's own English text
 
     // ---------------------------------------------------------------- building a name from the key's words
-
 }

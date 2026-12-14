@@ -1,13 +1,10 @@
 using System;
 using System.Collections;
-using System.Threading;
 using KydlCore.Common;
 using UnityEngine;
 using ValheimDiscordRelay.Bootstrap;
-using ValheimDiscordRelay.Configuration;
 using ValheimDiscordRelay.Core;
 using ValheimDiscordRelay.Features.PlayerDeaths.Infrastructure;
-using ValheimDiscordRelay.Features.WeeklyReport.Infrastructure;
 
 namespace ValheimDiscordRelay.Shared.Capture;
 
@@ -428,5 +425,4 @@ internal sealed partial class ClientCaptureService
 
         ValheimDiscordRelayPlugin.SendDeathShout(gameText);
     }
-
 }

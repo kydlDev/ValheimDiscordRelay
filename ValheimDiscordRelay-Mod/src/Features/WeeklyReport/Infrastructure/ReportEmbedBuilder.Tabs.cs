@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Text;
 using KydlCore.Common;
 using ValheimDiscordRelay.Core;
 using ValheimDiscordRelay.Features.BossDeath.Domain;
@@ -403,5 +402,4 @@ internal static partial class ReportEmbedBuilder
     }
 
     // ---------------------------------------------------------------- tab 6: Highest hits
-
 }

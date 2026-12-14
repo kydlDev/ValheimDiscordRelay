@@ -1,12 +1,10 @@
 // AdminSettingsChannel.Part2.cs - more members of AdminSettingsChannel (class split: no class over 500 lines)
 
 using System;
-using System.Collections.Generic;
 using System.Reflection;
 using BepInEx.Configuration;
 using HarmonyLib;
 using KydlCore.Common;
-using ValheimDiscordRelay.Configuration;
 using ValheimDiscordRelay.Core;
 
 namespace ValheimDiscordRelay.Shared.Server;

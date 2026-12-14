@@ -352,5 +352,4 @@ internal static partial class ReportSnapshotCodec
             }
         }
     }
-
 }

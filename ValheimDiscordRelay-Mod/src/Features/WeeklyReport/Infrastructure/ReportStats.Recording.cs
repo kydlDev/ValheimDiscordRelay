@@ -432,5 +432,4 @@ internal static partial class ReportStats
             _dirty = true;
         }
     }
-
 }

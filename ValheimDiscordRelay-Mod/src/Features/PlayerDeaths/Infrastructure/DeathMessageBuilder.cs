@@ -497,5 +497,4 @@ internal static partial class DeathMessageBuilder
             return pickBoss;
         }
     }
-
 }

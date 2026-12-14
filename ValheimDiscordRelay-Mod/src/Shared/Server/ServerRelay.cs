@@ -6,7 +6,6 @@ using ValheimDiscordRelay.Configuration;
 using ValheimDiscordRelay.Core;
 using ValheimDiscordRelay.Features.BossDeath.Infrastructure;
 using ValheimDiscordRelay.Features.Chat.Domain;
-using ValheimDiscordRelay.Features.Chat.Infrastructure;
 using ValheimDiscordRelay.Features.WeeklyReport.Infrastructure;
 
 namespace ValheimDiscordRelay.Shared.Server;
@@ -434,5 +433,4 @@ internal static partial class ServerRelay
             RelayDiagnostics.Error("Failed to relay the host's chat message.", ex);
         }
     }
-
 }

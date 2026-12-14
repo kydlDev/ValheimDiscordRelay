@@ -1,10 +1,6 @@
 // BossCatalog.Part2.cs - more members of BossCatalog (class split: no class over 500 lines)
 
-using System;
-using System.Collections.Generic;
 using System.Text;
-using System.Text.RegularExpressions;
-using System.Threading;
 using ValheimDiscordRelay.Core;
 
 namespace ValheimDiscordRelay.Features.BossDeath.Domain;

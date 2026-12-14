@@ -1,11 +1,8 @@
 // ClientCaptureService.Part2.cs - more members of ClientCaptureService (class split: no class over 500 lines)
 
-using System;
-using System.Collections;
 using System.Threading;
 using KydlCore.Common;
 using UnityEngine;
-using ValheimDiscordRelay.Bootstrap;
 using ValheimDiscordRelay.Configuration;
 using ValheimDiscordRelay.Core;
 using ValheimDiscordRelay.Features.PlayerDeaths.Infrastructure;

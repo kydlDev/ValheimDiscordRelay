@@ -1,10 +1,7 @@
 // ReportStyleSheet.Part2.cs - more members of ReportStyleSheet (class split: no class over 500 lines)
 
 using System;
-using System.Collections.Generic;
 using System.Globalization;
-using System.Reflection;
-using System.Text;
 using KydlCore.Common;
 using UnityEngine;
 using UnityEngine.UIElements;

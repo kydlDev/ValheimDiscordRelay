@@ -440,5 +440,4 @@ internal static partial class ReportTracker
             RelayDiagnostics.Error("[Report] Could not report the player's death.", ex);
         }
     }
-
 }

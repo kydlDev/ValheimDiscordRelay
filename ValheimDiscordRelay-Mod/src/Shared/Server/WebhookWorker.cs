@@ -1,14 +1,9 @@
 using System;
 using System.Collections.Generic;
-using System.IO;
-using System.Net;
-using System.Text;
 using System.Threading;
 using KydlCore.Common;
-using ValheimDiscordRelay.Bootstrap;
 using ValheimDiscordRelay.Configuration;
 using ValheimDiscordRelay.Core;
-using ValheimDiscordRelay.Features.Chat.Domain;
 
 namespace ValheimDiscordRelay.Shared.Server;
 

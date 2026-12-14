@@ -1,17 +1,11 @@
 // WebPTool.Part2.cs - more members of WebPTool (class split: no class over 500 lines)
 
 using System;
-using System.Collections.Generic;
 using System.Diagnostics;
-using System.Globalization;
 using System.IO;
 using System.Reflection;
-using System.Text;
-using System.Threading;
 using BepInEx;
-using UnityEngine;
 using ValheimDiscordRelay.Core;
-using ValheimDiscordRelay.Features.Clips.Domain;
 
 namespace ValheimDiscordRelay.Shared.Video;
 

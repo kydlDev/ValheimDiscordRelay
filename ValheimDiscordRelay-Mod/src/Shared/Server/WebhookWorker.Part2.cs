@@ -1,7 +1,6 @@
 // WebhookWorker.Part2.cs - more members of WebhookWorker (class split: no class over 500 lines)
 
 using System;
-using System.Collections.Generic;
 using System.IO;
 using System.Net;
 using System.Text;

@@ -406,5 +406,4 @@ public sealed partial class ReportWindow
 
         _dragging = false;
     }
-
 }

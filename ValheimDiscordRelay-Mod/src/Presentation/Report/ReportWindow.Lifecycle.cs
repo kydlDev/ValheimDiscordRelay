@@ -6,7 +6,6 @@ using UnityEngine.UIElements;
 using ValheimDiscordRelay.Configuration;
 using ValheimDiscordRelay.Core;
 using ValheimDiscordRelay.Features.WeeklyReport.Infrastructure;
-using ValheimDiscordRelay.Shared;
 
 namespace ValheimDiscordRelay.Presentation.Report;
 
@@ -439,5 +438,4 @@ public sealed partial class ReportWindow
     }
 
     // ---------------------------------------------------------------- clicks
-
 }

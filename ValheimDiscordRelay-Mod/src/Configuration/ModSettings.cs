@@ -1,4 +1,3 @@
-using System;
 using BepInEx.Configuration;
 using KydlCore.Common;
 using UnityEngine;
@@ -428,5 +427,4 @@ internal static partial class ModSettings
                 "Raise it if your server takes longer than this to come back during a real restart.",
                 new AcceptableValueRange<int>(10, 3600)));
     }
-
 }

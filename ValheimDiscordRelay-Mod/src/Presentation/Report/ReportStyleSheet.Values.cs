@@ -1,10 +1,8 @@
 using System;
 using System.Collections.Generic;
-using System.Globalization;
 using System.Reflection;
 using System.Text;
 using KydlCore.Common;
-using UnityEngine;
 using UnityEngine.UIElements;
 using ValheimDiscordRelay.Core;
 
@@ -361,5 +359,4 @@ internal sealed partial class ReportStyleSheet
             return tokenize;
         }
     }
-
 }

@@ -10,7 +10,6 @@ using ValheimDiscordRelay.Configuration;
 using ValheimDiscordRelay.Core;
 using ValheimDiscordRelay.Features.BossDeath.Infrastructure;
 using ValheimDiscordRelay.Features.Clips.Domain;
-using ValheimDiscordRelay.Features.Screenshots.Infrastructure;
 using Object = UnityEngine.Object;
 
 namespace ValheimDiscordRelay.Shared.Capture;

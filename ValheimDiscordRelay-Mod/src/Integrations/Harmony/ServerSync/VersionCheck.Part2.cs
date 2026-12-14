@@ -3,15 +3,9 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
-using System.Diagnostics.CodeAnalysis;
-using System.Globalization;
 using System.Linq;
 using System.Reflection;
-using System.Runtime.CompilerServices;
-using BepInEx;
-using BepInEx.Configuration;
 using HarmonyLib;
-using JetBrains.Annotations;
 using KydlCore.Common;
 using UnityEngine;
 using ValheimDiscordRelay.Core;
@@ -228,16 +222,29 @@ public partial class VersionCheck
         }
     }
 
-    [HarmonyPatch(typeof(FejdStartup), "ShowConnectError"), HarmonyPostfix]
+    [HarmonyPatch(typeof(FejdStartup), "ShowConnectError")]
+    [HarmonyPostfix]
     private static void ShowConnectionError(FejdStartup __instance)
     {
-        if (RuleLog.IsOn()) ModLog.Verbose($"VersionCheck.ShowConnectionError(__instance={__instance})");
+        if (RuleLog.IsOn())
+        {
+            ModLog.Verbose($"VersionCheck.ShowConnectionError(__instance={__instance})");
+        }
+
         if (!__instance.m_connectionFailedPanel.activeSelf ||
             ZNet.GetConnectionStatus() != ZNet.ConnectionStatus.ErrorVersion)
         {
-            { if (RuleLog.IsOn()) ModLog.Verbose($"VersionCheck.ShowConnectionError: returns (line 1328) - inputs " +
-                $"(__instance={__instance})"); return; }
+            {
+                if (RuleLog.IsOn())
+                {
+                    ModLog.Verbose($"VersionCheck.ShowConnectionError: returns (line 1328) - inputs " +
+                                   $"(__instance={__instance})");
+                }
+
+                return;
+            }
         }
+
         bool failedCheck = false;
         VersionCheck[] failedChecks = GetFailedClient();
         if (failedChecks.Length > 0)
@@ -252,7 +259,7 @@ public partial class VersionCheck
             if (!__instance.m_connectionFailedError.text.Contains(kv.Key))
             {
                 __instance.m_connectionFailedError.text +=
- $"\nServer expects you to have {kv.Key} (Version: {kv.Value}) installed.";
+                    $"\nServer expects you to have {kv.Key} (Version: {kv.Value}) installed.";
                 failedCheck = true;
             }
         }
@@ -260,13 +267,13 @@ public partial class VersionCheck
         if (failedCheck)
         {
             RectTransform panel =
- __instance.m_connectionFailedPanel.transform.Find("Image").GetComponent<RectTransform>();
+                __instance.m_connectionFailedPanel.transform.Find("Image").GetComponent<RectTransform>();
             panel.sizeDelta = panel.sizeDelta with { x = 675 };
             __instance.m_connectionFailedError.ForceMeshUpdate();
             float newHeight = __instance.m_connectionFailedError.renderedHeight + 105;
             RectTransform button = panel.transform.Find("ButtonOk").GetComponent<RectTransform>();
             button.anchoredPosition =
- new Vector2(button.anchoredPosition.x, button.anchoredPosition.y - (newHeight - panel.sizeDelta.y) / 2);
+                new Vector2(button.anchoredPosition.x, button.anchoredPosition.y - (newHeight - panel.sizeDelta.y) / 2);
             panel.sizeDelta = panel.sizeDelta with { y = newHeight };
         }
     }

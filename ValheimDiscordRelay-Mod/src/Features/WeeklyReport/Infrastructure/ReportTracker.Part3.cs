@@ -1,14 +1,8 @@
 // ReportTracker.Part3.cs - more members of ReportTracker (class split: no class over 500 lines)
 
-using System;
-using System.Collections.Generic;
-using System.Globalization;
 using KydlCore.Common;
-using UnityEngine;
 using ValheimDiscordRelay.Core;
 using ValheimDiscordRelay.Features.BossDeath.Domain;
-using ValheimDiscordRelay.Features.BossDeath.Infrastructure;
-using ValheimDiscordRelay.Shared;
 
 namespace ValheimDiscordRelay.Features.WeeklyReport.Infrastructure;
 
