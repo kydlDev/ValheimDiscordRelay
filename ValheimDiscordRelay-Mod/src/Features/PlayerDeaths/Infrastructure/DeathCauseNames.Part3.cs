@@ -7,18 +7,21 @@ namespace ValheimDiscordRelay.Features.PlayerDeaths.Infrastructure;
 
 internal static partial class DeathCauseNames
 {
+    private const int Number119 = 119;
+    private const int Number120 = 120;
+
     internal static string SanitizePlainText(string value)
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("DeathCauseNames.SanitizePlainText", 2d, $"DeathCauseNames.SanitizePlainText(value={value})");
+            ModLog.Every("DeathCauseNames.SanitizePlainText", Number2, $"DeathCauseNames.SanitizePlainText(value={value})");
         }
 
         if (string.IsNullOrWhiteSpace(value))
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("DeathCauseNames.SanitizePlainText:515", 2d,
+                ModLog.Every("DeathCauseNames.SanitizePlainText:515", Number2,
                     $"DeathCauseNames.SanitizePlainText: returns \"Unknown\" (line 515) - inputs (value={value})");
             }
 
@@ -26,16 +29,16 @@ internal static partial class DeathCauseNames
         }
 
         string s = value.Replace("\r", " ").Replace("\n", " ").Trim();
-        if (s.Length > 120)
+        if (s.Length > Number120)
         {
-            s = s.Substring(0, 119) + "…";
+            s = s.Substring(0, Number119) + "…";
         }
 
         {
             string sanitizePlainText = s;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("DeathCauseNames.SanitizePlainText:520", 2d,
+                ModLog.Every("DeathCauseNames.SanitizePlainText:520", Number2,
                     $"DeathCauseNames.SanitizePlainText: returns {sanitizePlainText} (line 520)");
             }
 

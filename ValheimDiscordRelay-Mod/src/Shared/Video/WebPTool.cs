@@ -1,3 +1,5 @@
+// WebPTool.cs - Never fewer frames than this per parallel chunk: every chunk costs one extra key frame
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;

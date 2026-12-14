@@ -1,3 +1,5 @@
+// WebPAnimationInfoTests.cs - Reading the frame durations back out of an animated WebP. The files here are built by ...
+
 using System;
 using System.Collections.Generic;
 using System.IO;

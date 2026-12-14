@@ -1,3 +1,5 @@
+// SyncedConfig.cs - ServerSync wiring for the settings that are synced from the server (every "Server - ...
+
 using BepInEx.Configuration;
 using KydlCore.Common;
 using ValheimDiscordRelay.Bootstrap;

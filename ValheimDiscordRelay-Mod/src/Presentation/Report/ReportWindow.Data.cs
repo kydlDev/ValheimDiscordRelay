@@ -1,3 +1,5 @@
+// ReportWindow.Data.cs - Who is online and who this player is, so rows can be coloured. Names are matched the ...
+
 using System;
 using System.Collections.Generic;
 using KydlCore.Common;

@@ -1,3 +1,5 @@
+// ModSettings.cs - The ONE config of the mod (PROJECT_RULES 11), bound once by  into ONE file,
+
 using BepInEx.Configuration;
 using KydlCore.Common;
 using UnityEngine;

@@ -1,3 +1,5 @@
+// SessionLifecycle.cs - Synchronously latches session teardown so death detection cannot race Player destruction
+
 using System.Threading;
 using KydlCore.Common;
 using ValheimDiscordRelay.Core;

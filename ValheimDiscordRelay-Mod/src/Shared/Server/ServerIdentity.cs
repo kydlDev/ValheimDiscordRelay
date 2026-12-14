@@ -1,3 +1,5 @@
+// ServerIdentity.cs - Server name and clean-shutdown marker of the relay (split out of ServerRelay, release ...
+
 using System;
 using System.Globalization;
 using System.IO;

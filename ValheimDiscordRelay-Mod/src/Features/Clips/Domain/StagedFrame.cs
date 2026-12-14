@@ -1,3 +1,5 @@
+// StagedFrame.cs - One frame of a clip after it was written to disk for the encoder: the file and how ...
+
 using System;
 using ValheimDiscordRelay.Core;
 

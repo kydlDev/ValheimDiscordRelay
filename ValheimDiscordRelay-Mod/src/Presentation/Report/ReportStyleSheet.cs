@@ -1,3 +1,5 @@
+// ReportStyleSheet.cs - A small USS / CSS reader for the report window. Unity's own style sheets (.uss) can ...
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -401,40 +403,40 @@ internal sealed partial class ReportStyleSheet
 
     private sealed class Declaration
     {
-        public string Property;
-        public object Value;
+        internal string Property;
+        internal object Value;
     }
 
     private sealed class Compound
     {
-        public readonly List<string> Classes = new();
-        public readonly List<string> Pseudos = new();
-        public string Id;
-        public string Type;
+        internal readonly List<string> Classes = new();
+        internal readonly List<string> Pseudos = new();
+        internal string Id;
+        internal string Type;
     }
 
     private sealed class Selector
     {
         // Combinators[i] sits between Parts[i] and Parts[i + 1]: a space (descendant) or '>' (child).
-        public readonly List<char> Combinators = new();
-        public readonly List<Compound> Parts = new();
-        public int Specificity;
+        internal readonly List<char> Combinators = new();
+        internal readonly List<Compound> Parts = new();
+        internal int Specificity;
     }
 
     private sealed class Rule
     {
-        public readonly List<Declaration> Declarations = new();
-        public bool HasPseudo;
-        public int Order;
-        public Selector Selector;
+        internal readonly List<Declaration> Declarations = new();
+        internal bool HasPseudo;
+        internal int Order;
+        internal Selector Selector;
     }
 
     private struct Block
     {
-        public string Selector;
-        public string Body;
-        public int Line;
-        public int BodyLine;
+        internal string Selector;
+        internal string Body;
+        internal int Line;
+        internal int BodyLine;
     }
 
     /// <summary>
@@ -442,13 +444,13 @@ internal sealed partial class ReportStyleSheet
     /// </summary>
     private sealed class ElementInfo
     {
-        public readonly HashSet<string> Applied = new();
+        internal readonly HashSet<string> Applied = new();
 
         // The inline value each touched property had before a rule changed it.
-        public readonly Dictionary<string, object> Restore = new();
-        public bool Active;
-        public bool HandlersAdded;
-        public bool Hover;
-        public ReportStyleSheet Owner;
+        internal readonly Dictionary<string, object> Restore = new();
+        internal bool Active;
+        internal bool HandlersAdded;
+        internal bool Hover;
+        internal ReportStyleSheet Owner;
     }
 }

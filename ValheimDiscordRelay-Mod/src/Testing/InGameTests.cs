@@ -1,3 +1,5 @@
+// InGameTests.cs - In-game tests run by the user's Kydl.GameProbe (dev tool, never a dependency: it finds ...
+
 using System.IO;
 using System.Linq;
 using System.Text;
@@ -127,7 +129,7 @@ internal static class InGameTests
 
     private sealed class PluginInfoLookup
     {
-        public BaseUnityPlugin Plugin
+        internal BaseUnityPlugin Plugin
         {
             get
             {

@@ -1,3 +1,5 @@
+// ReportSnapshotCodec.Read.cs - Reads a snapshot reply. Returns null when it cannot be understood (other protocol ...
+
 using System;
 using System.Collections.Generic;
 using KydlCore.Common;

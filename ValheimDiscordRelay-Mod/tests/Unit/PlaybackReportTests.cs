@@ -1,3 +1,5 @@
+// PlaybackReportTests.cs - How a recorded video's playing time compares with its footage
+
 using ValheimDiscordRelay.Features.Clips.Domain;
 
 namespace ValheimDiscordRelay.Tests.Unit;

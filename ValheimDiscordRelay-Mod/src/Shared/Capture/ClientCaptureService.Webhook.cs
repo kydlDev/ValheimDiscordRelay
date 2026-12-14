@@ -1,3 +1,5 @@
+// ClientCaptureService.Webhook.cs - Low-level Discord webhook HTTP helpers shared by the screenshot and death-video paths
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;

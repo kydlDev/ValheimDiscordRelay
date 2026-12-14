@@ -1,3 +1,5 @@
+// ReportStyleSheet.Values.cs - USS name to IStyle property name: background-color to backgroundColor, ...
+
 using System;
 using System.Collections.Generic;
 using System.Reflection;

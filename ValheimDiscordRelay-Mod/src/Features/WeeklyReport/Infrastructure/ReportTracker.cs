@@ -1,3 +1,5 @@
+// ReportTracker.cs - Measures what the weekly report needs, in the game that has the authority to see it:
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;

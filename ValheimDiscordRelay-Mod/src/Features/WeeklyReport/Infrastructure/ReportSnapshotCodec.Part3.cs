@@ -11,6 +11,7 @@ namespace ValheimDiscordRelay.Features.WeeklyReport.Infrastructure;
 
 internal static partial class ReportSnapshotCodec
 {
+
     /// <summary>
     ///     Reads the third extension block (who died to each of the top mobs most often). Same rules as the blocks
     ///     before it: a reply without it simply ends here, and nothing is applied unless the whole block was read.
@@ -19,7 +20,7 @@ internal static partial class ReportSnapshotCodec
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportSnapshotCodec.ReadKillerMobExtension", 2d,
+            ModLog.Every("ReportSnapshotCodec.ReadKillerMobExtension", Number2,
                 $"ReportSnapshotCodec.ReadKillerMobExtension(package={package}, data={data})");
         }
 
@@ -29,7 +30,7 @@ internal static partial class ReportSnapshotCodec
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("ReportSnapshotCodec.ReadKillerMobExtension:211", 2d,
+                    ModLog.Every("ReportSnapshotCodec.ReadKillerMobExtension:211", Number2,
                         $"ReportSnapshotCodec.ReadKillerMobExtension: returns false (line 211) - inputs " +
                         $"(package={package}, data={data})");
                 }
@@ -42,7 +43,7 @@ internal static partial class ReportSnapshotCodec
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("ReportSnapshotCodec.ReadKillerMobExtension:215", 2d,
+                    ModLog.Every("ReportSnapshotCodec.ReadKillerMobExtension:215", Number2,
                         $"ReportSnapshotCodec.ReadKillerMobExtension: returns false (line 215) - inputs " +
                         $"(package={package}, data={data})");
                 }
@@ -70,7 +71,7 @@ internal static partial class ReportSnapshotCodec
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("ReportSnapshotCodec.ReadKillerMobExtension:230", 2d,
+                    ModLog.Every("ReportSnapshotCodec.ReadKillerMobExtension:230", Number2,
                         $"ReportSnapshotCodec.ReadKillerMobExtension: returns true (line 230) - inputs " +
                         $"(package={package}, data={data})");
                 }
@@ -90,7 +91,7 @@ internal static partial class ReportSnapshotCodec
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("ReportSnapshotCodec.ReadKillerMobExtension:235", 2d,
+                    ModLog.Every("ReportSnapshotCodec.ReadKillerMobExtension:235", Number2,
                         $"ReportSnapshotCodec.ReadKillerMobExtension: returns false (line 235) - inputs " +
                         $"(package={package}, data={data})");
                 }
@@ -109,7 +110,7 @@ internal static partial class ReportSnapshotCodec
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportSnapshotCodec.ReadDeathCauseExtension", 2d,
+            ModLog.Every("ReportSnapshotCodec.ReadDeathCauseExtension", Number2,
                 $"ReportSnapshotCodec.ReadDeathCauseExtension(package={package}, data={data})");
         }
 
@@ -119,7 +120,7 @@ internal static partial class ReportSnapshotCodec
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("ReportSnapshotCodec.ReadDeathCauseExtension:249", 2d,
+                    ModLog.Every("ReportSnapshotCodec.ReadDeathCauseExtension:249", Number2,
                         $"ReportSnapshotCodec.ReadDeathCauseExtension: returns (line 249) - inputs " +
                         $"(package={package}, data={data})");
                 }
@@ -135,7 +136,7 @@ internal static partial class ReportSnapshotCodec
                 {
                     if (RuleLog.IsOn())
                     {
-                        ModLog.Every("ReportSnapshotCodec.ReadDeathCauseExtension:256", 2d,
+                        ModLog.Every("ReportSnapshotCodec.ReadDeathCauseExtension:256", Number2,
                             $"ReportSnapshotCodec.ReadDeathCauseExtension: returns (line 256) - inputs " +
                             $"(package={package}, data={data})");
                     }
@@ -149,7 +150,7 @@ internal static partial class ReportSnapshotCodec
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("ReportSnapshotCodec.ReadDeathCauseExtension:261", 2d,
+                    ModLog.Every("ReportSnapshotCodec.ReadDeathCauseExtension:261", Number2,
                         $"ReportSnapshotCodec.ReadDeathCauseExtension: returns (line 261) - inputs " +
                         $"(package={package}, data={data})");
                 }
@@ -162,7 +163,7 @@ internal static partial class ReportSnapshotCodec
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("ReportSnapshotCodec.ReadDeathCauseExtension:265", 2d,
+                    ModLog.Every("ReportSnapshotCodec.ReadDeathCauseExtension:265", Number2,
                         $"ReportSnapshotCodec.ReadDeathCauseExtension: returns (line 265) - inputs " +
                         $"(package={package}, data={data})");
                 }
@@ -217,7 +218,7 @@ internal static partial class ReportSnapshotCodec
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportSnapshotCodec.ReadDeathHits", 2d,
+            ModLog.Every("ReportSnapshotCodec.ReadDeathHits", Number2,
                 $"ReportSnapshotCodec.ReadDeathHits(package={package})");
         }
 
@@ -226,7 +227,7 @@ internal static partial class ReportSnapshotCodec
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ReportSnapshotCodec.ReadDeathHits:302", 2d,
+                ModLog.Every("ReportSnapshotCodec.ReadDeathHits:302", Number2,
                     $"ReportSnapshotCodec.ReadDeathHits: returns null (line 302) - inputs (package={package})");
             }
 
@@ -249,7 +250,7 @@ internal static partial class ReportSnapshotCodec
             Dictionary<string, ReportDeathHit> readDeathHits = hits;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ReportSnapshotCodec.ReadDeathHits:314", 2d,
+                ModLog.Every("ReportSnapshotCodec.ReadDeathHits:314", Number2,
                     $"ReportSnapshotCodec.ReadDeathHits: returns {readDeathHits} (line 314)");
             }
 

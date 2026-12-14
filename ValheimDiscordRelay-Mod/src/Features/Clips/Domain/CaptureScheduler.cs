@@ -1,3 +1,5 @@
+// CaptureScheduler.cs - Decides when the next video frame is captured. The game is asked once per game frame; ...
+
 using System;
 using ValheimDiscordRelay.Core;
 

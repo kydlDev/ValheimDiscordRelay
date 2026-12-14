@@ -1,3 +1,5 @@
+// ChatRelayPatches.cs - Detects Valheim's own "I have arrived!" shout so it can be intercepted (see ...
+
 using System;
 using HarmonyLib;
 using KydlCore.Common;

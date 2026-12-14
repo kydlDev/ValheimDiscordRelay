@@ -1,3 +1,5 @@
+// ConfigSync.Serialization.cs - Config Sync
+
 #nullable enable
 
 using System;

@@ -1,3 +1,5 @@
+// ClientCaptureService.Quit.cs - Game-quit handling for the death and boss video pipelines. Quitting (the menu's Quit ...
+
 using System;
 using System.Threading;
 using KydlCore.Common;

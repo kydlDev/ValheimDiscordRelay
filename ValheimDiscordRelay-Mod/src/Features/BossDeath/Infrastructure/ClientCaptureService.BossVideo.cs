@@ -1,3 +1,5 @@
+// ClientCaptureService.BossVideo.cs - Boss death video. Normally (shared mode, while [Player Deaths] Client - Video Enabled ...
+
 using System;
 using System.Collections;
 using System.Collections.Generic;

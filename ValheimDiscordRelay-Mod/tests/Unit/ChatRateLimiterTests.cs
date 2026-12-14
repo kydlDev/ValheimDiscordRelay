@@ -1,3 +1,5 @@
+// ChatRateLimiterTests.cs - The per-player chat limit: a burst of 10, then one line per second; the drop warning ...
+
 using System;
 using System.Collections.Generic;
 using ValheimDiscordRelay.Features.Chat.Domain;

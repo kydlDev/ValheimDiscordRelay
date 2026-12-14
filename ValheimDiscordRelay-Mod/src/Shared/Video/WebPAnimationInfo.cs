@@ -1,3 +1,5 @@
+// WebPAnimationInfo.cs - Reads the frame durations out of an animated WebP file without decoding it. Used to ...
+
 using System;
 using System.Collections.Generic;
 using System.IO;

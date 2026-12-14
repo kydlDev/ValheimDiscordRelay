@@ -1,3 +1,5 @@
+// ReportScheduler.cs - Decides when the weekly report is due, builds it and hands it to the webhook queue. ...
+
 using System;
 using System.Collections.Generic;
 using KydlCore.Common;
@@ -405,7 +407,7 @@ internal static partial class ReportScheduler
     /// </summary>
     private sealed class DeliveryBatch
     {
-        public bool AllAccepted = true;
-        public int Remaining;
+        internal bool AllAccepted = true;
+        internal int Remaining;
     }
 }

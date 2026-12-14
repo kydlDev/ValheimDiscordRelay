@@ -1,3 +1,5 @@
+// FrameTiming.cs - Works out how long each frame of a recorded clip is shown, from the moments the frames ...
+
 using System;
 using System.Collections.Generic;
 using ValheimDiscordRelay.Core;

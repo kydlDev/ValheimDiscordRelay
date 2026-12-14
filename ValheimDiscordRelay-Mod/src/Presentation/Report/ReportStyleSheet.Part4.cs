@@ -8,6 +8,7 @@ namespace ValheimDiscordRelay.Presentation.Report;
 
 internal sealed partial class ReportStyleSheet
 {
+
     /// <summary>
     ///     Does the element match Parts[index], with the parts before it matching its ancestors? (Pseudo-classes are
     ///     checked separately.)
@@ -16,7 +17,7 @@ internal sealed partial class ReportStyleSheet
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ElementInfo.MatchesFrom", 2d,
+            ModLog.Every("ElementInfo.MatchesFrom", Number2,
                 $"ElementInfo.MatchesFrom(selector={selector}, index={index}, element={element})");
         }
 
@@ -24,7 +25,7 @@ internal sealed partial class ReportStyleSheet
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ElementInfo.MatchesFrom:333", 2d,
+                ModLog.Every("ElementInfo.MatchesFrom:333", Number2,
                     $"ElementInfo.MatchesFrom: returns false (line 333) - inputs (selector={selector}, " +
                     $"index={index}, element={element})");
             }
@@ -36,7 +37,7 @@ internal sealed partial class ReportStyleSheet
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ElementInfo.MatchesFrom:336", 2d,
+                ModLog.Every("ElementInfo.MatchesFrom:336", Number2,
                     $"ElementInfo.MatchesFrom: returns true (line 336) - inputs (selector={selector}, index={index}, " +
                     $"element={element})");
             }
@@ -51,7 +52,7 @@ internal sealed partial class ReportStyleSheet
             bool matchesFrom = parent != null && MatchesFrom(selector, index - 1, parent);
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ElementInfo.MatchesFrom:341", 2d,
+                ModLog.Every("ElementInfo.MatchesFrom:341", Number2,
                     $"ElementInfo.MatchesFrom: returns {matchesFrom} (line 341)");
             }
 
@@ -64,7 +65,7 @@ internal sealed partial class ReportStyleSheet
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("ElementInfo.MatchesFrom:346", 2d,
+                    ModLog.Every("ElementInfo.MatchesFrom:346", Number2,
                         $"ElementInfo.MatchesFrom: returns true (line 346) - inputs (selector={selector}, " +
                         $"index={index}, element={element})");
                 }
@@ -78,7 +79,7 @@ internal sealed partial class ReportStyleSheet
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ElementInfo.MatchesFrom:351", 2d,
+                ModLog.Every("ElementInfo.MatchesFrom:351", Number2,
                     $"ElementInfo.MatchesFrom: returns false (line 351) - inputs (selector={selector}, " +
                     $"index={index}, element={element})");
             }
@@ -91,7 +92,7 @@ internal sealed partial class ReportStyleSheet
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ElementInfo.PseudosHold", 2d,
+            ModLog.Every("ElementInfo.PseudosHold", Number2,
                 $"ElementInfo.PseudosHold(compound={compound}, element={element}, info={info})");
         }
 
@@ -104,7 +105,7 @@ internal sealed partial class ReportStyleSheet
                     {
                         if (RuleLog.IsOn())
                         {
-                            ModLog.Every("ElementInfo.PseudosHold:363", 2d,
+                            ModLog.Every("ElementInfo.PseudosHold:363", Number2,
                                 $"ElementInfo.PseudosHold: returns false (line 363) - inputs (compound={compound}, " +
                                 $"element={element}, info={info})");
                         }
@@ -119,7 +120,7 @@ internal sealed partial class ReportStyleSheet
                     {
                         if (RuleLog.IsOn())
                         {
-                            ModLog.Every("ElementInfo.PseudosHold:368", 2d,
+                            ModLog.Every("ElementInfo.PseudosHold:368", Number2,
                                 $"ElementInfo.PseudosHold: returns false (line 368) - inputs (compound={compound}, " +
                                 $"element={element}, info={info})");
                         }
@@ -134,7 +135,7 @@ internal sealed partial class ReportStyleSheet
                     {
                         if (RuleLog.IsOn())
                         {
-                            ModLog.Every("ElementInfo.PseudosHold:373", 2d,
+                            ModLog.Every("ElementInfo.PseudosHold:373", Number2,
                                 $"ElementInfo.PseudosHold: returns false (line 373) - inputs (compound={compound}, " +
                                 $"element={element}, info={info})");
                         }
@@ -149,7 +150,7 @@ internal sealed partial class ReportStyleSheet
                     {
                         if (RuleLog.IsOn())
                         {
-                            ModLog.Every("ElementInfo.PseudosHold:378", 2d,
+                            ModLog.Every("ElementInfo.PseudosHold:378", Number2,
                                 $"ElementInfo.PseudosHold: returns false (line 378) - inputs (compound={compound}, " +
                                 $"element={element}, info={info})");
                         }
@@ -163,7 +164,7 @@ internal sealed partial class ReportStyleSheet
                 {
                     if (RuleLog.IsOn())
                     {
-                        ModLog.Every("ElementInfo.PseudosHold:382", 2d,
+                        ModLog.Every("ElementInfo.PseudosHold:382", Number2,
                             $"ElementInfo.PseudosHold: returns false (line 382) - inputs (compound={compound}, " +
                             $"element={element}, info={info})");
                     }
@@ -176,7 +177,7 @@ internal sealed partial class ReportStyleSheet
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ElementInfo.PseudosHold:386", 2d,
+                ModLog.Every("ElementInfo.PseudosHold:386", Number2,
                     $"ElementInfo.PseudosHold: returns true (line 386) - inputs (compound={compound}, " +
                     $"element={element}, info={info})");
             }

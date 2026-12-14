@@ -1,3 +1,5 @@
+// ReportWindow.Footer.cs - Report Window
+
 using System;
 using KydlCore.Common;
 using UnityEngine.UIElements;

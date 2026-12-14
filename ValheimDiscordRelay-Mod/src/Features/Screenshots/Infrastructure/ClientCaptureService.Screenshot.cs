@@ -1,3 +1,5 @@
+// ClientCaptureService.Screenshot.cs - The manual hotkey screenshot path, with a built-in black-frame check and automatic ...
+
 using System.Collections;
 using KydlCore.Common;
 using UnityEngine;
@@ -288,31 +290,31 @@ internal sealed partial class ClientCaptureService
     /// <summary>The outcome of one capture attempt. Written on the main thread only.</summary>
     private sealed class ScreenshotAttempt
     {
-        public bool Abandoned;
-        public bool Black;
-        public string ContentType = "image/png";
-        public bool Done;
+        internal bool Abandoned;
+        internal bool Black;
+        internal string ContentType = "image/png";
+        internal bool Done;
 
-        public string Extension = "png";
-        public bool Failed;
+        internal string Extension = "png";
+        internal bool Failed;
 
         /// <summary>
         ///     Appended to the uploaded file name (before the extension) to show the image is not a normal screenshot.
         /// </summary>
-        public string FilenameSuffix = string.Empty;
+        internal string FilenameSuffix = string.Empty;
 
-        public int Height;
+        internal int Height;
 
         /// <summary>
         ///     Encoded image bytes; only produced for a usable frame, or for the last capture attempt so there is
         ///     always something to send.
         /// </summary>
-        public byte[] Image;
+        internal byte[] Image;
 
         /// <summary>Why the attempt failed, when known; appended to the log line.</summary>
-        public string Note;
+        internal string Note;
 
-        public FrameMeasure.FrameStats Stats;
-        public int Width;
+        internal FrameMeasure.FrameStats Stats;
+        internal int Width;
     }
 }

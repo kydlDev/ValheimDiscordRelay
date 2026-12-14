@@ -1,3 +1,5 @@
+// HttpSecurity.cs - Makes sure outgoing HTTPS requests can use TLS 1.2 (the old Mono runtime in Unity does ...
+
 using System;
 using System.Net;
 using KydlCore.Common;

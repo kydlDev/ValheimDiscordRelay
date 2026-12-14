@@ -1,3 +1,5 @@
+// BossVideoRpcRegistrationPatch.cs - Registers the boss video RPCs once the game (and with it the routed-RPC object of this ...
+
 using System;
 using HarmonyLib;
 using KydlCore.Common;

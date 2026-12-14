@@ -1,3 +1,5 @@
+// ClientCaptureService.FrameDurations.cs - Frame timing of a recorded clip: how long each frame is shown, and how fast the ...
+
 using System.Collections.Generic;
 using KydlCore.Common;
 using ValheimDiscordRelay.Core;

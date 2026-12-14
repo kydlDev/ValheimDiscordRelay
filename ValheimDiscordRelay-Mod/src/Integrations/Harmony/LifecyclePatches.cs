@@ -1,3 +1,5 @@
+// LifecyclePatches.cs - Game Start Patch
+
 using System;
 using System.Collections.Generic;
 using System.Reflection;

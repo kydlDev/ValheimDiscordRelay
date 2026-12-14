@@ -1,3 +1,5 @@
+// ReportStats.Bosses.cs - The boss side of the weekly report statistics (a part of ReportStats, split out of ...
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;

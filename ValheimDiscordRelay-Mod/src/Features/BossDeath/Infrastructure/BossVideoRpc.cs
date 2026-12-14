@@ -1,3 +1,5 @@
+// BossVideoRpc.cs - Wire code for [Boss Death] Server - Video Source = Last Attacker. The boss video is ...
+
 using System;
 using KydlCore.Common;
 using ValheimDiscordRelay.Bootstrap;

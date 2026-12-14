@@ -1,3 +1,5 @@
+// Functions.cs - Pure rules that need no game types (unit-tested)
+
 namespace ValheimDiscordRelay.Core;
 
 /// <summary>Pure rules that need no game types (unit-tested).</summary>

@@ -1,3 +1,5 @@
+// ReportWindow.Placement.cs - Opening: the size is the one the player left the window at (or the compact default), ...
+
 using System;
 using BepInEx.Configuration;
 using KydlCore.Common;
@@ -10,6 +12,8 @@ namespace ValheimDiscordRelay.Presentation.Report;
 
 public sealed partial class ReportWindow
 {
+    private const float Number12 = 12f;
+
     // ---------------------------------------------------------------- window placement
 
     /// <summary>
@@ -305,7 +309,7 @@ public sealed partial class ReportWindow
         _rect.height = Mathf.Clamp(_rect.height, minHeight, maxHeight);
 
         // A tab whose content needs more room must not push the bottom (and the buttons) off the screen.
-        if (!_resizing && _lastHeight > 0f && _rect.height > _lastHeight + 0.5f && _rect.yMax > availableHeight - 12f)
+        if (!_resizing && _lastHeight > 0f && _rect.height > _lastHeight + 0.5f && _rect.yMax > availableHeight - Number12)
         {
             _rect.y = Mathf.Max(0f, availableHeight - 12f - _rect.height);
         }

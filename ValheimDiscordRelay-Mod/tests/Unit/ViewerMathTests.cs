@@ -1,3 +1,5 @@
+// ViewerMathTests.cs - The 3D viewer's pure math, orbit state and settings ranges (from WhipItUp, shared ...
+
 using System;
 using System.Collections.Generic;
 using ValheimDiscordRelay.Ui;

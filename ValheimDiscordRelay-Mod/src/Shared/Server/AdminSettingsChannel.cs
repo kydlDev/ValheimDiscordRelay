@@ -1,3 +1,5 @@
+// AdminSettingsChannel.cs - Tag of an entry that only the server uses (a private webhook URL, a server ...
+
 using System;
 using System.Collections.Generic;
 using BepInEx.Configuration;
@@ -14,7 +16,7 @@ namespace ValheimDiscordRelay.Shared.Server;
 /// </summary>
 internal sealed class AdminOnlyTag
 {
-    public bool? Browsable => AdminSettingsChannel.CanEdit;
+    internal bool? Browsable => AdminSettingsChannel.CanEdit;
 }
 
 /// <summary>

@@ -1,3 +1,5 @@
+// ClientCaptureService.CaptureSlots.cs - Hands out the "this capture is finished" callback for the frame capture schedulers
+
 using System;
 using KydlCore.Common;
 using ValheimDiscordRelay.Core;

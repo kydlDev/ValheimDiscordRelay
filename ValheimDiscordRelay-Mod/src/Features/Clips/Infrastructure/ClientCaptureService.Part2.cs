@@ -15,11 +15,12 @@ namespace ValheimDiscordRelay.Shared.Capture;
 
 internal sealed partial class ClientCaptureService
 {
+
     private void ProcessClipVideo(string webhookUrl, string content, List<StagedFrame> frames)
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ClientCaptureService.ProcessClipVideo", 2d,
+            ModLog.Every("ClientCaptureService.ProcessClipVideo", Number2,
                 $"ClientCaptureService.ProcessClipVideo(webhookUrl={webhookUrl}, content={content}, frames={frames})");
         }
 
@@ -34,7 +35,7 @@ internal sealed partial class ClientCaptureService
                 {
                     if (RuleLog.IsOn())
                     {
-                        ModLog.Every("ClientCaptureService.ProcessClipVideo:261", 2d,
+                        ModLog.Every("ClientCaptureService.ProcessClipVideo:261", Number2,
                             $"ClientCaptureService.ProcessClipVideo: returns (line 261) - inputs " +
                             $"(webhookUrl={webhookUrl}, content={content}, frames={frames})");
                     }
@@ -59,7 +60,7 @@ internal sealed partial class ClientCaptureService
                 {
                     if (RuleLog.IsOn())
                     {
-                        ModLog.Every("ClientCaptureService.ProcessClipVideo:275", 2d,
+                        ModLog.Every("ClientCaptureService.ProcessClipVideo:275", Number2,
                             $"ClientCaptureService.ProcessClipVideo: returns (line 275) - inputs " +
                             $"(webhookUrl={webhookUrl}, content={content}, frames={frames})");
                     }
@@ -179,7 +180,7 @@ internal sealed partial class ClientCaptureService
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ClientCaptureService.SendClipFile", 2d,
+            ModLog.Every("ClientCaptureService.SendClipFile", Number2,
                 $"ClientCaptureService.SendClipFile(webhookUrl={webhookUrl}, filename={filename}, file={file}, " +
                 $"content={content})");
         }
@@ -210,7 +211,7 @@ internal sealed partial class ClientCaptureService
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ClientCaptureService.IsBadRequest", 2d, $"ClientCaptureService.IsBadRequest(ex={ex})");
+            ModLog.Every("ClientCaptureService.IsBadRequest", Number2, $"ClientCaptureService.IsBadRequest(ex={ex})");
         }
 
         var response = ex.Response as HttpWebResponse;
@@ -218,7 +219,7 @@ internal sealed partial class ClientCaptureService
             bool isBadRequest = response != null && response.StatusCode == HttpStatusCode.BadRequest;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ClientCaptureService.IsBadRequest:390", 2d,
+                ModLog.Every("ClientCaptureService.IsBadRequest:390", Number2,
                     $"ClientCaptureService.IsBadRequest: returns {isBadRequest} (line 390)");
             }
 
@@ -230,7 +231,7 @@ internal sealed partial class ClientCaptureService
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ClientCaptureService.DeleteClipStagingDirectory", 2d,
+            ModLog.Every("ClientCaptureService.DeleteClipStagingDirectory", Number2,
                 $"ClientCaptureService.DeleteClipStagingDirectory(frames={frames})");
         }
 
@@ -240,7 +241,7 @@ internal sealed partial class ClientCaptureService
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("ClientCaptureService.DeleteClipStagingDirectory:399", 2d,
+                    ModLog.Every("ClientCaptureService.DeleteClipStagingDirectory:399", Number2,
                         $"ClientCaptureService.DeleteClipStagingDirectory: returns (line 399) - inputs " +
                         $"(frames={frames})");
                 }
@@ -273,7 +274,7 @@ internal sealed partial class ClientCaptureService
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ClientCaptureService.SetClipNotice", 2d, $"ClientCaptureService.SetClipNotice(text={text})");
+            ModLog.Every("ClientCaptureService.SetClipNotice", Number2, $"ClientCaptureService.SetClipNotice(text={text})");
         }
 
         Interlocked.Exchange(ref _pendingClipNotice, text);
@@ -285,7 +286,7 @@ internal sealed partial class ClientCaptureService
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ClientCaptureService.ShowPendingClipNotice:433", 2d,
+                ModLog.Every("ClientCaptureService.ShowPendingClipNotice:433", Number2,
                     $"ClientCaptureService.ShowPendingClipNotice: returns (line 433) - when Volatile.Read(ref " +
                     $"_pendingClipNotice) == null: _pendingClipNotice={_pendingClipNotice}");
             }
@@ -298,7 +299,7 @@ internal sealed partial class ClientCaptureService
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ClientCaptureService.ShowPendingClipNotice:437", 2d,
+                ModLog.Every("ClientCaptureService.ShowPendingClipNotice:437", Number2,
                     $"ClientCaptureService.ShowPendingClipNotice: returns (line 437) - when " +
                     $"string.IsNullOrEmpty(notice): notice={notice}");
             }
@@ -328,7 +329,7 @@ internal sealed partial class ClientCaptureService
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ClientCaptureService.DisposeClip", 2d,
+            ModLog.Every("ClientCaptureService.DisposeClip", Number2,
                 $"ClientCaptureService.DisposeClip: _clipRecording={_clipRecording}, " +
                 $"_clipProcessing={_clipProcessing}");
         }

@@ -1,3 +1,5 @@
+// ReportSnapshotCodec.cs - Builds a ReportWindowData and moves it over the wire. Reply layout (all written with ...
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;

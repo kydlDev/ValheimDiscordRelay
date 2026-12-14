@@ -15,11 +15,12 @@ namespace ValheimDiscordRelay.Features.BossDeath.Infrastructure;
 
 internal static partial class BossKillTracker
 {
+
     private static void ReportDeath(Character boss, string key, long user, long id, string prefab)
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("HitState.ReportDeath", 2d,
+            ModLog.Every("HitState.ReportDeath", Number2,
                 $"HitState.ReportDeath(boss={boss}, key={key}, user={user}, id={id}, prefab={prefab})");
         }
 
@@ -42,7 +43,7 @@ internal static partial class BossKillTracker
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("HitState.ReportDeath:391", 2d,
+                    ModLog.Every("HitState.ReportDeath:391", Number2,
                         $"HitState.ReportDeath: returns (line 391) - inputs (boss={boss}, key={key}, user={user}, " +
                         $"id={id}, prefab={prefab})");
                 }
@@ -55,7 +56,7 @@ internal static partial class BossKillTracker
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("HitState.ReportDeath:395", 2d,
+                ModLog.Every("HitState.ReportDeath:395", Number2,
                     $"HitState.ReportDeath: returns (line 395) - inputs (boss={boss}, key={key}, user={user}, " +
                     $"id={id}, prefab={prefab})");
             }
@@ -119,7 +120,7 @@ internal static partial class BossKillTracker
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("HitState.ReportDeath:435", 2d,
+                    ModLog.Every("HitState.ReportDeath:435", Number2,
                         $"HitState.ReportDeath: returns (line 435) - inputs (boss={boss}, key={key}, user={user}, " +
                         $"id={id}, prefab={prefab})");
                 }
@@ -145,14 +146,14 @@ internal static partial class BossKillTracker
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("HitState.SendDamage", 2d, $"HitState.SendDamage(pending={pending})");
+            ModLog.Every("HitState.SendDamage", Number2, $"HitState.SendDamage(pending={pending})");
         }
 
         if (pending == null || pending.Damage.Count == 0)
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("HitState.SendDamage:455", 2d,
+                ModLog.Every("HitState.SendDamage:455", Number2,
                     $"HitState.SendDamage: returns (line 455) - inputs (pending={pending})");
             }
 
@@ -179,7 +180,7 @@ internal static partial class BossKillTracker
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("HitState.SendDeath", 2d,
+            ModLog.Every("HitState.SendDeath", Number2,
                 $"HitState.SendDeath(user={user}, id={id}, prefab={prefab}, hoverName={hoverName})");
         }
 
@@ -197,7 +198,7 @@ internal static partial class BossKillTracker
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("HitState.SendToServer", 2d, $"HitState.SendToServer(rpcName={rpcName}, package={package})");
+            ModLog.Every("HitState.SendToServer", Number2, $"HitState.SendToServer(rpcName={rpcName}, package={package})");
         }
 
         try
@@ -206,7 +207,7 @@ internal static partial class BossKillTracker
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("HitState.SendToServer:492", 2d,
+                    ModLog.Every("HitState.SendToServer:492", Number2,
                         $"HitState.SendToServer: returns (line 492) - inputs (rpcName={rpcName}, package={package})");
                 }
 
@@ -218,7 +219,7 @@ internal static partial class BossKillTracker
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("HitState.SendToServer:496", 2d,
+                    ModLog.Every("HitState.SendToServer:496", Number2,
                         $"HitState.SendToServer: returns (line 496) - inputs (rpcName={rpcName}, package={package})");
                 }
 

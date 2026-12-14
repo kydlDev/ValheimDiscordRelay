@@ -1,3 +1,5 @@
+// WebhookRules.cs - Completion, queue-limit and Retry-After rules of the webhook worker (split out of ...
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;

@@ -1,3 +1,5 @@
+// ReportStats.Persistence.cs - Caller must hold Sync. Returns false if there is no usable file
+
 using System;
 using System.Globalization;
 using System.IO;

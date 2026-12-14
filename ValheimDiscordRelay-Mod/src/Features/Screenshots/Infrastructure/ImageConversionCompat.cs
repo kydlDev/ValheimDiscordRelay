@@ -1,3 +1,5 @@
+// ImageConversionCompat.cs - without the compiler looking at its
+
 using System;
 using System.Reflection;
 using KydlCore.Common;

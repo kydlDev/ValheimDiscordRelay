@@ -1,3 +1,5 @@
+// PlayerNotifications.cs - Watches who is connected to this server and posts the join / leave messages to the ...
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -489,7 +491,7 @@ internal static class PlayerNotifications
 
     private sealed class OnlinePlayer
     {
-        public string Name;
-        public long Uid;
+        internal string Name;
+        internal long Uid;
     }
 }

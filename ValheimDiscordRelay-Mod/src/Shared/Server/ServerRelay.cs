@@ -1,3 +1,5 @@
+// ServerRelay.cs - Server-side relay orchestration: RPC registration, chat relay and lifecycle ...
+
 using System;
 using System.IO;
 using BepInEx;

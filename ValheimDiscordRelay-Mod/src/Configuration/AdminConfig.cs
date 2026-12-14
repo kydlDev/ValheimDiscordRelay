@@ -1,3 +1,5 @@
+// AdminConfig.cs - All [Admin] settings, bound once into these fields by Init(). Both plugins (server and ...
+
 using BepInEx.Configuration;
 
 namespace ValheimDiscordRelay.Configuration;

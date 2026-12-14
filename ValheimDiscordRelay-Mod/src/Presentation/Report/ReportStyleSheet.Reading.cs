@@ -1,3 +1,5 @@
+// ReportStyleSheet.Reading.cs - Reads style sheet text and adds its rules after the ones already read (so it wins ...
+
 using System;
 using System.Collections.Generic;
 using System.Text;

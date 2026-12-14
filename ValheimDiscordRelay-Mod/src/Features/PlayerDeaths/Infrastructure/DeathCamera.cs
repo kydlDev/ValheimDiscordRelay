@@ -1,3 +1,5 @@
+// DeathCamera.cs - A short cinematic camera move for the seconds after the local player dies, so the ...
+
 using System;
 using KydlCore.Common;
 using UnityEngine;

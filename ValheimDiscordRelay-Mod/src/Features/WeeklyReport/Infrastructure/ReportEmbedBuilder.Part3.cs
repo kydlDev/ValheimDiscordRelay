@@ -11,6 +11,7 @@ namespace ValheimDiscordRelay.Features.WeeklyReport.Infrastructure;
 
 internal static partial class ReportEmbedBuilder
 {
+
     /// <summary>
     ///     "120 Blunt": the damage of the hit that killed the player and its type; "-" when it is not known.
     /// </summary>
@@ -18,7 +19,7 @@ internal static partial class ReportEmbedBuilder
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportEmbedBuilder.FormatFinishingHit", 2d,
+            ModLog.Every("ReportEmbedBuilder.FormatFinishingHit", Number2,
                 $"ReportEmbedBuilder.FormatFinishingHit(hit={hit})");
         }
 
@@ -26,7 +27,7 @@ internal static partial class ReportEmbedBuilder
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ReportEmbedBuilder.FormatFinishingHit:304", 2d,
+                ModLog.Every("ReportEmbedBuilder.FormatFinishingHit:304", Number2,
                     $"ReportEmbedBuilder.FormatFinishingHit: returns \"-\" (line 304) - inputs (hit={hit})");
             }
 
@@ -38,7 +39,7 @@ internal static partial class ReportEmbedBuilder
                                         (string.IsNullOrEmpty(hit.Type) ? string.Empty : " " + hit.Type);
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ReportEmbedBuilder.FormatFinishingHit:306", 2d,
+                ModLog.Every("ReportEmbedBuilder.FormatFinishingHit:306", Number2,
                     $"ReportEmbedBuilder.FormatFinishingHit: returns {formatFinishingHit} (line 306)");
             }
 
@@ -50,7 +51,7 @@ internal static partial class ReportEmbedBuilder
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportEmbedBuilder.BuildHighestHitsTab", 2d,
+            ModLog.Every("ReportEmbedBuilder.BuildHighestHitsTab", Number2,
                 $"ReportEmbedBuilder.BuildHighestHitsTab(snapshot={snapshot})");
         }
 
@@ -77,7 +78,7 @@ internal static partial class ReportEmbedBuilder
                 TabContent buildHighestHitsTab = tab;
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("ReportEmbedBuilder.BuildHighestHitsTab:331", 2d,
+                    ModLog.Every("ReportEmbedBuilder.BuildHighestHitsTab:331", Number2,
                         $"ReportEmbedBuilder.BuildHighestHitsTab: returns {buildHighestHitsTab} (line 331)");
                 }
 
@@ -93,7 +94,7 @@ internal static partial class ReportEmbedBuilder
                     damage != 0 ? damage : string.Compare(a.Name, b.Name, StringComparison.OrdinalIgnoreCase);
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("ReportEmbedBuilder.BuildHighestHitsTab:337", 2d,
+                    ModLog.Every("ReportEmbedBuilder.BuildHighestHitsTab:337", Number2,
                         $"ReportEmbedBuilder.BuildHighestHitsTab: returns {buildHighestHitsTabResult} (line 337)");
                 }
 
@@ -150,7 +151,7 @@ internal static partial class ReportEmbedBuilder
             TabContent buildHighestHitsTabValue = tab;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ReportEmbedBuilder.BuildHighestHitsTab:370", 2d,
+                ModLog.Every("ReportEmbedBuilder.BuildHighestHitsTab:370", Number2,
                     $"ReportEmbedBuilder.BuildHighestHitsTab: returns {buildHighestHitsTabValue} (line 370)");
             }
 

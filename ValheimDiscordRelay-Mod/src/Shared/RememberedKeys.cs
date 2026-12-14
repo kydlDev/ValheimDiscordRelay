@@ -1,3 +1,5 @@
+// RememberedKeys.cs - A small "already handled" memory for the server: the keys of boss objects whose death ...
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;

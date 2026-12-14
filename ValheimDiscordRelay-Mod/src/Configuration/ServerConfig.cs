@@ -1,3 +1,5 @@
+// ServerConfig.cs - The "Server - ..." settings of [Chat] and all of [Server Notifications], bound once ...
+
 using BepInEx.Configuration;
 
 namespace ValheimDiscordRelay.Configuration;

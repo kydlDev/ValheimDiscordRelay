@@ -1,3 +1,5 @@
+// ScreenshotsFeature.cs - Screenshots sent to Discord by hotkey or the hub buttons. Gate: EnableMod and ...
+
 using KydlCore.Common;
 using KydlCore.Core;
 using ValheimDiscordRelay.Configuration;

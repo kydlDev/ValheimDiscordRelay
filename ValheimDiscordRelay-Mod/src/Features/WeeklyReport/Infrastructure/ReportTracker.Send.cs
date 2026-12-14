@@ -1,3 +1,5 @@
+// ReportTracker.Send.cs - Returns false when the event could not be sent (no connection to a server)
+
 using System;
 using KydlCore.Common;
 using ValheimDiscordRelay.Core;

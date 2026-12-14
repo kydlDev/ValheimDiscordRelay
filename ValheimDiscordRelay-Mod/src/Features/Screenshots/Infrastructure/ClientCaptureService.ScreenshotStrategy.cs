@@ -1,3 +1,5 @@
+// ClientCaptureService.ScreenshotStrategy.cs - Identifies the graphics setup the saved strategy was found on. If the player changes ...
+
 using System;
 using System.Globalization;
 using System.IO;

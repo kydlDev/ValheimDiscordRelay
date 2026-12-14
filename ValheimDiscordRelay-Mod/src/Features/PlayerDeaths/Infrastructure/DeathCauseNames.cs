@@ -1,3 +1,5 @@
+// DeathCauseNames.cs - How a death cause is named and quoted (split out of DeathMessageBuilder, release gate G04)
+
 using KydlCore.Common;
 using ValheimDiscordRelay.Core;
 using ValheimDiscordRelay.Features.PlayerDeaths.Domain;

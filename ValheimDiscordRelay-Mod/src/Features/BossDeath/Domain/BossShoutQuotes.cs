@@ -1,3 +1,5 @@
+// BossShoutQuotes.cs - The short lines said in the in-game chat when a boss dies. Placeholder: {Boss}, the ...
+
 using ValheimDiscordRelay.Core;
 using ValheimDiscordRelay.Features.PlayerDeaths.Domain;
 

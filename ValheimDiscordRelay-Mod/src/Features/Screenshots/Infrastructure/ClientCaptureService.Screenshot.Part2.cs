@@ -1,3 +1,5 @@
+// ClientCaptureService.Screenshot.Part2.cs - Part 2 of ClientCaptureService (split out so the class stays under the size limit)
+
 using System;
 using System.Globalization;
 using KydlCore.Common;

@@ -1,3 +1,5 @@
+// ReportTracker.Weapons.cs - The weapon of the attacking player, as a name for the report: English when this game ...
+
 using System;
 using KydlCore.Common;
 using UnityEngine;

@@ -1,3 +1,5 @@
+// ReportEmbedText.cs - Text of the weekly report fields (split out of ReportEmbedBuilder, release gate G04)
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;

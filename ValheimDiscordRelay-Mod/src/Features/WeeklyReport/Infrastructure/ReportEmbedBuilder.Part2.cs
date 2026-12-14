@@ -12,11 +12,13 @@ namespace ValheimDiscordRelay.Features.WeeklyReport.Infrastructure;
 
 internal static partial class ReportEmbedBuilder
 {
+    private const double Number2 = 2d;
+
     private static TabContent BuildBossesTab(ReportSnapshot snapshot)
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("Column.BuildBossesTab", 2d, $"Column.BuildBossesTab(snapshot={snapshot})");
+            ModLog.Every("Column.BuildBossesTab", Number2, $"Column.BuildBossesTab(snapshot={snapshot})");
         }
 
         var tab = new TabContent
@@ -33,7 +35,7 @@ internal static partial class ReportEmbedBuilder
                 TabContent buildBossesTab = tab;
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("Column.BuildBossesTab:335", 2d,
+                    ModLog.Every("Column.BuildBossesTab:335", Number2,
                         $"Column.BuildBossesTab: returns {buildBossesTab} (line 335)");
                 }
 
@@ -49,7 +51,7 @@ internal static partial class ReportEmbedBuilder
                 int buildBossesTabResult = b.TimeUtc.CompareTo(a.TimeUtc);
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("Column.BuildBossesTab:340", 2d,
+                    ModLog.Every("Column.BuildBossesTab:340", Number2,
                         $"Column.BuildBossesTab: returns {buildBossesTabResult} (line 340)");
                 }
 
@@ -78,7 +80,7 @@ internal static partial class ReportEmbedBuilder
             TabContent buildBossesTabValue = tab;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("Column.BuildBossesTab:357", 2d,
+                ModLog.Every("Column.BuildBossesTab:357", Number2,
                     $"Column.BuildBossesTab: returns {buildBossesTabValue} (line 357)");
             }
 
@@ -90,7 +92,7 @@ internal static partial class ReportEmbedBuilder
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("Column.BuildDescription", 2d,
+            ModLog.Every("Column.BuildDescription", Number2,
                 $"Column.BuildDescription(snapshot={snapshot}, serverName={serverName})");
         }
 
@@ -105,7 +107,7 @@ internal static partial class ReportEmbedBuilder
             string buildDescription = "**" + BossCatalog.EscapeDiscordMarkdown(serverName) + "** · " + range;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("Column.BuildDescription:403", 2d,
+                ModLog.Every("Column.BuildDescription:403", Number2,
                     $"Column.BuildDescription: returns {buildDescription} (line 403)");
             }
 
@@ -118,7 +120,7 @@ internal static partial class ReportEmbedBuilder
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("Column.SortByDeaths", 2d, $"Column.SortByDeaths(players={players})");
+            ModLog.Every("Column.SortByDeaths", Number2, $"Column.SortByDeaths(players={players})");
         }
 
         players.Sort((a, b) =>
@@ -130,7 +132,7 @@ internal static partial class ReportEmbedBuilder
                     : string.Compare(a.Name, b.Name, StringComparison.OrdinalIgnoreCase);
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("Column.SortByDeaths:487", 2d,
+                    ModLog.Every("Column.SortByDeaths:487", Number2,
                         $"Column.SortByDeaths: returns {sortByDeaths} (line 487)");
                 }
 
@@ -143,7 +145,7 @@ internal static partial class ReportEmbedBuilder
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("Column.AddOmittedNote", 2d, $"Column.AddOmittedNote(tab={tab}, omitted={omitted})");
+            ModLog.Every("Column.AddOmittedNote", Number2, $"Column.AddOmittedNote(tab={tab}, omitted={omitted})");
         }
 
         if (omitted > 0)

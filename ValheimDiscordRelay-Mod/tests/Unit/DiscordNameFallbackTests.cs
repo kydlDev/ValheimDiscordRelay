@@ -1,3 +1,5 @@
+// DiscordNameFallbackTests.cs - Discord Name Fallback Tests
+
 using ValheimDiscordRelay.Features.Chat.Domain;
 
 namespace ValheimDiscordRelay.Tests.Unit;

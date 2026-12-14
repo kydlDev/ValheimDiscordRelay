@@ -1,3 +1,5 @@
+// FrameMeasure.cs - Measures a tightly-packed RGB24 buffer by sampling roughly one byte in 97 (cheap even ...
+
 using System.Globalization;
 using UnityEngine;
 using ValheimDiscordRelay.Core;

@@ -1,3 +1,5 @@
+// ReportWindow.Panel.cs - Report Window
+
 using System;
 using System.IO;
 using BepInEx.Configuration;

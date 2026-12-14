@@ -14,6 +14,9 @@ namespace ValheimDiscordRelay.Integrations.Harmony.ServerSync;
 
 public partial class VersionCheck
 {
+    private const int Number2 = 2;
+    private const int Number675 = 675;
+
     private static void CheckVersion(ZRpc rpc, ZPackage pkg, Action<ZRpc, ZPackage>? original)
     {
         if (RuleLog.IsOn())
@@ -268,12 +271,12 @@ public partial class VersionCheck
         {
             RectTransform panel =
                 __instance.m_connectionFailedPanel.transform.Find("Image").GetComponent<RectTransform>();
-            panel.sizeDelta = panel.sizeDelta with { x = 675 };
+            panel.sizeDelta = panel.sizeDelta with { x = Number675 };
             __instance.m_connectionFailedError.ForceMeshUpdate();
             float newHeight = __instance.m_connectionFailedError.renderedHeight + 105;
             RectTransform button = panel.transform.Find("ButtonOk").GetComponent<RectTransform>();
             button.anchoredPosition =
-                new Vector2(button.anchoredPosition.x, button.anchoredPosition.y - (newHeight - panel.sizeDelta.y) / 2);
+                new Vector2(button.anchoredPosition.x, button.anchoredPosition.y - (newHeight - panel.sizeDelta.y) / Number2);
             panel.sizeDelta = panel.sizeDelta with { y = newHeight };
         }
     }

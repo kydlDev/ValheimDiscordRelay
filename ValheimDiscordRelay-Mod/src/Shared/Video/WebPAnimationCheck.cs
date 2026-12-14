@@ -1,3 +1,5 @@
+// WebPAnimationCheck.cs - Checks a finished animated WebP against the timing the clip was planned with, so a ...
+
 using System;
 using System.Collections.Generic;
 using System.IO;

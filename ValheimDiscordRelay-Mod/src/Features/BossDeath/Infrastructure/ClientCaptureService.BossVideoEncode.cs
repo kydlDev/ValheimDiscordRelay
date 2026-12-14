@@ -1,3 +1,5 @@
+// ClientCaptureService.BossVideoEncode.cs - Client Capture Service
+
 using System;
 using System.Collections.Generic;
 using System.IO;

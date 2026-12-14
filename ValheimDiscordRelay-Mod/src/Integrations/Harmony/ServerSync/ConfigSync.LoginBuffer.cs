@@ -1,3 +1,5 @@
+// ConfigSync.LoginBuffer.cs - Config Sync
+
 #nullable enable
 
 using System.Collections;

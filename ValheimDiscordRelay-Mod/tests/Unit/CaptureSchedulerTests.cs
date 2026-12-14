@@ -1,3 +1,5 @@
+// CaptureSchedulerTests.cs - When the next video frame is captured
+
 using System;
 using ValheimDiscordRelay.Features.Clips.Domain;
 

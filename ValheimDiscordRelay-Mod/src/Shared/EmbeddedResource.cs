@@ -1,3 +1,5 @@
+// EmbeddedResource.cs - Embedded Resource
+
 using System;
 using System.IO;
 using System.Reflection;

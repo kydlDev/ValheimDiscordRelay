@@ -1,3 +1,5 @@
+// ReportTracker.Part2.cs - Part 2 of ReportTracker (split out so the class stays under the size limit)
+
 using System;
 using KydlCore.Common;
 using UnityEngine;

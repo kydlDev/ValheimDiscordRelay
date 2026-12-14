@@ -1,3 +1,5 @@
+// ReportStats.cs - The server's running totals for the current week, kept in memory and mirrored to a ...
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -402,10 +404,10 @@ internal static partial class ReportStats
     /// <summary>The numbers collected about a boss that is still alive.</summary>
     private sealed class BossFight
     {
-        public double HighestHit;
-        public string HighestHitBy = string.Empty;
-        public string HighestHitWeapon = string.Empty;
-        public DateTime LastUpdateUtc = DateTime.UtcNow;
-        public int PlayerKills;
+        internal double HighestHit;
+        internal string HighestHitBy = string.Empty;
+        internal string HighestHitWeapon = string.Empty;
+        internal DateTime LastUpdateUtc = DateTime.UtcNow;
+        internal int PlayerKills;
     }
 }

@@ -1,3 +1,5 @@
+// ZNetAwakePatch.cs - Runs when the world (or the connection to a world) starts, before any player connects, ...
+
 using System;
 using HarmonyLib;
 using KydlCore.Common;

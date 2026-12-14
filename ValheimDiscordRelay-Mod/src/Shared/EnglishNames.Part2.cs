@@ -11,6 +11,10 @@ namespace ValheimDiscordRelay.Shared;
 
 internal static partial class EnglishNames
 {
+    private const double Number2 = 2d;
+    private const int Number5 = 5;
+    private const int Number512 = 512;
+
     /// <summary>
     ///     The game's English text for a key, or null when this game is not set to English or does not know the key.
     /// </summary>
@@ -18,7 +22,7 @@ internal static partial class EnglishNames
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("EnglishNames.TryGameEnglish", 2d, $"EnglishNames.TryGameEnglish(key={key})");
+            ModLog.Every("EnglishNames.TryGameEnglish", Number2, $"EnglishNames.TryGameEnglish(key={key})");
         }
 
         try
@@ -28,7 +32,7 @@ internal static partial class EnglishNames
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("EnglishNames.TryGameEnglish:255", 2d,
+                    ModLog.Every("EnglishNames.TryGameEnglish:255", Number2,
                         $"EnglishNames.TryGameEnglish: returns null (line 255) - inputs (key={key})");
                 }
 
@@ -40,7 +44,7 @@ internal static partial class EnglishNames
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("EnglishNames.TryGameEnglish:259", 2d,
+                    ModLog.Every("EnglishNames.TryGameEnglish:259", Number2,
                         $"EnglishNames.TryGameEnglish: returns null (line 259) - inputs (key={key})");
                 }
 
@@ -59,7 +63,7 @@ internal static partial class EnglishNames
                 string tryGameEnglish = cached;
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("EnglishNames.TryGameEnglish:269", 2d,
+                    ModLog.Every("EnglishNames.TryGameEnglish:269", Number2,
                         $"EnglishNames.TryGameEnglish: returns {tryGameEnglish} (line 269)");
                 }
 
@@ -76,7 +80,7 @@ internal static partial class EnglishNames
 
             cached = usable ? text : null;
 
-            if (GameCache.Count < 512)
+            if (GameCache.Count < Number512)
             {
                 GameCache[key] = cached;
             }
@@ -85,7 +89,7 @@ internal static partial class EnglishNames
                 string tryGameEnglishResult = cached;
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("EnglishNames.TryGameEnglish:284", 2d,
+                    ModLog.Every("EnglishNames.TryGameEnglish:284", Number2,
                         $"EnglishNames.TryGameEnglish: returns {tryGameEnglishResult} (line 284)");
                 }
 
@@ -103,7 +107,7 @@ internal static partial class EnglishNames
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("EnglishNames.TryGameEnglish:289", 2d,
+                    ModLog.Every("EnglishNames.TryGameEnglish:289", Number2,
                         $"EnglishNames.TryGameEnglish: returns null (line 289) - inputs (key={key})");
                 }
 
@@ -116,14 +120,14 @@ internal static partial class EnglishNames
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("EnglishNames.IsKey", 2d, $"EnglishNames.IsKey(text={text})");
+            ModLog.Every("EnglishNames.IsKey", Number2, $"EnglishNames.IsKey(text={text})");
         }
 
         {
             bool isKey = text.Length > 1 && text[0] == '$';
             if (RuleLog.IsOn())
             {
-                ModLog.Every("EnglishNames.IsKey:298", 2d, $"EnglishNames.IsKey: returns {isKey} (line 298)");
+                ModLog.Every("EnglishNames.IsKey:298", Number2, $"EnglishNames.IsKey: returns {isKey} (line 298)");
             }
 
             return isKey;
@@ -138,14 +142,14 @@ internal static partial class EnglishNames
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("EnglishNames.LooksLikePrefabName", 2d, $"EnglishNames.LooksLikePrefabName(text={text})");
+            ModLog.Every("EnglishNames.LooksLikePrefabName", Number2, $"EnglishNames.LooksLikePrefabName(text={text})");
         }
 
         if (text.Length < 4)
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("EnglishNames.LooksLikePrefabName:309", 2d,
+                ModLog.Every("EnglishNames.LooksLikePrefabName:309", Number2,
                     $"EnglishNames.LooksLikePrefabName: returns false (line 309) - inputs (text={text})");
             }
 
@@ -160,7 +164,7 @@ internal static partial class EnglishNames
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("EnglishNames.LooksLikePrefabName:316", 2d,
+                    ModLog.Every("EnglishNames.LooksLikePrefabName:316", Number2,
                         $"EnglishNames.LooksLikePrefabName: returns true (line 316) - inputs (text={text})");
                 }
 
@@ -171,7 +175,7 @@ internal static partial class EnglishNames
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("EnglishNames.LooksLikePrefabName:319", 2d,
+                    ModLog.Every("EnglishNames.LooksLikePrefabName:319", Number2,
                         $"EnglishNames.LooksLikePrefabName: returns false (line 319) - inputs (text={text})");
                 }
 
@@ -188,7 +192,7 @@ internal static partial class EnglishNames
             bool looksLikePrefabName = hasInnerCapital;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("EnglishNames.LooksLikePrefabName:325", 2d,
+                ModLog.Every("EnglishNames.LooksLikePrefabName:325", Number2,
                     $"EnglishNames.LooksLikePrefabName: returns {looksLikePrefabName} (line 325)");
             }
 
@@ -208,7 +212,7 @@ internal static partial class EnglishNames
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("EnglishNames.FromWords", 2d, $"EnglishNames.FromWords(text={text}, item={item})");
+            ModLog.Every("EnglishNames.FromWords", Number2, $"EnglishNames.FromWords(text={text}, item={item})");
         }
 
         string s = text.Trim().TrimStart('$');
@@ -217,7 +221,7 @@ internal static partial class EnglishNames
         {
             if (s.StartsWith("item_", StringComparison.OrdinalIgnoreCase))
             {
-                s = s.Substring(5);
+                s = s.Substring(Number5);
             }
         }
         else
@@ -247,7 +251,7 @@ internal static partial class EnglishNames
             string fromWords = string.Empty;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("EnglishNames.FromWords:369", 2d,
+                ModLog.Every("EnglishNames.FromWords:369", Number2,
                     $"EnglishNames.FromWords: returns {fromWords} (line 369)");
             }
 
@@ -289,7 +293,7 @@ internal static partial class EnglishNames
             string toString = sb.ToString();
             if (RuleLog.IsOn())
             {
-                ModLog.Every("EnglishNames.FromWords:396", 2d,
+                ModLog.Every("EnglishNames.FromWords:396", Number2,
                     $"EnglishNames.FromWords: returns {toString} (line 396)");
             }
 
@@ -301,7 +305,7 @@ internal static partial class EnglishNames
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("EnglishNames.IsMaterial", 2d, $"EnglishNames.IsMaterial(word={word})");
+            ModLog.Every("EnglishNames.IsMaterial", Number2, $"EnglishNames.IsMaterial(word={word})");
         }
 
         foreach (string material in MaterialWords)
@@ -310,7 +314,7 @@ internal static partial class EnglishNames
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("EnglishNames.IsMaterial:405", 2d,
+                    ModLog.Every("EnglishNames.IsMaterial:405", Number2,
                         $"EnglishNames.IsMaterial: returns true (line 405) - inputs (word={word})");
                 }
 
@@ -321,7 +325,7 @@ internal static partial class EnglishNames
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("EnglishNames.IsMaterial:408", 2d,
+                ModLog.Every("EnglishNames.IsMaterial:408", Number2,
                     $"EnglishNames.IsMaterial: returns false (line 408) - inputs (word={word})");
             }
 

@@ -1,3 +1,5 @@
+// DeathQuoteLists.cs - Which quote list belongs to which kind of death
+
 using System;
 using ValheimDiscordRelay.Core;
 

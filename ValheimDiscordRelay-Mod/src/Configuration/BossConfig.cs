@@ -1,3 +1,5 @@
+// BossConfig.cs - All [Boss Death] settings, bound once into these fields by Init(). "Server - ..." ...
+
 using System;
 using BepInEx.Configuration;
 using KydlCore.Common;

@@ -1,3 +1,5 @@
+// TextLimitTests.cs - Text Limit Tests
+
 using ValheimDiscordRelay.Core;
 
 namespace ValheimDiscordRelay.Tests.Unit;

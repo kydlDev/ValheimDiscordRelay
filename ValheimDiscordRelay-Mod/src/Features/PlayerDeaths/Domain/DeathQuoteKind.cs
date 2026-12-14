@@ -1,3 +1,5 @@
+// DeathQuoteKind.cs - The deaths that have a quote list of their own instead of the general environmental ...
+
 namespace ValheimDiscordRelay.Features.PlayerDeaths.Domain;
 
 /// <summary>

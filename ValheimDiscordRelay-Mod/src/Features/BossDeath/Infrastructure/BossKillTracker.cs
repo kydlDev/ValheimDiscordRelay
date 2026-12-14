@@ -1,3 +1,5 @@
+// BossKillTracker.cs - Runs in the game that currently OWNS a boss (Valheim only executes damage and death on ...
+
 using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
@@ -399,20 +401,20 @@ internal static partial class BossKillTracker
 
     private sealed class PendingBoss
     {
-        public readonly Dictionary<string, float> Damage = new(StringComparer.Ordinal);
-        public long Id;
-        public string Prefab;
-        public long User;
+        internal readonly Dictionary<string, float> Damage = new(StringComparer.Ordinal);
+        internal long Id;
+        internal string Prefab;
+        internal long User;
     }
 
     /// <summary>A boss death whose report is waiting for the boss video to be ready.</summary>
     private sealed class DeferredDeath
     {
-        public float Deadline;
-        public string HoverName;
-        public long Id;
-        public string Prefab;
-        public long User;
+        internal float Deadline;
+        internal string HoverName;
+        internal long Id;
+        internal string Prefab;
+        internal long User;
     }
 
     /// <summary>
@@ -422,10 +424,10 @@ internal static partial class BossKillTracker
     /// </summary>
     private sealed class HitState
     {
-        public Character Boss;
-        public bool Finalized;
-        public int Frame;
-        public float HealthBefore;
-        public HitData Hit;
+        internal Character Boss;
+        internal bool Finalized;
+        internal int Frame;
+        internal float HealthBefore;
+        internal HitData Hit;
     }
 }

@@ -1,3 +1,5 @@
+// RecentPicker.cs - Chooses a random entry of a list of a fixed size and never one of the last  entries it
+
 using System;
 using System.Collections.Generic;
 using ValheimDiscordRelay.Core;

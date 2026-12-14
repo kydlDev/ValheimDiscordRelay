@@ -1,3 +1,5 @@
+// QuotePool.cs - A list of quote templates that hands out a random one, never one of the last seven. ...
+
 using System;
 using System.Collections.Generic;
 using ValheimDiscordRelay.Core;

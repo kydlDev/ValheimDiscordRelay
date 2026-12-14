@@ -1,3 +1,5 @@
+// ClientConfig.cs - The settings that are read by the player's game, bound once into these fields: the ...
+
 using BepInEx.Configuration;
 using KydlCore.Common;
 using ValheimDiscordRelay.Core;

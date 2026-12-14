@@ -1,3 +1,5 @@
+// PixelOps.cs - Pixel and texture helpers of the screenshot capture (split out of ...
+
 using System;
 using KydlCore.Common;
 using UnityEngine;

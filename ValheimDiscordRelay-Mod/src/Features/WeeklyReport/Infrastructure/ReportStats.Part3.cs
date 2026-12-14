@@ -13,6 +13,7 @@ namespace ValheimDiscordRelay.Features.WeeklyReport.Infrastructure;
 
 internal static partial class ReportStats
 {
+
     /// <summary>Caller must hold Sync.</summary>
     private static void SaveLocked()
     {
@@ -20,7 +21,7 @@ internal static partial class ReportStats
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ReportStats.SaveLocked:303", 2d,
+                ModLog.Every("ReportStats.SaveLocked:303", Number2,
                     $"ReportStats.SaveLocked: returns (line 303) - when string.IsNullOrEmpty(_path): _path={_path}");
             }
 

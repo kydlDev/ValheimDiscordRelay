@@ -1,3 +1,5 @@
+// ReportWindow.Lifecycle.cs - Report Window
+
 using System;
 using BepInEx.Configuration;
 using KydlCore.Common;

@@ -1,3 +1,5 @@
+// ModInstaller.cs - Composition root: the mod's KY hub page (title, one settings tab per config category, ...
+
 using BepInEx.Configuration;
 using KydlCore.Common;
 using KydlCore.Core;

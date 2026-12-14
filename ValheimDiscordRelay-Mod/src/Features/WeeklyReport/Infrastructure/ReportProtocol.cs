@@ -1,3 +1,5 @@
+// ReportProtocol.cs - Wire constants for the weekly-report RPCs. Activity RPC: int version, int count, then ...
+
 namespace ValheimDiscordRelay.Features.WeeklyReport.Infrastructure;
 
 /// <summary>
@@ -32,65 +34,65 @@ namespace ValheimDiscordRelay.Features.WeeklyReport.Infrastructure;
 /// </summary>
 internal static class ReportProtocol
 {
-    public const string ActivityRpcName = "ValheimDiscordRelay.ReportActivity.v1";
-    public const string EventRpcName = "ValheimDiscordRelay.ReportEvent.v1";
-    public const string SnapshotRequestRpcName = "ValheimDiscordRelay.ReportSnapshotRequest.v1";
-    public const string SnapshotReplyRpcName = "ValheimDiscordRelay.ReportSnapshotReply.v1";
-    public const string PeriodResetRpcName = "ValheimDiscordRelay.ReportPeriodReset.v1";
-    public const int ProtocolVersion = 3;
+    internal const string ActivityRpcName = "ValheimDiscordRelay.ReportActivity.v1";
+    internal const string EventRpcName = "ValheimDiscordRelay.ReportEvent.v1";
+    internal const string SnapshotRequestRpcName = "ValheimDiscordRelay.ReportSnapshotRequest.v1";
+    internal const string SnapshotReplyRpcName = "ValheimDiscordRelay.ReportSnapshotReply.v1";
+    internal const string PeriodResetRpcName = "ValheimDiscordRelay.ReportPeriodReset.v1";
+    internal const int ProtocolVersion = 3;
 
-    public const int EventPlayerDeath = 1;
-    public const int EventBossKill = 2;
-    public const int EventMobKill = 3;
-    public const int EventHighestHit = 4;
-    public const int EventBossHit = 5;
-    public const int EventMobHit = 6;
-    public const int EventDeathHit = 7;
+    internal const int EventPlayerDeath = 1;
+    internal const int EventBossKill = 2;
+    internal const int EventMobKill = 3;
+    internal const int EventHighestHit = 4;
+    internal const int EventBossHit = 5;
+    internal const int EventMobHit = 6;
+    internal const int EventDeathHit = 7;
 
     // Snapshot reply status. Anything other than Ok carries no numbers.
-    public const int SnapshotStatusOk = 0;
-    public const int SnapshotStatusReportDisabled = 1;
-    public const int SnapshotStatusWindowDisabled = 2;
+    internal const int SnapshotStatusOk = 0;
+    internal const int SnapshotStatusReportDisabled = 1;
+    internal const int SnapshotStatusWindowDisabled = 2;
 
     /// <summary>
     ///     Version of the block of extra fields at the end of a snapshot reply (see ReportSnapshotCodec).
     /// </summary>
-    public const int SnapshotExtensionVersion = 1;
+    internal const int SnapshotExtensionVersion = 1;
 
     /// <summary>
     ///     Version of the second extension block, right after the first one: the best hit per kind of mob (see
     ///     ReportSnapshotCodec).
     /// </summary>
-    public const int SnapshotMobHitExtensionVersion = 2;
+    internal const int SnapshotMobHitExtensionVersion = 2;
 
     /// <summary>
     ///     Version of the third extension block, right after the second one: who died to each of the top mobs most
     ///     often (see ReportSnapshotCodec).
     /// </summary>
-    public const int SnapshotKillerMobExtensionVersion = 3;
+    internal const int SnapshotKillerMobExtensionVersion = 3;
 
     /// <summary>
     ///     Version of the fourth extension block, right after the third one: the finishing hit of each cause of death
     ///     and who died of it most often (see ReportSnapshotCodec).
     /// </summary>
-    public const int SnapshotDeathCauseExtensionVersion = 4;
+    internal const int SnapshotDeathCauseExtensionVersion = 4;
 
     /// <summary>Longest "who died most" text of one mob: up to three tied player names plus "+N more".</summary>
-    public const int MaxMostDeathsChars = 256;
+    internal const int MaxMostDeathsChars = 256;
 
     /// <summary>How many tied players the "Most deaths by whom" cell names before it says "+N more".</summary>
-    public const int MaxMostDeathsNames = 3;
+    internal const int MaxMostDeathsNames = 3;
 
-    public const int MaxNameChars = 64;
-    public const int MaxServerNameChars = 128;
-    public const int MaxEntriesPerMessage = 64;
+    internal const int MaxNameChars = 64;
+    internal const int MaxServerNameChars = 128;
+    internal const int MaxEntriesPerMessage = 64;
 
     // Caps for one snapshot reply. The totals in the reply are always complete. The player and boss lists are capped,
     // and every ranking table (mobs killed, mobs that killed players, causes of death; combined and per player) carries
     // only
     // the top MaxSnapshotRankEntries entries, because that is all the window shows. A typical reply is a few kilobytes;
     // the worst case (100 players, every name at its length limit) is roughly 100 KB.
-    public const int MaxSnapshotPlayers = 100;
-    public const int MaxSnapshotBossKills = 50;
-    public const int MaxSnapshotRankEntries = 5;
+    internal const int MaxSnapshotPlayers = 100;
+    internal const int MaxSnapshotBossKills = 50;
+    internal const int MaxSnapshotRankEntries = 5;
 }

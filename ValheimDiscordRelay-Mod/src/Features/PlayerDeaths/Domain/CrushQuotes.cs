@@ -1,3 +1,5 @@
+// CrushQuotes.cs - The messages for deaths where something heavy crushed the player. Each kind has its ...
+
 namespace ValheimDiscordRelay.Features.PlayerDeaths.Domain;
 
 /// <summary>

@@ -10,12 +10,14 @@ namespace ValheimDiscordRelay.Features.WeeklyReport.Infrastructure;
 
 internal static partial class ReportSnapshotCodec
 {
+    private const double Number2 = 2d;
+
     /// <summary>Adds every entry of <paramref name="from" /> to <paramref name="into" />.</summary>
     private static void AddAll(Dictionary<string, int> into, Dictionary<string, int> from)
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportSnapshotCodec.AddAll", 2d, $"ReportSnapshotCodec.AddAll(into={into}, from={from})");
+            ModLog.Every("ReportSnapshotCodec.AddAll", Number2, $"ReportSnapshotCodec.AddAll(into={into}, from={from})");
         }
 
         foreach (KeyValuePair<string, int> entry in from)
@@ -34,14 +36,14 @@ internal static partial class ReportSnapshotCodec
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportSnapshotCodec.CopyTop", 2d, $"ReportSnapshotCodec.CopyTop(from={from}, into={into})");
+            ModLog.Every("ReportSnapshotCodec.CopyTop", Number2, $"ReportSnapshotCodec.CopyTop(from={from}, into={into})");
         }
 
         if (from.Count == 0)
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ReportSnapshotCodec.CopyTop:320", 2d,
+                ModLog.Every("ReportSnapshotCodec.CopyTop:320", Number2,
                     $"ReportSnapshotCodec.CopyTop: returns (line 320) - inputs (from={from}, into={into})");
             }
 
@@ -56,7 +58,7 @@ internal static partial class ReportSnapshotCodec
                 int copyTop = byCount != 0 ? byCount : string.Compare(a.Key, b.Key, StringComparison.OrdinalIgnoreCase);
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("ReportSnapshotCodec.CopyTop:326", 2d,
+                    ModLog.Every("ReportSnapshotCodec.CopyTop:326", Number2,
                         $"ReportSnapshotCodec.CopyTop: returns {copyTop} (line 326)");
                 }
 
@@ -75,7 +77,7 @@ internal static partial class ReportSnapshotCodec
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportSnapshotCodec.WriteCounts", 2d,
+            ModLog.Every("ReportSnapshotCodec.WriteCounts", Number2,
                 $"ReportSnapshotCodec.WriteCounts(package={package}, counts={counts})");
         }
 
@@ -91,7 +93,7 @@ internal static partial class ReportSnapshotCodec
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportSnapshotCodec.ReadCounts", 2d,
+            ModLog.Every("ReportSnapshotCodec.ReadCounts", Number2,
                 $"ReportSnapshotCodec.ReadCounts(package={package}, counts={counts})");
         }
 
@@ -119,7 +121,7 @@ internal static partial class ReportSnapshotCodec
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportSnapshotCodec.TicksToUtc", 2d, $"ReportSnapshotCodec.TicksToUtc(ticks={ticks})");
+            ModLog.Every("ReportSnapshotCodec.TicksToUtc", Number2, $"ReportSnapshotCodec.TicksToUtc(ticks={ticks})");
         }
 
         if (ticks < DateTime.MinValue.Ticks || ticks > DateTime.MaxValue.Ticks)
@@ -127,7 +129,7 @@ internal static partial class ReportSnapshotCodec
             DateTime ticksToUtc = DateTime.UtcNow;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ReportSnapshotCodec.TicksToUtc:357", 2d,
+                ModLog.Every("ReportSnapshotCodec.TicksToUtc:357", Number2,
                     $"ReportSnapshotCodec.TicksToUtc: returns {ticksToUtc} (line 357)");
             }
 
@@ -138,7 +140,7 @@ internal static partial class ReportSnapshotCodec
             var ticksToUtcResult = new DateTime(ticks, DateTimeKind.Utc);
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ReportSnapshotCodec.TicksToUtc:359", 2d,
+                ModLog.Every("ReportSnapshotCodec.TicksToUtc:359", Number2,
                     $"ReportSnapshotCodec.TicksToUtc: returns {ticksToUtcResult} (line 359)");
             }
 
@@ -150,14 +152,14 @@ internal static partial class ReportSnapshotCodec
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportSnapshotCodec.ClampCount", 2d, $"ReportSnapshotCodec.ClampCount(value={value})");
+            ModLog.Every("ReportSnapshotCodec.ClampCount", Number2, $"ReportSnapshotCodec.ClampCount(value={value})");
         }
 
         {
             int max = Math.Max(0, value);
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ReportSnapshotCodec.ClampCount:365", 2d,
+                ModLog.Every("ReportSnapshotCodec.ClampCount:365", Number2,
                     $"ReportSnapshotCodec.ClampCount: returns {max} (line 365)");
             }
 
@@ -169,14 +171,14 @@ internal static partial class ReportSnapshotCodec
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportSnapshotCodec.ClampDamage", 2d, $"ReportSnapshotCodec.ClampDamage(value={value})");
+            ModLog.Every("ReportSnapshotCodec.ClampDamage", Number2, $"ReportSnapshotCodec.ClampDamage(value={value})");
         }
 
         if (double.IsNaN(value) || double.IsInfinity(value) || value < 0.0)
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ReportSnapshotCodec.ClampDamage:372", 2d,
+                ModLog.Every("ReportSnapshotCodec.ClampDamage:372", Number2,
                     $"ReportSnapshotCodec.ClampDamage: returns 0.0 (line 372) - inputs (value={value})");
             }
 
@@ -187,7 +189,7 @@ internal static partial class ReportSnapshotCodec
             double clampDamage = value;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ReportSnapshotCodec.ClampDamage:374", 2d,
+                ModLog.Every("ReportSnapshotCodec.ClampDamage:374", Number2,
                     $"ReportSnapshotCodec.ClampDamage: returns {clampDamage} (line 374)");
             }
 

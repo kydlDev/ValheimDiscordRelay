@@ -1,3 +1,5 @@
+// PlayerDeathsFeature.cs - Player death messages, death camera and death videos. Gate: EnableMod and [Player ...
+
 using KydlCore.Common;
 using KydlCore.Core;
 using ValheimDiscordRelay.Configuration;

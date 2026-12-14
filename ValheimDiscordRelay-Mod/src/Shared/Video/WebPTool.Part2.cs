@@ -11,11 +11,14 @@ namespace ValheimDiscordRelay.Shared.Video;
 
 internal static partial class WebPTool
 {
+    private const int Number10000 = 10000;
+    private const double Number2 = 2d;
+
     private static void EnsureTool()
     {
         if (RuleLog.IsOn())
         {
-            RuleLog.Every("EncodeSettings.EnsureTool", 2d,
+            RuleLog.Every("EncodeSettings.EnsureTool", Number2,
                 $"EncodeSettings.EnsureTool: _initialized={_initialized}, _toolDirectory={_toolDirectory}");
         }
 
@@ -25,7 +28,7 @@ internal static partial class WebPTool
             {
                 if (RuleLog.IsOn())
                 {
-                    RuleLog.Every("EncodeSettings.EnsureTool:340", 2d,
+                    RuleLog.Every("EncodeSettings.EnsureTool:340", Number2,
                         $"EncodeSettings.EnsureTool: returns (line 340) - when _initialized: " +
                         $"_initialized={_initialized}");
                 }
@@ -105,7 +108,7 @@ internal static partial class WebPTool
                     {
                         if (RuleLog.IsOn())
                         {
-                            RuleLog.Every("EncodeSettings.EnsureTool:403", 2d,
+                            RuleLog.Every("EncodeSettings.EnsureTool:403", Number2,
                                 $"EncodeSettings.EnsureTool: returns (line 403) - when !File.Exists(path): " +
                                 $"path={path}");
                         }
@@ -138,7 +141,7 @@ internal static partial class WebPTool
                         {
                             if (RuleLog.IsOn())
                             {
-                                RuleLog.Every("EncodeSettings.EnsureTool:427", 2d,
+                                RuleLog.Every("EncodeSettings.EnsureTool:427", Number2,
                                     $"EncodeSettings.EnsureTool: returns (line 427) - state: " +
                                     $"_initializationError={_initializationError}");
                             }
@@ -149,7 +152,7 @@ internal static partial class WebPTool
 
                     string stdout = probe.StandardOutput.ReadToEnd();
                     string stderr = probe.StandardError.ReadToEnd();
-                    probe.WaitForExit(10000);
+                    probe.WaitForExit(Number10000);
 
                     RelayDiagnostics.Info(
                         "WebP encoder startup probe completed. ExitCode=" + probe.ExitCode +

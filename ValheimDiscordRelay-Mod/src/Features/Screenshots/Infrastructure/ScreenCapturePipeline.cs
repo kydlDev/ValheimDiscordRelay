@@ -1,3 +1,5 @@
+// ScreenCapturePipeline.cs - Captures the composited backbuffer, downscaling on the GPU via AsyncGPUReadback when ...
+
 using System;
 using KydlCore.Common;
 using Unity.Collections;

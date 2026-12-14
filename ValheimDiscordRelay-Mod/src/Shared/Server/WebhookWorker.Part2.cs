@@ -15,6 +15,13 @@ namespace ValheimDiscordRelay.Shared.Server;
 
 internal sealed partial class WebhookWorker
 {
+    private const double Number2 = 2d;
+    private const int Number400 = 400;
+    private const int Number599 = 599;
+    private const int Number429 = 429;
+    private const int Number200 = 200;
+    private const int Number1000 = 1000;
+
     /// <returns>True only when Discord confirmed the message with a 2xx answer.</returns>
     private bool SendWithRetries(WebhookItem item)
     {
@@ -42,7 +49,7 @@ internal sealed partial class WebhookWorker
                     return false;
                 }
 
-                timeoutMs = Math.Max(1000, Math.Min(timeoutMs, left));
+                timeoutMs = Math.Max(Number1000, Math.Min(timeoutMs, left));
             }
 
             SendOutcome outcome = Send(item, timeoutMs);
@@ -105,7 +112,7 @@ internal sealed partial class WebhookWorker
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("SendOutcome.Send", 2d, $"SendOutcome.Send(item={item}, timeoutMs={timeoutMs})");
+            ModLog.Every("SendOutcome.Send", Number2, $"SendOutcome.Send(item={item}, timeoutMs={timeoutMs})");
         }
 
         HttpWebResponse response = null;
@@ -133,7 +140,7 @@ internal sealed partial class WebhookWorker
             response = (HttpWebResponse)request.GetResponse();
 
             int status = (int)response.StatusCode;
-            if (status >= 200 && status < 300)
+            if (status >= Number200 && status < 300)
             {
                 if (AdminConfig.LogSuccessfulSends.Value)
                 {
@@ -147,7 +154,7 @@ internal sealed partial class WebhookWorker
                     var sendResult = new SendOutcome { Success = true };
                     if (RuleLog.IsOn())
                     {
-                        ModLog.Every("SendOutcome.Send:418", 2d, $"SendOutcome.Send: returns {sendResult} (line 418)");
+                        ModLog.Every("SendOutcome.Send:418", Number2, $"SendOutcome.Send: returns {sendResult} (line 418)");
                     }
 
                     return sendResult;
@@ -159,7 +166,7 @@ internal sealed partial class WebhookWorker
                 var sendValue = new SendOutcome();
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("SendOutcome.Send:422", 2d, $"SendOutcome.Send: returns {sendValue} (line 422)");
+                    ModLog.Every("SendOutcome.Send:422", Number2, $"SendOutcome.Send: returns {sendValue} (line 422)");
                 }
 
                 return sendValue;
@@ -175,7 +182,7 @@ internal sealed partial class WebhookWorker
             response = ex.Response as HttpWebResponse;
             int status = response != null ? (int)response.StatusCode : 0;
 
-            if (status == 429)
+            if (status == Number429)
             {
                 int delay = WebhookRules.GetRetryAfterMilliseconds(response);
                 RelayDiagnostics.Warning("Discord webhook rate limited the relay; waiting " + delay + " ms.");
@@ -183,21 +190,21 @@ internal sealed partial class WebhookWorker
                     var send2 = new SendOutcome { RetryDelayMs = delay };
                     if (RuleLog.IsOn())
                     {
-                        ModLog.Every("SendOutcome.Send:433", 2d, $"SendOutcome.Send: returns {send2} (line 433)");
+                        ModLog.Every("SendOutcome.Send:433", Number2, $"SendOutcome.Send: returns {send2} (line 433)");
                     }
 
                     return send2;
                 }
             }
 
-            if (status >= 500 && status <= 599)
+            if (status >= 500 && status <= Number599)
             {
                 RelayDiagnostics.Warning("Discord webhook returned HTTP " + status + ".");
                 {
                     var send3 = new SendOutcome();
                     if (RuleLog.IsOn())
                     {
-                        ModLog.Every("SendOutcome.Send:439", 2d, $"SendOutcome.Send: returns {send3} (line 439)");
+                        ModLog.Every("SendOutcome.Send:439", Number2, $"SendOutcome.Send: returns {send3} (line 439)");
                     }
 
                     return send3;
@@ -207,7 +214,7 @@ internal sealed partial class WebhookWorker
             // HTTP 400 on a chat line: Discord refuses sender names that contain "discord" or "clyde". Resend once
             // under a neutral name with the player name in the text, instead of losing the message.
             string fallbackName, fallbackContent;
-            if (status == 400 && item.PayloadJson == null && !item.NameFallbackUsed &&
+            if (status == Number400 && item.PayloadJson == null && !item.NameFallbackUsed &&
                 DiscordNameFallback.TryBuild(item.Username, item.Content, out fallbackName, out fallbackContent))
             {
                 RelayDiagnostics.Warning("Discord refused the sender name '" + item.Username +
@@ -219,7 +226,7 @@ internal sealed partial class WebhookWorker
                     var send4 = new SendOutcome { RetryDelayMs = 0 };
                     if (RuleLog.IsOn())
                     {
-                        ModLog.Every("SendOutcome.Send:452", 2d, $"SendOutcome.Send: returns {send4} (line 452)");
+                        ModLog.Every("SendOutcome.Send:452", Number2, $"SendOutcome.Send: returns {send4} (line 452)");
                     }
 
                     return send4;
@@ -235,7 +242,7 @@ internal sealed partial class WebhookWorker
                     var send5 = new SendOutcome();
                     if (RuleLog.IsOn())
                     {
-                        ModLog.Every("SendOutcome.Send:459", 2d, $"SendOutcome.Send: returns {send5} (line 459)");
+                        ModLog.Every("SendOutcome.Send:459", Number2, $"SendOutcome.Send: returns {send5} (line 459)");
                     }
 
                     return send5;
@@ -247,7 +254,7 @@ internal sealed partial class WebhookWorker
                 var send6 = new SendOutcome { StopRetrying = true };
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("SendOutcome.Send:463", 2d, $"SendOutcome.Send: returns {send6} (line 463)");
+                    ModLog.Every("SendOutcome.Send:463", Number2, $"SendOutcome.Send: returns {send6} (line 463)");
                 }
 
                 return send6;
@@ -265,7 +272,7 @@ internal sealed partial class WebhookWorker
                 var send7 = new SendOutcome { StopRetrying = true };
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("SendOutcome.Send:468", 2d, $"SendOutcome.Send: returns {send7} (line 468)");
+                    ModLog.Every("SendOutcome.Send:468", Number2, $"SendOutcome.Send: returns {send7} (line 468)");
                 }
 
                 return send7;

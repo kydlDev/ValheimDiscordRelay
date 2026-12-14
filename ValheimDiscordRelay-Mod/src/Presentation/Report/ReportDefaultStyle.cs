@@ -1,3 +1,5 @@
+// ReportDefaultStyle.cs - The look of the in-game report window, as style sheet text (see ReportStyleSheet for ...
+
 using KydlCore.Common;
 using ValheimDiscordRelay.Configuration;
 using ValheimDiscordRelay.Core;

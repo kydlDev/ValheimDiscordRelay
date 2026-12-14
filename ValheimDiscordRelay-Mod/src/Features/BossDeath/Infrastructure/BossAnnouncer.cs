@@ -1,3 +1,5 @@
+// BossAnnouncer.cs - Collects per-player boss damage reported by the game client that owns the boss, and ...
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -384,8 +386,8 @@ internal static partial class BossAnnouncer
 
     private sealed class Fight
     {
-        public readonly Dictionary<string, float> Damage = new(StringComparer.Ordinal);
-        public DateTime LastUpdateUtc;
-        public string Prefab;
+        internal readonly Dictionary<string, float> Damage = new(StringComparer.Ordinal);
+        internal DateTime LastUpdateUtc;
+        internal string Prefab;
     }
 }

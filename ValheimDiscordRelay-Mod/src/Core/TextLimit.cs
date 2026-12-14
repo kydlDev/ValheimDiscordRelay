@@ -1,3 +1,5 @@
+// TextLimit.cs - Cuts text to a length limit without breaking an emoji (a surrogate pair) in half. Pure ...
+
 namespace ValheimDiscordRelay.Core;
 
 /// <summary>

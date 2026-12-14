@@ -1,3 +1,5 @@
+// BossKillTracker.RemoteVideo.cs - A last attacker whose hit is older than this before the kill is not trusted to be ...
+
 using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
@@ -380,9 +382,9 @@ internal static partial class BossKillTracker
 
     private sealed class LastAttackerInfo
     {
-        public string Name;
-        public float Time;
-        public long Uid;
+        internal string Name;
+        internal float Time;
+        internal long Uid;
     }
 
     private enum RemoteState
@@ -395,14 +397,14 @@ internal static partial class BossKillTracker
     /// <summary>A request to the last attacker's game to record the boss video.</summary>
     private sealed class RemoteRequest
     {
-        public float ExpiresAt;
+        internal float ExpiresAt;
 
         /// <summary>True when this client is also recording its own clip (the fallback).</summary>
-        public bool OwnVideo;
+        internal bool OwnVideo;
 
-        public float ReplyDeadline;
-        public RemoteState State;
-        public long Target;
-        public string TargetName;
+        internal float ReplyDeadline;
+        internal RemoteState State;
+        internal long Target;
+        internal string TargetName;
     }
 }

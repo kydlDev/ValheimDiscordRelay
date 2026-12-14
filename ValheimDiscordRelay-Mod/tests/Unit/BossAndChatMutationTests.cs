@@ -1,3 +1,5 @@
+// BossAndChatMutationTests.cs - Cases found by mutation testing: the last "(Clone)" is not cut, list numbers and the ...
+
 using System;
 using ValheimDiscordRelay.Features.BossDeath.Domain;
 using ValheimDiscordRelay.Features.Chat.Domain;

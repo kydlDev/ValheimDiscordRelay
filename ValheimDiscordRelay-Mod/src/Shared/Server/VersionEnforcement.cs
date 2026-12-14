@@ -1,3 +1,5 @@
+// VersionEnforcement.cs - Makes a server refuse players whose copy of this mod is not exactly the server's ...
+
 using System;
 using KydlCore.Common;
 using ValheimDiscordRelay.Bootstrap;

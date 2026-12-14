@@ -1,3 +1,5 @@
+// WeeklyReportFeature.cs - The weekly report (Discord post and in-game window). Gate: EnableMod and [Weekly ...
+
 using KydlCore.Common;
 using KydlCore.Core;
 using ValheimDiscordRelay.Configuration;

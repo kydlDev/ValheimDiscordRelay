@@ -1,3 +1,5 @@
+// ReportFonts.cs - Valheim's own UI fonts, for the style sheet property -unity-font-definition. The game ...
+
 using System;
 using System.Collections.Generic;
 using KydlCore.Common;

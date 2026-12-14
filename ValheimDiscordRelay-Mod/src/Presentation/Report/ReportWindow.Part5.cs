@@ -9,6 +9,8 @@ namespace ValheimDiscordRelay.Presentation.Report;
 
 public sealed partial class ReportWindow
 {
+    private const float Number0p5 = 0.5f;
+
     private bool IsInsideButton(VisualElement element)
     {
         if (RuleLog.IsOn())
@@ -127,7 +129,7 @@ public sealed partial class ReportWindow
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ReportWindow.FinishResize:313", 2d,
+                ModLog.Every("ReportWindow.FinishResize:313", Number2,
                     $"ReportWindow.FinishResize: returns (line 313) - when !_resizing: _resizing={_resizing}");
             }
 
@@ -138,8 +140,8 @@ public sealed partial class ReportWindow
 
         // Only a real resize is remembered: a click on a grip that moved nothing must not turn a temporary enlargement
         // (more content than usual) into the player's chosen size.
-        if (Mathf.Abs(_rect.width - _resizeStartRect.width) > 0.5f ||
-            Mathf.Abs(_rect.height - _resizeStartRect.height) > 0.5f)
+        if (Mathf.Abs(_rect.width - _resizeStartRect.width) > Number0p5 ||
+            Mathf.Abs(_rect.height - _resizeStartRect.height) > Number0p5)
         {
             _prefWidth = _rect.width;
             _prefHeight = _rect.height;

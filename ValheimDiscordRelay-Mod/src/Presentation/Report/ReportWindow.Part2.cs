@@ -13,6 +13,8 @@ namespace ValheimDiscordRelay.Presentation.Report;
 
 public sealed partial class ReportWindow
 {
+    private const double Number2 = 2d;
+
     /// <summary>
     ///     Reads the built-in style sheet, then the player's file on top of it (written first, with the default rules,
     ///     when it does not exist yet). A file that cannot be read is skipped; the built-in look still applies.
@@ -21,7 +23,7 @@ public sealed partial class ReportWindow
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportWindow.LoadStyles", 2d,
+            ModLog.Every("ReportWindow.LoadStyles", Number2,
                 $"ReportWindow.LoadStyles: _styleStamp={_styleStamp}, _builtStyle={_builtStyle}");
         }
 
@@ -85,7 +87,7 @@ public sealed partial class ReportWindow
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ReportWindow.ReloadStylesIfChanged:348", 2d,
+                ModLog.Every("ReportWindow.ReloadStylesIfChanged:348", Number2,
                     $"ReportWindow.ReloadStylesIfChanged: returns (line 348) - when _window == null: " +
                     $"_window={_window}");
             }
@@ -100,7 +102,7 @@ public sealed partial class ReportWindow
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("ReportWindow.ReloadStylesIfChanged:354", 2d,
+                    ModLog.Every("ReportWindow.ReloadStylesIfChanged:354", Number2,
                         $"ReportWindow.ReloadStylesIfChanged: returns (line 354) - when path == null: path={path}");
                 }
 
@@ -112,7 +114,7 @@ public sealed partial class ReportWindow
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("ReportWindow.ReloadStylesIfChanged:358", 2d,
+                    ModLog.Every("ReportWindow.ReloadStylesIfChanged:358", Number2,
                         $"ReportWindow.ReloadStylesIfChanged: returns (line 358) - when stamp == _styleStamp: " +
                         $"stamp={stamp}, _styleStamp={_styleStamp}");
                 }
@@ -125,7 +127,7 @@ public sealed partial class ReportWindow
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("ReportWindow.ReloadStylesIfChanged:362", 2d,
+                    ModLog.Every("ReportWindow.ReloadStylesIfChanged:362", Number2,
                         $"ReportWindow.ReloadStylesIfChanged: returns (line 362) " +
                         $"- {ex.GetType().FullName}: {ex.Message}");
                 }
@@ -144,14 +146,14 @@ public sealed partial class ReportWindow
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportWindow.SkinTree", 2d, $"ReportWindow.SkinTree(root={root})");
+            ModLog.Every("ReportWindow.SkinTree", Number2, $"ReportWindow.SkinTree(root={root})");
         }
 
         if (root == null)
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ReportWindow.SkinTree:375", 2d,
+                ModLog.Every("ReportWindow.SkinTree:375", Number2,
                     $"ReportWindow.SkinTree: returns (line 375) - inputs (root={root})");
             }
 
@@ -164,7 +166,7 @@ public sealed partial class ReportWindow
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("ReportWindow.SkinTree:380", 2d,
+                    ModLog.Every("ReportWindow.SkinTree:380", Number2,
                         $"ReportWindow.SkinTree: returns (line 380) - inputs (root={root})");
                 }
 
@@ -192,14 +194,14 @@ public sealed partial class ReportWindow
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportWindow.SkinElement", 2d, $"ReportWindow.SkinElement(element={element})");
+            ModLog.Every("ReportWindow.SkinElement", Number2, $"ReportWindow.SkinElement(element={element})");
         }
 
         if (_styles == null)
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ReportWindow.SkinElement:398", 2d,
+                ModLog.Every("ReportWindow.SkinElement:398", Number2,
                     $"ReportWindow.SkinElement: returns (line 398) - inputs (element={element})");
             }
 
@@ -229,7 +231,7 @@ public sealed partial class ReportWindow
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportWindow.EmergencySkin", 2d, $"ReportWindow.EmergencySkin(element={element})");
+            ModLog.Every("ReportWindow.EmergencySkin", Number2, $"ReportWindow.EmergencySkin(element={element})");
         }
 
         if (element.ClassListContains("vdr-window"))

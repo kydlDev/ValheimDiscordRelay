@@ -7,6 +7,8 @@ namespace ValheimDiscordRelay.Features.BossDeath.Domain;
 
 internal static partial class BossCatalog
 {
+    private const double Number2 = 2d;
+
     /// <summary>
     ///     Strips rich-text tags and line breaks from a name coming from the game.
     /// </summary>
@@ -14,7 +16,7 @@ internal static partial class BossCatalog
     {
         if (RuleLog.IsOn())
         {
-            RuleLog.Every("BossCatalog.StripTags", 2d, $"BossCatalog.StripTags(value={value})");
+            RuleLog.Every("BossCatalog.StripTags", Number2, $"BossCatalog.StripTags(value={value})");
         }
 
         if (string.IsNullOrEmpty(value))
@@ -22,7 +24,7 @@ internal static partial class BossCatalog
             string stripTags = string.Empty;
             if (RuleLog.IsOn())
             {
-                RuleLog.Every("BossCatalog.StripTags:253", 2d,
+                RuleLog.Every("BossCatalog.StripTags:253", Number2,
                     $"BossCatalog.StripTags: returns {stripTags} (line 253)");
             }
 
@@ -43,7 +45,7 @@ internal static partial class BossCatalog
     {
         if (RuleLog.IsOn())
         {
-            RuleLog.Every("BossCatalog.CapitalizeFirst", 2d, $"BossCatalog.CapitalizeFirst(value={value})");
+            RuleLog.Every("BossCatalog.CapitalizeFirst", Number2, $"BossCatalog.CapitalizeFirst(value={value})");
         }
 
         if (string.IsNullOrWhiteSpace(value))
@@ -51,7 +53,7 @@ internal static partial class BossCatalog
             string capitalizeFirst = string.Empty;
             if (RuleLog.IsOn())
             {
-                RuleLog.Every("BossCatalog.CapitalizeFirst:269", 2d,
+                RuleLog.Every("BossCatalog.CapitalizeFirst:269", Number2,
                     $"BossCatalog.CapitalizeFirst: returns {capitalizeFirst} (line 269)");
             }
 
@@ -63,7 +65,7 @@ internal static partial class BossCatalog
             string toUpperInvariant = char.ToUpperInvariant(value[0]) + value.Substring(1);
             if (RuleLog.IsOn())
             {
-                RuleLog.Every("BossCatalog.CapitalizeFirst:272", 2d,
+                RuleLog.Every("BossCatalog.CapitalizeFirst:272", Number2,
                     $"BossCatalog.CapitalizeFirst: returns {toUpperInvariant} (line 272)");
             }
 
@@ -82,7 +84,7 @@ internal static partial class BossCatalog
     {
         if (RuleLog.IsOn())
         {
-            RuleLog.Every("BossCatalog.EscapeDiscordMarkdown", 2d, $"BossCatalog.EscapeDiscordMarkdown(value={value})");
+            RuleLog.Every("BossCatalog.EscapeDiscordMarkdown", Number2, $"BossCatalog.EscapeDiscordMarkdown(value={value})");
         }
 
         if (string.IsNullOrEmpty(value))
@@ -90,7 +92,7 @@ internal static partial class BossCatalog
             string escapeDiscordMarkdown = string.Empty;
             if (RuleLog.IsOn())
             {
-                RuleLog.Every("BossCatalog.EscapeDiscordMarkdown:286", 2d,
+                RuleLog.Every("BossCatalog.EscapeDiscordMarkdown:286", Number2,
                     $"BossCatalog.EscapeDiscordMarkdown: returns {escapeDiscordMarkdown} (line 286)");
             }
 
@@ -167,7 +169,7 @@ internal static partial class BossCatalog
             string escapeDiscordMarkdownResult = sb.ToString();
             if (RuleLog.IsOn())
             {
-                RuleLog.Every("BossCatalog.EscapeDiscordMarkdown:350", 2d,
+                RuleLog.Every("BossCatalog.EscapeDiscordMarkdown:350", Number2,
                     $"BossCatalog.EscapeDiscordMarkdown: returns {escapeDiscordMarkdownResult} (line 350)");
             }
 

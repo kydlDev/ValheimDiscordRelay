@@ -1,3 +1,5 @@
+// PlayerNotificationConfig.cs - All [Player Notifications] settings, bound once into these fields by Init(). Every ...
+
 using System;
 using BepInEx.Configuration;
 using KydlCore.Common;

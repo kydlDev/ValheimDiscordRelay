@@ -1,3 +1,5 @@
+// DeathQuotes.cs - The messages shown when the local player dies. One is picked at random for each death, ...
+
 using System;
 using System.Collections.Generic;
 using System.Text.RegularExpressions;

@@ -1,3 +1,5 @@
+// FrameTimingTests.cs - How long each frame of a clip is shown. The bug these guard: frames were captured at ...
+
 using System;
 using System.Linq;
 using ValheimDiscordRelay.Features.Clips.Domain;

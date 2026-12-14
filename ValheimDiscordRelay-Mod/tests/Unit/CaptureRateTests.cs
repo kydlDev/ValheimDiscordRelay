@@ -1,3 +1,5 @@
+// CaptureRateTests.cs - The capture-rate numbers that go into the log line of every clip
+
 using System.Globalization;
 using System.Threading;
 using ValheimDiscordRelay.Features.Clips.Domain;

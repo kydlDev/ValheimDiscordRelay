@@ -1,3 +1,5 @@
+// ClientCaptureService.ScreenshotContext.cs - A one-line snapshot of the game state around a screenshot: is there a local player, is ...
+
 using System;
 using System.Globalization;
 using System.Reflection;

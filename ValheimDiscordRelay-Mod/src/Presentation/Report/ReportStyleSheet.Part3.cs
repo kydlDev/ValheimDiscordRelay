@@ -8,6 +8,10 @@ namespace ValheimDiscordRelay.Presentation.Report;
 
 internal sealed partial class ReportStyleSheet
 {
+    private const int SpecificityClassWeight = 100;
+    private const int Number10000 = 10000;
+    private const int Number8 = 8;
+
     /// <summary>
     ///     Substitutes var(--name) and var(--name, fallback). Null when a variable is unknown or the text is broken.
     /// </summary>
@@ -15,10 +19,10 @@ internal sealed partial class ReportStyleSheet
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportStyleSheet.ResolveVariables", 2d, $"ReportStyleSheet.ResolveVariables(value={value})");
+            ModLog.Every("ReportStyleSheet.ResolveVariables", Number2, $"ReportStyleSheet.ResolveVariables(value={value})");
         }
 
-        for (int pass = 0; pass < 8; pass++)
+        for (int pass = 0; pass < Number8; pass++)
         {
             int start = value.IndexOf("var(", StringComparison.Ordinal);
             if (start < 0)
@@ -26,7 +30,7 @@ internal sealed partial class ReportStyleSheet
                 string resolveVariables = value;
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("ReportStyleSheet.ResolveVariables:263", 2d,
+                    ModLog.Every("ReportStyleSheet.ResolveVariables:263", Number2,
                         $"ReportStyleSheet.ResolveVariables: returns {resolveVariables} (line 263)");
                 }
 
@@ -57,7 +61,7 @@ internal sealed partial class ReportStyleSheet
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("ReportStyleSheet.ResolveVariables:286", 2d,
+                    ModLog.Every("ReportStyleSheet.ResolveVariables:286", Number2,
                         $"ReportStyleSheet.ResolveVariables: returns null (line 286) - inputs (value={value})");
                 }
 
@@ -85,7 +89,7 @@ internal sealed partial class ReportStyleSheet
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("ReportStyleSheet.ResolveVariables:304", 2d,
+                    ModLog.Every("ReportStyleSheet.ResolveVariables:304", Number2,
                         $"ReportStyleSheet.ResolveVariables: returns null (line 304) - inputs (value={value})");
                 }
 
@@ -99,7 +103,7 @@ internal sealed partial class ReportStyleSheet
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ReportStyleSheet.ResolveVariables:310", 2d,
+                ModLog.Every("ReportStyleSheet.ResolveVariables:310", Number2,
                     $"ReportStyleSheet.ResolveVariables: returns null (line 310) - inputs (value={value})");
             }
 
@@ -111,14 +115,14 @@ internal sealed partial class ReportStyleSheet
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportStyleSheet.IsIdentChar", 2d, $"ReportStyleSheet.IsIdentChar(c={c})");
+            ModLog.Every("ReportStyleSheet.IsIdentChar", Number2, $"ReportStyleSheet.IsIdentChar(c={c})");
         }
 
         {
             bool isLetterOrDigit = char.IsLetterOrDigit(c) || c == '-' || c == '_';
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ReportStyleSheet.IsIdentChar:318", 2d,
+                ModLog.Every("ReportStyleSheet.IsIdentChar:318", Number2,
                     $"ReportStyleSheet.IsIdentChar: returns {isLetterOrDigit} (line 318)");
             }
 
@@ -130,7 +134,7 @@ internal sealed partial class ReportStyleSheet
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportStyleSheet.ParseSelector", 2d, $"ReportStyleSheet.ParseSelector(text={text})");
+            ModLog.Every("ReportStyleSheet.ParseSelector", Number2, $"ReportStyleSheet.ParseSelector(text={text})");
         }
 
         problem = null;
@@ -190,7 +194,7 @@ internal sealed partial class ReportStyleSheet
                         {
                             if (RuleLog.IsOn())
                             {
-                                ModLog.Every("ReportStyleSheet.ParseSelector:374", 2d,
+                                ModLog.Every("ReportStyleSheet.ParseSelector:374", Number2,
                                     $"ReportStyleSheet.ParseSelector: returns null (line 374) - inputs (text={text})");
                             }
 
@@ -216,7 +220,7 @@ internal sealed partial class ReportStyleSheet
                             {
                                 if (RuleLog.IsOn())
                                 {
-                                    ModLog.Every("ReportStyleSheet.ParseSelector:391", 2d,
+                                    ModLog.Every("ReportStyleSheet.ParseSelector:391", Number2,
                                         $"ReportStyleSheet.ParseSelector: returns null (line 391) - inputs " +
                                         $"(text={text})");
                                 }
@@ -245,7 +249,7 @@ internal sealed partial class ReportStyleSheet
                     {
                         if (RuleLog.IsOn())
                         {
-                            ModLog.Every("ReportStyleSheet.ParseSelector:409", 2d,
+                            ModLog.Every("ReportStyleSheet.ParseSelector:409", Number2,
                                 $"ReportStyleSheet.ParseSelector: returns null (line 409) - inputs (text={text})");
                         }
 
@@ -269,7 +273,7 @@ internal sealed partial class ReportStyleSheet
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("ReportStyleSheet.ParseSelector:423", 2d,
+                    ModLog.Every("ReportStyleSheet.ParseSelector:423", Number2,
                         $"ReportStyleSheet.ParseSelector: returns null (line 423) - inputs (text={text})");
                 }
 
@@ -283,7 +287,7 @@ internal sealed partial class ReportStyleSheet
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("ReportStyleSheet.ParseSelector:429", 2d,
+                    ModLog.Every("ReportStyleSheet.ParseSelector:429", Number2,
                         $"ReportStyleSheet.ParseSelector: returns null (line 429) - inputs (text={text})");
                 }
 
@@ -299,7 +303,7 @@ internal sealed partial class ReportStyleSheet
                 {
                     if (RuleLog.IsOn())
                     {
-                        ModLog.Every("ReportStyleSheet.ParseSelector:437", 2d,
+                        ModLog.Every("ReportStyleSheet.ParseSelector:437", Number2,
                             $"ReportStyleSheet.ParseSelector: returns null (line 437) - inputs (text={text})");
                     }
 
@@ -313,10 +317,10 @@ internal sealed partial class ReportStyleSheet
         {
             if (part.Id != null)
             {
-                specificity += 10000;
+                specificity += Number10000;
             }
 
-            specificity += (part.Classes.Count + part.Pseudos.Count) * 100;
+            specificity += (part.Classes.Count + part.Pseudos.Count) * SpecificityClassWeight;
 
             if (part.Type != null)
             {
@@ -329,7 +333,7 @@ internal sealed partial class ReportStyleSheet
             Selector parseSelector = selector;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ReportStyleSheet.ParseSelector:454", 2d,
+                ModLog.Every("ReportStyleSheet.ParseSelector:454", Number2,
                     $"ReportStyleSheet.ParseSelector: returns {parseSelector} (line 454)");
             }
 

@@ -1,3 +1,5 @@
+// ReportTracker.Hits.cs - Report Tracker
+
 using System;
 using KydlCore.Common;
 using ValheimDiscordRelay.Core;
@@ -327,50 +329,50 @@ internal static partial class ReportTracker
     /// <summary>The hit being applied right now, between the RPC_Damage prefix and postfix.</summary>
     private sealed class HitState
     {
-        public string Attacker;
+        internal string Attacker;
 
         /// <summary>The creature's name for the report: English, or a name key the server turns into English.</summary>
-        public string Enemy;
+        internal string Enemy;
 
-        public bool Finalized;
-        public int Frame;
-        public float HealthBefore;
+        internal bool Finalized;
+        internal int Frame;
+        internal float HealthBefore;
 
         /// <summary>
         ///     The hit being applied. Valheim lowers it in place (resistances, backstab, stagger) before it takes the
         ///     health off, so once the creature has died its total is the full damage of the blow, also the part that
         ///     was more than the creature had left (see Process).
         /// </summary>
-        public HitData Hit;
+        internal HitData Hit;
 
         /// <summary>
         ///     For a boss: the identity the server uses for the per-boss numbers (BossCatalog.InstanceKey), or null
         ///     when the boss's object could not be identified.
         /// </summary>
-        public string InstanceKey;
+        internal string InstanceKey;
 
-        public bool IsBoss;
-        public string Key;
-        public string Prefab;
-        public Character Target;
+        internal bool IsBoss;
+        internal string Key;
+        internal string Prefab;
+        internal Character Target;
 
-        public string Weapon;
+        internal string Weapon;
     }
 
     /// <summary>The best single hit of one player since this game last sent one (waiting for the next flush).</summary>
     private sealed class PendingHit
     {
-        public float Damage;
-        public string Enemy;
-        public string Weapon;
+        internal float Damage;
+        internal string Enemy;
+        internal string Weapon;
     }
 
     /// <summary>The best hit one boss received since this game last sent one (waiting for the next flush).</summary>
     private sealed class PendingBossHit
     {
-        public float Damage;
-        public string Player;
-        public string Weapon;
+        internal float Damage;
+        internal string Player;
+        internal string Weapon;
     }
 
     /// <summary>
@@ -379,15 +381,15 @@ internal static partial class ReportTracker
     /// </summary>
     private sealed class PendingMobHit
     {
-        public float Damage;
-        public string Enemy;
-        public string Player;
-        public string Prefab;
+        internal float Damage;
+        internal string Enemy;
+        internal string Player;
+        internal string Prefab;
     }
 
     private sealed class PendingActivity
     {
-        public float Damage;
-        public int Kills;
+        internal float Damage;
+        internal int Kills;
     }
 }

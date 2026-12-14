@@ -1,3 +1,5 @@
+// HubTabs.cs - What Valheim Discord Relay declares to the KY hub (F6): its title and the settings tab ...
+
 using BepInEx.Configuration;
 using KydlCore.Common;
 using KydlCore.Features.Hub.Contracts;

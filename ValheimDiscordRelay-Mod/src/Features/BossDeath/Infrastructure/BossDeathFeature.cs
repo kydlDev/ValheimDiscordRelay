@@ -1,3 +1,5 @@
+// BossDeathFeature.cs - Boss kill announcements and boss death videos. Gate: EnableMod and [Boss Death] ...
+
 using KydlCore.Common;
 using KydlCore.Core;
 using ValheimDiscordRelay.Configuration;

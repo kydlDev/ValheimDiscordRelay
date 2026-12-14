@@ -1,3 +1,5 @@
+// ClientCaptureService.Clip.cs - Manual clips: press the hotkey and the last few seconds plus the next few seconds are ...
+
 using System;
 using System.Collections;
 using System.Collections.Generic;

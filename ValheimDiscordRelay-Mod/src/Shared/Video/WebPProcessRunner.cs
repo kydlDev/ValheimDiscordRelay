@@ -1,3 +1,5 @@
+// WebPProcessRunner.cs - At most a quarter of the machine's logical processors (at least one) may run encoder ...
+
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;

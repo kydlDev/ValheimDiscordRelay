@@ -1,3 +1,5 @@
+// StagedFrameTests.cs - One frame on disk with the time it is shown
+
 using System;
 using System.Linq;
 using ValheimDiscordRelay.Features.Clips.Domain;

@@ -1,3 +1,5 @@
+// ViewerMath.cs - Pure float math of the 3D viewer: how far the camera stands so the model fits, zoom / ...
+
 using System;
 
 namespace ValheimDiscordRelay.Ui;

@@ -1,3 +1,5 @@
+// ChatFeature.cs - The chat relay (game chat to the Discord chat webhooks). Gate: EnableMod and [Chat] ...
+
 using KydlCore.Common;
 using KydlCore.Core;
 using ValheimDiscordRelay.Configuration;

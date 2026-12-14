@@ -11,6 +11,8 @@ namespace ValheimDiscordRelay.Features.BossDeath.Infrastructure;
 
 internal static partial class BossKillTracker
 {
+    private const double Number2 = 2d;
+
     /// <summary>
     ///     With Video Source = Last Attacker, asks the player who landed the last hit to record the video. Returns true
     ///     if a request went out (the announcement is then held until it is settled).
@@ -19,7 +21,7 @@ internal static partial class BossKillTracker
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("BossKillTracker.TryRequestRemoteVideo", 2d,
+            ModLog.Every("BossKillTracker.TryRequestRemoteVideo", Number2,
                 $"BossKillTracker.TryRequestRemoteVideo(key={key}, prefab={prefab}, hoverName={hoverName}, " +
                 $"ownVideo={ownVideo})");
         }
@@ -28,7 +30,7 @@ internal static partial class BossKillTracker
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("BossKillTracker.TryRequestRemoteVideo:188", 2d,
+                ModLog.Every("BossKillTracker.TryRequestRemoteVideo:188", Number2,
                     $"BossKillTracker.TryRequestRemoteVideo: returns false (line 188) - inputs (key={key}, " +
                     $"prefab={prefab}, hoverName={hoverName}, ownVideo={ownVideo})");
             }
@@ -44,7 +46,7 @@ internal static partial class BossKillTracker
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("BossKillTracker.TryRequestRemoteVideo:194", 2d,
+                    ModLog.Every("BossKillTracker.TryRequestRemoteVideo:194", Number2,
                         $"BossKillTracker.TryRequestRemoteVideo: returns false (line 194) - inputs (key={key}, " +
                         $"prefab={prefab}, hoverName={hoverName}, ownVideo={ownVideo})");
                 }
@@ -62,7 +64,7 @@ internal static partial class BossKillTracker
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("BossKillTracker.TryRequestRemoteVideo:203", 2d,
+                    ModLog.Every("BossKillTracker.TryRequestRemoteVideo:203", Number2,
                         $"BossKillTracker.TryRequestRemoteVideo: returns false (line 203) - inputs (key={key}, " +
                         $"prefab={prefab}, hoverName={hoverName}, ownVideo={ownVideo})");
                 }
@@ -75,7 +77,7 @@ internal static partial class BossKillTracker
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("BossKillTracker.TryRequestRemoteVideo:207", 2d,
+                ModLog.Every("BossKillTracker.TryRequestRemoteVideo:207", Number2,
                     $"BossKillTracker.TryRequestRemoteVideo: returns false (line 207) - inputs (key={key}, " +
                     $"prefab={prefab}, hoverName={hoverName}, ownVideo={ownVideo})");
             }
@@ -87,7 +89,7 @@ internal static partial class BossKillTracker
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("BossKillTracker.TryRequestRemoteVideo:210", 2d,
+                ModLog.Every("BossKillTracker.TryRequestRemoteVideo:210", Number2,
                     $"BossKillTracker.TryRequestRemoteVideo: returns false (line 210) - inputs (key={key}, " +
                     $"prefab={prefab}, hoverName={hoverName}, ownVideo={ownVideo})");
             }
@@ -110,7 +112,7 @@ internal static partial class BossKillTracker
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("BossKillTracker.TryRequestRemoteVideo:224", 2d,
+                ModLog.Every("BossKillTracker.TryRequestRemoteVideo:224", Number2,
                     $"BossKillTracker.TryRequestRemoteVideo: returns true (line 224) - inputs (key={key}, " +
                     $"prefab={prefab}, hoverName={hoverName}, ownVideo={ownVideo})");
             }
@@ -131,7 +133,7 @@ internal static partial class BossKillTracker
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("BossKillTracker.ProcessRemoteRequests:235", 2d,
+                ModLog.Every("BossKillTracker.ProcessRemoteRequests:235", Number2,
                     $"BossKillTracker.ProcessRemoteRequests: returns (line 235) - when Remote.Count == 0: " +
                     $"Remote.Count={Remote.Count}");
             }
@@ -198,7 +200,7 @@ internal static partial class BossKillTracker
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("BossKillTracker.FlushDeferredDeaths:284", 2d,
+                ModLog.Every("BossKillTracker.FlushDeferredDeaths:284", Number2,
                     $"BossKillTracker.FlushDeferredDeaths: returns (line 284) - when Deferred.Count == 0: " +
                     $"Deferred.Count={Deferred.Count}");
             }
@@ -224,7 +226,7 @@ internal static partial class BossKillTracker
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("BossKillTracker.ProcessDeferredDeaths:298", 2d,
+                ModLog.Every("BossKillTracker.ProcessDeferredDeaths:298", Number2,
                     $"BossKillTracker.ProcessDeferredDeaths: returns (line 298) - when Deferred.Count == 0: " +
                     $"Deferred.Count={Deferred.Count}");
             }
@@ -252,7 +254,7 @@ internal static partial class BossKillTracker
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("BossKillTracker.ProcessDeferredDeaths:314", 2d,
+                ModLog.Every("BossKillTracker.ProcessDeferredDeaths:314", Number2,
                     $"BossKillTracker.ProcessDeferredDeaths: returns (line 314) - when overdue == null: " +
                     $"overdue={overdue}");
             }
@@ -272,7 +274,7 @@ internal static partial class BossKillTracker
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("BossKillTracker.SendDeferredDeath", 2d, $"BossKillTracker.SendDeferredDeath(key={key})");
+            ModLog.Every("BossKillTracker.SendDeferredDeath", Number2, $"BossKillTracker.SendDeferredDeath(key={key})");
         }
 
         DeferredDeath death;
@@ -280,7 +282,7 @@ internal static partial class BossKillTracker
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("BossKillTracker.SendDeferredDeath:328", 2d,
+                ModLog.Every("BossKillTracker.SendDeferredDeath:328", Number2,
                     $"BossKillTracker.SendDeferredDeath: returns (line 328) - inputs (key={key})");
             }
 
@@ -299,7 +301,7 @@ internal static partial class BossKillTracker
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("BossKillTracker.AnnounceDeath", 2d,
+            ModLog.Every("BossKillTracker.AnnounceDeath", Number2,
                 $"BossKillTracker.AnnounceDeath(key={key}, user={user}, id={id}, prefab={prefab}, " +
                 $"hoverName={hoverName})");
         }
@@ -310,7 +312,7 @@ internal static partial class BossKillTracker
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("BossKillTracker.AnnounceDeath:344", 2d,
+                    ModLog.Every("BossKillTracker.AnnounceDeath:344", Number2,
                         $"BossKillTracker.AnnounceDeath: returns (line 344) - inputs (key={key}, user={user}, " +
                         $"id={id}, prefab={prefab}, hoverName={hoverName})");
                 }

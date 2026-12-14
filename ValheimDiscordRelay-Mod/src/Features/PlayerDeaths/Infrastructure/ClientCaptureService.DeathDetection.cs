@@ -1,3 +1,5 @@
+// ClientCaptureService.DeathDetection.cs - Tracks local-player hit/death state and decides when a death has occurred
+
 using System;
 using System.Collections;
 using KydlCore.Common;

@@ -12,11 +12,13 @@ namespace ValheimDiscordRelay.Shared.Capture;
 
 internal sealed partial class ClientCaptureService
 {
+    private const int Number4 = 4;
+
     private static string DescribeForTests(DeathMessage message)
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ClientCaptureService.DescribeForTests", 2d,
+            ModLog.Every("ClientCaptureService.DescribeForTests", Number2,
                 $"ClientCaptureService.DescribeForTests(message={message})");
         }
 
@@ -37,7 +39,7 @@ internal sealed partial class ClientCaptureService
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ClientCaptureService.NotifyDeath", 2d,
+            ModLog.Every("ClientCaptureService.NotifyDeath", Number2,
                 $"ClientCaptureService.NotifyDeath(playerName={playerName}, message={message})");
         }
 
@@ -52,7 +54,7 @@ internal sealed partial class ClientCaptureService
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("ClientCaptureService.NotifyDeath:270", 2d,
+                    ModLog.Every("ClientCaptureService.NotifyDeath:270", Number2,
                         $"ClientCaptureService.NotifyDeath: returns (line 270) - inputs (playerName={playerName}, " +
                         $"message={message})");
                 }
@@ -91,7 +93,7 @@ internal sealed partial class ClientCaptureService
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("ClientCaptureService.NotifyDeath:299", 2d,
+                    ModLog.Every("ClientCaptureService.NotifyDeath:299", Number2,
                         $"ClientCaptureService.NotifyDeath: returns (line 299) - inputs (playerName={playerName}, " +
                         $"message={message})");
                 }
@@ -109,7 +111,7 @@ internal sealed partial class ClientCaptureService
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("ClientCaptureService.NotifyDeath:308", 2d,
+                    ModLog.Every("ClientCaptureService.NotifyDeath:308", Number2,
                         $"ClientCaptureService.NotifyDeath: returns (line 308) - inputs (playerName={playerName}, " +
                         $"message={message})");
                 }
@@ -132,7 +134,7 @@ internal sealed partial class ClientCaptureService
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("ClientCaptureService.NotifyDeath:321", 2d,
+                    ModLog.Every("ClientCaptureService.NotifyDeath:321", Number2,
                         $"ClientCaptureService.NotifyDeath: returns (line 321) - inputs (playerName={playerName}, " +
                         $"message={message})");
                 }
@@ -170,7 +172,7 @@ internal sealed partial class ClientCaptureService
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("ClientCaptureService.NotifyDeath:346", 2d,
+                    ModLog.Every("ClientCaptureService.NotifyDeath:346", Number2,
                         $"ClientCaptureService.NotifyDeath: returns (line 346) - inputs (playerName={playerName}, " +
                         $"message={message})");
                 }
@@ -200,7 +202,7 @@ internal sealed partial class ClientCaptureService
         // Only for a death that is actually being recorded: the camera move exists for the video.
         DeathCamera.Begin(
             message == null ? null : message.Killer,
-            Mathf.Clamp(ClientConfig.DeathVideoPostDuration.Value, 2, 4));
+            Mathf.Clamp(ClientConfig.DeathVideoPostDuration.Value, 2, Number4));
 
         _host.StartCoroutine(FinishDeathRecording());
     }

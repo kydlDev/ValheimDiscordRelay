@@ -1,3 +1,5 @@
+// EnglishNames.cs - English display names for the things the weekly report shows (the weapon of a player's ...
+
 using System;
 using System.Collections.Generic;
 using System.Text.RegularExpressions;

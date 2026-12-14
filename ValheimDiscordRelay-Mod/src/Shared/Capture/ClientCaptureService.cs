@@ -1,3 +1,5 @@
+// ClientCaptureService.cs - GPU-side capture pipeline for the rolling death-video / boss-video frame buffer. ...
+
 using System;
 using System.IO;
 using System.Threading;

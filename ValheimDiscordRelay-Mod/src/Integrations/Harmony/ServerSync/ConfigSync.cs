@@ -1,3 +1,5 @@
+// ConfigSync.cs - --------------------------------------------------------------------------- ServerSync
+
 // --------------------------------------------------------------------------- ServerSync
 // (https://github.com/blaxxun-boop/ServerSync) Copyright 2021 Tykea. Permission notice: see LICENSE.txt in this folder.
 //

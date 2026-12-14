@@ -1,3 +1,5 @@
+// ReportEmbedBuilder.cs - Turns a ReportSnapshot into the webhook JSON of the weekly report: one Discord message ...
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -398,11 +400,11 @@ internal static partial class ReportEmbedBuilder
 
     private sealed class EmbedField
     {
-        public readonly bool Inline;
-        public readonly string Name;
-        public readonly string Value;
+        internal readonly bool Inline;
+        internal readonly string Name;
+        internal readonly string Value;
 
-        public EmbedField(string name, string value, bool inline)
+        internal EmbedField(string name, string value, bool inline)
         {
             if (RuleLog.IsOn())
             {
@@ -421,20 +423,20 @@ internal static partial class ReportEmbedBuilder
     /// <summary>The content of one tab, before it is cut into messages.</summary>
     private sealed class TabContent
     {
-        public readonly List<EmbedField> Fields = new();
-        public int Color;
-        public string Legend;
-        public string Name;
-        public string Note = string.Empty; // shown under the description when there is nothing else to show
+        internal readonly List<EmbedField> Fields = new();
+        internal int Color;
+        internal string Legend;
+        internal string Name;
+        internal string Note = string.Empty; // shown under the description when there is nothing else to show
     }
 
     private sealed class Column
     {
-        public readonly string Header;
-        public readonly bool Right;
-        public readonly int Width;
+        internal readonly string Header;
+        internal readonly bool Right;
+        internal readonly int Width;
 
-        public Column(string header, int width, bool right)
+        internal Column(string header, int width, bool right)
         {
             if (RuleLog.IsOn())
             {

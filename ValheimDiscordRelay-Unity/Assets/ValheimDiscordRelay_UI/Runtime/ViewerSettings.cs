@@ -1,3 +1,5 @@
+// ViewerSettings.cs - The adjustable values of the 3D model viewer (from WhipItUp, shared through the mod ...
+
 using System;
 using System.Globalization;
 

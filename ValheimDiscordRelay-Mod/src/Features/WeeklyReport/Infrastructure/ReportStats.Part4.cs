@@ -10,6 +10,7 @@ namespace ValheimDiscordRelay.Features.WeeklyReport.Infrastructure;
 
 internal static partial class ReportStats
 {
+
     /// <summary>
     ///     Strips rich-text tags, the zero-width space the mod itself inserts into "@everyone", and surrounding blanks.
     ///     Returns null for an empty name.
@@ -18,7 +19,7 @@ internal static partial class ReportStats
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("BossFight.NormalizeName", 2d, $"BossFight.NormalizeName(raw={raw})");
+            ModLog.Every("BossFight.NormalizeName", Number2, $"BossFight.NormalizeName(raw={raw})");
         }
 
         string name = BossCatalog.StripTags(raw).Replace("\u200b", string.Empty).Trim();
@@ -26,7 +27,7 @@ internal static partial class ReportStats
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("BossFight.NormalizeName:332", 2d,
+                ModLog.Every("BossFight.NormalizeName:332", Number2,
                     $"BossFight.NormalizeName: returns null (line 332) - inputs (raw={raw})");
             }
 
@@ -42,7 +43,7 @@ internal static partial class ReportStats
             string normalizeName = name;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("BossFight.NormalizeName:337", 2d,
+                ModLog.Every("BossFight.NormalizeName:337", Number2,
                     $"BossFight.NormalizeName: returns {normalizeName} (line 337)");
             }
 
@@ -63,7 +64,7 @@ internal static partial class ReportStats
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("BossFight.CreatureLabel", 2d,
+            ModLog.Every("BossFight.CreatureLabel", Number2,
                 $"BossFight.CreatureLabel(name={name}, prefab={prefab}, fallback={fallback})");
         }
 
@@ -73,7 +74,7 @@ internal static partial class ReportStats
             string creatureLabel = label == null ? fallback : BossCatalog.CapitalizeFirst(label);
             if (RuleLog.IsOn())
             {
-                ModLog.Every("BossFight.CreatureLabel:351", 2d,
+                ModLog.Every("BossFight.CreatureLabel:351", Number2,
                     $"BossFight.CreatureLabel: returns {creatureLabel} (line 351)");
             }
 
@@ -85,7 +86,7 @@ internal static partial class ReportStats
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("BossFight.AddCount", 2d, $"BossFight.AddCount(counts={counts}, key={key}, amount={amount})");
+            ModLog.Every("BossFight.AddCount", Number2, $"BossFight.AddCount(counts={counts}, key={key}, amount={amount})");
         }
 
         int count;
@@ -98,7 +99,7 @@ internal static partial class ReportStats
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("BossFight.GetOrAddLocked", 2d, $"BossFight.GetOrAddLocked(cleanName={cleanName})");
+            ModLog.Every("BossFight.GetOrAddLocked", Number2, $"BossFight.GetOrAddLocked(cleanName={cleanName})");
         }
 
         ReportPlayer player;
@@ -107,7 +108,7 @@ internal static partial class ReportStats
             ReportPlayer getOrAddLocked = player;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("BossFight.GetOrAddLocked:368", 2d,
+                ModLog.Every("BossFight.GetOrAddLocked:368", Number2,
                     $"BossFight.GetOrAddLocked: returns {getOrAddLocked} (line 368)");
             }
 
@@ -118,7 +119,7 @@ internal static partial class ReportStats
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("BossFight.GetOrAddLocked:371", 2d,
+                ModLog.Every("BossFight.GetOrAddLocked:371", Number2,
                     $"BossFight.GetOrAddLocked: returns null (line 371) - inputs (cleanName={cleanName})");
             }
 
@@ -131,7 +132,7 @@ internal static partial class ReportStats
             ReportPlayer getOrAddLockedResult = player;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("BossFight.GetOrAddLocked:375", 2d,
+                ModLog.Every("BossFight.GetOrAddLocked:375", Number2,
                     $"BossFight.GetOrAddLocked: returns {getOrAddLockedResult} (line 375)");
             }
 

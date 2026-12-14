@@ -1,3 +1,5 @@
+// ConfigSync.Distribution.cs - Config Sync
+
 #nullable enable
 
 using System.Collections;

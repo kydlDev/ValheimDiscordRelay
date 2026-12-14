@@ -1,3 +1,5 @@
+// WebPAnimationMerger.cs - Joins several animated WebP files (the parallel encoder chunks) into one animated WebP ...
+
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -13,6 +15,9 @@ namespace ValheimDiscordRelay.Shared.Video;
 /// </summary>
 internal static class WebPAnimationMerger
 {
+    private const int Number4 = 4;
+    private const int Number6 = 6;
+
     private const byte AnimationFlag = 0x02;
 
     internal static bool TryMerge(IList<string> parts, string output, out string error)
@@ -162,7 +167,7 @@ internal static class WebPAnimationMerger
                     else if (id == "ANIM")
                     {
                         // Loop count and background colour come from the first part.
-                        if (p == 0 && size >= 6)
+                        if (p == 0 && size >= Number6)
                         {
                             anim = new byte[6];
                             Buffer.BlockCopy(data, (int)payloadStart, anim, 0, 6);
@@ -250,13 +255,13 @@ internal static class WebPAnimationMerger
 
             using (var stream = new FileStream(output, FileMode.Create, FileAccess.Write, FileShare.None))
             {
-                stream.Write(new[] { (byte)'R', (byte)'I', (byte)'F', (byte)'F' }, 0, 4);
+                stream.Write(new[] { (byte)'R', (byte)'I', (byte)'F', (byte)'F' }, 0, Number4);
                 WriteUInt32(stream, (uint)riffPayload);
                 stream.Write(new[] { (byte)'W', (byte)'E', (byte)'B', (byte)'P' }, 0, 4);
 
                 byte[] vp8x = new byte[10];
                 vp8x[0] = (byte)(flags | AnimationFlag);
-                WriteUInt24(vp8x, 4, canvasWidth - 1);
+                WriteUInt24(vp8x, Number4, canvasWidth - 1);
                 WriteUInt24(vp8x, 7, canvasHeight - 1);
                 stream.Write(new[] { (byte)'V', (byte)'P', (byte)'8', (byte)'X' }, 0, 4);
                 WriteUInt32(stream, 10);

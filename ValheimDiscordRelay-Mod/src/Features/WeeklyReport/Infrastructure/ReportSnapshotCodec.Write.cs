@@ -1,3 +1,5 @@
+// ReportSnapshotCodec.Write.cs - The writing half of the codec (server side), split out so the class stays under the ...
+
 using System.Collections.Generic;
 using KydlCore.Common;
 using ValheimDiscordRelay.Core;

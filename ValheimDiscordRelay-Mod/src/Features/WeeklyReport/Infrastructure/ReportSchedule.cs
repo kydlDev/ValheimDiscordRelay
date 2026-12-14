@@ -1,3 +1,5 @@
+// ReportSchedule.cs - Due times and report logging helpers of the weekly report (split out of ...
+
 using System;
 using System.Globalization;
 using KydlCore.Common;

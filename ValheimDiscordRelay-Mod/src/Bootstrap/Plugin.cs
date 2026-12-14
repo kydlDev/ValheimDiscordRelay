@@ -1,3 +1,5 @@
+// Plugin.cs - The ONE plugin of the mod: wires up the config, the server relay, the capture service ...
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;

@@ -1,3 +1,5 @@
+// DeathTestHooks.cs - Hooks of the death TestLab suites: they kill the local player (or a boss) through the ...
+
 using System;
 using System.Collections.Generic;
 using KydlCore.Common;

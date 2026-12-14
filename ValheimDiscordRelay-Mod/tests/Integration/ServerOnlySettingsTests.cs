@@ -1,3 +1,5 @@
+// ServerOnlySettingsTests.cs - Secrecy contract of the single config: a webhook URL that only the server uses must ...
+
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;

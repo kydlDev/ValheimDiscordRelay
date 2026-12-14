@@ -16,6 +16,8 @@ namespace ValheimDiscordRelay.Shared.Capture;
 
 internal sealed partial class ClientCaptureService
 {
+    private const double Number2 = 2d;
+
     /// <summary>
     ///     Starts the post-death part of the boss video. Called once, on the client that owned the boss when it died.
     /// </summary>
@@ -31,7 +33,7 @@ internal sealed partial class ClientCaptureService
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ClientCaptureService.BeginBossVideo", 2d,
+            ModLog.Every("ClientCaptureService.BeginBossVideo", Number2,
                 $"ClientCaptureService.BeginBossVideo(bossName={bossName}, avatarUrl={avatarUrl}, " +
                 $"announceKey={announceKey}, remoteOwner={remoteOwner})");
         }
@@ -40,7 +42,7 @@ internal sealed partial class ClientCaptureService
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ClientCaptureService.BeginBossVideo:231", 2d,
+                ModLog.Every("ClientCaptureService.BeginBossVideo:231", Number2,
                     $"ClientCaptureService.BeginBossVideo: returns false (line 231) - inputs (bossName={bossName}, " +
                     $"avatarUrl={avatarUrl}, announceKey={announceKey}, remoteOwner={remoteOwner})");
             }
@@ -52,7 +54,7 @@ internal sealed partial class ClientCaptureService
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ClientCaptureService.BeginBossVideo:234", 2d,
+                ModLog.Every("ClientCaptureService.BeginBossVideo:234", Number2,
                     $"ClientCaptureService.BeginBossVideo: returns false (line 234) - inputs (bossName={bossName}, " +
                     $"avatarUrl={avatarUrl}, announceKey={announceKey}, remoteOwner={remoteOwner})");
             }
@@ -73,7 +75,7 @@ internal sealed partial class ClientCaptureService
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("ClientCaptureService.BeginBossVideo:244", 2d,
+                    ModLog.Every("ClientCaptureService.BeginBossVideo:244", Number2,
                         $"ClientCaptureService.BeginBossVideo: returns false (line 244) - inputs " +
                         $"(bossName={bossName}, avatarUrl={avatarUrl}, announceKey={announceKey}, " +
                         $"remoteOwner={remoteOwner})");
@@ -100,7 +102,7 @@ internal sealed partial class ClientCaptureService
                 {
                     if (RuleLog.IsOn())
                     {
-                        ModLog.Every("ClientCaptureService.BeginBossVideo:261", 2d,
+                        ModLog.Every("ClientCaptureService.BeginBossVideo:261", Number2,
                             $"ClientCaptureService.BeginBossVideo: returns false (line 261) - inputs " +
                             $"(bossName={bossName}, avatarUrl={avatarUrl}, announceKey={announceKey}, " +
                             $"remoteOwner={remoteOwner})");
@@ -117,7 +119,7 @@ internal sealed partial class ClientCaptureService
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("ClientCaptureService.BeginBossVideo:268", 2d,
+                    ModLog.Every("ClientCaptureService.BeginBossVideo:268", Number2,
                         $"ClientCaptureService.BeginBossVideo: returns false (line 268) - inputs " +
                         $"(bossName={bossName}, avatarUrl={avatarUrl}, announceKey={announceKey}, " +
                         $"remoteOwner={remoteOwner})");
@@ -157,7 +159,7 @@ internal sealed partial class ClientCaptureService
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ClientCaptureService.BeginBossVideo:297", 2d,
+                ModLog.Every("ClientCaptureService.BeginBossVideo:297", Number2,
                     $"ClientCaptureService.BeginBossVideo: returns true (line 297) - inputs (bossName={bossName}, " +
                     $"avatarUrl={avatarUrl}, announceKey={announceKey}, remoteOwner={remoteOwner})");
             }
@@ -170,7 +172,7 @@ internal sealed partial class ClientCaptureService
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ClientCaptureService.FinishBossRecording", 2d,
+            ModLog.Every("ClientCaptureService.FinishBossRecording", Number2,
                 $"ClientCaptureService.FinishBossRecording(bossName={bossName})");
         }
 
@@ -313,7 +315,7 @@ internal sealed partial class ClientCaptureService
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ClientCaptureService.DisposeBossVideo", 2d,
+            ModLog.Every("ClientCaptureService.DisposeBossVideo", Number2,
                 $"ClientCaptureService.DisposeBossVideo: _bossRecording={_bossRecording}, " +
                 $"_bossProcessing={_bossProcessing}");
         }

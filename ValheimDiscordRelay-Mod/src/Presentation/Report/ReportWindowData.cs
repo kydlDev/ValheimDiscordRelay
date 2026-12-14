@@ -1,3 +1,5 @@
+// ReportWindowData.cs - What the in-game report window shows: the weekly statistics as they stand right now, ...
+
 using System;
 using System.Collections.Generic;
 using ValheimDiscordRelay.Features.WeeklyReport.Infrastructure;
@@ -16,31 +18,31 @@ namespace ValheimDiscordRelay.Presentation.Report;
 /// </summary>
 internal sealed class ReportWindowData
 {
-    public readonly List<ReportBossKill> BossKills = new();
+    internal readonly List<ReportBossKill> BossKills = new();
 
     /// <summary>
     ///     For the causes in DeathCauses (the combined top five): the biggest finishing hit any player died of with
     ///     that cause. The same for one player's own top five is in ReportPlayer.DeathCauseHits.
     /// </summary>
-    public readonly Dictionary<string, ReportDeathHit> DeathCauseHits = new(StringComparer.OrdinalIgnoreCase);
+    internal readonly Dictionary<string, ReportDeathHit> DeathCauseHits = new(StringComparer.OrdinalIgnoreCase);
 
     /// <summary>
     ///     For the causes in DeathCauses (the combined top five): the name of the player who died of that cause the
     ///     most times (ties named like MobMostDeaths). Key = the same cause name as in DeathCauses. Read by the Death
     ///     causes tab.
     /// </summary>
-    public readonly Dictionary<string, string> DeathCauseMostBy = new(StringComparer.OrdinalIgnoreCase);
+    internal readonly Dictionary<string, string> DeathCauseMostBy = new(StringComparer.OrdinalIgnoreCase);
 
-    public readonly Dictionary<string, int> DeathCauses = new(StringComparer.OrdinalIgnoreCase);
-    public readonly Dictionary<string, int> DeathsByMob = new(StringComparer.OrdinalIgnoreCase);
+    internal readonly Dictionary<string, int> DeathCauses = new(StringComparer.OrdinalIgnoreCase);
+    internal readonly Dictionary<string, int> DeathsByMob = new(StringComparer.OrdinalIgnoreCase);
 
     /// <summary>
     ///     For the mobs in MobKillsByType (the combined top five): the biggest single hit any player landed on that
     ///     kind of mob and who landed it. The same for one player's own top five is in ReportPlayer.MobBestHits.
     /// </summary>
-    public readonly Dictionary<string, ReportMobHit> MobBestHits = new(StringComparer.OrdinalIgnoreCase);
+    internal readonly Dictionary<string, ReportMobHit> MobBestHits = new(StringComparer.OrdinalIgnoreCase);
 
-    public readonly Dictionary<string, int> MobKillsByType = new(StringComparer.OrdinalIgnoreCase);
+    internal readonly Dictionary<string, int> MobKillsByType = new(StringComparer.OrdinalIgnoreCase);
 
     /// <summary>
     ///     For the mobs in DeathsByMob (the combined top five, bosses included): the name of the player who died to
@@ -48,25 +50,25 @@ internal sealed class ReportWindowData
     ///     most deaths, all of them are named (at most ReportProtocol.MaxMostDeathsNames, then "+N more"),
     ///     alphabetically. Read by the Killer mobs tab.
     /// </summary>
-    public readonly Dictionary<string, string> MobMostDeaths = new(StringComparer.OrdinalIgnoreCase);
+    internal readonly Dictionary<string, string> MobMostDeaths = new(StringComparer.OrdinalIgnoreCase);
 
-    public readonly List<ReportPlayer> Players = new();
-    public int BossTotal;
-    public int DeathsTotal;
-    public DateTime EndUtc;
+    internal readonly List<ReportPlayer> Players = new();
+    internal int BossTotal;
+    internal int DeathsTotal;
+    internal DateTime EndUtc;
 
     /// <summary>
     ///     True when the numbers per boss (players it killed, highest hit it received) and each player's bosses killed
     ///     came with the reply. A server of an older build does not send them; the window then falls back on what it
     ///     can work out itself.
     /// </summary>
-    public bool HasBossDetails;
+    internal bool HasBossDetails;
 
     /// <summary>
     ///     True when the finishing hits and DeathCauseMostBy came with the reply (or were worked out locally). A server
     ///     of an older build does not send them; the Death causes tab then shows "-" in those columns.
     /// </summary>
-    public bool HasDeathCauseDetails;
+    internal bool HasDeathCauseDetails;
 
     /// <summary>
     ///     True when MobMostDeaths came with the reply (or was worked out locally). A server of an older build does not
@@ -74,24 +76,24 @@ internal sealed class ReportWindowData
     ///     it;
     ///     the Killer mobs tab then shows "-" in its "Most deaths by whom" column.
     /// </summary>
-    public bool HasKillerMobDetails;
+    internal bool HasKillerMobDetails;
 
     /// <summary>
     ///     True when the best hit per kind of mob came with the reply (a server of an older build does not send it; the
     ///     Mobs killed tab then shows "-" for the hits).
     /// </summary>
-    public bool HasMobHitDetails;
+    internal bool HasMobHitDetails;
 
-    public int HiddenPlayers;
+    internal int HiddenPlayers;
 
-    public int JoinedTotal;
-    public int KillsTotal;
-    public DateTime NextDueUtc;
-    public string ServerName = string.Empty;
+    internal int JoinedTotal;
+    internal int KillsTotal;
+    internal DateTime NextDueUtc;
+    internal string ServerName = string.Empty;
 
-    public DateTime StartUtc;
-    public int Status;
-    public double TopDamage;
+    internal DateTime StartUtc;
+    internal int Status;
+    internal double TopDamage;
 
-    public string TopDamageName = string.Empty;
+    internal string TopDamageName = string.Empty;
 }

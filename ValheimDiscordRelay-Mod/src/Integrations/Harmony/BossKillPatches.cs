@@ -1,3 +1,5 @@
+// BossKillPatches.cs - Measures how much of the boss's health each hit removes (the real amount after ...
+
 using System;
 using HarmonyLib;
 using KydlCore.Common;

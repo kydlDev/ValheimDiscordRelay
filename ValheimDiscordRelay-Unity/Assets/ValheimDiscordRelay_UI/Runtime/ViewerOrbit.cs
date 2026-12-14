@@ -1,3 +1,5 @@
+// ViewerOrbit.cs - Where the viewer camera looks from: yaw, pitch and zoom (1 = the whole model fits) ...
+
 using System;
 using System.Globalization;
 

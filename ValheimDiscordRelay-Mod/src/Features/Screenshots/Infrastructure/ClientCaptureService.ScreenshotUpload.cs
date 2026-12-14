@@ -1,3 +1,5 @@
+// ClientCaptureService.ScreenshotUpload.cs - Client Capture Service
+
 using System;
 using System.Threading;
 using KydlCore.Common;

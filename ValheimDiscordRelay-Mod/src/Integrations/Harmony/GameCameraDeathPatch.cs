@@ -1,3 +1,5 @@
+// GameCameraDeathPatch.cs - Runs the death camera right after Valheim has positioned the camera for the frame
+
 using HarmonyLib;
 using KydlCore.Common;
 using ValheimDiscordRelay.Core;

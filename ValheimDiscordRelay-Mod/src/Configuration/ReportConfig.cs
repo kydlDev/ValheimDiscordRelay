@@ -1,3 +1,5 @@
+// ReportConfig.cs - The two looks of the in-game report window (see ReportDefaultStyle and ReportModernStyle)
+
 using System;
 using System.Globalization;
 using BepInEx.Configuration;

@@ -10,6 +10,8 @@ namespace ValheimDiscordRelay.Shared.Server;
 
 internal static partial class ServerRelay
 {
+    private const double Number2 = 2d;
+
     /// <summary>
     ///     Builds the Discord message for one chat line and queues it on the webhook worker. Shared by the RPC path
     ///     (other players) and the host path (the local player on a game-hosted world).
@@ -18,7 +20,7 @@ internal static partial class ServerRelay
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ServerRelay.QueueChat", 2d,
+            ModLog.Every("ServerRelay.QueueChat", Number2,
                 $"ServerRelay.QueueChat(type={type}, text={text}, playerName={playerName}, platformId={platformId})");
         }
 
@@ -72,7 +74,7 @@ internal static partial class ServerRelay
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ServerRelay.NotifyServerLifecycle", 2d,
+            ModLog.Every("ServerRelay.NotifyServerLifecycle", Number2,
                 $"ServerRelay.NotifyServerLifecycle(eventName={eventName})");
         }
 
@@ -80,7 +82,7 @@ internal static partial class ServerRelay
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ServerRelay.NotifyServerLifecycle:288", 2d,
+                ModLog.Every("ServerRelay.NotifyServerLifecycle:288", Number2,
                     $"ServerRelay.NotifyServerLifecycle: returns (line 288) - inputs (eventName={eventName})");
             }
 
@@ -92,7 +94,7 @@ internal static partial class ServerRelay
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ServerRelay.NotifyServerLifecycle:292", 2d,
+                ModLog.Every("ServerRelay.NotifyServerLifecycle:292", Number2,
                     $"ServerRelay.NotifyServerLifecycle: returns (line 292) - inputs (eventName={eventName})");
             }
 
@@ -125,7 +127,7 @@ internal static partial class ServerRelay
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ServerRelay.NotifyServerLifecycle:316", 2d,
+                ModLog.Every("ServerRelay.NotifyServerLifecycle:316", Number2,
                     $"ServerRelay.NotifyServerLifecycle: returns (line 316) - inputs (eventName={eventName})");
             }
 
@@ -156,7 +158,7 @@ internal static partial class ServerRelay
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ServerRelay.GetPlatformId", 2d, $"ServerRelay.GetPlatformId(peer={peer})");
+            ModLog.Every("ServerRelay.GetPlatformId", Number2, $"ServerRelay.GetPlatformId(peer={peer})");
         }
 
         try
@@ -169,7 +171,7 @@ internal static partial class ServerRelay
                     string trim = hostName.Trim();
                     if (RuleLog.IsOn())
                     {
-                        ModLog.Every("ServerRelay.GetPlatformId:446", 2d,
+                        ModLog.Every("ServerRelay.GetPlatformId:446", Number2,
                             $"ServerRelay.GetPlatformId: returns {trim} (line 446)");
                     }
 
@@ -189,7 +191,7 @@ internal static partial class ServerRelay
             string getPlatformId = peer != null ? peer.m_uid.ToString() : "unknown";
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ServerRelay.GetPlatformId:453", 2d,
+                ModLog.Every("ServerRelay.GetPlatformId:453", Number2,
                     $"ServerRelay.GetPlatformId: returns {getPlatformId} (line 453)");
             }
 
@@ -201,7 +203,7 @@ internal static partial class ServerRelay
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ServerRelay.GetWebhookUrl", 2d,
+            ModLog.Every("ServerRelay.GetWebhookUrl", Number2,
                 $"ServerRelay.GetWebhookUrl(specificWebhook={specificWebhook})");
         }
 
@@ -210,7 +212,7 @@ internal static partial class ServerRelay
             string getWebhookUrl = specificWebhook.Trim();
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ServerRelay.GetWebhookUrl:460", 2d,
+                ModLog.Every("ServerRelay.GetWebhookUrl:460", Number2,
                     $"ServerRelay.GetWebhookUrl: returns {getWebhookUrl} (line 460)");
             }
 
@@ -223,7 +225,7 @@ internal static partial class ServerRelay
                 : string.Empty;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ServerRelay.GetWebhookUrl:462", 2d,
+                ModLog.Every("ServerRelay.GetWebhookUrl:462", Number2,
                     $"ServerRelay.GetWebhookUrl: returns {getWebhookUrlResult} (line 462)");
             }
 

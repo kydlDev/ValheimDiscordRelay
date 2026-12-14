@@ -1,3 +1,5 @@
+// ReportModernStyle.cs - The "Modern" look of the in-game report window ([Weekly Report] Client - Window Style ...
+
 namespace ValheimDiscordRelay.Presentation.Report;
 
 /// <summary>

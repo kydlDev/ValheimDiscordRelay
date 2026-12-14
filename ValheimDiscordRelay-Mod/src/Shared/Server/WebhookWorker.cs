@@ -1,3 +1,5 @@
+// WebhookWorker.cs - Owns the background thread that POSTs relayed messages to Discord webhooks
+
 using System;
 using System.Collections.Generic;
 using System.Threading;
@@ -32,7 +34,7 @@ internal sealed partial class WebhookWorker
     private volatile bool _stopping;
     private Thread _thread;
 
-    public void Start()
+    internal void Start()
     {
         if (RuleLog.IsOn())
         {
@@ -56,7 +58,7 @@ internal sealed partial class WebhookWorker
     /// <param name="drainMs">
     ///     How long, at most, to keep sending the queued messages before giving up. 0 = drop them at once.
     /// </param>
-    public void Stop(int drainMs = 0)
+    internal void Stop(int drainMs = 0)
     {
         if (RuleLog.IsOn())
         {
@@ -99,7 +101,7 @@ internal sealed partial class WebhookWorker
         }
     }
 
-    public void Enqueue(string webhookUrl, string username, string content)
+    internal void Enqueue(string webhookUrl, string username, string content)
     {
         if (RuleLog.IsOn())
         {
@@ -195,7 +197,7 @@ internal sealed partial class WebhookWorker
     ///     at once). It does not count towards [Chat] Server - Queue Limit and is never evicted by it.
     /// </param>
     /// <returns>True if the payload was queued; false if no webhook URL was given.</returns>
-    public bool EnqueueJson(string webhookUrl, string payloadJson, string label, Action<bool> onComplete = null,
+    internal bool EnqueueJson(string webhookUrl, string payloadJson, string label, Action<bool> onComplete = null,
         bool exemptFromLimit = false)
     {
         if (RuleLog.IsOn())
@@ -262,7 +264,7 @@ internal sealed partial class WebhookWorker
     /// </summary>
     /// <param name="timeoutMs">The longest time to wait on the calling thread.</param>
     /// <returns>True if the queue was empty and nothing was being sent when the wait ended.</returns>
-    public bool WaitUntilIdle(int timeoutMs)
+    internal bool WaitUntilIdle(int timeoutMs)
     {
         if (RuleLog.IsOn())
         {
@@ -397,8 +399,8 @@ internal sealed partial class WebhookWorker
 
     private struct SendOutcome
     {
-        public bool Success;
-        public bool StopRetrying;
-        public int? RetryDelayMs;
+        internal bool Success;
+        internal bool StopRetrying;
+        internal int? RetryDelayMs;
     }
 }

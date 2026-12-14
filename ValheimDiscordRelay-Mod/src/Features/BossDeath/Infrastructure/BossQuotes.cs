@@ -1,3 +1,5 @@
+// BossQuotes.cs - The messages shown in the boss death embed. One is picked at random for each kill: ...
+
 using System;
 using System.Text.RegularExpressions;
 using ValheimDiscordRelay.Core;

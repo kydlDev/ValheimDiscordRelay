@@ -7,6 +7,8 @@ namespace ValheimDiscordRelay.Features.PlayerDeaths.Infrastructure;
 
 internal static partial class DeathCauseNames
 {
+    private const double Number2 = 2d;
+
     /// <summary>
     ///     The English name the weekly report files an environmental death under, from the type of the killing hit. The
     ///     wording of the death message is never used for this: it holds the player's name and random jokes, so
@@ -17,7 +19,7 @@ internal static partial class DeathCauseNames
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("DeathCauseNames.EnvironmentalCauseName", 2d,
+            ModLog.Every("DeathCauseNames.EnvironmentalCauseName", Number2,
                 $"DeathCauseNames.EnvironmentalCauseName(type={type})");
         }
 
@@ -27,7 +29,7 @@ internal static partial class DeathCauseNames
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("DeathCauseNames.EnvironmentalCauseName:462", 2d,
+                    ModLog.Every("DeathCauseNames.EnvironmentalCauseName:462", Number2,
                         $"DeathCauseNames.EnvironmentalCauseName: returns \"Drowning\" (line 462) - inputs " +
                         $"(type={type})");
                 }
@@ -38,7 +40,7 @@ internal static partial class DeathCauseNames
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("DeathCauseNames.EnvironmentalCauseName:463", 2d,
+                    ModLog.Every("DeathCauseNames.EnvironmentalCauseName:463", Number2,
                         $"DeathCauseNames.EnvironmentalCauseName: returns \"Burning\" (line 463) - inputs " +
                         $"(type={type})");
                 }
@@ -49,7 +51,7 @@ internal static partial class DeathCauseNames
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("DeathCauseNames.EnvironmentalCauseName:464", 2d,
+                    ModLog.Every("DeathCauseNames.EnvironmentalCauseName:464", Number2,
                         $"DeathCauseNames.EnvironmentalCauseName: returns \"Freezing\" (line 464) - inputs " +
                         $"(type={type})");
                 }
@@ -60,7 +62,7 @@ internal static partial class DeathCauseNames
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("DeathCauseNames.EnvironmentalCauseName:465", 2d,
+                    ModLog.Every("DeathCauseNames.EnvironmentalCauseName:465", Number2,
                         $"DeathCauseNames.EnvironmentalCauseName: returns \"Poison\" (line 465) - inputs " +
                         $"(type={type})");
                 }
@@ -71,7 +73,7 @@ internal static partial class DeathCauseNames
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("DeathCauseNames.EnvironmentalCauseName:466", 2d,
+                    ModLog.Every("DeathCauseNames.EnvironmentalCauseName:466", Number2,
                         $"DeathCauseNames.EnvironmentalCauseName: returns \"Water damage\" (line 466) - inputs " +
                         $"(type={type})");
                 }
@@ -82,7 +84,7 @@ internal static partial class DeathCauseNames
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("DeathCauseNames.EnvironmentalCauseName:467", 2d,
+                    ModLog.Every("DeathCauseNames.EnvironmentalCauseName:467", Number2,
                         $"DeathCauseNames.EnvironmentalCauseName: returns \"Smoke\" (line 467) - inputs (type={type})");
                 }
 
@@ -92,7 +94,7 @@ internal static partial class DeathCauseNames
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("DeathCauseNames.EnvironmentalCauseName:468", 2d,
+                    ModLog.Every("DeathCauseNames.EnvironmentalCauseName:468", Number2,
                         $"DeathCauseNames.EnvironmentalCauseName: returns \"Edge of the world\" (line 468) - inputs " +
                         $"(type={type})");
                 }
@@ -103,7 +105,7 @@ internal static partial class DeathCauseNames
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("DeathCauseNames.EnvironmentalCauseName:469", 2d,
+                    ModLog.Every("DeathCauseNames.EnvironmentalCauseName:469", Number2,
                         $"DeathCauseNames.EnvironmentalCauseName: returns \"Cinder fire\" (line 469) - inputs " +
                         $"(type={type})");
                 }
@@ -114,7 +116,7 @@ internal static partial class DeathCauseNames
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("DeathCauseNames.EnvironmentalCauseName:470", 2d,
+                    ModLog.Every("DeathCauseNames.EnvironmentalCauseName:470", Number2,
                         $"DeathCauseNames.EnvironmentalCauseName: returns \"Ashlands ocean\" (line 470) - inputs " +
                         $"(type={type})");
                 }
@@ -125,7 +127,7 @@ internal static partial class DeathCauseNames
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("DeathCauseNames.EnvironmentalCauseName:471", 2d,
+                    ModLog.Every("DeathCauseNames.EnvironmentalCauseName:471", Number2,
                         $"DeathCauseNames.EnvironmentalCauseName: returns \"Lava\" (line 471) - inputs (type={type})");
                 }
 
@@ -135,7 +137,7 @@ internal static partial class DeathCauseNames
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("DeathCauseNames.EnvironmentalCauseName:472", 2d,
+                    ModLog.Every("DeathCauseNames.EnvironmentalCauseName:472", Number2,
                         $"DeathCauseNames.EnvironmentalCauseName: returns \"Incinerator\" (line 472) - inputs " +
                         $"(type={type})");
                 }
@@ -146,7 +148,7 @@ internal static partial class DeathCauseNames
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("DeathCauseNames.EnvironmentalCauseName:473", 2d,
+                    ModLog.Every("DeathCauseNames.EnvironmentalCauseName:473", Number2,
                         $"DeathCauseNames.EnvironmentalCauseName: returns \"Fall damage\" (line 473) - inputs " +
                         $"(type={type})");
                 }
@@ -157,7 +159,7 @@ internal static partial class DeathCauseNames
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("DeathCauseNames.EnvironmentalCauseName:474", 2d,
+                    ModLog.Every("DeathCauseNames.EnvironmentalCauseName:474", Number2,
                         $"DeathCauseNames.EnvironmentalCauseName: returns \"Self-inflicted damage\" (line 474) - " +
                         $"inputs (type={type})");
                 }
@@ -168,7 +170,7 @@ internal static partial class DeathCauseNames
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("DeathCauseNames.EnvironmentalCauseName:475", 2d,
+                    ModLog.Every("DeathCauseNames.EnvironmentalCauseName:475", Number2,
                         $"DeathCauseNames.EnvironmentalCauseName: returns \"Falling tree\" (line 475) - inputs " +
                         $"(type={type})");
                 }
@@ -179,7 +181,7 @@ internal static partial class DeathCauseNames
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("DeathCauseNames.EnvironmentalCauseName:476", 2d,
+                    ModLog.Every("DeathCauseNames.EnvironmentalCauseName:476", Number2,
                         $"DeathCauseNames.EnvironmentalCauseName: returns \"Cart\" (line 476) - inputs (type={type})");
                 }
 
@@ -189,7 +191,7 @@ internal static partial class DeathCauseNames
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("DeathCauseNames.EnvironmentalCauseName:477", 2d,
+                    ModLog.Every("DeathCauseNames.EnvironmentalCauseName:477", Number2,
                         $"DeathCauseNames.EnvironmentalCauseName: returns \"Boat\" (line 477) - inputs (type={type})");
                 }
 
@@ -199,7 +201,7 @@ internal static partial class DeathCauseNames
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("DeathCauseNames.EnvironmentalCauseName:478", 2d,
+                    ModLog.Every("DeathCauseNames.EnvironmentalCauseName:478", Number2,
                         $"DeathCauseNames.EnvironmentalCauseName: returns \"Collapsing structure\" (line 478) - " +
                         $"inputs (type={type})");
                 }
@@ -210,7 +212,7 @@ internal static partial class DeathCauseNames
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("DeathCauseNames.EnvironmentalCauseName:479", 2d,
+                    ModLog.Every("DeathCauseNames.EnvironmentalCauseName:479", Number2,
                         $"DeathCauseNames.EnvironmentalCauseName: returns \"Falling stalactite\" (line 479) - inputs " +
                         $"(type={type})");
                 }
@@ -221,7 +223,7 @@ internal static partial class DeathCauseNames
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("DeathCauseNames.EnvironmentalCauseName:480", 2d,
+                    ModLog.Every("DeathCauseNames.EnvironmentalCauseName:480", Number2,
                         $"DeathCauseNames.EnvironmentalCauseName: returns \"Drawbridge\" (line 480) - inputs " +
                         $"(type={type})");
                 }
@@ -232,7 +234,7 @@ internal static partial class DeathCauseNames
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("DeathCauseNames.EnvironmentalCauseName:481", 2d,
+                    ModLog.Every("DeathCauseNames.EnvironmentalCauseName:481", Number2,
                         $"DeathCauseNames.EnvironmentalCauseName: returns \"Turret\" (line 481) - inputs " +
                         $"(type={type})");
                 }
@@ -243,7 +245,7 @@ internal static partial class DeathCauseNames
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("DeathCauseNames.EnvironmentalCauseName:482", 2d,
+                    ModLog.Every("DeathCauseNames.EnvironmentalCauseName:482", Number2,
                         $"DeathCauseNames.EnvironmentalCauseName: returns \"Catapult\" (line 482) - inputs " +
                         $"(type={type})");
                 }
@@ -254,7 +256,7 @@ internal static partial class DeathCauseNames
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("DeathCauseNames.EnvironmentalCauseName:483", 2d,
+                    ModLog.Every("DeathCauseNames.EnvironmentalCauseName:483", Number2,
                         $"DeathCauseNames.EnvironmentalCauseName: returns \"Impact damage\" (line 483) - inputs " +
                         $"(type={type})");
                 }
@@ -265,7 +267,7 @@ internal static partial class DeathCauseNames
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("DeathCauseNames.EnvironmentalCauseName:484", 2d,
+                    ModLog.Every("DeathCauseNames.EnvironmentalCauseName:484", Number2,
                         $"DeathCauseNames.EnvironmentalCauseName: returns null (line 484) - inputs (type={type})");
                 }
 
@@ -282,7 +284,7 @@ internal static partial class DeathCauseNames
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("DeathCauseNames.DescribeCause", 2d, $"DeathCauseNames.DescribeCause(type={type})");
+            ModLog.Every("DeathCauseNames.DescribeCause", Number2, $"DeathCauseNames.DescribeCause(type={type})");
         }
 
         switch (type)
@@ -291,7 +293,7 @@ internal static partial class DeathCauseNames
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("DeathCauseNames.DescribeCause:497", 2d,
+                    ModLog.Every("DeathCauseNames.DescribeCause:497", Number2,
                         $"DeathCauseNames.DescribeCause: returns \"burning\" (line 497) - inputs (type={type})");
                 }
 
@@ -301,7 +303,7 @@ internal static partial class DeathCauseNames
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("DeathCauseNames.DescribeCause:498", 2d,
+                    ModLog.Every("DeathCauseNames.DescribeCause:498", Number2,
                         $"DeathCauseNames.DescribeCause: returns \"freezing\" (line 498) - inputs (type={type})");
                 }
 
@@ -311,7 +313,7 @@ internal static partial class DeathCauseNames
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("DeathCauseNames.DescribeCause:499", 2d,
+                    ModLog.Every("DeathCauseNames.DescribeCause:499", Number2,
                         $"DeathCauseNames.DescribeCause: returns \"poisoning\" (line 499) - inputs (type={type})");
                 }
 
@@ -321,7 +323,7 @@ internal static partial class DeathCauseNames
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("DeathCauseNames.DescribeCause:500", 2d,
+                    ModLog.Every("DeathCauseNames.DescribeCause:500", Number2,
                         $"DeathCauseNames.DescribeCause: returns \"smoke inhalation\" (line 500) - inputs " +
                         $"(type={type})");
                 }
@@ -332,7 +334,7 @@ internal static partial class DeathCauseNames
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("DeathCauseNames.DescribeCause:501", 2d,
+                    ModLog.Every("DeathCauseNames.DescribeCause:501", Number2,
                         $"DeathCauseNames.DescribeCause: returns \"the edge of the world\" (line 501) - inputs " +
                         $"(type={type})");
                 }
@@ -343,7 +345,7 @@ internal static partial class DeathCauseNames
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("DeathCauseNames.DescribeCause:502", 2d,
+                    ModLog.Every("DeathCauseNames.DescribeCause:502", Number2,
                         $"DeathCauseNames.DescribeCause: returns \"cinder fire\" (line 502) - inputs (type={type})");
                 }
 
@@ -353,7 +355,7 @@ internal static partial class DeathCauseNames
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("DeathCauseNames.DescribeCause:503", 2d,
+                    ModLog.Every("DeathCauseNames.DescribeCause:503", Number2,
                         $"DeathCauseNames.DescribeCause: returns \"taking a dip in lava\" (line 503) - inputs " +
                         $"(type={type})");
                 }
@@ -364,7 +366,7 @@ internal static partial class DeathCauseNames
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("DeathCauseNames.DescribeCause:504", 2d,
+                    ModLog.Every("DeathCauseNames.DescribeCause:504", Number2,
                         $"DeathCauseNames.DescribeCause: returns \"getting incinerated\" (line 504) - inputs " +
                         $"(type={type})");
                 }
@@ -375,7 +377,7 @@ internal static partial class DeathCauseNames
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("DeathCauseNames.DescribeCause:505", 2d,
+                    ModLog.Every("DeathCauseNames.DescribeCause:505", Number2,
                         $"DeathCauseNames.DescribeCause: returns \"falling\" (line 505) - inputs (type={type})");
                 }
 
@@ -385,7 +387,7 @@ internal static partial class DeathCauseNames
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("DeathCauseNames.DescribeCause:506", 2d,
+                    ModLog.Every("DeathCauseNames.DescribeCause:506", Number2,
                         $"DeathCauseNames.DescribeCause: returns \"self-inflicted damage\" (line 506) - inputs " +
                         $"(type={type})");
                 }
@@ -396,7 +398,7 @@ internal static partial class DeathCauseNames
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("DeathCauseNames.DescribeCause:507", 2d,
+                    ModLog.Every("DeathCauseNames.DescribeCause:507", Number2,
                         $"DeathCauseNames.DescribeCause: returns \"the elements\" (line 507) - inputs (type={type})");
                 }
 

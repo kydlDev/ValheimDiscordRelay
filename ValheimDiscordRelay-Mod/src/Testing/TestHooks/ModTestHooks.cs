@@ -1,3 +1,5 @@
+// ModTestHooks.cs - KydlCore D-084: hooks for DrakesTestLab suites ...
+
 using System;
 using System.Linq;
 using System.Threading;

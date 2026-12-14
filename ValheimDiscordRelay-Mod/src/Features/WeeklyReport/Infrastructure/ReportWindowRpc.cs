@@ -1,3 +1,5 @@
+// ReportWindowRpc.cs - Client side of the in-game report window's network traffic: asks the server for the ...
+
 using System;
 using KydlCore.Common;
 using ValheimDiscordRelay.Core;

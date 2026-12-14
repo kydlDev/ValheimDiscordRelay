@@ -1,3 +1,5 @@
+// PatchInstaller.cs - Applies the mod's Harmony patches (patching lives in Integrations/Harmony)
+
 using System;
 using KydlCore.Common;
 using ValheimDiscordRelay.Core;

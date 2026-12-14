@@ -1,3 +1,5 @@
+// BossQuotesTests.cs - The boss kill messages of the Discord embed: how many there are, their placeholders, ...
+
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;

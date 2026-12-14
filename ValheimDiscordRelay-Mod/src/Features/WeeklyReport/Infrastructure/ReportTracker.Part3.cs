@@ -8,6 +8,8 @@ namespace ValheimDiscordRelay.Features.WeeklyReport.Infrastructure;
 
 internal static partial class ReportTracker
 {
+    private const double Number2 = 2d;
+
     /// <summary>
     ///     The cause of death for the report: the killer's name (already English, or a key for the server to finish),
     ///     or for a death without a killer the environmental cause the game's hit type gave ("Drowning", "Fall
@@ -20,7 +22,7 @@ internal static partial class ReportTracker
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportTracker.ResolveDeathCause", 2d,
+            ModLog.Every("ReportTracker.ResolveDeathCause", Number2,
                 $"ReportTracker.ResolveDeathCause(killerName={killerName}, deathText={deathText}, " +
                 $"environmentCause={environmentCause}, playerName={playerName})");
         }
@@ -31,7 +33,7 @@ internal static partial class ReportTracker
             string resolveDeathCause = BossCatalog.CapitalizeFirst(mob);
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ReportTracker.ResolveDeathCause:269", 2d,
+                ModLog.Every("ReportTracker.ResolveDeathCause:269", Number2,
                     $"ReportTracker.ResolveDeathCause: returns {resolveDeathCause} (line 269)");
             }
 
@@ -44,7 +46,7 @@ internal static partial class ReportTracker
             string resolveDeathCauseResult = BossCatalog.CapitalizeFirst(environment);
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ReportTracker.ResolveDeathCause:273", 2d,
+                ModLog.Every("ReportTracker.ResolveDeathCause:273", Number2,
                     $"ReportTracker.ResolveDeathCause: returns {resolveDeathCauseResult} (line 273)");
             }
 
@@ -63,7 +65,7 @@ internal static partial class ReportTracker
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ReportTracker.ResolveDeathCause:280", 2d,
+                ModLog.Every("ReportTracker.ResolveDeathCause:280", Number2,
                     $"ReportTracker.ResolveDeathCause: returns \"Drowning\" (line 280) - inputs " +
                     $"(killerName={killerName}, deathText={deathText}, environmentCause={environmentCause}, " +
                     $"playerName={playerName})");
@@ -76,7 +78,7 @@ internal static partial class ReportTracker
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ReportTracker.ResolveDeathCause:281", 2d,
+                ModLog.Every("ReportTracker.ResolveDeathCause:281", Number2,
                     $"ReportTracker.ResolveDeathCause: returns \"Falling tree\" (line 281) - inputs " +
                     $"(killerName={killerName}, deathText={deathText}, environmentCause={environmentCause}, " +
                     $"playerName={playerName})");
@@ -89,7 +91,7 @@ internal static partial class ReportTracker
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ReportTracker.ResolveDeathCause:282", 2d,
+                ModLog.Every("ReportTracker.ResolveDeathCause:282", Number2,
                     $"ReportTracker.ResolveDeathCause: returns \"Fall damage\" (line 282) - inputs " +
                     $"(killerName={killerName}, deathText={deathText}, environmentCause={environmentCause}, " +
                     $"playerName={playerName})");
@@ -102,7 +104,7 @@ internal static partial class ReportTracker
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ReportTracker.ResolveDeathCause:283", 2d,
+                ModLog.Every("ReportTracker.ResolveDeathCause:283", Number2,
                     $"ReportTracker.ResolveDeathCause: returns \"Poison\" (line 283) - inputs " +
                     $"(killerName={killerName}, deathText={deathText}, environmentCause={environmentCause}, " +
                     $"playerName={playerName})");
@@ -115,7 +117,7 @@ internal static partial class ReportTracker
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ReportTracker.ResolveDeathCause:284", 2d,
+                ModLog.Every("ReportTracker.ResolveDeathCause:284", Number2,
                     $"ReportTracker.ResolveDeathCause: returns \"Burning\" (line 284) - inputs " +
                     $"(killerName={killerName}, deathText={deathText}, environmentCause={environmentCause}, " +
                     $"playerName={playerName})");
@@ -128,7 +130,7 @@ internal static partial class ReportTracker
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ReportTracker.ResolveDeathCause:285", 2d,
+                ModLog.Every("ReportTracker.ResolveDeathCause:285", Number2,
                     $"ReportTracker.ResolveDeathCause: returns \"Smoke\" (line 285) - inputs " +
                     $"(killerName={killerName}, deathText={deathText}, environmentCause={environmentCause}, " +
                     $"playerName={playerName})");
@@ -141,7 +143,7 @@ internal static partial class ReportTracker
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ReportTracker.ResolveDeathCause:286", 2d,
+                ModLog.Every("ReportTracker.ResolveDeathCause:286", Number2,
                     $"ReportTracker.ResolveDeathCause: returns \"Freezing\" (line 286) - inputs " +
                     $"(killerName={killerName}, deathText={deathText}, environmentCause={environmentCause}, " +
                     $"playerName={playerName})");
@@ -154,7 +156,7 @@ internal static partial class ReportTracker
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ReportTracker.ResolveDeathCause:287", 2d,
+                ModLog.Every("ReportTracker.ResolveDeathCause:287", Number2,
                     $"ReportTracker.ResolveDeathCause: returns \"Starvation\" (line 287) - inputs " +
                     $"(killerName={killerName}, deathText={deathText}, environmentCause={environmentCause}, " +
                     $"playerName={playerName})");
@@ -167,7 +169,7 @@ internal static partial class ReportTracker
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ReportTracker.ResolveDeathCause:288", 2d,
+                ModLog.Every("ReportTracker.ResolveDeathCause:288", Number2,
                     $"ReportTracker.ResolveDeathCause: returns \"Impact damage\" (line 288) - inputs " +
                     $"(killerName={killerName}, deathText={deathText}, environmentCause={environmentCause}, " +
                     $"playerName={playerName})");
@@ -179,7 +181,7 @@ internal static partial class ReportTracker
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ReportTracker.ResolveDeathCause:289", 2d,
+                ModLog.Every("ReportTracker.ResolveDeathCause:289", Number2,
                     $"ReportTracker.ResolveDeathCause: returns \"Unknown / environment\" (line 289) - inputs " +
                     $"(killerName={killerName}, deathText={deathText}, environmentCause={environmentCause}, " +
                     $"playerName={playerName})");

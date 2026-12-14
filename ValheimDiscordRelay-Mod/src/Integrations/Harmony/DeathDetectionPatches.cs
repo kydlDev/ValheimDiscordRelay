@@ -1,3 +1,5 @@
+// DeathDetectionPatches.cs - Patches every overload of Game.Logout/Game.Shutdown to mark session teardown
+
 using System;
 using System.Collections.Generic;
 using System.Reflection;

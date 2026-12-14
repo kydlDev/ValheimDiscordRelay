@@ -18,6 +18,9 @@ namespace ValheimDiscordRelay.Features.BossDeath.Infrastructure;
 
 internal static partial class BossAnnouncer
 {
+    private const double Number2 = 2d;
+    private const float Number10 = 10f;
+
     /// <summary>
     ///     Builds and queues the death embed for a boss, using the damage collected so far.
     /// </summary>
@@ -28,7 +31,7 @@ internal static partial class BossAnnouncer
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("Fight.HandleDeath", 2d,
+            ModLog.Every("Fight.HandleDeath", Number2,
                 $"Fight.HandleDeath(key={key}, prefab={prefab}, hoverName={hoverName})");
         }
 
@@ -36,7 +39,7 @@ internal static partial class BossAnnouncer
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("Fight.HandleDeath:228", 2d,
+                ModLog.Every("Fight.HandleDeath:228", Number2,
                     $"Fight.HandleDeath: returns (line 228) - inputs (key={key}, prefab={prefab}, " +
                     $"hoverName={hoverName})");
             }
@@ -53,7 +56,7 @@ internal static partial class BossAnnouncer
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("Fight.HandleDeath:235", 2d,
+                    ModLog.Every("Fight.HandleDeath:235", Number2,
                         $"Fight.HandleDeath: returns (line 235) - inputs (key={key}, prefab={prefab}, " +
                         $"hoverName={hoverName})");
                 }
@@ -70,7 +73,7 @@ internal static partial class BossAnnouncer
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("Fight.HandleDeath:243", 2d,
+                    ModLog.Every("Fight.HandleDeath:243", Number2,
                         $"Fight.HandleDeath: returns (line 243) - inputs (key={key}, prefab={prefab}, " +
                         $"hoverName={hoverName})");
                 }
@@ -124,7 +127,7 @@ internal static partial class BossAnnouncer
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("Fight.HandleDeath:283", 2d,
+                    ModLog.Every("Fight.HandleDeath:283", Number2,
                         $"Fight.HandleDeath: returns (line 283) - inputs (key={key}, prefab={prefab}, " +
                         $"hoverName={hoverName})");
                 }
@@ -182,14 +185,14 @@ internal static partial class BossAnnouncer
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("Fight.MergeDamage", 2d, $"Fight.MergeDamage(target={target}, source={source})");
+            ModLog.Every("Fight.MergeDamage", Number2, $"Fight.MergeDamage(target={target}, source={source})");
         }
 
         foreach (KeyValuePair<string, float> entry in source)
         {
             float existing;
             target.TryGetValue(entry.Key, out existing);
-            target[entry.Key] = Math.Min(MaxDamagePerEntry * 10f, existing + entry.Value);
+            target[entry.Key] = Math.Min(MaxDamagePerEntry * Number10, existing + entry.Value);
         }
     }
 
@@ -202,7 +205,7 @@ internal static partial class BossAnnouncer
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("Fight.BuildDescription", 2d,
+            ModLog.Every("Fight.BuildDescription", Number2,
                 $"Fight.BuildDescription(bossName={bossName}, players={players})");
         }
 
@@ -224,7 +227,7 @@ internal static partial class BossAnnouncer
                 string pickParty = BossQuotes.PickParty(boss, name, FormatDamage(top.Value));
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("Fight.BuildDescription:354", 2d,
+                    ModLog.Every("Fight.BuildDescription:354", Number2,
                         $"Fight.BuildDescription: returns {pickParty} (line 354)");
                 }
 
@@ -239,7 +242,7 @@ internal static partial class BossAnnouncer
                 string pickSolo = BossQuotes.PickSolo(boss, name, FormatDamage(players[0].Value));
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("Fight.BuildDescription:360", 2d,
+                    ModLog.Every("Fight.BuildDescription:360", Number2,
                         $"Fight.BuildDescription: returns {pickSolo} (line 360)");
                 }
 
@@ -251,7 +254,7 @@ internal static partial class BossAnnouncer
             string buildDescription = boss + " has been defeated.";
             if (RuleLog.IsOn())
             {
-                ModLog.Every("Fight.BuildDescription:363", 2d,
+                ModLog.Every("Fight.BuildDescription:363", Number2,
                     $"Fight.BuildDescription: returns {buildDescription} (line 363)");
             }
 
@@ -263,14 +266,14 @@ internal static partial class BossAnnouncer
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("Fight.FormatDamage", 2d, $"Fight.FormatDamage(damage={damage})");
+            ModLog.Every("Fight.FormatDamage", Number2, $"Fight.FormatDamage(damage={damage})");
         }
 
         {
             string round = Math.Round(damage).ToString("N0", CultureInfo.InvariantCulture);
             if (RuleLog.IsOn())
             {
-                ModLog.Every("Fight.FormatDamage:369", 2d, $"Fight.FormatDamage: returns {round} (line 369)");
+                ModLog.Every("Fight.FormatDamage:369", Number2, $"Fight.FormatDamage: returns {round} (line 369)");
             }
 
             return round;
@@ -333,7 +336,7 @@ internal static partial class BossAnnouncer
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("Fight.SaveAnnouncedLocked:409", 2d,
+                ModLog.Every("Fight.SaveAnnouncedLocked:409", Number2,
                     $"Fight.SaveAnnouncedLocked: returns (line 409) - when string.IsNullOrEmpty(_announcedPath): " +
                     $"_announcedPath={_announcedPath}");
             }
@@ -376,7 +379,7 @@ internal static partial class BossAnnouncer
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("Fight.PurgeStaleFightsLocked:439", 2d,
+                ModLog.Every("Fight.PurgeStaleFightsLocked:439", Number2,
                     $"Fight.PurgeStaleFightsLocked: returns (line 439) - when Fights.Count == 0: " +
                     $"Fights.Count={Fights.Count}");
             }
@@ -404,7 +407,7 @@ internal static partial class BossAnnouncer
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("Fight.PurgeStaleFightsLocked:455", 2d,
+                ModLog.Every("Fight.PurgeStaleFightsLocked:455", Number2,
                     $"Fight.PurgeStaleFightsLocked: returns (line 455) - when stale == null: stale={stale}");
             }
 

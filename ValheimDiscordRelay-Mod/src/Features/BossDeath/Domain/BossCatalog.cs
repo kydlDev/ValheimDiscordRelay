@@ -1,3 +1,5 @@
+// BossCatalog.cs - Static presentation data for one boss
+
 using System;
 using System.Collections.Generic;
 using System.Text.RegularExpressions;

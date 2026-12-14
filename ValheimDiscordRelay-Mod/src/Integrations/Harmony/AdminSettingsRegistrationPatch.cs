@@ -1,3 +1,5 @@
+// AdminSettingsRegistrationPatch.cs - Starts the admin channel for each world / connection
+
 using System;
 using HarmonyLib;
 using KydlCore.Common;

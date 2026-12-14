@@ -1,3 +1,5 @@
+// ClientCaptureService.DeathVideo.cs - Turns the staged frames from a death into a WebP upload, with a text-only fallback
+
 using System;
 using System.Collections;
 using System.Collections.Generic;

@@ -1,3 +1,5 @@
+// CaptureRate.cs - How fast the footage of one clip was really captured, compared with the frame rate the ...
+
 using System;
 using System.Globalization;
 using ValheimDiscordRelay.Core;

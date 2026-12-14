@@ -1,3 +1,5 @@
+// RelayProtocol.cs - Relay Protocol
+
 using System;
 using System.Text;
 using KydlCore.Common;
@@ -7,18 +9,18 @@ namespace ValheimDiscordRelay.Shared;
 
 internal static class RelayProtocol
 {
-    public const string RpcName = "ValheimDiscordRelay.Chat.v1";
-    public const string BossDamageRpcName = "ValheimDiscordRelay.BossDamage.v1";
-    public const string BossDeathRpcName = "ValheimDiscordRelay.BossDeath.v1";
+    internal const string RpcName = "ValheimDiscordRelay.Chat.v1";
+    internal const string BossDamageRpcName = "ValheimDiscordRelay.BossDamage.v1";
+    internal const string BossDeathRpcName = "ValheimDiscordRelay.BossDeath.v1";
 
     // Client-to-client (routed through the server): the boss owner asks the last attacker to record the boss video, and
     // the attacker answers. See Client/BossVideoRpc.cs.
-    public const string BossVideoRequestRpcName = "ValheimDiscordRelay.BossVideoRequest.v1";
-    public const string BossVideoReplyRpcName = "ValheimDiscordRelay.BossVideoReply.v1";
-    public const int ProtocolVersion = 1;
-    public const int MaxTextChars = 1000;
+    internal const string BossVideoRequestRpcName = "ValheimDiscordRelay.BossVideoRequest.v1";
+    internal const string BossVideoReplyRpcName = "ValheimDiscordRelay.BossVideoReply.v1";
+    internal const int ProtocolVersion = 1;
+    internal const int MaxTextChars = 1000;
 
-    public static bool IsRelayedType(Talker.Type type)
+    internal static bool IsRelayedType(Talker.Type type)
     {
         if (RuleLog.IsOn())
         {
@@ -37,7 +39,7 @@ internal static class RelayProtocol
         }
     }
 
-    public static string ReadSafeString(ZPackage package, int maxChars)
+    internal static string ReadSafeString(ZPackage package, int maxChars)
     {
         if (RuleLog.IsOn())
         {
@@ -71,16 +73,16 @@ internal static class RelayProtocol
 
 internal sealed class RelayMessage
 {
-    public string CharacterKey;
-    public string PlatformId;
-    public string PlayerName;
-    public string Text;
-    public Talker.Type Type;
+    internal string CharacterKey;
+    internal string PlatformId;
+    internal string PlayerName;
+    internal string Text;
+    internal Talker.Type Type;
 }
 
 internal static class DiscordFormatting
 {
-    public static string BuildContent(RelayMessage message, string shoutAnsi, string normalAnsi, int maxContentChars)
+    internal static string BuildContent(RelayMessage message, string shoutAnsi, string normalAnsi, int maxContentChars)
     {
         if (RuleLog.IsOn())
         {
@@ -120,7 +122,7 @@ internal static class DiscordFormatting
         }
     }
 
-    public static string JsonEscape(string value)
+    internal static string JsonEscape(string value)
     {
         if (RuleLog.IsOn())
         {
@@ -177,7 +179,7 @@ internal static class DiscordFormatting
         }
     }
 
-    public static string BuildWebhookJson(string username, string content)
+    internal static string BuildWebhookJson(string username, string content)
     {
         if (RuleLog.IsOn())
         {
@@ -201,7 +203,7 @@ internal static class DiscordFormatting
     ///     Builds a plain-text webhook payload. An empty/null username is omitted, so Discord shows the name set on the
     ///     webhook itself; an empty/null avatar URL is omitted, so Discord shows the webhook's own icon.
     /// </summary>
-    public static string BuildWebhookJson(string username, string content, string avatarUrl)
+    internal static string BuildWebhookJson(string username, string content, string avatarUrl)
     {
         if (RuleLog.IsOn())
         {
@@ -239,7 +241,7 @@ internal static class DiscordFormatting
     /// <summary>
     ///     Builds a webhook payload carrying a single embed. Empty avatar/thumbnail/image URLs are omitted.
     /// </summary>
-    public static string BuildEmbedWebhookJson(
+    internal static string BuildEmbedWebhookJson(
         string username,
         string avatarUrl,
         string title,

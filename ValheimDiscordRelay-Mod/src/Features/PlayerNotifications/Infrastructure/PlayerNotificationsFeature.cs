@@ -1,3 +1,5 @@
+// PlayerNotificationsFeature.cs - Player arrival and leave notifications. Gate: EnableMod and [Player Notifications] ...
+
 using KydlCore.Common;
 using KydlCore.Core;
 using ValheimDiscordRelay.Configuration;

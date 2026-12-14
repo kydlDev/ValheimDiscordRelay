@@ -13,11 +13,13 @@ namespace ValheimDiscordRelay.Features.WeeklyReport.Infrastructure;
 
 internal static partial class ReportScheduler
 {
+    private const double Number2 = 2d;
+
     private static void Send(bool isTest)
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("DeliveryBatch.Send", 2d, $"DeliveryBatch.Send(isTest={isTest})");
+            ModLog.Every("DeliveryBatch.Send", Number2, $"DeliveryBatch.Send(isTest={isTest})");
         }
 
         string url = ReportConfig.WebhookUrl.Value == null ? string.Empty : ReportConfig.WebhookUrl.Value.Trim();
@@ -35,7 +37,7 @@ internal static partial class ReportScheduler
                 {
                     if (RuleLog.IsOn())
                     {
-                        ModLog.Every("DeliveryBatch.Send:311", 2d,
+                        ModLog.Every("DeliveryBatch.Send:311", Number2,
                             $"DeliveryBatch.Send: returns (line 311) - inputs (isTest={isTest})");
                     }
 
@@ -56,7 +58,7 @@ internal static partial class ReportScheduler
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("DeliveryBatch.Send:322", 2d,
+                    ModLog.Every("DeliveryBatch.Send:322", Number2,
                         $"DeliveryBatch.Send: returns (line 322) - inputs (isTest={isTest})");
                 }
 
@@ -82,7 +84,7 @@ internal static partial class ReportScheduler
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("DeliveryBatch.Send:337", 2d,
+                    ModLog.Every("DeliveryBatch.Send:337", Number2,
                         $"DeliveryBatch.Send: returns (line 337) - inputs (isTest={isTest})");
                 }
 
@@ -138,7 +140,7 @@ internal static partial class ReportScheduler
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("DeliveryBatch.Send:382", 2d,
+                    ModLog.Every("DeliveryBatch.Send:382", Number2,
                         $"DeliveryBatch.Send: returns (line 382) - inputs (isTest={isTest})");
                 }
 
@@ -174,7 +176,7 @@ internal static partial class ReportScheduler
                 {
                     if (RuleLog.IsOn())
                     {
-                        ModLog.Every("DeliveryBatch.Send:408", 2d,
+                        ModLog.Every("DeliveryBatch.Send:408", Number2,
                             $"DeliveryBatch.Send: returns (line 408) - inputs (isTest={isTest})");
                     }
 
@@ -196,7 +198,7 @@ internal static partial class ReportScheduler
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("DeliveryBatch.OnPartComplete", 2d,
+            ModLog.Every("DeliveryBatch.OnPartComplete", Number2,
                 $"DeliveryBatch.OnPartComplete(batch={batch}, delivered={delivered}, index={index}, " +
                 $"accepted={accepted}, deliveryId={deliveryId}, periodStartUtc={periodStartUtc})");
         }

@@ -1,3 +1,5 @@
+// ReportWindow.cs - The in-game weekly report window: the same numbers as the Discord report, as they ...
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;

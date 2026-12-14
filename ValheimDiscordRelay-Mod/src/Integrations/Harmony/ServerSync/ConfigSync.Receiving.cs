@@ -1,3 +1,5 @@
+// ConfigSync.Receiving.cs - Config Sync
+
 #nullable enable
 
 using System;

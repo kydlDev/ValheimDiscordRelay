@@ -1,3 +1,5 @@
+// RelayDiagnostics.cs - The mod's log calls (about 300 of them, from the main thread and from worker threads) ...
+
 using System;
 using KydlCore.Common;
 

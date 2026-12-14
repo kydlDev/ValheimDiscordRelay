@@ -1,3 +1,5 @@
+// ReportWindow.Elements.cs - Gives an element a known starting point: no margin, padding, border or rounded ...
+
 using KydlCore.Common;
 using UnityEngine.UIElements;
 using ValheimDiscordRelay.Core;

@@ -1,3 +1,5 @@
+// BossKillerQuotes.cs - The messages for the death of the local player at the hands of a boss (or of an enemy ...
+
 namespace ValheimDiscordRelay.Features.PlayerDeaths.Domain;
 
 /// <summary>

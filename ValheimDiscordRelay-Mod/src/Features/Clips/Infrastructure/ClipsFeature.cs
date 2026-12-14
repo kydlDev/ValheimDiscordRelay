@@ -1,3 +1,5 @@
+// ClipsFeature.cs - Hotkey video clips. Gate: EnableMod and [Clips] Enable. The code that does the work ...
+
 using KydlCore.Common;
 using KydlCore.Core;
 using ValheimDiscordRelay.Configuration;

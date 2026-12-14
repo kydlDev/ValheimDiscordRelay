@@ -1,3 +1,5 @@
+// WebPAnimationCheckTests.cs - The planned length of a clip, which the finished animation is checked against
+
 using System.Collections.Generic;
 using ValheimDiscordRelay.Features.Clips.Domain;
 using ValheimDiscordRelay.Shared.Video;

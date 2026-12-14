@@ -1,3 +1,5 @@
+// ReportEmbedBuilder.Tables.cs - Adds a table to the tab as one field (more when it does not fit in one; the header is ...
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;

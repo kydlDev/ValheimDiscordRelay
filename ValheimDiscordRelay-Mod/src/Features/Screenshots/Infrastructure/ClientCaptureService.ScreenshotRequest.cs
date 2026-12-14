@@ -1,3 +1,5 @@
+// ClientCaptureService.ScreenshotRequest.cs - Which screenshot was asked for (key or F6 hub button) and the hiding of the HUD / ...
+
 using System.Collections;
 using System.Linq;
 using BepInEx.Configuration;

@@ -1,3 +1,5 @@
+// FunctionsTests.cs - Which functionalities are on: the pure rule in Functions
+
 using ValheimDiscordRelay.Core;
 
 namespace ValheimDiscordRelay.Tests.Unit;

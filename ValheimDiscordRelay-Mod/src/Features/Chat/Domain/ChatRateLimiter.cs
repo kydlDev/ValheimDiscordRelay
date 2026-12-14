@@ -1,3 +1,5 @@
+// ChatRateLimiter.cs - A player may send a burst of this many chat lines to Discord 
+
 using System;
 using System.Collections.Generic;
 using ValheimDiscordRelay.Core;
@@ -118,8 +120,8 @@ internal static class ChatRateLimiter
 
     private sealed class ChatBucket
     {
-        public DateTime LastUtc = DateTime.UtcNow;
-        public DateTime LastWarnUtc = DateTime.MinValue;
-        public double Tokens = ChatBurst;
+        internal DateTime LastUtc = DateTime.UtcNow;
+        internal DateTime LastWarnUtc = DateTime.MinValue;
+        internal double Tokens = ChatBurst;
     }
 }

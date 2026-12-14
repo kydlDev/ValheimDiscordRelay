@@ -1,3 +1,5 @@
+// AttackerInfo.cs - Immutable snapshot of the creature (or player) that damaged the local player. Captured ...
+
 using System;
 using System.Text;
 using System.Text.RegularExpressions;

@@ -1,3 +1,5 @@
+// ReportDeathCauseTests.cs - Port of the legacy offline harness (T-011): the weekly report's death-cause tracking, ...
+
 using System;
 using System.Collections;
 using System.Collections.Generic;

@@ -1,3 +1,5 @@
+// ClientCaptureService.RollingBuffer.cs - The in-memory rolling pre/post-death frame buffer
+
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -178,7 +180,7 @@ internal sealed partial class ClientCaptureService
     /// </summary>
     private sealed class FrameEntry
     {
-        public byte[] Data;
-        public float Time;
+        internal byte[] Data;
+        internal float Time;
     }
 }

@@ -1,3 +1,5 @@
+// WaterQuotes.cs - The messages for deaths in water: swimming and drowning in ordinary water, and the ...
+
 namespace ValheimDiscordRelay.Features.PlayerDeaths.Domain;
 
 /// <summary>

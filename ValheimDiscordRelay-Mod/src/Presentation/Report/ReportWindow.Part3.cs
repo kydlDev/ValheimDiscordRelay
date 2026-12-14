@@ -11,18 +11,20 @@ namespace ValheimDiscordRelay.Presentation.Report;
 
 public sealed partial class ReportWindow
 {
+    private const float Number30 = 30f;
+
     private static string StatusText(int status)
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportWindow.StatusText", 2d, $"ReportWindow.StatusText(status={status})");
+            ModLog.Every("ReportWindow.StatusText", Number2, $"ReportWindow.StatusText(status={status})");
         }
 
         if (status == ReportProtocol.SnapshotStatusReportDisabled)
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ReportWindow.StatusText:251", 2d,
+                ModLog.Every("ReportWindow.StatusText:251", Number2,
                     $"ReportWindow.StatusText: returns \"The weekly report is turned off on this server.\" (line " +
                     $"251) - inputs (status={status})");
             }
@@ -34,7 +36,7 @@ public sealed partial class ReportWindow
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ReportWindow.StatusText:254", 2d,
+                ModLog.Every("ReportWindow.StatusText:254", Number2,
                     $"ReportWindow.StatusText: returns \"The server admin has turned off the in-game weekly " +
                     $"report.\" (line 254) - inputs (status={status})");
             }
@@ -46,7 +48,7 @@ public sealed partial class ReportWindow
             string statusText = BadReplyText;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ReportWindow.StatusText:256", 2d,
+                ModLog.Every("ReportWindow.StatusText:256", Number2,
                     $"ReportWindow.StatusText: returns {statusText} (line 256)");
             }
 
@@ -58,7 +60,7 @@ public sealed partial class ReportWindow
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportWindow.Notify", 2d, $"ReportWindow.Notify(text={text})");
+            ModLog.Every("ReportWindow.Notify", Number2, $"ReportWindow.Notify(text={text})");
         }
 
         try
@@ -82,7 +84,7 @@ public sealed partial class ReportWindow
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportWindow.ReportFailure", 2d, $"ReportWindow.ReportFailure(ex={ex})");
+            ModLog.Every("ReportWindow.ReportFailure", Number2, $"ReportWindow.ReportFailure(ex={ex})");
         }
 
         // Throttled: an error in the per-frame update repeats every frame.
@@ -91,14 +93,14 @@ public sealed partial class ReportWindow
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ReportWindow.ReportFailure:279", 2d,
+                ModLog.Every("ReportWindow.ReportFailure:279", Number2,
                     $"ReportWindow.ReportFailure: returns (line 279) - inputs (ex={ex})");
             }
 
             return;
         }
 
-        _nextFailureLog = now + 30f;
+        _nextFailureLog = now + Number30;
         RelayDiagnostics.Error("[Report] The in-game weekly report window failed.", ex);
     }
 
@@ -109,7 +111,7 @@ public sealed partial class ReportWindow
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportWindow.Guard", 2d, $"ReportWindow.Guard(action={action})");
+            ModLog.Every("ReportWindow.Guard", Number2, $"ReportWindow.Guard(action={action})");
         }
 
         try
@@ -131,14 +133,14 @@ public sealed partial class ReportWindow
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportWindow.OnTabClicked", 2d, $"ReportWindow.OnTabClicked(tab={tab})");
+            ModLog.Every("ReportWindow.OnTabClicked", Number2, $"ReportWindow.OnTabClicked(tab={tab})");
         }
 
         if (_tab == tab)
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ReportWindow.OnTabClicked:307", 2d,
+                ModLog.Every("ReportWindow.OnTabClicked:307", Number2,
                     $"ReportWindow.OnTabClicked: returns (line 307) - inputs (tab={tab})");
             }
 
@@ -153,7 +155,7 @@ public sealed partial class ReportWindow
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportWindow.OnSortClicked", 2d, $"ReportWindow.OnSortClicked(column={column})");
+            ModLog.Every("ReportWindow.OnSortClicked", Number2, $"ReportWindow.OnSortClicked(column={column})");
         }
 
         if (column == _sortColumn)

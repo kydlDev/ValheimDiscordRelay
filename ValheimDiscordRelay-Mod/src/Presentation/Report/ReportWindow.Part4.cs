@@ -10,18 +10,20 @@ namespace ValheimDiscordRelay.Presentation.Report;
 
 public sealed partial class ReportWindow
 {
+    private const int Number5 = 5;
+
     private static Label MakeHeading(string text)
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportWindow.MakeHeading", 2d, $"ReportWindow.MakeHeading(text={text})");
+            ModLog.Every("ReportWindow.MakeHeading", Number2, $"ReportWindow.MakeHeading(text={text})");
         }
 
         {
             Label makeHeading = MakeLabel(text, "vdr-heading");
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ReportWindow.MakeHeading:304", 2d,
+                ModLog.Every("ReportWindow.MakeHeading:304", Number2,
                     $"ReportWindow.MakeHeading: returns {makeHeading} (line 304)");
             }
 
@@ -44,7 +46,7 @@ public sealed partial class ReportWindow
             return byCount != 0 ? byCount : string.Compare(a.Key, b.Key, StringComparison.OrdinalIgnoreCase);
         });
 
-        cached = new KeyValuePair<string, int>[Math.Min(5, rows.Count)];
+        cached = new KeyValuePair<string, int>[Math.Min(Number5, rows.Count)];
         for (int i = 0; i < cached.Length; i++)
         {
             cached[i] = rows[i];
@@ -58,7 +60,7 @@ public sealed partial class ReportWindow
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportWindow.BossesKilledBy", 2d, $"ReportWindow.BossesKilledBy(name={name})");
+            ModLog.Every("ReportWindow.BossesKilledBy", Number2, $"ReportWindow.BossesKilledBy(name={name})");
         }
 
         int count;
@@ -66,7 +68,7 @@ public sealed partial class ReportWindow
             int bossesKilledBy = name != null && _bossKillsByPlayer.TryGetValue(name, out count) ? count : 0;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ReportWindow.BossesKilledBy:332", 2d,
+                ModLog.Every("ReportWindow.BossesKilledBy:332", Number2,
                     $"ReportWindow.BossesKilledBy: returns {bossesKilledBy} (line 332)");
             }
 
@@ -78,14 +80,14 @@ public sealed partial class ReportWindow
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportWindow.IsYou", 2d, $"ReportWindow.IsYou(name={name})");
+            ModLog.Every("ReportWindow.IsYou", Number2, $"ReportWindow.IsYou(name={name})");
         }
 
         {
             bool isYou = _localName.Length > 0 && string.Equals(name, _localName, StringComparison.OrdinalIgnoreCase);
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ReportWindow.IsYou:338", 2d, $"ReportWindow.IsYou: returns {isYou} (line 338)");
+                ModLog.Every("ReportWindow.IsYou:338", Number2, $"ReportWindow.IsYou: returns {isYou} (line 338)");
             }
 
             return isYou;
@@ -96,7 +98,7 @@ public sealed partial class ReportWindow
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportWindow.MakeSortHeader", 2d,
+            ModLog.Every("ReportWindow.MakeSortHeader", Number2,
                 $"ReportWindow.MakeSortHeader(text={text}, column={column}, right={right}, width={width})");
         }
 
@@ -126,7 +128,7 @@ public sealed partial class ReportWindow
             Button makeSortHeader = button.Element;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ReportWindow.MakeSortHeader:364", 2d,
+                ModLog.Every("ReportWindow.MakeSortHeader:364", Number2,
                     $"ReportWindow.MakeSortHeader: returns {makeSortHeader} (line 364)");
             }
 
