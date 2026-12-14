@@ -15,6 +15,8 @@ namespace ValheimDiscordRelay.Shared.Server;
 /// <summary>Server name and clean-shutdown marker of the relay (split out of ServerRelay, release gate G04).</summary>
 internal static class ServerIdentity
 {
+    private const double Number2 = 2d;
+
     /// <summary>
     ///     The server name as bold Discord markdown, for use inside a message.
     /// </summary>
@@ -22,7 +24,7 @@ internal static class ServerIdentity
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ServerIdentity.BoldServerName", 2d,
+            ModLog.Every("ServerIdentity.BoldServerName", Number2,
                 $"ServerIdentity.BoldServerName(serverName={serverName})");
         }
 
@@ -30,7 +32,7 @@ internal static class ServerIdentity
             string boldServerName = "**" + BossCatalog.EscapeDiscordMarkdown(serverName) + "**";
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ServerIdentity.BoldServerName:341", 2d,
+                ModLog.Every("ServerIdentity.BoldServerName:341", Number2,
                     $"ServerIdentity.BoldServerName: returns {boldServerName} (line 341)");
             }
 
@@ -56,7 +58,7 @@ internal static class ServerIdentity
                 string sanitizeUsername = RelayUsernames.SanitizeUsername(name.Trim());
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("ServerIdentity.GetServerDisplayName:359", 2d,
+                    ModLog.Every("ServerIdentity.GetServerDisplayName:359", Number2,
                         $"ServerIdentity.GetServerDisplayName: returns {sanitizeUsername} (line 359)");
                 }
 
@@ -76,7 +78,7 @@ internal static class ServerIdentity
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ServerIdentity.GetServerDisplayName:366", 2d,
+                ModLog.Every("ServerIdentity.GetServerDisplayName:366", Number2,
                     $"ServerIdentity.GetServerDisplayName: returns \"Valheim Server\" (line 366) - no usable server " +
                     $"name (ZNet present={ZNet.instance != null})");
             }
@@ -100,7 +102,7 @@ internal static class ServerIdentity
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("ServerIdentity.ConsumeCleanShutdownMarker:381", 2d,
+                    ModLog.Every("ServerIdentity.ConsumeCleanShutdownMarker:381", Number2,
                         $"ServerIdentity.ConsumeCleanShutdownMarker: returns false (line 381) - when " +
                         $"string.IsNullOrWhiteSpace(ServerRelay._restartMarkerPath) || " +
                         $"!File.Exists(ServerRelay._restartMarkerPath: " +
@@ -133,7 +135,7 @@ internal static class ServerIdentity
                 {
                     if (RuleLog.IsOn())
                     {
-                        ModLog.Every("ServerIdentity.ConsumeCleanShutdownMarker:402", 2d,
+                        ModLog.Every("ServerIdentity.ConsumeCleanShutdownMarker:402", Number2,
                             $"ServerIdentity.ConsumeCleanShutdownMarker: returns false (line 402) - returns {false}");
                     }
 
@@ -154,7 +156,7 @@ internal static class ServerIdentity
                 bool consumeCleanShutdownMarker = isRestart;
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("ServerIdentity.ConsumeCleanShutdownMarker:414", 2d,
+                    ModLog.Every("ServerIdentity.ConsumeCleanShutdownMarker:414", Number2,
                         $"ServerIdentity.ConsumeCleanShutdownMarker: returns {consumeCleanShutdownMarker} (line 414)");
                 }
 
@@ -172,7 +174,7 @@ internal static class ServerIdentity
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("ServerIdentity.ConsumeCleanShutdownMarker:419", 2d,
+                    ModLog.Every("ServerIdentity.ConsumeCleanShutdownMarker:419", Number2,
                         $"ServerIdentity.ConsumeCleanShutdownMarker: returns false (line 419) - returns {false}");
                 }
 
@@ -185,7 +187,7 @@ internal static class ServerIdentity
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ServerIdentity.WriteCleanShutdownMarker", 2d,
+            ModLog.Every("ServerIdentity.WriteCleanShutdownMarker", Number2,
                 $"ServerIdentity.WriteCleanShutdownMarker: " +
                 $"ServerRelay._restartMarkerPath={ServerRelay._restartMarkerPath}");
         }

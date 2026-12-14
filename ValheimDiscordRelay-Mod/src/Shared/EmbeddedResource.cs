@@ -10,11 +10,13 @@ namespace ValheimDiscordRelay.Shared;
 
 internal static class EmbeddedResource
 {
+    private const double Number2 = 2d;
+
     internal static byte[] Read(string name)
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("EmbeddedResource.Read", 2d, $"EmbeddedResource.Read(name={name})");
+            ModLog.Every("EmbeddedResource.Read", Number2, $"EmbeddedResource.Read(name={name})");
         }
 
         try
@@ -26,7 +28,7 @@ internal static class EmbeddedResource
                 {
                     if (RuleLog.IsOn())
                     {
-                        ModLog.Every("EmbeddedResource.Read:18", 2d,
+                        ModLog.Every("EmbeddedResource.Read:18", Number2,
                             $"EmbeddedResource.Read: returns null (line 18) - inputs (name={name})");
                     }
 
@@ -40,7 +42,7 @@ internal static class EmbeddedResource
                         byte[] toArray = ms.ToArray();
                         if (RuleLog.IsOn())
                         {
-                            ModLog.Every("EmbeddedResource.Read:23", 2d,
+                            ModLog.Every("EmbeddedResource.Read:23", Number2,
                                 $"EmbeddedResource.Read: returns {toArray} (line 23)");
                         }
 
@@ -59,7 +61,7 @@ internal static class EmbeddedResource
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("EmbeddedResource.Read:29", 2d,
+                    ModLog.Every("EmbeddedResource.Read:29", Number2,
                         $"EmbeddedResource.Read: returns null (line 29) - inputs (name={name})");
                 }
 

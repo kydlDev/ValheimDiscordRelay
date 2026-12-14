@@ -18,6 +18,8 @@ namespace ValheimDiscordRelay.Configuration;
 /// </summary>
 internal static class PlayerNotificationConfig
 {
+    private const double Number2 = 2d;
+
     internal const string Section = "Player Notifications";
 
     /// <summary>Name shown as the sender of every join/leave message.</summary>
@@ -43,7 +45,7 @@ internal static class PlayerNotificationConfig
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("PlayerNotificationConfig.GetAvatarUrl", 2d,
+            ModLog.Every("PlayerNotificationConfig.GetAvatarUrl", Number2,
                 $"PlayerNotificationConfig.GetAvatarUrl(arrival={arrival})");
         }
 
@@ -52,7 +54,7 @@ internal static class PlayerNotificationConfig
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("PlayerNotificationConfig.GetAvatarUrl:48", 2d,
+                ModLog.Every("PlayerNotificationConfig.GetAvatarUrl:48", Number2,
                     $"PlayerNotificationConfig.GetAvatarUrl: returns null (line 48) - inputs (arrival={arrival})");
             }
 
@@ -66,7 +68,7 @@ internal static class PlayerNotificationConfig
             string getAvatarUrl = value;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("PlayerNotificationConfig.GetAvatarUrl:53", 2d,
+                ModLog.Every("PlayerNotificationConfig.GetAvatarUrl:53", Number2,
                     $"PlayerNotificationConfig.GetAvatarUrl: returns {getAvatarUrl} (line 53)");
             }
 
@@ -83,7 +85,7 @@ internal static class PlayerNotificationConfig
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("PlayerNotificationConfig.GetAvatarUrl:61", 2d,
+                ModLog.Every("PlayerNotificationConfig.GetAvatarUrl:61", Number2,
                     $"PlayerNotificationConfig.GetAvatarUrl: returns null (line 61) - inputs (arrival={arrival})");
             }
 

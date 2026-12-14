@@ -41,6 +41,7 @@ namespace ValheimDiscordRelay.Presentation.Report;
 /// </summary>
 public sealed partial class ReportWindow : MonoBehaviour
 {
+
     // ---------------------------------------------------------------- layout (panel pixels, before the window scale)
     //
     // These are the same numbers the IMGUI window used. The element tree is laid out with flexbox, but the fixed parts
@@ -314,7 +315,7 @@ public sealed partial class ReportWindow : MonoBehaviour
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("ReportWindow.Update:345", 2d,
+                    ModLog.Every("ReportWindow.Update:345", Number2,
                         $"ReportWindow.Update: returns (line 345) - when znet != null && znet.IsDedicated(): " +
                         $"znet={znet}");
                 }
@@ -361,7 +362,7 @@ public sealed partial class ReportWindow : MonoBehaviour
             if (_open)
             {
                 _failures++;
-                if (_failures >= 3)
+                if (_failures >= Number3)
                 {
                     _failures = 0;
                     SetOpen(false);
@@ -391,14 +392,14 @@ public sealed partial class ReportWindow : MonoBehaviour
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportWindow.Create", 2d, $"ReportWindow.Create(host={host})");
+            ModLog.Every("ReportWindow.Create", Number2, $"ReportWindow.Create(host={host})");
         }
 
         if (_instance != null || host == null)
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ReportWindow.Create:295", 2d,
+                ModLog.Every("ReportWindow.Create:295", Number2,
                     $"ReportWindow.Create: returns (line 295) - inputs (host={host})");
             }
 
@@ -413,7 +414,7 @@ public sealed partial class ReportWindow : MonoBehaviour
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportWindow.Close", 2d, $"ReportWindow.Close: _instance={_instance}");
+            ModLog.Every("ReportWindow.Close", Number2, $"ReportWindow.Close: _instance={_instance}");
         }
 
         ReportWindow window = _instance;
@@ -430,7 +431,7 @@ public sealed partial class ReportWindow : MonoBehaviour
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportWindow.Receive", 2d, $"ReportWindow.Receive(data={data})");
+            ModLog.Every("ReportWindow.Receive", Number2, $"ReportWindow.Receive(data={data})");
         }
 
         ReportWindow window = _instance;

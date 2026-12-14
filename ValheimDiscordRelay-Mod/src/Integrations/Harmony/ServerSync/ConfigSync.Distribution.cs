@@ -17,6 +17,8 @@ namespace ValheimDiscordRelay.Integrations.Harmony.ServerSync;
 
 public partial class ConfigSync
 {
+    private const double Number2 = 2d;
+
     private static long packageCounter;
 
     private IEnumerator<bool> distributeConfigToPeers(ZNetPeer peer, ZPackage package)
@@ -38,7 +40,7 @@ public partial class ConfigSync
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ConfigSync.waitForQueue", 2d,
+                ModLog.Every("ConfigSync.waitForQueue", Number2,
                     $"ConfigSync.waitForQueue: send queue {peer.m_socket.GetSendQueueSize()} " +
                     $"(limit {maximumSendQueueSize})");
             }

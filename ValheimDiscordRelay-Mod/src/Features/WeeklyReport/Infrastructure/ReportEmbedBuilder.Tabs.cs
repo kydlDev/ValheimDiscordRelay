@@ -10,13 +10,14 @@ namespace ValheimDiscordRelay.Features.WeeklyReport.Infrastructure;
 
 internal static partial class ReportEmbedBuilder
 {
+
     // ---------------------------------------------------------------- tab 3: Mobs killed
 
     private static TabContent BuildMobsKilledTab(ReportSnapshot snapshot)
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportEmbedBuilder.BuildMobsKilledTab", 2d,
+            ModLog.Every("ReportEmbedBuilder.BuildMobsKilledTab", Number2,
                 $"ReportEmbedBuilder.BuildMobsKilledTab(snapshot={snapshot})");
         }
 
@@ -35,7 +36,7 @@ internal static partial class ReportEmbedBuilder
                 TabContent buildMobsKilledTab = tab;
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("ReportEmbedBuilder.BuildMobsKilledTab:28", 2d,
+                    ModLog.Every("ReportEmbedBuilder.BuildMobsKilledTab:28", Number2,
                         $"ReportEmbedBuilder.BuildMobsKilledTab: returns {buildMobsKilledTab} (line 28)");
                 }
 
@@ -113,7 +114,7 @@ internal static partial class ReportEmbedBuilder
             TabContent buildMobsKilledTabResult = tab;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ReportEmbedBuilder.BuildMobsKilledTab:91", 2d,
+                ModLog.Every("ReportEmbedBuilder.BuildMobsKilledTab:91", Number2,
                     $"ReportEmbedBuilder.BuildMobsKilledTab: returns {buildMobsKilledTabResult} (line 91)");
             }
 
@@ -129,7 +130,7 @@ internal static partial class ReportEmbedBuilder
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportEmbedBuilder.BestMobHit", 2d,
+            ModLog.Every("ReportEmbedBuilder.BestMobHit", Number2,
                 $"ReportEmbedBuilder.BestMobHit(snapshot={snapshot}, mob={mob})");
         }
 
@@ -157,7 +158,7 @@ internal static partial class ReportEmbedBuilder
             bool bestMobHit = found;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ReportEmbedBuilder.BestMobHit:116", 2d,
+                ModLog.Every("ReportEmbedBuilder.BestMobHit:116", Number2,
                     $"ReportEmbedBuilder.BestMobHit: returns {bestMobHit} (line 116)");
             }
 
@@ -171,7 +172,7 @@ internal static partial class ReportEmbedBuilder
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportEmbedBuilder.BuildKillerMobsTab", 2d,
+            ModLog.Every("ReportEmbedBuilder.BuildKillerMobsTab", Number2,
                 $"ReportEmbedBuilder.BuildKillerMobsTab(snapshot={snapshot})");
         }
 
@@ -190,7 +191,7 @@ internal static partial class ReportEmbedBuilder
                 TabContent buildKillerMobsTab = tab;
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("ReportEmbedBuilder.BuildKillerMobsTab:135", 2d,
+                    ModLog.Every("ReportEmbedBuilder.BuildKillerMobsTab:135", Number2,
                         $"ReportEmbedBuilder.BuildKillerMobsTab: returns {buildKillerMobsTab} (line 135)");
                 }
 
@@ -262,7 +263,7 @@ internal static partial class ReportEmbedBuilder
             TabContent buildKillerMobsTabResult = tab;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ReportEmbedBuilder.BuildKillerMobsTab:195", 2d,
+                ModLog.Every("ReportEmbedBuilder.BuildKillerMobsTab:195", Number2,
                     $"ReportEmbedBuilder.BuildKillerMobsTab: returns {buildKillerMobsTabResult} (line 195)");
             }
 
@@ -276,7 +277,7 @@ internal static partial class ReportEmbedBuilder
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportEmbedBuilder.BuildDeathCausesTab", 2d,
+            ModLog.Every("ReportEmbedBuilder.BuildDeathCausesTab", Number2,
                 $"ReportEmbedBuilder.BuildDeathCausesTab(snapshot={snapshot})");
         }
 
@@ -295,7 +296,7 @@ internal static partial class ReportEmbedBuilder
                 TabContent buildDeathCausesTab = tab;
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("ReportEmbedBuilder.BuildDeathCausesTab:214", 2d,
+                    ModLog.Every("ReportEmbedBuilder.BuildDeathCausesTab:214", Number2,
                         $"ReportEmbedBuilder.BuildDeathCausesTab: returns {buildDeathCausesTab} (line 214)");
                 }
 
@@ -395,7 +396,7 @@ internal static partial class ReportEmbedBuilder
             TabContent buildDeathCausesTabResult = tab;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ReportEmbedBuilder.BuildDeathCausesTab:296", 2d,
+                ModLog.Every("ReportEmbedBuilder.BuildDeathCausesTab:296", Number2,
                     $"ReportEmbedBuilder.BuildDeathCausesTab: returns {buildDeathCausesTabResult} (line 296)");
             }
 

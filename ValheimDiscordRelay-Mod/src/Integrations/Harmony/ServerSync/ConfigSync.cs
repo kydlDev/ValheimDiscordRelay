@@ -275,6 +275,8 @@ public partial class ConfigSync
     [HarmonyPatch(typeof(ZRpc), "HandlePackage")]
     private static class SnatchCurrentlyHandlingRPC
     {
+        private const double Number26 = 2d;
+
         public static ZRpc? currentRpc;
 
         [HarmonyPrefix]
@@ -282,7 +284,7 @@ public partial class ConfigSync
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("SnatchCurrentlyHandlingRPC.Prefix", 2d,
+                ModLog.Every("SnatchCurrentlyHandlingRPC.Prefix", Number26,
                     $"SnatchCurrentlyHandlingRPC.Prefix(__instance={__instance})");
             }
 
@@ -293,12 +295,14 @@ public partial class ConfigSync
     [HarmonyPatch(typeof(ZNet), "Awake")]
     internal static class RegisterRPCPatch
     {
+        private const double Number25 = 2d;
+
         [HarmonyPostfix]
         private static void Postfix(ZNet __instance)
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("RegisterRPCPatch.Postfix", 2d, $"RegisterRPCPatch.Postfix(__instance={__instance})");
+                ModLog.Every("RegisterRPCPatch.Postfix", Number25, $"RegisterRPCPatch.Postfix(__instance={__instance})");
             }
 
             isServer = __instance.IsServer();
@@ -330,7 +334,7 @@ public partial class ConfigSync
                         {
                             if (RuleLog.IsOn())
                             {
-                                ModLog.Every("RegisterRPCPatch.SendAdmin", 2d,
+                                ModLog.Every("RegisterRPCPatch.SendAdmin", Number25,
                                     $"RegisterRPCPatch.SendAdmin(peers={peers}, isAdmin={isAdmin})");
                             }
 
@@ -390,12 +394,14 @@ public partial class ConfigSync
     [HarmonyPatch(typeof(ZNet), "OnNewConnection")]
     private static class RegisterClientRPCPatch
     {
+        private const double Number24 = 2d;
+
         [HarmonyPostfix]
         private static void Postfix(ZNet __instance, ZNetPeer peer)
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("RegisterClientRPCPatch.Postfix", 2d,
+                ModLog.Every("RegisterClientRPCPatch.Postfix", Number24,
                     $"RegisterClientRPCPatch.Postfix(__instance={__instance}, peer={peer})");
             }
 
@@ -412,12 +418,14 @@ public partial class ConfigSync
     [HarmonyPatch(typeof(ZNet), "Shutdown")]
     private class ResetConfigsOnShutdown
     {
+        private const double Number23 = 2d;
+
         [HarmonyPostfix]
         private static void Postfix()
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ResetConfigsOnShutdown.Postfix", 2d,
+                ModLog.Every("ResetConfigsOnShutdown.Postfix", Number23,
                     $"ResetConfigsOnShutdown.Postfix: resetting {configSyncs.Count} sync instance(s)");
             }
 
@@ -444,12 +452,14 @@ public partial class ConfigSync
     [HarmonyPatch(typeof(ConfigEntryBase), nameof(ConfigEntryBase.GetSerializedValue))]
     private static class PreventSavingServerInfo
     {
+        private const double Number22 = 2d;
+
         [HarmonyPrefix]
         private static bool Prefix(ConfigEntryBase __instance, ref string __result)
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("PreventSavingServerInfo.Prefix", 2d,
+                ModLog.Every("PreventSavingServerInfo.Prefix", Number22,
                     $"PreventSavingServerInfo.Prefix(__instance={__instance}, __result={__result})");
             }
 
@@ -458,7 +468,7 @@ public partial class ConfigSync
                 {
                     if (RuleLog.IsOn())
                     {
-                        ModLog.Every("PreventSavingServerInfo.Prefix:514", 2d,
+                        ModLog.Every("PreventSavingServerInfo.Prefix:514", Number22,
                             $"PreventSavingServerInfo.Prefix: returns true (line 715) - inputs " +
                             $"(__instance={__instance}, __result={__result})");
                     }
@@ -466,7 +476,7 @@ public partial class ConfigSync
                     {
                         if (RuleLog.IsOn())
                         {
-                            ModLog.Every("PreventSavingServerInfo.Prefix:719", 2d,
+                            ModLog.Every("PreventSavingServerInfo.Prefix:719", Number22,
                                 $"PreventSavingServerInfo.Prefix: returns true (line 719) - inputs " +
                                 $"(__instance={__instance}, __result={__result})");
                         }
@@ -480,7 +490,7 @@ public partial class ConfigSync
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("PreventSavingServerInfo.Prefix:518", 2d,
+                    ModLog.Every("PreventSavingServerInfo.Prefix:518", Number22,
                         $"PreventSavingServerInfo.Prefix: returns false (line 728) - inputs " +
                         $"(__instance={__instance}, __result={__result})");
                 }
@@ -488,7 +498,7 @@ public partial class ConfigSync
                 {
                     if (RuleLog.IsOn())
                     {
-                        ModLog.Every("PreventSavingServerInfo.Prefix:732", 2d,
+                        ModLog.Every("PreventSavingServerInfo.Prefix:732", Number22,
                             $"PreventSavingServerInfo.Prefix: returns false (line 732) - inputs " +
                             $"(__instance={__instance}, __result={__result})");
                     }
@@ -502,12 +512,14 @@ public partial class ConfigSync
     [HarmonyPatch(typeof(ConfigEntryBase), nameof(ConfigEntryBase.SetSerializedValue))]
     private static class PreventConfigRereadChangingValues
     {
+        private const double Number2 = 2d;
+
         [HarmonyPrefix]
         private static bool Prefix(ConfigEntryBase __instance, string value)
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("PreventConfigRereadChangingValues.Prefix", 2d,
+                ModLog.Every("PreventConfigRereadChangingValues.Prefix", Number2,
                     $"PreventConfigRereadChangingValues.Prefix(__instance={__instance}, value={value})");
             }
 
@@ -516,7 +528,7 @@ public partial class ConfigSync
                 {
                     if (RuleLog.IsOn())
                     {
-                        ModLog.Every("PreventConfigRereadChangingValues.Prefix:531", 2d,
+                        ModLog.Every("PreventConfigRereadChangingValues.Prefix:531", Number2,
                             $"PreventConfigRereadChangingValues.Prefix: returns true (line 755) - inputs " +
                             $"(__instance={__instance}, value={value})");
                     }
@@ -524,7 +536,7 @@ public partial class ConfigSync
                     {
                         if (RuleLog.IsOn())
                         {
-                            ModLog.Every("PreventConfigRereadChangingValues.Prefix:759", 2d,
+                            ModLog.Every("PreventConfigRereadChangingValues.Prefix:759", Number2,
                                 $"PreventConfigRereadChangingValues.Prefix: returns true (line 759) - inputs " +
                                 $"(__instance={__instance}, value={value})");
                         }
@@ -553,7 +565,7 @@ public partial class ConfigSync
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("PreventConfigRereadChangingValues.Prefix:542", 2d,
+                    ModLog.Every("PreventConfigRereadChangingValues.Prefix:542", Number2,
                         $"PreventConfigRereadChangingValues.Prefix: returns false (line 783) - inputs " +
                         $"(__instance={__instance}, value={value})");
                 }
@@ -561,7 +573,7 @@ public partial class ConfigSync
                 {
                     if (RuleLog.IsOn())
                     {
-                        ModLog.Every("PreventConfigRereadChangingValues.Prefix:787", 2d,
+                        ModLog.Every("PreventConfigRereadChangingValues.Prefix:787", Number2,
                             $"PreventConfigRereadChangingValues.Prefix: returns false (line 787) - inputs " +
                             $"(__instance={__instance}, value={value})");
                     }

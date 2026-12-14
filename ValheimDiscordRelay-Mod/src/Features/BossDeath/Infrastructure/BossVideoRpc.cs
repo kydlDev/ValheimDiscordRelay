@@ -24,6 +24,8 @@ namespace ValheimDiscordRelay.Features.BossDeath.Infrastructure;
 /// </summary>
 internal static class BossVideoRpc
 {
+    private const double Number2 = 2d;
+
     private const int KindRequest = 0;
     private const int KindCancel = 1;
 
@@ -48,7 +50,7 @@ internal static class BossVideoRpc
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("BossVideoRpc.Register:46", 2d,
+                ModLog.Every("BossVideoRpc.Register:46", Number2,
                     $"BossVideoRpc.Register: returns (line 46) - when rpc == null || ReferenceEquals(rpc, " +
                     $"_registeredOn): rpc={rpc}, _registeredOn={_registeredOn}");
             }
@@ -77,7 +79,7 @@ internal static class BossVideoRpc
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("BossVideoRpc.SendRequest", 2d,
+            ModLog.Every("BossVideoRpc.SendRequest", Number2,
                 $"BossVideoRpc.SendRequest(target={target}, key={key}, prefab={prefab}, hoverName={hoverName})");
         }
 
@@ -92,7 +94,7 @@ internal static class BossVideoRpc
             bool sendRequest = Send(target, RelayProtocol.BossVideoRequestRpcName, package);
             if (RuleLog.IsOn())
             {
-                ModLog.Every("BossVideoRpc.SendRequest:71", 2d,
+                ModLog.Every("BossVideoRpc.SendRequest:71", Number2,
                     $"BossVideoRpc.SendRequest: returns {sendRequest} (line 71)");
             }
 
@@ -107,7 +109,7 @@ internal static class BossVideoRpc
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("BossVideoRpc.SendCancel", 2d, $"BossVideoRpc.SendCancel(target={target}, key={key})");
+            ModLog.Every("BossVideoRpc.SendCancel", Number2, $"BossVideoRpc.SendCancel(target={target}, key={key})");
         }
 
         var package = new ZPackage();
@@ -125,7 +127,7 @@ internal static class BossVideoRpc
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("BossVideoRpc.SendReply", 2d,
+            ModLog.Every("BossVideoRpc.SendReply", Number2,
                 $"BossVideoRpc.SendReply(owner={owner}, key={key}, status={status})");
         }
 
@@ -141,7 +143,7 @@ internal static class BossVideoRpc
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("BossVideoRpc.Send", 2d,
+            ModLog.Every("BossVideoRpc.Send", Number2,
                 $"BossVideoRpc.Send(target={target}, rpcName={rpcName}, package={package})");
         }
 
@@ -151,7 +153,7 @@ internal static class BossVideoRpc
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("BossVideoRpc.Send:106", 2d,
+                    ModLog.Every("BossVideoRpc.Send:106", Number2,
                         $"BossVideoRpc.Send: returns false (line 106) - inputs (target={target}, rpcName={rpcName}, " +
                         $"package={package})");
                 }
@@ -163,7 +165,7 @@ internal static class BossVideoRpc
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("BossVideoRpc.Send:109", 2d,
+                    ModLog.Every("BossVideoRpc.Send:109", Number2,
                         $"BossVideoRpc.Send: returns true (line 109) - inputs (target={target}, rpcName={rpcName}, " +
                         $"package={package})");
                 }
@@ -182,7 +184,7 @@ internal static class BossVideoRpc
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("BossVideoRpc.Send:114", 2d,
+                    ModLog.Every("BossVideoRpc.Send:114", Number2,
                         $"BossVideoRpc.Send: returns false (line 114) - inputs (target={target}, rpcName={rpcName}, " +
                         $"package={package})");
                 }

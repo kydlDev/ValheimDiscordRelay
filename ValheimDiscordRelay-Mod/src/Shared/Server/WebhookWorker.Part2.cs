@@ -15,6 +15,9 @@ namespace ValheimDiscordRelay.Shared.Server;
 
 internal sealed partial class WebhookWorker
 {
+    private const int Number500 = 500;
+    private const int Number300 = 300;
+
     private const double Number2 = 2d;
     private const int Number400 = 400;
     private const int Number599 = 599;
@@ -140,7 +143,7 @@ internal sealed partial class WebhookWorker
             response = (HttpWebResponse)request.GetResponse();
 
             int status = (int)response.StatusCode;
-            if (status >= Number200 && status < 300)
+            if (status >= Number200 && status < Number300)
             {
                 if (AdminConfig.LogSuccessfulSends.Value)
                 {
@@ -197,7 +200,7 @@ internal sealed partial class WebhookWorker
                 }
             }
 
-            if (status >= 500 && status <= Number599)
+            if (status >= Number500 && status <= Number599)
             {
                 RelayDiagnostics.Warning("Discord webhook returned HTTP " + status + ".");
                 {

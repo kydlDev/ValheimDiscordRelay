@@ -9,6 +9,19 @@ namespace ValheimDiscordRelay.Presentation.Report;
 
 public sealed partial class ReportWindow
 {
+    private const float Number4 = 4f;
+    private const float Number6 = 6f;
+    private const float Number5 = 5f;
+    private const float Number30 = 30f;
+    private const float Number16 = 16f;
+    private const float Number12 = 12f;
+    private const float Number8 = 8f;
+    private const float Number11 = 11f;
+    private const float Number46 = 46f;
+    private const float Number18 = 18f;
+    private const float Number22 = 2f;
+    private const float Number7 = 7f;
+
     private VisualElement CreateFooter()
     {
         var footer = new VisualElement();
@@ -35,7 +48,7 @@ public sealed partial class ReportWindow
         left.style.flexGrow = 1f;
         left.style.flexShrink = 1f;
         left.style.minWidth = 0f;
-        left.style.marginRight = 12f;
+        left.style.marginRight = Number12;
         left.style.flexDirection = FlexDirection.Column;
 
         _footerInfo = new VisualElement();
@@ -43,13 +56,13 @@ public sealed partial class ReportWindow
         _footerInfo.style.flexDirection = FlexDirection.Column;
 
         _statusLabel = MakeLabel(string.Empty, "vdr-status");
-        _statusLabel.style.marginTop = 7f;
-        _statusLabel.style.height = 18f;
+        _statusLabel.style.marginTop = Number7;
+        _statusLabel.style.height = Number18;
         _footerInfo.Add(_statusLabel);
 
         _hintLabel = MakeLabel(string.Empty, "vdr-hint");
-        _hintLabel.style.marginTop = 2f;
-        _hintLabel.style.height = 18f;
+        _hintLabel.style.marginTop = Number22;
+        _hintLabel.style.height = Number18;
         _footerInfo.Add(_hintLabel);
 
         left.Add(_footerInfo);
@@ -62,8 +75,8 @@ public sealed partial class ReportWindow
             ResetBox(_keysRow);
             _keysRow.style.flexDirection = FlexDirection.Row;
             _keysRow.style.alignItems = Align.Center;
-            _keysRow.style.marginTop = 2f;
-            _keysRow.style.height = 18f;
+            _keysRow.style.marginTop = Number22;
+            _keysRow.style.height = Number18;
 
             AddKeyHint(_keysRow, "Drag", "to move", false);
             AddKeyHint(_keysRow, "Esc", "to close", false);
@@ -72,8 +85,8 @@ public sealed partial class ReportWindow
         }
 
         _warnLabel = MakeLabel(string.Empty, "vdr-warn");
-        _warnLabel.style.marginTop = 4f;
-        _warnLabel.style.height = 46f;
+        _warnLabel.style.marginTop = Number4;
+        _warnLabel.style.height = Number46;
         _warnLabel.style.whiteSpace = WhiteSpace.Normal;
         _warnLabel.style.textOverflow = TextOverflow.Clip;
         _warnLabel.style.display = DisplayStyle.None;
@@ -86,10 +99,10 @@ public sealed partial class ReportWindow
         buttons.style.flexShrink = 0f;
         buttons.style.flexDirection = FlexDirection.Row;
         buttons.style.alignItems = Align.FlexStart;
-        buttons.style.marginTop = 11f;
+        buttons.style.marginTop = Number11;
 
         _refreshButton = MakeFooterButton(Loc.T("vdr_btn_refresh"), OnRefreshClicked, "vdr-btn-primary");
-        _refreshButton.Element.style.marginRight = 8f;
+        _refreshButton.Element.style.marginRight = Number8;
         buttons.Add(_refreshButton.Element);
 
         Btn closeButton = MakeFooterButton(Loc.T("vdr_btn_close"), OnCloseClicked);
@@ -101,7 +114,7 @@ public sealed partial class ReportWindow
             VisualElement createFooter = footer;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ReportWindow.CreateFooter:105", 2d,
+                ModLog.Every("ReportWindow.CreateFooter:105", Number2,
                     $"ReportWindow.CreateFooter: returns {createFooter} (line 105)");
             }
 
@@ -118,7 +131,7 @@ public sealed partial class ReportWindow
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportWindow.AddKeyHint", 2d,
+            ModLog.Every("ReportWindow.AddKeyHint", Number2,
                 $"ReportWindow.AddKeyHint(row={row}, key={key}, text={text}, keyIsConfigured={keyIsConfigured})");
         }
 
@@ -127,15 +140,15 @@ public sealed partial class ReportWindow
         group.style.flexDirection = FlexDirection.Row;
         group.style.alignItems = Align.Center;
         group.style.flexShrink = 0f;
-        group.style.marginRight = 12f;
+        group.style.marginRight = Number12;
 
         Label cap = MakeLabel(key, "vdr-key");
-        cap.style.height = 16f;
+        cap.style.height = Number16;
         group.Add(cap);
 
         Label caption = MakeLabel(text, "vdr-key-text");
-        caption.style.marginLeft = 5f;
-        caption.style.height = 16f;
+        caption.style.marginLeft = Number5;
+        caption.style.height = Number16;
         group.Add(caption);
 
         if (keyIsConfigured)
@@ -148,7 +161,7 @@ public sealed partial class ReportWindow
             VisualElement addKeyHint = group;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ReportWindow.AddKeyHint:136", 2d,
+                ModLog.Every("ReportWindow.AddKeyHint:136", Number2,
                     $"ReportWindow.AddKeyHint: returns {addKeyHint} (line 136)");
             }
 
@@ -160,7 +173,7 @@ public sealed partial class ReportWindow
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportWindow.MakeFooterButton", 2d,
+            ModLog.Every("ReportWindow.MakeFooterButton", Number2,
                 $"ReportWindow.MakeFooterButton(text={text}, onClick={onClick})");
         }
 
@@ -174,13 +187,13 @@ public sealed partial class ReportWindow
         // The rune font of the Modern style reads best in capitals.
         button.Element.text = _modern ? text.ToUpperInvariant() : text;
         button.Element.style.width = ButtonWidth;
-        button.Element.style.height = 30f;
+        button.Element.style.height = Number30;
         button.Element.style.flexShrink = 0f;
         {
             Btn makeFooterButton = button;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ReportWindow.MakeFooterButton:152", 2d,
+                ModLog.Every("ReportWindow.MakeFooterButton:152", Number2,
                     $"ReportWindow.MakeFooterButton: returns {makeFooterButton} (line 152)");
             }
 
@@ -192,7 +205,7 @@ public sealed partial class ReportWindow
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportWindow.CreateGrip", 2d, $"ReportWindow.CreateGrip(kind={kind})");
+            ModLog.Every("ReportWindow.CreateGrip", Number2, $"ReportWindow.CreateGrip(kind={kind})");
         }
 
         var grip = new VisualElement();
@@ -206,9 +219,9 @@ public sealed partial class ReportWindow
             grip.style.bottom = 0f;
             grip.style.width = ResizeGrip;
             grip.style.height = ResizeGrip;
-            grip.Add(MakeMark(5f, 10f, 6f, 1f));
-            grip.Add(MakeMark(9f, 6f, 1f, 6f));
-            grip.Add(MakeMark(4f, 12f, 7f, 1f));
+            grip.Add(MakeMark(Number5, 10f, 6f, 1f));
+            grip.Add(MakeMark(9f, Number6, 1f, 6f));
+            grip.Add(MakeMark(Number4, 12f, 7f, 1f));
         }
         else if (kind == GripBottomEdge)
         {
@@ -234,7 +247,7 @@ public sealed partial class ReportWindow
             VisualElement createGrip = grip;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ReportWindow.CreateGrip:193", 2d,
+                ModLog.Every("ReportWindow.CreateGrip:193", Number2,
                     $"ReportWindow.CreateGrip: returns {createGrip} (line 193)");
             }
 
@@ -246,7 +259,7 @@ public sealed partial class ReportWindow
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportWindow.MakeMark", 2d,
+            ModLog.Every("ReportWindow.MakeMark", Number2,
                 $"ReportWindow.MakeMark(left={left}, top={top}, width={width}, height={height})");
         }
 
@@ -263,7 +276,7 @@ public sealed partial class ReportWindow
             VisualElement makeMark = mark;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ReportWindow.MakeMark:208", 2d, $"ReportWindow.MakeMark: returns {makeMark} (line 208)");
+                ModLog.Every("ReportWindow.MakeMark:208", Number2, $"ReportWindow.MakeMark: returns {makeMark} (line 208)");
             }
 
             return makeMark;

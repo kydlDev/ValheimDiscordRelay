@@ -12,6 +12,7 @@ namespace ValheimDiscordRelay.Shared.Capture;
 /// </summary>
 internal sealed partial class ClientCaptureService
 {
+
     /// <summary>
     ///     Creates the callback that frees a capture slot. A capture can report back more than once (a frame that was
     ///     delivered and then failed while being stored, for example); only the first call frees the slot, so one
@@ -23,7 +24,7 @@ internal sealed partial class ClientCaptureService
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ClientCaptureService.CreateSlotRelease", 2d,
+            ModLog.Every("ClientCaptureService.CreateSlotRelease", Number2,
                 $"ClientCaptureService.CreateSlotRelease(scheduler={scheduler})");
         }
 
@@ -35,7 +36,7 @@ internal sealed partial class ClientCaptureService
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("ClientCaptureService.CreateSlotRelease:27", 2d,
+                    ModLog.Every("ClientCaptureService.CreateSlotRelease:27", Number2,
                         $"ClientCaptureService.CreateSlotRelease: returns (line 27) - inputs (scheduler={scheduler})");
                 }
 

@@ -12,6 +12,14 @@ namespace ValheimDiscordRelay.Features.WeeklyReport.Infrastructure;
 
 internal static partial class ReportStats
 {
+    private const int Number2Int = 2;
+    private const int Number5 = 5;
+    private const int Number4 = 4;
+    private const int Number6 = 6;
+    private const int Number3 = 3;
+    private const int Number8 = 8;
+    private const int Number7 = 7;
+
     // ---------------------------------------------------------------- persistence (plain tab-separated text)
     //
     //   line 1: header start <UTC time, round-trip format> reported <UTC time, same as start> (present only when
@@ -106,11 +114,11 @@ internal static partial class ReportStats
                     int kills;
                     int deaths;
                     double damage;
-                    int.TryParse(parts[3], NumberStyles.Integer, CultureInfo.InvariantCulture, out kills);
-                    int.TryParse(parts[4], NumberStyles.Integer, CultureInfo.InvariantCulture, out deaths);
-                    double.TryParse(parts[5], NumberStyles.Float, CultureInfo.InvariantCulture, out damage);
+                    int.TryParse(parts[Number3], NumberStyles.Integer, CultureInfo.InvariantCulture, out kills);
+                    int.TryParse(parts[Number4], NumberStyles.Integer, CultureInfo.InvariantCulture, out deaths);
+                    double.TryParse(parts[Number5], NumberStyles.Float, CultureInfo.InvariantCulture, out damage);
 
-                    player.Joined = parts[2] == "1";
+                    player.Joined = parts[Number2Int] == "1";
                     player.MobKills = Math.Max(0, kills);
                     player.Deaths = Math.Max(0, deaths);
                     player.Damage = double.IsNaN(damage) || double.IsInfinity(damage) || damage < 0.0 ? 0.0 : damage;
@@ -119,7 +127,7 @@ internal static partial class ReportStats
                 {
                     string playerName = NormalizeName(Uri.UnescapeDataString(parts[1]));
                     double hitDamage;
-                    double.TryParse(parts[2], NumberStyles.Float, CultureInfo.InvariantCulture, out hitDamage);
+                    double.TryParse(parts[Number2Int], NumberStyles.Float, CultureInfo.InvariantCulture, out hitDamage);
                     if (playerName != null && hitDamage > 0 && !double.IsNaN(hitDamage) &&
                         !double.IsInfinity(hitDamage))
                     {
@@ -127,10 +135,10 @@ internal static partial class ReportStats
                         if (player != null)
                         {
                             player.HighestHitDamage = Math.Min(hitDamage, MaxDamagePerEntry);
-                            player.HighestHitWeapon = Uri.UnescapeDataString(parts[3]);
+                            player.HighestHitWeapon = Uri.UnescapeDataString(parts[Number3]);
                             // A file from an earlier build may hold a prefab name or key: shown in English from now on.
                             player.HighestHitEnemy =
-                                CreatureLabel(Uri.UnescapeDataString(parts[4]), null, "Unknown enemy");
+                                CreatureLabel(Uri.UnescapeDataString(parts[Number4]), null, "Unknown enemy");
                         }
                     }
                 }
@@ -140,7 +148,7 @@ internal static partial class ReportStats
                     string mobName = Uri.UnescapeDataString(parts[2]);
                     int count;
                     if (playerName != null &&
-                        int.TryParse(parts[3], NumberStyles.Integer, CultureInfo.InvariantCulture, out count) &&
+                        int.TryParse(parts[Number3], NumberStyles.Integer, CultureInfo.InvariantCulture, out count) &&
                         count > 0)
                     {
                         ReportPlayer player = GetOrAddLocked(playerName);
@@ -163,7 +171,7 @@ internal static partial class ReportStats
                     string mobName = Uri.UnescapeDataString(parts[2]);
                     int count;
                     if (playerName != null &&
-                        int.TryParse(parts[3], NumberStyles.Integer, CultureInfo.InvariantCulture, out count) &&
+                        int.TryParse(parts[Number3], NumberStyles.Integer, CultureInfo.InvariantCulture, out count) &&
                         count > 0)
                     {
                         ReportPlayer player = GetOrAddLocked(playerName);
@@ -183,7 +191,7 @@ internal static partial class ReportStats
                     string mobName = Uri.UnescapeDataString(parts[2]);
                     double hitDamage;
                     if (playerName != null &&
-                        double.TryParse(parts[3], NumberStyles.Float, CultureInfo.InvariantCulture, out hitDamage) &&
+                        double.TryParse(parts[Number3], NumberStyles.Float, CultureInfo.InvariantCulture, out hitDamage) &&
                         hitDamage > 0.0 && !double.IsNaN(hitDamage) && !double.IsInfinity(hitDamage))
                     {
                         ReportPlayer player = GetOrAddLocked(playerName);
@@ -207,7 +215,7 @@ internal static partial class ReportStats
                     string type = NormalizeName(Uri.UnescapeDataString(parts[4])) ?? string.Empty;
                     double hitDamage;
                     if (playerName != null &&
-                        double.TryParse(parts[3], NumberStyles.Float, CultureInfo.InvariantCulture, out hitDamage) &&
+                        double.TryParse(parts[Number3], NumberStyles.Float, CultureInfo.InvariantCulture, out hitDamage) &&
                         hitDamage > 0.0 && !double.IsNaN(hitDamage) && !double.IsInfinity(hitDamage))
                     {
                         ReportPlayer player = GetOrAddLocked(playerName);
@@ -240,7 +248,7 @@ internal static partial class ReportStats
                     string cause = Uri.UnescapeDataString(parts[2]);
                     int count;
                     if (playerName != null &&
-                        int.TryParse(parts[3], NumberStyles.Integer, CultureInfo.InvariantCulture, out count) &&
+                        int.TryParse(parts[Number3], NumberStyles.Integer, CultureInfo.InvariantCulture, out count) &&
                         count > 0)
                     {
                         ReportPlayer player = GetOrAddLocked(playerName);
@@ -257,7 +265,7 @@ internal static partial class ReportStats
                 else if (parts[0] == "boss" && parts.Length >= 4 && BossKills.Count < MaxBossKills)
                 {
                     DateTime when;
-                    if (!TryParseUtc(parts[3], out when))
+                    if (!TryParseUtc(parts[Number3], out when))
                     {
                         when = DateTime.UtcNow;
                     }
@@ -273,19 +281,19 @@ internal static partial class ReportStats
                     // the first four and loads with the per-boss numbers unknown (0 / empty).
                     if (parts.Length >= 9)
                     {
-                        kill.InstanceKey = Uri.UnescapeDataString(parts[4]);
+                        kill.InstanceKey = Uri.UnescapeDataString(parts[Number4]);
 
                         int playerKills;
                         double hit;
-                        int.TryParse(parts[5], NumberStyles.Integer, CultureInfo.InvariantCulture, out playerKills);
-                        double.TryParse(parts[6], NumberStyles.Float, CultureInfo.InvariantCulture, out hit);
+                        int.TryParse(parts[Number5], NumberStyles.Integer, CultureInfo.InvariantCulture, out playerKills);
+                        double.TryParse(parts[Number6], NumberStyles.Float, CultureInfo.InvariantCulture, out hit);
 
                         kill.PlayerKills = Math.Max(0, Math.Min(playerKills, MaxMobKillsPerEntry));
                         kill.HighestHit = double.IsNaN(hit) || double.IsInfinity(hit) || hit < 0.0
                             ? 0.0
                             : Math.Min(hit, MaxDamagePerEntry);
-                        kill.HighestHitBy = Uri.UnescapeDataString(parts[7]);
-                        kill.HighestHitWeapon = Uri.UnescapeDataString(parts[8]);
+                        kill.HighestHitBy = Uri.UnescapeDataString(parts[Number7]);
+                        kill.HighestHitWeapon = Uri.UnescapeDataString(parts[Number8]);
                     }
 
                     BossKills.Add(kill);
@@ -298,9 +306,9 @@ internal static partial class ReportStats
                         int playerKills;
                         double hit;
                         DateTime updated;
-                        int.TryParse(parts[2], NumberStyles.Integer, CultureInfo.InvariantCulture, out playerKills);
-                        double.TryParse(parts[3], NumberStyles.Float, CultureInfo.InvariantCulture, out hit);
-                        if (!TryParseUtc(parts[6], out updated))
+                        int.TryParse(parts[Number2Int], NumberStyles.Integer, CultureInfo.InvariantCulture, out playerKills);
+                        double.TryParse(parts[Number3], NumberStyles.Float, CultureInfo.InvariantCulture, out hit);
+                        if (!TryParseUtc(parts[Number6], out updated))
                         {
                             updated = DateTime.UtcNow;
                         }
@@ -311,8 +319,8 @@ internal static partial class ReportStats
                             HighestHit = double.IsNaN(hit) || double.IsInfinity(hit) || hit < 0.0
                                 ? 0.0
                                 : Math.Min(hit, MaxDamagePerEntry),
-                            HighestHitBy = Uri.UnescapeDataString(parts[4]),
-                            HighestHitWeapon = Uri.UnescapeDataString(parts[5]),
+                            HighestHitBy = Uri.UnescapeDataString(parts[Number4]),
+                            HighestHitWeapon = Uri.UnescapeDataString(parts[Number5]),
                             LastUpdateUtc = updated
                         };
                     }
@@ -320,7 +328,7 @@ internal static partial class ReportStats
                 else if (parts[0] == "bosskey" && parts.Length >= 3)
                 {
                     // Entries too old, unreadable or repeated are skipped by the helper.
-                    SeenBossKeys.TryLoad(Uri.UnescapeDataString(parts[1]), parts[2]);
+                    SeenBossKeys.TryLoad(Uri.UnescapeDataString(parts[1]), parts[Number2Int]);
                 }
             }
 

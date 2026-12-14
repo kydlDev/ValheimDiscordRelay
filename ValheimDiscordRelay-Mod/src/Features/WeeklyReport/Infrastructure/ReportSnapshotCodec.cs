@@ -42,6 +42,7 @@ namespace ValheimDiscordRelay.Features.WeeklyReport.Infrastructure;
 /// </summary>
 internal static partial class ReportSnapshotCodec
 {
+
     private const int MaxReadRankEntries = 200;
 
     // ---------------------------------------------------------------- building (server side)
@@ -61,7 +62,7 @@ internal static partial class ReportSnapshotCodec
                 ReportWindowData buildCurrent = data;
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("ReportSnapshotCodec.BuildCurrent:65", 2d,
+                    ModLog.Every("ReportSnapshotCodec.BuildCurrent:65", Number2,
                         $"ReportSnapshotCodec.BuildCurrent: returns {buildCurrent} (line 65)");
                 }
 
@@ -76,7 +77,7 @@ internal static partial class ReportSnapshotCodec
                 ReportWindowData buildCurrentResult = data;
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("ReportSnapshotCodec.BuildCurrent:71", 2d,
+                    ModLog.Every("ReportSnapshotCodec.BuildCurrent:71", Number2,
                         $"ReportSnapshotCodec.BuildCurrent: returns {buildCurrentResult} (line 71)");
                 }
 
@@ -90,7 +91,7 @@ internal static partial class ReportSnapshotCodec
                 ReportSchedule.NextDueUtc(snapshot.StartUtc));
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ReportSnapshotCodec.BuildCurrent:75", 2d,
+                ModLog.Every("ReportSnapshotCodec.BuildCurrent:75", Number2,
                     $"ReportSnapshotCodec.BuildCurrent: returns {fromSnapshot} (line 75)");
             }
 
@@ -106,7 +107,7 @@ internal static partial class ReportSnapshotCodec
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportSnapshotCodec.FromSnapshot", 2d,
+            ModLog.Every("ReportSnapshotCodec.FromSnapshot", Number2,
                 $"ReportSnapshotCodec.FromSnapshot(snapshot={snapshot}, serverName={serverName}, " +
                 $"nextDueUtc={nextDueUtc})");
         }
@@ -153,7 +154,7 @@ internal static partial class ReportSnapshotCodec
                 int fromSnapshot = byKills;
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("ReportSnapshotCodec.FromSnapshot:119", 2d,
+                    ModLog.Every("ReportSnapshotCodec.FromSnapshot:119", Number2,
                         $"ReportSnapshotCodec.FromSnapshot: returns {fromSnapshot} (line 119)");
                 }
 
@@ -166,7 +167,7 @@ internal static partial class ReportSnapshotCodec
                 int fromSnapshotResult = byDeaths;
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("ReportSnapshotCodec.FromSnapshot:123", 2d,
+                    ModLog.Every("ReportSnapshotCodec.FromSnapshot:123", Number2,
                         $"ReportSnapshotCodec.FromSnapshot: returns {fromSnapshotResult} (line 123)");
                 }
 
@@ -177,7 +178,7 @@ internal static partial class ReportSnapshotCodec
                 int fromSnapshotValue = string.Compare(a.Name, b.Name, StringComparison.OrdinalIgnoreCase);
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("ReportSnapshotCodec.FromSnapshot:125", 2d,
+                    ModLog.Every("ReportSnapshotCodec.FromSnapshot:125", Number2,
                         $"ReportSnapshotCodec.FromSnapshot: returns {fromSnapshotValue} (line 125)");
                 }
 
@@ -336,7 +337,7 @@ internal static partial class ReportSnapshotCodec
             ReportWindowData fromSnapshot2 = data;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ReportSnapshotCodec.FromSnapshot:245", 2d,
+                ModLog.Every("ReportSnapshotCodec.FromSnapshot:245", Number2,
                     $"ReportSnapshotCodec.FromSnapshot: returns {fromSnapshot2} (line 245)");
             }
 
@@ -356,7 +357,7 @@ internal static partial class ReportSnapshotCodec
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportSnapshotCodec.MostDeathsBy", 2d,
+            ModLog.Every("ReportSnapshotCodec.MostDeathsBy", Number2,
                 $"ReportSnapshotCodec.MostDeathsBy(players={players}, mob={mob}, counts={counts})");
         }
 
@@ -387,7 +388,7 @@ internal static partial class ReportSnapshotCodec
             string mostDeathsBy = string.Empty;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ReportSnapshotCodec.MostDeathsBy:276", 2d,
+                ModLog.Every("ReportSnapshotCodec.MostDeathsBy:276", Number2,
                     $"ReportSnapshotCodec.MostDeathsBy: returns {mostDeathsBy} (line 276)");
             }
 
@@ -409,7 +410,7 @@ internal static partial class ReportSnapshotCodec
                 : text;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ReportSnapshotCodec.MostDeathsBy:285", 2d,
+                ModLog.Every("ReportSnapshotCodec.MostDeathsBy:285", Number2,
                     $"ReportSnapshotCodec.MostDeathsBy: returns {mostDeathsByResult} (line 285)");
             }
 

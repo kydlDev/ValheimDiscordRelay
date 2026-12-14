@@ -10,6 +10,7 @@ namespace ValheimDiscordRelay.Features.WeeklyReport.Infrastructure;
 
 internal static partial class ReportTracker
 {
+
     /// <summary>
     ///     The weapon of the attacking player, as a name for the report: English when this game can say it in English,
     ///     otherwise the item's key, which the server turns into English when it records the hit (see EnglishNames).
@@ -22,7 +23,7 @@ internal static partial class ReportTracker
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportTracker.ResolveHitWeapon", 2d, $"ReportTracker.ResolveHitWeapon(hit={hit})");
+            ModLog.Every("ReportTracker.ResolveHitWeapon", Number2, $"ReportTracker.ResolveHitWeapon(hit={hit})");
         }
 
         try
@@ -31,7 +32,7 @@ internal static partial class ReportTracker
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("ReportTracker.ResolveHitWeapon:27", 2d,
+                    ModLog.Every("ReportTracker.ResolveHitWeapon:27", Number2,
                         $"ReportTracker.ResolveHitWeapon: returns \"Unknown weapon\" (line 27) - inputs (hit={hit})");
                 }
 
@@ -66,7 +67,7 @@ internal static partial class ReportTracker
                         string resolveHitWeapon = name;
                         if (RuleLog.IsOn())
                         {
-                            ModLog.Every("ReportTracker.ResolveHitWeapon:43", 2d,
+                            ModLog.Every("ReportTracker.ResolveHitWeapon:43", Number2,
                                 $"ReportTracker.ResolveHitWeapon: returns {resolveHitWeapon} (line 43)");
                         }
 
@@ -82,7 +83,7 @@ internal static partial class ReportTracker
                     string resolveHitWeaponResult = name;
                     if (RuleLog.IsOn())
                     {
-                        ModLog.Every("ReportTracker.ResolveHitWeapon:50", 2d,
+                        ModLog.Every("ReportTracker.ResolveHitWeapon:50", Number2,
                             $"ReportTracker.ResolveHitWeapon: returns {resolveHitWeaponResult} (line 50)");
                     }
 
@@ -101,7 +102,7 @@ internal static partial class ReportTracker
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ReportTracker.ResolveHitWeapon:54", 2d,
+                ModLog.Every("ReportTracker.ResolveHitWeapon:54", Number2,
                     $"ReportTracker.ResolveHitWeapon: returns \"Unknown weapon\" (line 54) - inputs (hit={hit})");
             }
 
@@ -119,7 +120,7 @@ internal static partial class ReportTracker
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportTracker.ResolveWeaponFromZdo", 2d,
+            ModLog.Every("ReportTracker.ResolveWeaponFromZdo", Number2,
                 $"ReportTracker.ResolveWeaponFromZdo(attackerId={attackerId})");
         }
 
@@ -128,7 +129,7 @@ internal static partial class ReportTracker
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ReportTracker.ResolveWeaponFromZdo:68", 2d,
+                ModLog.Every("ReportTracker.ResolveWeaponFromZdo:68", Number2,
                     $"ReportTracker.ResolveWeaponFromZdo: returns null (line 68) - inputs (attackerId={attackerId})");
             }
 
@@ -140,7 +141,7 @@ internal static partial class ReportTracker
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ReportTracker.ResolveWeaponFromZdo:72", 2d,
+                ModLog.Every("ReportTracker.ResolveWeaponFromZdo:72", Number2,
                     $"ReportTracker.ResolveWeaponFromZdo: returns null (line 72) - inputs (attackerId={attackerId})");
             }
 
@@ -161,7 +162,7 @@ internal static partial class ReportTracker
             string resolveWeaponFromZdo = name;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ReportTracker.ResolveWeaponFromZdo:82", 2d,
+                ModLog.Every("ReportTracker.ResolveWeaponFromZdo:82", Number2,
                     $"ReportTracker.ResolveWeaponFromZdo: returns {resolveWeaponFromZdo} (line 82)");
             }
 
@@ -174,7 +175,7 @@ internal static partial class ReportTracker
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ReportTracker.ResolveWeaponFromZdo:87", 2d,
+                ModLog.Every("ReportTracker.ResolveWeaponFromZdo:87", Number2,
                     $"ReportTracker.ResolveWeaponFromZdo: returns null (line 87) - inputs (attackerId={attackerId})");
             }
 
@@ -185,7 +186,7 @@ internal static partial class ReportTracker
             string fromGame = EnglishNames.FromGame(UnarmedKey, null);
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ReportTracker.ResolveWeaponFromZdo:89", 2d,
+                ModLog.Every("ReportTracker.ResolveWeaponFromZdo:89", Number2,
                     $"ReportTracker.ResolveWeaponFromZdo: returns {fromGame} (line 89)");
             }
 
@@ -201,14 +202,14 @@ internal static partial class ReportTracker
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportTracker.WeaponNameFromHash", 2d, $"ReportTracker.WeaponNameFromHash(hash={hash})");
+            ModLog.Every("ReportTracker.WeaponNameFromHash", Number2, $"ReportTracker.WeaponNameFromHash(hash={hash})");
         }
 
         if (hash == 0)
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ReportTracker.WeaponNameFromHash:100", 2d,
+                ModLog.Every("ReportTracker.WeaponNameFromHash:100", Number2,
                     $"ReportTracker.WeaponNameFromHash: returns null (line 100) - inputs (hash={hash})");
             }
 
@@ -220,7 +221,7 @@ internal static partial class ReportTracker
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ReportTracker.WeaponNameFromHash:104", 2d,
+                ModLog.Every("ReportTracker.WeaponNameFromHash:104", Number2,
                     $"ReportTracker.WeaponNameFromHash: returns null (line 104) - inputs (hash={hash})");
             }
 
@@ -232,7 +233,7 @@ internal static partial class ReportTracker
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ReportTracker.WeaponNameFromHash:108", 2d,
+                ModLog.Every("ReportTracker.WeaponNameFromHash:108", Number2,
                     $"ReportTracker.WeaponNameFromHash: returns null (line 108) - inputs (hash={hash})");
             }
 
@@ -244,7 +245,7 @@ internal static partial class ReportTracker
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ReportTracker.WeaponNameFromHash:112", 2d,
+                ModLog.Every("ReportTracker.WeaponNameFromHash:112", Number2,
                     $"ReportTracker.WeaponNameFromHash: returns null (line 112) - inputs (hash={hash})");
             }
 
@@ -256,7 +257,7 @@ internal static partial class ReportTracker
             string weaponNameFromHash = string.IsNullOrWhiteSpace(name) ? null : name;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ReportTracker.WeaponNameFromHash:115", 2d,
+                ModLog.Every("ReportTracker.WeaponNameFromHash:115", Number2,
                     $"ReportTracker.WeaponNameFromHash: returns {weaponNameFromHash} (line 115)");
             }
 

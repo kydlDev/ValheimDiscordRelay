@@ -18,6 +18,8 @@ public sealed partial class ReportWindow
     /// </summary>
     private sealed class Btn
     {
+        private const double Number23 = 2d;
+
         public readonly Button Element;
 
         private bool _enabled = true;
@@ -26,7 +28,7 @@ public sealed partial class ReportWindow
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("Btn.Btn", 2d, $"Btn.Btn(onClick={onClick})");
+                ModLog.Every("Btn.Btn", Number23, $"Btn.Btn(onClick={onClick})");
             }
 
             Element = new Button();
@@ -55,14 +57,14 @@ public sealed partial class ReportWindow
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("Btn.SetEnabled", 2d, $"Btn.SetEnabled(enabled={enabled})");
+                ModLog.Every("Btn.SetEnabled", Number23, $"Btn.SetEnabled(enabled={enabled})");
             }
 
             if (_enabled == enabled)
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("Btn.SetEnabled:52", 2d,
+                    ModLog.Every("Btn.SetEnabled:52", Number23,
                         $"Btn.SetEnabled: returns false (line 52) - inputs (enabled={enabled})");
                 }
 
@@ -74,7 +76,7 @@ public sealed partial class ReportWindow
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("Btn.SetEnabled:56", 2d,
+                    ModLog.Every("Btn.SetEnabled:56", Number23,
                         $"Btn.SetEnabled: returns true (line 56) - inputs (enabled={enabled})");
                 }
 
@@ -95,6 +97,11 @@ public sealed partial class ReportWindow
     /// </summary>
     private sealed class ScrollPane : VisualElement
     {
+        private const double Number2 = 2d;
+        private const float Number0p5 = 0.5f;
+        private const float Epsilon0p001 = 0.001f;
+        private const float Number22 = 2f;
+
         private const float WheelStep = 3f * RowHeight;
         private const float MinThumb = 24f;
 
@@ -115,7 +122,7 @@ public sealed partial class ReportWindow
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ScrollPane.ScrollPane", 2d,
+                ModLog.Every("ScrollPane.ScrollPane", Number2,
                     $"ScrollPane.ScrollPane: _viewport={_viewport}, _track={_track}");
             }
 
@@ -149,8 +156,8 @@ public sealed partial class ReportWindow
             _thumb.AddToClassList("vdr-scroll-thumb");
             ResetBox(_thumb);
             _thumb.style.position = Position.Absolute;
-            _thumb.style.left = 2f;
-            _thumb.style.right = 2f;
+            _thumb.style.left = Number22;
+            _thumb.style.right = Number22;
             _thumb.style.top = 0f;
             _thumb.style.height = MinThumb;
             _thumb.style.display = DisplayStyle.None;
@@ -193,7 +200,7 @@ public sealed partial class ReportWindow
 
             // Only the direction counts: how big a "step" is differs between mice, touchpads and input back ends.
             float direction = Mathf.Clamp(evt.delta.y, -1f, 1f);
-            if (Mathf.Abs(direction) < 0.001f)
+            if (Mathf.Abs(direction) < Epsilon0p001)
             {
                 if (RuleLog.IsOn())
                 {
@@ -274,7 +281,7 @@ public sealed partial class ReportWindow
 
             float travel = _track.layout.height - _thumb.layout.height;
             float max = Content.layout.height - _viewport.layout.height;
-            if (float.IsNaN(travel) || float.IsNaN(max) || travel <= 0.5f || max <= 0.5f)
+            if (float.IsNaN(travel) || float.IsNaN(max) || travel <= Number0p5 || max <= 0.5f)
             {
                 if (RuleLog.IsOn())
                 {
@@ -312,7 +319,7 @@ public sealed partial class ReportWindow
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ScrollPane.Refresh", 2d, $"ScrollPane.Refresh: _viewport={_viewport}, _offset={_offset}");
+                ModLog.Every("ScrollPane.Refresh", Number2, $"ScrollPane.Refresh: _viewport={_viewport}, _offset={_offset}");
             }
 
             float viewHeight = _viewport.layout.height;
@@ -327,13 +334,13 @@ public sealed partial class ReportWindow
 
             Content.style.top = -_offset;
 
-            if (!known || max <= 0.5f)
+            if (!known || max <= Number0p5)
             {
                 _thumb.style.display = DisplayStyle.None;
                 {
                     if (RuleLog.IsOn())
                     {
-                        ModLog.Every("ScrollPane.Refresh:237", 2d,
+                        ModLog.Every("ScrollPane.Refresh:237", Number2,
                             $"ScrollPane.Refresh: returns (line 237) - when !known || max <= 0.5f: known={known}, " +
                             $"max={max}");
                     }

@@ -9,6 +9,7 @@ namespace ValheimDiscordRelay.Features.PlayerDeaths.Infrastructure;
 /// <summary>How a death cause is named and quoted (split out of DeathMessageBuilder, release gate G04).</summary>
 internal static partial class DeathCauseNames
 {
+
     /// <summary>
     ///     Which death has a quote list of its own: crushing by a tree, cart, boat, structure, stone spike, drawbridge,
     ///     turret, catapult or impact, and dying in water (ordinary or the boiling Ashlands sea). Null for every other
@@ -18,7 +19,7 @@ internal static partial class DeathCauseNames
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("DeathCauseNames.QuoteKindOf", 2d, $"DeathCauseNames.QuoteKindOf(type={type})");
+            ModLog.Every("DeathCauseNames.QuoteKindOf", Number2, $"DeathCauseNames.QuoteKindOf(type={type})");
         }
 
         switch (type)
@@ -28,7 +29,7 @@ internal static partial class DeathCauseNames
                 DeathQuoteKind quoteKindOf = DeathQuoteKind.Tree;
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("DeathCauseNames.QuoteKindOf:405", 2d,
+                    ModLog.Every("DeathCauseNames.QuoteKindOf:405", Number2,
                         $"DeathCauseNames.QuoteKindOf: returns {quoteKindOf} (line 405)");
                 }
 
@@ -39,7 +40,7 @@ internal static partial class DeathCauseNames
                 DeathQuoteKind quoteKindOfResult = DeathQuoteKind.Cart;
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("DeathCauseNames.QuoteKindOf:406", 2d,
+                    ModLog.Every("DeathCauseNames.QuoteKindOf:406", Number2,
                         $"DeathCauseNames.QuoteKindOf: returns {quoteKindOfResult} (line 406)");
                 }
 
@@ -50,7 +51,7 @@ internal static partial class DeathCauseNames
                 DeathQuoteKind quoteKindOfValue = DeathQuoteKind.Boat;
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("DeathCauseNames.QuoteKindOf:407", 2d,
+                    ModLog.Every("DeathCauseNames.QuoteKindOf:407", Number2,
                         $"DeathCauseNames.QuoteKindOf: returns {quoteKindOfValue} (line 407)");
                 }
 
@@ -61,7 +62,7 @@ internal static partial class DeathCauseNames
                 DeathQuoteKind quoteKindOf2 = DeathQuoteKind.Structure;
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("DeathCauseNames.QuoteKindOf:408", 2d,
+                    ModLog.Every("DeathCauseNames.QuoteKindOf:408", Number2,
                         $"DeathCauseNames.QuoteKindOf: returns {quoteKindOf2} (line 408)");
                 }
 
@@ -72,7 +73,7 @@ internal static partial class DeathCauseNames
                 DeathQuoteKind quoteKindOf3 = DeathQuoteKind.Stalagmite;
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("DeathCauseNames.QuoteKindOf:409", 2d,
+                    ModLog.Every("DeathCauseNames.QuoteKindOf:409", Number2,
                         $"DeathCauseNames.QuoteKindOf: returns {quoteKindOf3} (line 409)");
                 }
 
@@ -83,7 +84,7 @@ internal static partial class DeathCauseNames
                 DeathQuoteKind quoteKindOf4 = DeathQuoteKind.DrawBridge;
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("DeathCauseNames.QuoteKindOf:410", 2d,
+                    ModLog.Every("DeathCauseNames.QuoteKindOf:410", Number2,
                         $"DeathCauseNames.QuoteKindOf: returns {quoteKindOf4} (line 410)");
                 }
 
@@ -94,7 +95,7 @@ internal static partial class DeathCauseNames
                 DeathQuoteKind quoteKindOf5 = DeathQuoteKind.Turret;
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("DeathCauseNames.QuoteKindOf:411", 2d,
+                    ModLog.Every("DeathCauseNames.QuoteKindOf:411", Number2,
                         $"DeathCauseNames.QuoteKindOf: returns {quoteKindOf5} (line 411)");
                 }
 
@@ -105,7 +106,7 @@ internal static partial class DeathCauseNames
                 DeathQuoteKind quoteKindOf6 = DeathQuoteKind.Catapult;
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("DeathCauseNames.QuoteKindOf:412", 2d,
+                    ModLog.Every("DeathCauseNames.QuoteKindOf:412", Number2,
                         $"DeathCauseNames.QuoteKindOf: returns {quoteKindOf6} (line 412)");
                 }
 
@@ -116,7 +117,7 @@ internal static partial class DeathCauseNames
                 DeathQuoteKind quoteKindOf7 = DeathQuoteKind.Impact;
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("DeathCauseNames.QuoteKindOf:413", 2d,
+                    ModLog.Every("DeathCauseNames.QuoteKindOf:413", Number2,
                         $"DeathCauseNames.QuoteKindOf: returns {quoteKindOf7} (line 413)");
                 }
 
@@ -128,7 +129,7 @@ internal static partial class DeathCauseNames
                 DeathQuoteKind quoteKindOf8 = DeathQuoteKind.Swimming;
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("DeathCauseNames.QuoteKindOf:416", 2d,
+                    ModLog.Every("DeathCauseNames.QuoteKindOf:416", Number2,
                         $"DeathCauseNames.QuoteKindOf: returns {quoteKindOf8} (line 416)");
                 }
 
@@ -139,7 +140,7 @@ internal static partial class DeathCauseNames
                 DeathQuoteKind quoteKindOf9 = DeathQuoteKind.AshlandsSea;
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("DeathCauseNames.QuoteKindOf:417", 2d,
+                    ModLog.Every("DeathCauseNames.QuoteKindOf:417", Number2,
                         $"DeathCauseNames.QuoteKindOf: returns {quoteKindOf9} (line 417)");
                 }
 
@@ -149,7 +150,7 @@ internal static partial class DeathCauseNames
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("DeathCauseNames.QuoteKindOf:418", 2d,
+                    ModLog.Every("DeathCauseNames.QuoteKindOf:418", Number2,
                         $"DeathCauseNames.QuoteKindOf: returns null (line 418) - inputs (type={type})");
                 }
 
@@ -162,7 +163,7 @@ internal static partial class DeathCauseNames
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("DeathCauseNames.ResolveEnvironmentalDeath", 2d,
+            ModLog.Every("DeathCauseNames.ResolveEnvironmentalDeath", Number2,
                 $"DeathCauseNames.ResolveEnvironmentalDeath(hit={hit}, player={player})");
         }
 
@@ -170,7 +171,7 @@ internal static partial class DeathCauseNames
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("DeathCauseNames.ResolveEnvironmentalDeath:426", 2d,
+                ModLog.Every("DeathCauseNames.ResolveEnvironmentalDeath:426", Number2,
                     $"DeathCauseNames.ResolveEnvironmentalDeath: returns null (line 426) - inputs (hit={hit}, " +
                     $"player={player})");
             }
@@ -184,7 +185,7 @@ internal static partial class DeathCauseNames
             string pickKind = DeathQuotes.PickKind(player, kind.Value);
             if (RuleLog.IsOn())
             {
-                ModLog.Every("DeathCauseNames.ResolveEnvironmentalDeath:430", 2d,
+                ModLog.Every("DeathCauseNames.ResolveEnvironmentalDeath:430", Number2,
                     $"DeathCauseNames.ResolveEnvironmentalDeath: returns {pickKind} (line 430)");
             }
 
@@ -207,7 +208,7 @@ internal static partial class DeathCauseNames
                 string pickEnvironmental = DeathQuotes.PickEnvironmental(player, DescribeCause(hit.m_hitType));
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("DeathCauseNames.ResolveEnvironmentalDeath:444", 2d,
+                    ModLog.Every("DeathCauseNames.ResolveEnvironmentalDeath:444", Number2,
                         $"DeathCauseNames.ResolveEnvironmentalDeath: returns {pickEnvironmental} (line 444)");
                 }
 
@@ -218,7 +219,7 @@ internal static partial class DeathCauseNames
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("DeathCauseNames.ResolveEnvironmentalDeath:447", 2d,
+                    ModLog.Every("DeathCauseNames.ResolveEnvironmentalDeath:447", Number2,
                         $"DeathCauseNames.ResolveEnvironmentalDeath: returns null (line 447) - inputs (hit={hit}, " +
                         $"player={player})");
                 }

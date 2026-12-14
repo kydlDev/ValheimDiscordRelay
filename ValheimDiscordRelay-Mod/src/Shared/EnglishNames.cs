@@ -29,6 +29,7 @@ namespace ValheimDiscordRelay.Shared;
 /// </summary>
 internal static partial class EnglishNames
 {
+
     private const string English = "English";
 
     /// <summary>Words that end a key ("sword_iron") but start the English name ("Iron sword").</summary>
@@ -41,7 +42,6 @@ internal static partial class EnglishNames
     /// <summary>Splits "SwordIron" and "THSwordKrom" into words.</summary>
     private static readonly Regex CamelBoundary = new(
         "(?<=[a-z0-9])(?=[A-Z])|(?<=[A-Z])(?=[A-Z][a-z])", RegexOptions.CultureInvariant);
-
 
     // Remembers what the game resolved, so the per-hit weapon lookup stays cheap. Main thread only. Dropped when the
     // game's language changes.
@@ -126,7 +126,7 @@ internal static partial class EnglishNames
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("EnglishNames.FromGame", 2d,
+            ModLog.Every("EnglishNames.FromGame", Number2,
                 $"EnglishNames.FromGame(sharedName={sharedName}, prefabName={prefabName})");
         }
 
@@ -137,7 +137,7 @@ internal static partial class EnglishNames
             string toEnglish = ToEnglish(prefabName);
             if (RuleLog.IsOn())
             {
-                ModLog.Every("EnglishNames.FromGame:68", 2d, $"EnglishNames.FromGame: returns {toEnglish} (line 68)");
+                ModLog.Every("EnglishNames.FromGame:68", Number2, $"EnglishNames.FromGame: returns {toEnglish} (line 68)");
             }
 
             return toEnglish;
@@ -148,7 +148,7 @@ internal static partial class EnglishNames
             string fromGame = name;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("EnglishNames.FromGame:71", 2d, $"EnglishNames.FromGame: returns {fromGame} (line 71)");
+                ModLog.Every("EnglishNames.FromGame:71", Number2, $"EnglishNames.FromGame: returns {fromGame} (line 71)");
             }
 
             return fromGame;
@@ -159,7 +159,7 @@ internal static partial class EnglishNames
             string fromGameResult = english ?? name;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("EnglishNames.FromGame:74", 2d,
+                ModLog.Every("EnglishNames.FromGame:74", Number2,
                     $"EnglishNames.FromGame: returns {fromGameResult} (line 74)");
             }
 
@@ -177,7 +177,7 @@ internal static partial class EnglishNames
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("EnglishNames.ToEnglish", 2d, $"EnglishNames.ToEnglish(name={name})");
+            ModLog.Every("EnglishNames.ToEnglish", Number2, $"EnglishNames.ToEnglish(name={name})");
         }
 
         string text = BossCatalog.StripTags(name);
@@ -186,7 +186,7 @@ internal static partial class EnglishNames
             string toEnglish = string.Empty;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("EnglishNames.ToEnglish:88", 2d, $"EnglishNames.ToEnglish: returns {toEnglish} (line 88)");
+                ModLog.Every("EnglishNames.ToEnglish:88", Number2, $"EnglishNames.ToEnglish: returns {toEnglish} (line 88)");
             }
 
             return toEnglish;
@@ -197,7 +197,7 @@ internal static partial class EnglishNames
             string toEnglishResult = TryGameEnglish(text) ?? FromWords(text, true);
             if (RuleLog.IsOn())
             {
-                ModLog.Every("EnglishNames.ToEnglish:91", 2d,
+                ModLog.Every("EnglishNames.ToEnglish:91", Number2,
                     $"EnglishNames.ToEnglish: returns {toEnglishResult} (line 91)");
             }
 
@@ -209,7 +209,7 @@ internal static partial class EnglishNames
             string toEnglishValue = FromWords(text, true);
             if (RuleLog.IsOn())
             {
-                ModLog.Every("EnglishNames.ToEnglish:94", 2d,
+                ModLog.Every("EnglishNames.ToEnglish:94", Number2,
                     $"EnglishNames.ToEnglish: returns {toEnglishValue} (line 94)");
             }
 
@@ -220,7 +220,7 @@ internal static partial class EnglishNames
             string toEnglish2 = text;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("EnglishNames.ToEnglish:96", 2d,
+                ModLog.Every("EnglishNames.ToEnglish:96", Number2,
                     $"EnglishNames.ToEnglish: returns {toEnglish2} (line 96)");
             }
 
@@ -241,7 +241,7 @@ internal static partial class EnglishNames
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("EnglishNames.CreatureFromGame", 2d,
+            ModLog.Every("EnglishNames.CreatureFromGame", Number2,
                 $"EnglishNames.CreatureFromGame(nameKey={nameKey}, prefabName={prefabName})");
         }
 
@@ -253,7 +253,7 @@ internal static partial class EnglishNames
             string creatureToEnglish = CreatureToEnglish(prefab, null);
             if (RuleLog.IsOn())
             {
-                ModLog.Every("EnglishNames.CreatureFromGame:178", 2d,
+                ModLog.Every("EnglishNames.CreatureFromGame:178", Number2,
                     $"EnglishNames.CreatureFromGame: returns {creatureToEnglish} (line 178)");
             }
 
@@ -265,7 +265,7 @@ internal static partial class EnglishNames
             string creatureFromGame = key;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("EnglishNames.CreatureFromGame:181", 2d,
+                ModLog.Every("EnglishNames.CreatureFromGame:181", Number2,
                     $"EnglishNames.CreatureFromGame: returns {creatureFromGame} (line 181)");
             }
 
@@ -278,7 +278,7 @@ internal static partial class EnglishNames
             string creatureFromGameResult = english;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("EnglishNames.CreatureFromGame:185", 2d,
+                ModLog.Every("EnglishNames.CreatureFromGame:185", Number2,
                     $"EnglishNames.CreatureFromGame: returns {creatureFromGameResult} (line 185)");
             }
 
@@ -290,7 +290,7 @@ internal static partial class EnglishNames
             string creatureFromGameValue = known ?? key;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("EnglishNames.CreatureFromGame:188", 2d,
+                ModLog.Every("EnglishNames.CreatureFromGame:188", Number2,
                     $"EnglishNames.CreatureFromGame: returns {creatureFromGameValue} (line 188)");
             }
 
@@ -312,7 +312,7 @@ internal static partial class EnglishNames
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("EnglishNames.CreatureToEnglish", 2d,
+            ModLog.Every("EnglishNames.CreatureToEnglish", Number2,
                 $"EnglishNames.CreatureToEnglish(name={name}, prefabName={prefabName})");
         }
 
@@ -322,7 +322,7 @@ internal static partial class EnglishNames
             string creatureToEnglish = string.Empty;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("EnglishNames.CreatureToEnglish:204", 2d,
+                ModLog.Every("EnglishNames.CreatureToEnglish:204", Number2,
                     $"EnglishNames.CreatureToEnglish: returns {creatureToEnglish} (line 204)");
             }
 
@@ -337,7 +337,7 @@ internal static partial class EnglishNames
                 string creatureToEnglishResult = english;
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("EnglishNames.CreatureToEnglish:210", 2d,
+                    ModLog.Every("EnglishNames.CreatureToEnglish:210", Number2,
                         $"EnglishNames.CreatureToEnglish: returns {creatureToEnglishResult} (line 210)");
                 }
 
@@ -349,7 +349,7 @@ internal static partial class EnglishNames
                 string creatureToEnglishValue = known ?? FromWords(text, false);
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("EnglishNames.CreatureToEnglish:213", 2d,
+                    ModLog.Every("EnglishNames.CreatureToEnglish:213", Number2,
                         $"EnglishNames.CreatureToEnglish: returns {creatureToEnglishValue} (line 213)");
                 }
 
@@ -363,7 +363,7 @@ internal static partial class EnglishNames
             string creatureToEnglish2 = fromTable;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("EnglishNames.CreatureToEnglish:218", 2d,
+                ModLog.Every("EnglishNames.CreatureToEnglish:218", Number2,
                     $"EnglishNames.CreatureToEnglish: returns {creatureToEnglish2} (line 218)");
             }
 
@@ -375,7 +375,7 @@ internal static partial class EnglishNames
             string fromWords = FromWords(text, false);
             if (RuleLog.IsOn())
             {
-                ModLog.Every("EnglishNames.CreatureToEnglish:221", 2d,
+                ModLog.Every("EnglishNames.CreatureToEnglish:221", Number2,
                     $"EnglishNames.CreatureToEnglish: returns {fromWords} (line 221)");
             }
 
@@ -386,7 +386,7 @@ internal static partial class EnglishNames
             string creatureToEnglish3 = text;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("EnglishNames.CreatureToEnglish:223", 2d,
+                ModLog.Every("EnglishNames.CreatureToEnglish:223", Number2,
                     $"EnglishNames.CreatureToEnglish: returns {creatureToEnglish3} (line 223)");
             }
 
@@ -398,14 +398,14 @@ internal static partial class EnglishNames
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("EnglishNames.FromCreatureTable", 2d, $"EnglishNames.FromCreatureTable(prefab={prefab})");
+            ModLog.Every("EnglishNames.FromCreatureTable", Number2, $"EnglishNames.FromCreatureTable(prefab={prefab})");
         }
 
         if (string.IsNullOrEmpty(prefab))
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("EnglishNames.FromCreatureTable:230", 2d,
+                ModLog.Every("EnglishNames.FromCreatureTable:230", Number2,
                     $"EnglishNames.FromCreatureTable: returns null (line 230) - inputs (prefab={prefab})");
             }
 
@@ -418,7 +418,7 @@ internal static partial class EnglishNames
             string fromCreatureTable = name;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("EnglishNames.FromCreatureTable:234", 2d,
+                ModLog.Every("EnglishNames.FromCreatureTable:234", Number2,
                     $"EnglishNames.FromCreatureTable: returns {fromCreatureTable} (line 234)");
             }
 
@@ -431,7 +431,7 @@ internal static partial class EnglishNames
             string fromCreatureTableResult = boss.DisplayName;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("EnglishNames.FromCreatureTable:238", 2d,
+                ModLog.Every("EnglishNames.FromCreatureTable:238", Number2,
                     $"EnglishNames.FromCreatureTable: returns {fromCreatureTableResult} (line 238)");
             }
 
@@ -441,7 +441,7 @@ internal static partial class EnglishNames
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("EnglishNames.FromCreatureTable:240", 2d,
+                ModLog.Every("EnglishNames.FromCreatureTable:240", Number2,
                     $"EnglishNames.FromCreatureTable: returns null (line 240) - inputs (prefab={prefab})");
             }
 

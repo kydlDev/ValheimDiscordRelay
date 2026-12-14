@@ -11,6 +11,9 @@ namespace ValheimDiscordRelay.Shared.Video;
 
 internal static class WebPProcessRunner
 {
+    private const int Number5000 = 5000;
+    private const int Number250 = 250;
+
     /// <summary>
     ///     At most a quarter of the machine's logical processors (at least one) may run encoder threads at the same
     ///     time: enough to be much faster on a big CPU, while a small one keeps its other threads for the game.
@@ -46,7 +49,7 @@ internal static class WebPProcessRunner
                 $"workingDirectory={workingDirectory}, output={output}, label={label})");
         }
 
-        while (!EncoderSlots.Wait(250))
+        while (!EncoderSlots.Wait(Number250))
         {
             if (_cancelled)
             {
@@ -300,8 +303,8 @@ internal static class WebPProcessRunner
                         RelayDiagnostics.Error("Could not terminate timed-out img2webp process.", ex);
                     }
 
-                    stdoutThread.Join(5000);
-                    stderrThread.Join(5000);
+                    stdoutThread.Join(Number5000);
+                    stderrThread.Join(Number5000);
                     {
                         if (RuleLog.IsOn())
                         {
@@ -315,8 +318,8 @@ internal static class WebPProcessRunner
                     }
                 }
 
-                stdoutThread.Join(5000);
-                stderrThread.Join(5000);
+                stdoutThread.Join(Number5000);
+                stderrThread.Join(Number5000);
 
                 int exitCode = process.ExitCode;
 

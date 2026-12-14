@@ -11,7 +11,6 @@ namespace ValheimDiscordRelay.Presentation.Report;
 
 public sealed partial class ReportWindow
 {
-    private const float Number30 = 30f;
 
     private static string StatusText(int status)
     {

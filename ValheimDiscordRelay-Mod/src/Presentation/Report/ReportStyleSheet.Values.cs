@@ -12,6 +12,8 @@ namespace ValheimDiscordRelay.Presentation.Report;
 
 internal sealed partial class ReportStyleSheet
 {
+    private const int Number4 = 4;
+
     // ---------------------------------------------------------------- values
 
     private static Dictionary<string, PropertyInfo> BuildPropertyTable()
@@ -44,14 +46,14 @@ internal sealed partial class ReportStyleSheet
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportStyleSheet.MapName", 2d, $"ReportStyleSheet.MapName(cssName={cssName})");
+            ModLog.Every("ReportStyleSheet.MapName", Number2, $"ReportStyleSheet.MapName(cssName={cssName})");
         }
 
         if (cssName == "-unity-font-style")
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ReportStyleSheet.MapName:37", 2d,
+                ModLog.Every("ReportStyleSheet.MapName:37", Number2,
                     $"ReportStyleSheet.MapName: returns \"unityFontStyleAndWeight\" (line 37) - inputs " +
                     $"(cssName={cssName})");
             }
@@ -80,7 +82,7 @@ internal sealed partial class ReportStyleSheet
             string toString = builder.ToString();
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ReportStyleSheet.MapName:56", 2d,
+                ModLog.Every("ReportStyleSheet.MapName:56", Number2,
                     $"ReportStyleSheet.MapName: returns {toString} (line 56)");
             }
 
@@ -92,7 +94,7 @@ internal sealed partial class ReportStyleSheet
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportStyleSheet.ParseDeclaration", 2d,
+            ModLog.Every("ReportStyleSheet.ParseDeclaration", Number2,
                 $"ReportStyleSheet.ParseDeclaration(name={name}, value={value}, output={output})");
         }
 
@@ -104,7 +106,7 @@ internal sealed partial class ReportStyleSheet
                     output, out problem);
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("ReportStyleSheet.ParseDeclaration:65", 2d,
+                    ModLog.Every("ReportStyleSheet.ParseDeclaration:65", Number2,
                         $"ReportStyleSheet.ParseDeclaration: returns {expandBox} (line 65)");
                 }
 
@@ -118,7 +120,7 @@ internal sealed partial class ReportStyleSheet
                         out problem);
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("ReportStyleSheet.ParseDeclaration:68", 2d,
+                    ModLog.Every("ReportStyleSheet.ParseDeclaration:68", Number2,
                         $"ReportStyleSheet.ParseDeclaration: returns {parseDeclaration} (line 68)");
                 }
 
@@ -132,7 +134,7 @@ internal sealed partial class ReportStyleSheet
                         value, output, out problem);
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("ReportStyleSheet.ParseDeclaration:71", 2d,
+                    ModLog.Every("ReportStyleSheet.ParseDeclaration:71", Number2,
                         $"ReportStyleSheet.ParseDeclaration: returns {parseDeclarationResult} (line 71)");
                 }
 
@@ -146,7 +148,7 @@ internal sealed partial class ReportStyleSheet
                         value, output, out problem);
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("ReportStyleSheet.ParseDeclaration:74", 2d,
+                    ModLog.Every("ReportStyleSheet.ParseDeclaration:74", Number2,
                         $"ReportStyleSheet.ParseDeclaration: returns {expandBoxResult} (line 74)");
                 }
 
@@ -164,7 +166,7 @@ internal sealed partial class ReportStyleSheet
                         }, value, output, out problem);
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("ReportStyleSheet.ParseDeclaration:77", 2d,
+                    ModLog.Every("ReportStyleSheet.ParseDeclaration:77", Number2,
                         $"ReportStyleSheet.ParseDeclaration: returns {expandBoxValue} (line 77)");
                 }
 
@@ -176,7 +178,7 @@ internal sealed partial class ReportStyleSheet
                 bool parseSingle = ParseSingle(MapName(name), value, output, out problem);
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("ReportStyleSheet.ParseDeclaration:80", 2d,
+                    ModLog.Every("ReportStyleSheet.ParseDeclaration:80", Number2,
                         $"ReportStyleSheet.ParseDeclaration: returns {parseSingle} (line 80)");
                 }
 
@@ -193,7 +195,7 @@ internal sealed partial class ReportStyleSheet
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportStyleSheet.ExpandBox", 2d,
+            ModLog.Every("ReportStyleSheet.ExpandBox", Number2,
                 $"ReportStyleSheet.ExpandBox(properties={properties}, value={value}, output={output})");
         }
 
@@ -206,7 +208,7 @@ internal sealed partial class ReportStyleSheet
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("ReportStyleSheet.ExpandBox:94", 2d,
+                    ModLog.Every("ReportStyleSheet.ExpandBox:94", Number2,
                         $"ReportStyleSheet.ExpandBox: returns false (line 94) - inputs (properties={properties}, " +
                         $"value={value}, output={output})");
                 }
@@ -222,13 +224,13 @@ internal sealed partial class ReportStyleSheet
         string[] values = { top, right, bottom, left };
 
         var parsed = new List<Declaration>();
-        for (int i = 0; i < 4; i++)
+        for (int i = 0; i < Number4; i++)
         {
             if (!ParseSingle(properties[i], values[i], parsed, out problem))
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("ReportStyleSheet.ExpandBox:107", 2d,
+                    ModLog.Every("ReportStyleSheet.ExpandBox:107", Number2,
                         $"ReportStyleSheet.ExpandBox: returns false (line 107) - inputs (properties={properties}, " +
                         $"value={value}, output={output})");
                 }
@@ -241,7 +243,7 @@ internal sealed partial class ReportStyleSheet
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ReportStyleSheet.ExpandBox:111", 2d,
+                ModLog.Every("ReportStyleSheet.ExpandBox:111", Number2,
                     $"ReportStyleSheet.ExpandBox: returns true (line 111) - inputs (properties={properties}, " +
                     $"value={value}, output={output})");
             }
@@ -254,7 +256,7 @@ internal sealed partial class ReportStyleSheet
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportStyleSheet.ParseSingle", 2d,
+            ModLog.Every("ReportStyleSheet.ParseSingle", Number2,
                 $"ReportStyleSheet.ParseSingle(property={property}, value={value}, output={output})");
         }
 
@@ -267,7 +269,7 @@ internal sealed partial class ReportStyleSheet
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("ReportStyleSheet.ParseSingle:123", 2d,
+                    ModLog.Every("ReportStyleSheet.ParseSingle:123", Number2,
                         $"ReportStyleSheet.ParseSingle: returns false (line 123) - inputs (property={property}, " +
                         $"value={value}, output={output})");
                 }
@@ -283,7 +285,7 @@ internal sealed partial class ReportStyleSheet
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("ReportStyleSheet.ParseSingle:130", 2d,
+                    ModLog.Every("ReportStyleSheet.ParseSingle:130", Number2,
                         $"ReportStyleSheet.ParseSingle: returns false (line 130) - inputs (property={property}, " +
                         $"value={value}, output={output})");
                 }
@@ -299,7 +301,7 @@ internal sealed partial class ReportStyleSheet
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ReportStyleSheet.ParseSingle:137", 2d,
+                ModLog.Every("ReportStyleSheet.ParseSingle:137", Number2,
                     $"ReportStyleSheet.ParseSingle: returns true (line 137) - inputs (property={property}, " +
                     $"value={value}, output={output})");
             }
@@ -313,7 +315,7 @@ internal sealed partial class ReportStyleSheet
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportStyleSheet.Tokenize", 2d, $"ReportStyleSheet.Tokenize(value={value})");
+            ModLog.Every("ReportStyleSheet.Tokenize", Number2, $"ReportStyleSheet.Tokenize(value={value})");
         }
 
         var tokens = new List<string>();
@@ -354,7 +356,7 @@ internal sealed partial class ReportStyleSheet
             List<string> tokenize = tokens;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ReportStyleSheet.Tokenize:172", 2d,
+                ModLog.Every("ReportStyleSheet.Tokenize:172", Number2,
                     $"ReportStyleSheet.Tokenize: returns {tokenize} (line 172)");
             }
 

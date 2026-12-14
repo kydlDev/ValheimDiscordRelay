@@ -13,6 +13,8 @@ namespace ValheimDiscordRelay.Presentation.Report;
 
 public sealed partial class ReportWindow
 {
+    private const int Number14 = 14;
+
     // ---------------------------------------------------------------- opening, closing, refreshing
 
     private static bool HotkeyPressed()
@@ -22,7 +24,7 @@ public sealed partial class ReportWindow
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ReportWindow.HotkeyPressed:23", 2d,
+                ModLog.Every("ReportWindow.HotkeyPressed:23", Number2,
                     $"ReportWindow.HotkeyPressed: returns false (line 23) - when entry == null: entry={entry}");
             }
 
@@ -35,7 +37,7 @@ public sealed partial class ReportWindow
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ReportWindow.HotkeyPressed:28", 2d,
+                ModLog.Every("ReportWindow.HotkeyPressed:28", Number2,
                     $"ReportWindow.HotkeyPressed: returns false (line 28) - when mainKey == KeyCode.None: " +
                     $"mainKey={mainKey}, KeyCode.None={KeyCode.None}");
             }
@@ -64,7 +66,7 @@ public sealed partial class ReportWindow
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ReportWindow.HotkeyPressed:44", 2d,
+                ModLog.Every("ReportWindow.HotkeyPressed:44", Number2,
                     $"ReportWindow.HotkeyPressed: returns false (line 44) - when !allHeld || !anyWentDown: " +
                     $"allHeld={allHeld}, anyWentDown={anyWentDown}");
             }
@@ -77,7 +79,7 @@ public sealed partial class ReportWindow
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ReportWindow.HotkeyPressed:48", 2d,
+                ModLog.Every("ReportWindow.HotkeyPressed:48", Number2,
                     $"ReportWindow.HotkeyPressed: returns false (line 48) - when Chat.instance != null && " +
                     $"Chat.instance.HasFocus(): Chat.instance={Chat.instance}");
             }
@@ -89,7 +91,7 @@ public sealed partial class ReportWindow
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ReportWindow.HotkeyPressed:51", 2d,
+                ModLog.Every("ReportWindow.HotkeyPressed:51", Number2,
                     $"ReportWindow.HotkeyPressed: returns false (line 51) - returns {false}");
             }
 
@@ -99,7 +101,7 @@ public sealed partial class ReportWindow
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ReportWindow.HotkeyPressed:53", 2d,
+                ModLog.Every("ReportWindow.HotkeyPressed:53", Number2,
                     $"ReportWindow.HotkeyPressed: returns true (line 53) - returns {true}");
             }
 
@@ -116,7 +118,7 @@ public sealed partial class ReportWindow
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ReportWindow.CanStayOpen:63", 2d,
+                ModLog.Every("ReportWindow.CanStayOpen:63", Number2,
                     $"ReportWindow.CanStayOpen: returns false (line 63) - when Player.m_localPlayer == null: " +
                     $"Player.m_localPlayer={Player.m_localPlayer}");
             }
@@ -128,7 +130,7 @@ public sealed partial class ReportWindow
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ReportWindow.CanStayOpen:66", 2d,
+                ModLog.Every("ReportWindow.CanStayOpen:66", Number2,
                     $"ReportWindow.CanStayOpen: returns false (line 66) - returns {false}");
             }
 
@@ -138,7 +140,7 @@ public sealed partial class ReportWindow
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ReportWindow.CanStayOpen:68", 2d,
+                ModLog.Every("ReportWindow.CanStayOpen:68", Number2,
                     $"ReportWindow.CanStayOpen: returns true (line 68) - returns {true}");
             }
 
@@ -152,7 +154,7 @@ public sealed partial class ReportWindow
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ReportWindow.TryOpen:75", 2d,
+                ModLog.Every("ReportWindow.TryOpen:75", Number2,
                     $"ReportWindow.TryOpen: returns (line 75) - when ZNet.instance == null || !CanStayOpen(): " +
                     $"ZNet.instance={ZNet.instance}");
             }
@@ -166,7 +168,7 @@ public sealed partial class ReportWindow
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("ReportWindow.TryOpen:80", 2d,
+                    ModLog.Every("ReportWindow.TryOpen:80", Number2,
                         $"ReportWindow.TryOpen: returns (line 80) - when !ReportConfig.On: " +
                         $"ReportConfig.On={ReportConfig.On}");
                 }
@@ -181,7 +183,7 @@ public sealed partial class ReportWindow
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("ReportWindow.TryOpen:86", 2d,
+                    ModLog.Every("ReportWindow.TryOpen:86", Number2,
                         $"ReportWindow.TryOpen: returns (line 86) - when !ReportConfig.WindowOn: " +
                         $"ReportConfig.WindowOn={ReportConfig.WindowOn}");
                 }
@@ -197,14 +199,14 @@ public sealed partial class ReportWindow
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportWindow.SetOpen", 2d, $"ReportWindow.SetOpen(open={open})");
+            ModLog.Every("ReportWindow.SetOpen", Number2, $"ReportWindow.SetOpen(open={open})");
         }
 
         if (open == _open)
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ReportWindow.SetOpen:96", 2d,
+                ModLog.Every("ReportWindow.SetOpen:96", Number2,
                     $"ReportWindow.SetOpen: returns (line 96) - inputs (open={open})");
             }
 
@@ -223,7 +225,7 @@ public sealed partial class ReportWindow
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("ReportWindow.SetOpen:105", 2d,
+                    ModLog.Every("ReportWindow.SetOpen:105", Number2,
                         $"ReportWindow.SetOpen: returns (line 105) - inputs (open={open})");
                 }
 
@@ -247,7 +249,7 @@ public sealed partial class ReportWindow
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("ReportWindow.SetOpen:119", 2d,
+                    ModLog.Every("ReportWindow.SetOpen:119", Number2,
                         $"ReportWindow.SetOpen: returns (line 119) - inputs (open={open})");
                 }
 
@@ -277,7 +279,7 @@ public sealed partial class ReportWindow
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportWindow.TickOpen", 2d,
+            ModLog.Every("ReportWindow.TickOpen", Number2,
                 $"ReportWindow.TickOpen: _awaiting={_awaiting}, _lastRequestTime={_lastRequestTime}");
         }
 
@@ -311,7 +313,7 @@ public sealed partial class ReportWindow
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportWindow.RequestNow", 2d,
+            ModLog.Every("ReportWindow.RequestNow", Number2,
                 $"ReportWindow.RequestNow: _lastRequestTime={_lastRequestTime}, _nextAutoRefresh={_nextAutoRefresh}");
         }
 
@@ -333,14 +335,14 @@ public sealed partial class ReportWindow
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportWindow.OnData", 2d, $"ReportWindow.OnData(data={data})");
+            ModLog.Every("ReportWindow.OnData", Number2, $"ReportWindow.OnData(data={data})");
         }
 
         if (!_open)
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ReportWindow.OnData:181", 2d,
+                ModLog.Every("ReportWindow.OnData:181", Number2,
                     $"ReportWindow.OnData: returns (line 181) - inputs (data={data})");
             }
 
@@ -352,7 +354,7 @@ public sealed partial class ReportWindow
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ReportWindow.OnData:185", 2d,
+                ModLog.Every("ReportWindow.OnData:185", Number2,
                     $"ReportWindow.OnData: returns (line 185) - inputs (data={data})");
             }
 
@@ -367,7 +369,7 @@ public sealed partial class ReportWindow
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("ReportWindow.OnData:192", 2d,
+                    ModLog.Every("ReportWindow.OnData:192", Number2,
                         $"ReportWindow.OnData: returns (line 192) - inputs (data={data})");
                 }
 
@@ -381,7 +383,7 @@ public sealed partial class ReportWindow
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("ReportWindow.OnData:198", 2d,
+                    ModLog.Every("ReportWindow.OnData:198", Number2,
                         $"ReportWindow.OnData: returns (line 198) - inputs (data={data})");
                 }
 
@@ -401,7 +403,7 @@ public sealed partial class ReportWindow
         if (data.TopDamage > 0.0)
         {
             _tileTopValue = Math.Round(data.TopDamage).ToString("N0", Inv);
-            _tileTopCaption = Loc.T("vdr_top_damage_name", Truncate(data.TopDamageName, 14));
+            _tileTopCaption = Loc.T("vdr_top_damage_name", Truncate(data.TopDamageName, Number14));
         }
         else
         {
@@ -422,7 +424,7 @@ public sealed partial class ReportWindow
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportWindow.ClearData", 2d, $"ReportWindow.ClearData(message={message})");
+            ModLog.Every("ReportWindow.ClearData", Number2, $"ReportWindow.ClearData(message={message})");
         }
 
         _data = null;

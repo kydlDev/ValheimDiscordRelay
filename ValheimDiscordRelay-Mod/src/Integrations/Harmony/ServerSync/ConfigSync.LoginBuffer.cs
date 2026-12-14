@@ -17,13 +17,15 @@ public partial class ConfigSync
     [HarmonyPatch(typeof(ZNet), "RPC_PeerInfo")]
     private class SendConfigsAfterLogin
     {
+        private const double Number22 = 2d;
+
         [HarmonyPriority(Priority.First)]
         [HarmonyPrefix]
         private static void Prefix(ref Dictionary<Assembly, BufferingSocket>? __state, ZNet __instance, ZRpc rpc)
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("BufferingSocket.Prefix", 2d,
+                ModLog.Every("BufferingSocket.Prefix", Number22,
                     $"BufferingSocket.Prefix(__state={__state}, __instance={__instance}, rpc={rpc})");
             }
 
@@ -57,7 +59,7 @@ public partial class ConfigSync
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("BufferingSocket.Postfix", 2d,
+                ModLog.Every("BufferingSocket.Postfix", Number22,
                     $"BufferingSocket.Postfix(__state={__state}, __instance={__instance}, rpc={rpc})");
             }
 
@@ -66,7 +68,7 @@ public partial class ConfigSync
                 {
                     if (RuleLog.IsOn())
                     {
-                        ModLog.Every("BufferingSocket.Postfix:123", 2d,
+                        ModLog.Every("BufferingSocket.Postfix:123", Number22,
                             $"BufferingSocket.Postfix: returns (line 68) - inputs (__state={__state}, " +
                             $"__instance={__instance}, rpc={rpc})");
                     }
@@ -74,7 +76,7 @@ public partial class ConfigSync
                     {
                         if (RuleLog.IsOn())
                         {
-                            ModLog.Every("SendConfigsAfterLogin.Postfix:72", 2d,
+                            ModLog.Every("SendConfigsAfterLogin.Postfix:72", Number22,
                                 $"SendConfigsAfterLogin.Postfix: returns (line 72) - inputs (__state={__state}, " +
                                 $"__instance={__instance}, rpc={rpc})");
                         }
@@ -130,7 +132,7 @@ public partial class ConfigSync
                 {
                     if (RuleLog.IsOn())
                     {
-                        ModLog.Every("BufferingSocket.Postfix:158", 2d,
+                        ModLog.Every("BufferingSocket.Postfix:158", Number22,
                             $"BufferingSocket.Postfix: returns (line 123) - inputs (__state={__state}, " +
                             $"__instance={__instance}, rpc={rpc})");
                     }
@@ -138,7 +140,7 @@ public partial class ConfigSync
                     {
                         if (RuleLog.IsOn())
                         {
-                            ModLog.Every("SendConfigsAfterLogin.Postfix:127", 2d,
+                            ModLog.Every("SendConfigsAfterLogin.Postfix:127", Number22,
                                 $"SendConfigsAfterLogin.Postfix: returns (line 127) - inputs (__state={__state}, " +
                                 $"__instance={__instance}, rpc={rpc})");
                         }
@@ -198,6 +200,8 @@ public partial class ConfigSync
 
         private class BufferingSocket : ZPlayFabSocket, ISocket
         {
+            private const double Number2 = 2d;
+
             public readonly ISocket Original;
             public readonly List<ZPackage> Package = new();
 
@@ -283,7 +287,7 @@ public partial class ConfigSync
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("BufferingSocket.Dispose", 2d, $"BufferingSocket.Dispose: original={Original}");
+                    ModLog.Every("BufferingSocket.Dispose", Number2, $"BufferingSocket.Dispose: original={Original}");
                 }
 
                 Original.Dispose();
@@ -306,7 +310,7 @@ public partial class ConfigSync
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("BufferingSocket.Close", 2d, $"BufferingSocket.Close: original={Original}");
+                    ModLog.Every("BufferingSocket.Close", Number2, $"BufferingSocket.Close: original={Original}");
                 }
 
                 Original.Close();
@@ -330,7 +334,7 @@ public partial class ConfigSync
                 Original.GetAndResetStats(out totalSent, out totalRecv);
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("BufferingSocket.GetAndResetStats", 2d,
+                    ModLog.Every("BufferingSocket.GetAndResetStats", Number2,
                         $"BufferingSocket.GetAndResetStats: totalSent={totalSent}, totalRecv={totalRecv}");
                 }
             }
@@ -387,7 +391,7 @@ public partial class ConfigSync
                     string hostName = Original.GetHostName();
                     if (RuleLog.IsOn())
                     {
-                        ModLog.Every("BufferingSocket.GetHostName:285", 2d,
+                        ModLog.Every("BufferingSocket.GetHostName:285", Number2,
                             $"BufferingSocket.GetHostName: returns {hostName} (line 285)");
                     }
 
@@ -399,7 +403,7 @@ public partial class ConfigSync
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("BufferingSocket.VersionMatch", 2d,
+                    ModLog.Every("BufferingSocket.VersionMatch", Number2,
                         $"BufferingSocket.VersionMatch: finished={finished}, queued={versionMatchQueued}");
                 }
 
@@ -417,7 +421,7 @@ public partial class ConfigSync
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("BufferingSocket.Send", 2d, $"BufferingSocket.Send(pkg={pkg})");
+                    ModLog.Every("BufferingSocket.Send", Number2, $"BufferingSocket.Send(pkg={pkg})");
                 }
 
                 int oldPos = pkg.GetPos();

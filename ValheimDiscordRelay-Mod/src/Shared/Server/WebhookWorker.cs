@@ -14,6 +14,11 @@ namespace ValheimDiscordRelay.Shared.Server;
 /// </summary>
 internal sealed partial class WebhookWorker
 {
+    private const int Number50 = 50;
+    private const int Number25 = 25;
+    private const int Number1500 = 1500;
+    private const int Number250 = 250;
+
     // Oldest first. A list rather than a Queue because a full queue evicts the oldest item that is NOT exempt, which
     // can sit behind exempt ones.
     private readonly List<WebhookItem> _queue = new();
@@ -38,7 +43,7 @@ internal sealed partial class WebhookWorker
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("Item.Start", 2d, $"Item.Start: _stopping={_stopping}, _draining={_draining}");
+            ModLog.Every("Item.Start", Number2, $"Item.Start: _stopping={_stopping}, _draining={_draining}");
         }
 
         _stopping = false;
@@ -62,7 +67,7 @@ internal sealed partial class WebhookWorker
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("Item.Stop", 2d, $"Item.Stop(drainMs={drainMs})");
+            ModLog.Every("Item.Stop", Number2, $"Item.Stop(drainMs={drainMs})");
         }
 
         Thread thread = _thread;
@@ -75,7 +80,7 @@ internal sealed partial class WebhookWorker
             _drainDeadline = unchecked(Environment.TickCount + drainMs);
             _draining = true;
             _signal.Set();
-            thread.Join(drainMs + 250);
+            thread.Join(drainMs + Number250);
         }
 
         _stopping = true;
@@ -83,7 +88,7 @@ internal sealed partial class WebhookWorker
 
         if (thread != null && thread.IsAlive)
         {
-            thread.Join(drainMs > 0 ? 100 : 1500);
+            thread.Join(drainMs > 0 ? 100 : Number1500);
         }
 
         _thread = null;
@@ -105,7 +110,7 @@ internal sealed partial class WebhookWorker
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("Item.Enqueue", 2d,
+            ModLog.Every("Item.Enqueue", Number2,
                 $"Item.Enqueue(webhookUrl={webhookUrl}, username={username}, content={content})");
         }
 
@@ -115,7 +120,7 @@ internal sealed partial class WebhookWorker
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("Item.Enqueue:130", 2d,
+                    ModLog.Every("Item.Enqueue:130", Number2,
                         $"Item.Enqueue: returns (line 130) - inputs (webhookUrl={webhookUrl}, username={username}, " +
                         $"content={content})");
                 }
@@ -123,7 +128,6 @@ internal sealed partial class WebhookWorker
                 return;
             }
         }
-
 
         List<WebhookItem> overflow = null;
         lock (_sync)
@@ -150,7 +154,7 @@ internal sealed partial class WebhookWorker
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("Item.MakeRoomLocked", 2d, $"Item.MakeRoomLocked(overflow={overflow})");
+            ModLog.Every("Item.MakeRoomLocked", Number2, $"Item.MakeRoomLocked(overflow={overflow})");
         }
 
         int limit = ServerConfig.QueueLimit.Value;
@@ -202,7 +206,7 @@ internal sealed partial class WebhookWorker
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("Item.EnqueueJson", 2d,
+            ModLog.Every("Item.EnqueueJson", Number2,
                 $"Item.EnqueueJson(webhookUrl={webhookUrl}, payloadJson={payloadJson}, label={label}, " +
                 $"onComplete={onComplete}, exemptFromLimit={exemptFromLimit})");
         }
@@ -213,7 +217,7 @@ internal sealed partial class WebhookWorker
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("Item.EnqueueJson:216", 2d,
+                    ModLog.Every("Item.EnqueueJson:216", Number2,
                         $"Item.EnqueueJson: returns false (line 216) - inputs (webhookUrl={webhookUrl}, " +
                         $"payloadJson={payloadJson}, label={label}, onComplete={onComplete}, " +
                         $"exemptFromLimit={exemptFromLimit})");
@@ -247,7 +251,7 @@ internal sealed partial class WebhookWorker
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("Item.EnqueueJson:238", 2d,
+                ModLog.Every("Item.EnqueueJson:238", Number2,
                     $"Item.EnqueueJson: returns true (line 238) - inputs (webhookUrl={webhookUrl}, " +
                     $"payloadJson={payloadJson}, label={label}, onComplete={onComplete}, " +
                     $"exemptFromLimit={exemptFromLimit})");
@@ -268,7 +272,7 @@ internal sealed partial class WebhookWorker
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("Item.WaitUntilIdle", 2d, $"Item.WaitUntilIdle(timeoutMs={timeoutMs})");
+            ModLog.Every("Item.WaitUntilIdle", Number2, $"Item.WaitUntilIdle(timeoutMs={timeoutMs})");
         }
 
         int deadline = unchecked(Environment.TickCount + Math.Max(0, timeoutMs));
@@ -285,7 +289,7 @@ internal sealed partial class WebhookWorker
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("Item.WaitUntilIdle:260", 2d,
+                    ModLog.Every("Item.WaitUntilIdle:260", Number2,
                         $"Item.WaitUntilIdle: returns true (line 260) - inputs (timeoutMs={timeoutMs})");
                 }
 
@@ -297,14 +301,14 @@ internal sealed partial class WebhookWorker
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("Item.WaitUntilIdle:264", 2d,
+                    ModLog.Every("Item.WaitUntilIdle:264", Number2,
                         $"Item.WaitUntilIdle: returns false (line 264) - inputs (timeoutMs={timeoutMs})");
                 }
 
                 return false;
             }
 
-            Thread.Sleep(25);
+            Thread.Sleep(Number25);
         }
     }
 
@@ -337,7 +341,7 @@ internal sealed partial class WebhookWorker
                     break;
                 }
 
-                _signal.WaitOne(1000);
+                _signal.WaitOne(Number1000);
                 continue;
             }
 
@@ -368,7 +372,7 @@ internal sealed partial class WebhookWorker
                 }
             }
 
-            Thread.Sleep(Math.Max(50, ServerConfig.SendIntervalMs.Value));
+            Thread.Sleep(Math.Max(Number50, ServerConfig.SendIntervalMs.Value));
         }
     }
 

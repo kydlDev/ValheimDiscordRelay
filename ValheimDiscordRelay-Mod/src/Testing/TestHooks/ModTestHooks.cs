@@ -30,6 +30,11 @@ namespace ValheimDiscordRelay.Testing.TestHooks;
 /// </summary>
 internal static class ModTestHooks
 {
+    private const int Number15000 = 15000;
+    private const int Number1500 = 1500;
+    private const double Number0p75 = 0.75d;
+    private const double Number0p1 = 0.1d;
+
     /// <summary>The game's own record of the last hit on a character (read by the death message builder).</summary>
     private static readonly AccessTools.FieldRef<Character, HitData> LastHit =
         AccessTools.FieldRefAccess<Character, HitData>("m_lastHit");
@@ -245,7 +250,7 @@ internal static class ModTestHooks
             return -1;
         }
 
-        return report.Value.PlaysInRealTime(0.1d) ? 1 : 0;
+        return report.Value.PlaysInRealTime(Number0p1) ? 1 : 0;
     }
 
     /// <summary>
@@ -261,7 +266,7 @@ internal static class ModTestHooks
             return -1;
         }
 
-        return report.Value.CapturedAtLeast(0.75d) ? 1 : 0;
+        return report.Value.CapturedAtLeast(Number0p75) ? 1 : 0;
     }
 
     /// <summary>
@@ -292,8 +297,8 @@ internal static class ModTestHooks
         var worker = new WebhookWorker();
         worker.Start();
         worker.Enqueue(url, name, "[VDR test] chat line from player '" + name + "'");
-        Thread.Sleep(1500);
-        worker.Stop(15000); // keeps sending what is queued, for at most 15 seconds
+        Thread.Sleep(Number1500);
+        worker.Stop(Number15000); // keeps sending what is queued, for at most 15 seconds
         return "ok sent";
     }
 

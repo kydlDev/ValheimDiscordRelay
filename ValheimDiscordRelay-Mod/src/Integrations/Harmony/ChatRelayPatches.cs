@@ -17,6 +17,8 @@ namespace ValheimDiscordRelay.Integrations.Harmony;
 /// </summary>
 internal static class ArrivalTextDetector
 {
+    private const double Number22 = 2d;
+
     /// <summary>
     ///     Checks whether a chat message is Valheim's own localized player-arrived shout.
     /// </summary>
@@ -27,7 +29,7 @@ internal static class ArrivalTextDetector
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ArrivalTextDetector.IsPlayerArrivedShout", 2d,
+            ModLog.Every("ArrivalTextDetector.IsPlayerArrivedShout", Number22,
                 $"ArrivalTextDetector.IsPlayerArrivedShout(type={type}, text={text})");
         }
 
@@ -35,7 +37,7 @@ internal static class ArrivalTextDetector
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ArrivalTextDetector.IsPlayerArrivedShout:24", 2d,
+                ModLog.Every("ArrivalTextDetector.IsPlayerArrivedShout:24", Number22,
                     $"ArrivalTextDetector.IsPlayerArrivedShout: returns false (line 24) - inputs (type={type}, " +
                     $"text={text})");
             }
@@ -67,7 +69,7 @@ internal static class ArrivalTextDetector
             bool equals = string.Equals(text.Trim(), expected.Trim(), StringComparison.Ordinal);
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ArrivalTextDetector.IsPlayerArrivedShout:40", 2d,
+                ModLog.Every("ArrivalTextDetector.IsPlayerArrivedShout:40", Number22,
                     $"ArrivalTextDetector.IsPlayerArrivedShout: returns {equals} (line 40)");
             }
 
@@ -85,6 +87,8 @@ internal static class ArrivalTextDetector
 [HarmonyPatch(typeof(Chat), "SendText")]
 internal static class ChatSendTextPatch
 {
+    private const double Number2 = 2d;
+
     /// <summary>
     ///     Forwards a locally-sent chat message to the server via RPC.
     /// </summary>
@@ -94,7 +98,7 @@ internal static class ChatSendTextPatch
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ChatSendTextPatch.Prefix", 2d, $"ChatSendTextPatch.Prefix(type={type}, text={text})");
+            ModLog.Every("ChatSendTextPatch.Prefix", Number2, $"ChatSendTextPatch.Prefix(type={type}, text={text})");
         }
 
         try
@@ -103,7 +107,7 @@ internal static class ChatSendTextPatch
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("ChatSendTextPatch.Prefix:65", 2d,
+                    ModLog.Every("ChatSendTextPatch.Prefix:65", Number2,
                         $"ChatSendTextPatch.Prefix: returns (line 65) - inputs (type={type}, text={text})");
                 }
 
@@ -114,7 +118,7 @@ internal static class ChatSendTextPatch
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("ChatSendTextPatch.Prefix:68", 2d,
+                    ModLog.Every("ChatSendTextPatch.Prefix:68", Number2,
                         $"ChatSendTextPatch.Prefix: returns (line 68) - inputs (type={type}, text={text})");
                 }
 
@@ -125,7 +129,7 @@ internal static class ChatSendTextPatch
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("ChatSendTextPatch.Prefix:71", 2d,
+                    ModLog.Every("ChatSendTextPatch.Prefix:71", Number2,
                         $"ChatSendTextPatch.Prefix: returns (line 71) - inputs (type={type}, text={text})");
                 }
 
@@ -136,7 +140,7 @@ internal static class ChatSendTextPatch
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("ChatSendTextPatch.Prefix:74", 2d,
+                    ModLog.Every("ChatSendTextPatch.Prefix:74", Number2,
                         $"ChatSendTextPatch.Prefix: returns (line 74) - inputs (type={type}, text={text})");
                 }
 
@@ -149,7 +153,7 @@ internal static class ChatSendTextPatch
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("ChatSendTextPatch.Prefix:79", 2d,
+                    ModLog.Every("ChatSendTextPatch.Prefix:79", Number2,
                         $"ChatSendTextPatch.Prefix: returns (line 79) - inputs (type={type}, text={text})");
                 }
 
@@ -160,7 +164,7 @@ internal static class ChatSendTextPatch
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("ChatSendTextPatch.Prefix:82", 2d,
+                    ModLog.Every("ChatSendTextPatch.Prefix:82", Number2,
                         $"ChatSendTextPatch.Prefix: returns (line 82) - inputs (type={type}, text={text})");
                 }
 
@@ -175,7 +179,7 @@ internal static class ChatSendTextPatch
                 {
                     if (RuleLog.IsOn())
                     {
-                        ModLog.Every("ChatSendTextPatch.Prefix:89", 2d,
+                        ModLog.Every("ChatSendTextPatch.Prefix:89", Number2,
                             $"ChatSendTextPatch.Prefix: returns (line 89) - inputs (type={type}, text={text})");
                     }
 
@@ -187,7 +191,7 @@ internal static class ChatSendTextPatch
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("ChatSendTextPatch.Prefix:93", 2d,
+                    ModLog.Every("ChatSendTextPatch.Prefix:93", Number2,
                         $"ChatSendTextPatch.Prefix: returns (line 93) - inputs (type={type}, text={text})");
                 }
 
@@ -199,7 +203,7 @@ internal static class ChatSendTextPatch
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("ChatSendTextPatch.Prefix:97", 2d,
+                    ModLog.Every("ChatSendTextPatch.Prefix:97", Number2,
                         $"ChatSendTextPatch.Prefix: returns (line 97) - inputs (type={type}, text={text})");
                 }
 

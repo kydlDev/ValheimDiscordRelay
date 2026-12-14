@@ -13,11 +13,12 @@ namespace ValheimDiscordRelay.Shared.Capture;
 
 internal sealed partial class ClientCaptureService
 {
+
     private void ProcessBossVideo(BossVideoJob job)
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ClientCaptureService.ProcessBossVideo", 2d,
+            ModLog.Every("ClientCaptureService.ProcessBossVideo", Number2,
                 $"ClientCaptureService.ProcessBossVideo(job={job})");
         }
 
@@ -35,7 +36,7 @@ internal sealed partial class ClientCaptureService
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("ClientCaptureService.ProcessBossVideo:29", 2d,
+                    ModLog.Every("ClientCaptureService.ProcessBossVideo:29", Number2,
                         $"ClientCaptureService.ProcessBossVideo: returns (line 29) - inputs (job={job})");
                 }
 
@@ -64,7 +65,7 @@ internal sealed partial class ClientCaptureService
                 {
                     if (RuleLog.IsOn())
                     {
-                        ModLog.Every("ClientCaptureService.ProcessBossVideo:48", 2d,
+                        ModLog.Every("ClientCaptureService.ProcessBossVideo:48", Number2,
                             $"ClientCaptureService.ProcessBossVideo: returns (line 48) - inputs (job={job})");
                     }
 
@@ -226,7 +227,7 @@ internal sealed partial class ClientCaptureService
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ClientCaptureService.ReleaseBossAnnouncement", 2d,
+            ModLog.Every("ClientCaptureService.ReleaseBossAnnouncement", Number2,
                 $"ClientCaptureService.ReleaseBossAnnouncement(announceKey={announceKey}, remoteOwner={remoteOwner})");
         }
 
@@ -234,7 +235,7 @@ internal sealed partial class ClientCaptureService
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ClientCaptureService.ReleaseBossAnnouncement:177", 2d,
+                ModLog.Every("ClientCaptureService.ReleaseBossAnnouncement:177", Number2,
                     $"ClientCaptureService.ReleaseBossAnnouncement: returns (line 177) - inputs " +
                     $"(announceKey={announceKey}, remoteOwner={remoteOwner})");
             }

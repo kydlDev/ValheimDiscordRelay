@@ -36,6 +36,8 @@ namespace ValheimDiscordRelay.Presentation.Report;
 /// </summary>
 internal sealed partial class ReportStyleSheet
 {
+    private const float Number30 = 30f;
+
     private const int MaxWarningsPerSource = 25;
 
     private static readonly ConditionalWeakTable<VisualElement, ElementInfo> Infos = new();
@@ -61,14 +63,14 @@ internal sealed partial class ReportStyleSheet
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ElementInfo.Apply", 2d, $"ElementInfo.Apply(root={root})");
+            ModLog.Every("ElementInfo.Apply", Number2, $"ElementInfo.Apply(root={root})");
         }
 
         if (root == null)
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ElementInfo.Apply:123", 2d,
+                ModLog.Every("ElementInfo.Apply:123", Number2,
                     $"ElementInfo.Apply: returns (line 123) - inputs (root={root})");
             }
 
@@ -90,7 +92,7 @@ internal sealed partial class ReportStyleSheet
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ElementInfo.Refresh", 2d, $"ElementInfo.Refresh(element={element})");
+            ModLog.Every("ElementInfo.Refresh", Number2, $"ElementInfo.Refresh(element={element})");
         }
 
         if (element != null)
@@ -103,7 +105,7 @@ internal sealed partial class ReportStyleSheet
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ElementInfo.ApplyTo", 2d, $"ElementInfo.ApplyTo(element={element})");
+            ModLog.Every("ElementInfo.ApplyTo", Number2, $"ElementInfo.ApplyTo(element={element})");
         }
 
         ElementInfo info = GetInfo(element);
@@ -118,7 +120,7 @@ internal sealed partial class ReportStyleSheet
                     int applyTo = bySpecificity != 0 ? bySpecificity : a.Order.CompareTo(b.Order);
                     if (RuleLog.IsOn())
                     {
-                        ModLog.Every("ElementInfo.ApplyTo:152", 2d,
+                        ModLog.Every("ElementInfo.ApplyTo:152", Number2,
                             $"ElementInfo.ApplyTo: returns {applyTo} (line 152)");
                     }
 
@@ -216,7 +218,7 @@ internal sealed partial class ReportStyleSheet
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ElementInfo.RestoreProperty", 2d,
+            ModLog.Every("ElementInfo.RestoreProperty", Number2,
                 $"ElementInfo.RestoreProperty(element={element}, info={info}, property={property})");
         }
 
@@ -246,7 +248,7 @@ internal sealed partial class ReportStyleSheet
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ElementInfo.LogApplyFailure", 2d,
+            ModLog.Every("ElementInfo.LogApplyFailure", Number2,
                 $"ElementInfo.LogApplyFailure(property={property}, ex={ex})");
         }
 
@@ -256,14 +258,14 @@ internal sealed partial class ReportStyleSheet
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ElementInfo.LogApplyFailure:246", 2d,
+                ModLog.Every("ElementInfo.LogApplyFailure:246", Number2,
                     $"ElementInfo.LogApplyFailure: returns (line 246) - inputs (property={property}, ex={ex})");
             }
 
             return;
         }
 
-        _nextApplyFailureLog = now + 30f;
+        _nextApplyFailureLog = now + Number30;
         RelayDiagnostics.Warning("[Report] The style property '" + property + "' could not be applied: " + ex.Message);
     }
 
@@ -271,7 +273,7 @@ internal sealed partial class ReportStyleSheet
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ElementInfo.GetInfo", 2d, $"ElementInfo.GetInfo(element={element})");
+            ModLog.Every("ElementInfo.GetInfo", Number2, $"ElementInfo.GetInfo(element={element})");
         }
 
         ElementInfo info;
@@ -285,7 +287,7 @@ internal sealed partial class ReportStyleSheet
             ElementInfo getInfo = info;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ElementInfo.GetInfo:262", 2d, $"ElementInfo.GetInfo: returns {getInfo} (line 262)");
+                ModLog.Every("ElementInfo.GetInfo:262", Number2, $"ElementInfo.GetInfo: returns {getInfo} (line 262)");
             }
 
             return getInfo;
@@ -300,7 +302,7 @@ internal sealed partial class ReportStyleSheet
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ElementInfo.AddStateHandlers", 2d,
+            ModLog.Every("ElementInfo.AddStateHandlers", Number2,
                 $"ElementInfo.AddStateHandlers(element={element}, info={info})");
         }
 
@@ -346,7 +348,7 @@ internal sealed partial class ReportStyleSheet
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ElementInfo.MatchesCompound", 2d,
+            ModLog.Every("ElementInfo.MatchesCompound", Number2,
                 $"ElementInfo.MatchesCompound(compound={compound}, element={element})");
         }
 
@@ -354,7 +356,7 @@ internal sealed partial class ReportStyleSheet
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ElementInfo.MatchesCompound:314", 2d,
+                ModLog.Every("ElementInfo.MatchesCompound:314", Number2,
                     $"ElementInfo.MatchesCompound: returns false (line 314) - inputs (compound={compound}, " +
                     $"element={element})");
             }
@@ -366,7 +368,7 @@ internal sealed partial class ReportStyleSheet
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ElementInfo.MatchesCompound:317", 2d,
+                ModLog.Every("ElementInfo.MatchesCompound:317", Number2,
                     $"ElementInfo.MatchesCompound: returns false (line 317) - inputs (compound={compound}, " +
                     $"element={element})");
             }
@@ -380,7 +382,7 @@ internal sealed partial class ReportStyleSheet
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("ElementInfo.MatchesCompound:322", 2d,
+                    ModLog.Every("ElementInfo.MatchesCompound:322", Number2,
                         $"ElementInfo.MatchesCompound: returns false (line 322) - inputs (compound={compound}, " +
                         $"element={element})");
                 }
@@ -392,7 +394,7 @@ internal sealed partial class ReportStyleSheet
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ElementInfo.MatchesCompound:325", 2d,
+                ModLog.Every("ElementInfo.MatchesCompound:325", Number2,
                     $"ElementInfo.MatchesCompound: returns true (line 325) - inputs (compound={compound}, " +
                     $"element={element})");
             }

@@ -100,6 +100,8 @@ internal sealed class ReportBossKill
 /// </summary>
 internal sealed class ReportSnapshot
 {
+    private const double Number2 = 2d;
+
     internal readonly List<ReportBossKill> BossKills = new();
     internal readonly Dictionary<string, int> DeathCauses = new(StringComparer.OrdinalIgnoreCase);
     internal readonly Dictionary<string, int> DeathsByMob = new(StringComparer.OrdinalIgnoreCase);
@@ -170,7 +172,7 @@ internal sealed class ReportSnapshot
             ReportPlayer topDamage = top;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ReportSnapshot.TopDamage:148", 2d,
+                ModLog.Every("ReportSnapshot.TopDamage:148", Number2,
                     $"ReportSnapshot.TopDamage: returns {topDamage} (line 148)");
             }
 

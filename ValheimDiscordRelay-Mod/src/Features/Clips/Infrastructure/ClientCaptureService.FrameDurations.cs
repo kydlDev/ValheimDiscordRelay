@@ -15,6 +15,8 @@ namespace ValheimDiscordRelay.Shared.Capture;
 /// </summary>
 internal sealed partial class ClientCaptureService
 {
+    private const int Number22 = 2;
+
     /// <summary>
     ///     Largest difference, in seconds, between the footage a clip was meant to hold and what the buffer delivered.
     /// </summary>
@@ -41,7 +43,7 @@ internal sealed partial class ClientCaptureService
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ClientCaptureService.PlanFrameDurations", 2d,
+            ModLog.Every("ClientCaptureService.PlanFrameDurations", Number2,
                 $"ClientCaptureService.PlanFrameDurations(label={label}, selected={selected}, targetFps={targetFps}, " +
                 $"windowSeconds={windowSeconds})");
         }
@@ -57,7 +59,7 @@ internal sealed partial class ClientCaptureService
         }
 
         int[] durations = FrameTiming.ComputeDurationsMs(captureTimes, targetFps);
-        if (count < 2)
+        if (count < Number22)
         {
             RelayDiagnostics.Debug(
                 $"[{label}] Too few frames to measure the capture rate; each frame keeps its default duration.");
@@ -65,7 +67,7 @@ internal sealed partial class ClientCaptureService
                 int[] planFrameDurations = durations;
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("ClientCaptureService.PlanFrameDurations:47", 2d,
+                    ModLog.Every("ClientCaptureService.PlanFrameDurations:47", Number2,
                         $"ClientCaptureService.PlanFrameDurations: returns {planFrameDurations} (line 47)");
                 }
 
@@ -89,7 +91,7 @@ internal sealed partial class ClientCaptureService
             int[] planFrameDurationsResult = durations;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ClientCaptureService.PlanFrameDurations:60", 2d,
+                ModLog.Every("ClientCaptureService.PlanFrameDurations:60", Number2,
                     $"ClientCaptureService.PlanFrameDurations: returns {planFrameDurationsResult} (line 60)");
             }
 
@@ -105,7 +107,7 @@ internal sealed partial class ClientCaptureService
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ClientCaptureService.GiveDurationToPreviousFrame", 2d,
+            ModLog.Every("ClientCaptureService.GiveDurationToPreviousFrame", Number2,
                 $"ClientCaptureService.GiveDurationToPreviousFrame(staged={staged}, durationMs={durationMs})");
         }
 
@@ -117,7 +119,7 @@ internal sealed partial class ClientCaptureService
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("ClientCaptureService.GiveDurationToPreviousFrame:74", 2d,
+                    ModLog.Every("ClientCaptureService.GiveDurationToPreviousFrame:74", Number2,
                         $"ClientCaptureService.GiveDurationToPreviousFrame: returns (line 74) - inputs " +
                         $"(staged={staged}, durationMs={durationMs})");
                 }
@@ -135,7 +137,7 @@ internal sealed partial class ClientCaptureService
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ClientCaptureService.SumMilliseconds", 2d,
+            ModLog.Every("ClientCaptureService.SumMilliseconds", Number2,
                 $"ClientCaptureService.SumMilliseconds(durations={durations})");
         }
 
@@ -149,7 +151,7 @@ internal sealed partial class ClientCaptureService
             long sumMilliseconds = total;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ClientCaptureService.SumMilliseconds:88", 2d,
+                ModLog.Every("ClientCaptureService.SumMilliseconds:88", Number2,
                     $"ClientCaptureService.SumMilliseconds: returns {sumMilliseconds} (line 88)");
             }
 

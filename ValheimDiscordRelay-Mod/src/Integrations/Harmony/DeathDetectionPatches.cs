@@ -21,6 +21,8 @@ namespace ValheimDiscordRelay.Integrations.Harmony;
 [HarmonyPatch]
 internal static class GameSessionShutdownPatch
 {
+    private const double Number24 = 2d;
+
     private static IEnumerable<MethodBase> TargetMethods()
     {
         if (RuleLog.IsOn())
@@ -51,7 +53,7 @@ internal static class GameSessionShutdownPatch
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("GameSessionShutdownPatch.Prefix", 2d,
+            ModLog.Every("GameSessionShutdownPatch.Prefix", Number24,
                 $"GameSessionShutdownPatch.Prefix(__originalMethod={__originalMethod})");
         }
 
@@ -111,11 +113,13 @@ internal static class GameSessionShutdownPatch
 [HarmonyPatch(typeof(Character), "SetHealth")]
 internal static class PlayerDeathStatePatch
 {
+    private const double Number23 = 2d;
+
     private static void Postfix(Character __instance)
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("PlayerDeathStatePatch.Postfix", 2d,
+            ModLog.Every("PlayerDeathStatePatch.Postfix", Number23,
                 $"PlayerDeathStatePatch.Postfix(__instance={__instance})");
         }
 
@@ -126,7 +130,7 @@ internal static class PlayerDeathStatePatch
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("PlayerDeathStatePatch.Postfix:86", 2d,
+                    ModLog.Every("PlayerDeathStatePatch.Postfix:86", Number23,
                         $"PlayerDeathStatePatch.Postfix: returns (line 86) - inputs (__instance={__instance})");
                 }
 
@@ -153,11 +157,13 @@ internal static class PlayerDeathStatePatch
 [HarmonyPatch(typeof(Player), "OnDeath")]
 internal static class PlayerOnDeathPatch
 {
+    private const double Number22 = 2d;
+
     private static void Prefix(Player __instance)
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("PlayerOnDeathPatch.Prefix", 2d, $"PlayerOnDeathPatch.Prefix(__instance={__instance})");
+            ModLog.Every("PlayerOnDeathPatch.Prefix", Number22, $"PlayerOnDeathPatch.Prefix(__instance={__instance})");
         }
 
         try
@@ -166,7 +172,7 @@ internal static class PlayerOnDeathPatch
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("PlayerOnDeathPatch.Prefix:109", 2d,
+                    ModLog.Every("PlayerOnDeathPatch.Prefix:109", Number22,
                         $"PlayerOnDeathPatch.Prefix: returns (line 109) - inputs (__instance={__instance})");
                 }
 
@@ -190,11 +196,13 @@ internal static class PlayerOnDeathPatch
 [HarmonyPatch(typeof(Character), "Damage")]
 internal static class PlayerDamagePatch
 {
+    private const double Number2 = 2d;
+
     private static void Postfix(Character __instance, HitData hit)
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("PlayerDamagePatch.Postfix", 2d,
+            ModLog.Every("PlayerDamagePatch.Postfix", Number2,
                 $"PlayerDamagePatch.Postfix(__instance={__instance}, hit={hit})");
         }
 
@@ -205,7 +213,7 @@ internal static class PlayerDamagePatch
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("PlayerDamagePatch.Postfix:130", 2d,
+                    ModLog.Every("PlayerDamagePatch.Postfix:130", Number2,
                         $"PlayerDamagePatch.Postfix: returns (line 130) - inputs (__instance={__instance}, hit={hit})");
                 }
 

@@ -15,6 +15,16 @@ namespace ValheimDiscordRelay.Shared.Video;
 /// </summary>
 internal static class WebPAnimationMerger
 {
+    private const int Number2 = 2;
+    private const int Number8 = 8;
+    private const int Number62 = 6;
+    private const int Number42 = 4;
+    private const int Number10 = 10;
+    private const int Number7 = 7;
+    private const int Number11 = 11;
+    private const int Number3 = 3;
+    private const int Number12 = 12;
+
     private const int Number4 = 4;
     private const int Number6 = 6;
 
@@ -56,9 +66,9 @@ internal static class WebPAnimationMerger
             {
                 byte[] data = File.ReadAllBytes(parts[p]);
 
-                if (data.Length < 12 ||
-                    data[0] != 'R' || data[1] != 'I' || data[2] != 'F' || data[3] != 'F' ||
-                    data[8] != 'W' || data[9] != 'E' || data[10] != 'B' || data[11] != 'P')
+                if (data.Length < Number12 ||
+                    data[0] != 'R' || data[1] != 'I' || data[2] != 'F' || data[Number3] != 'F' ||
+                    data[8] != 'W' || data[9] != 'E' || data[10] != 'B' || data[Number11] != 'P')
                 {
                     error = "part " + p + " is not a RIFF/WebP file";
                     {
@@ -78,7 +88,7 @@ internal static class WebPAnimationMerger
                 bool sawHeader = false;
                 int framesInPart = 0;
 
-                while (pos + 8 <= end)
+                while (pos + Number8 <= end)
                 {
                     long size = ReadUInt32(data, (int)pos + 4);
                     long payloadStart = pos + 8;
@@ -106,7 +116,7 @@ internal static class WebPAnimationMerger
 
                     if (id == "VP8X")
                     {
-                        if (size < 10)
+                        if (size < Number10)
                         {
                             error = "part " + p + " has a malformed VP8X chunk";
                             {
@@ -169,8 +179,8 @@ internal static class WebPAnimationMerger
                         // Loop count and background colour come from the first part.
                         if (p == 0 && size >= Number6)
                         {
-                            anim = new byte[6];
-                            Buffer.BlockCopy(data, (int)payloadStart, anim, 0, 6);
+                            anim = new byte[Number62];
+                            Buffer.BlockCopy(data, (int)payloadStart, anim, 0, Number62);
                         }
                     }
                     else if (id == "ANMF")
@@ -238,7 +248,7 @@ internal static class WebPAnimationMerger
                 riffPayload += chunk.Length;
             }
 
-            if (riffPayload > uint.MaxValue - 8)
+            if (riffPayload > uint.MaxValue - Number8)
             {
                 error = "the joined animation would exceed the WebP size limit";
                 {
@@ -257,18 +267,18 @@ internal static class WebPAnimationMerger
             {
                 stream.Write(new[] { (byte)'R', (byte)'I', (byte)'F', (byte)'F' }, 0, Number4);
                 WriteUInt32(stream, (uint)riffPayload);
-                stream.Write(new[] { (byte)'W', (byte)'E', (byte)'B', (byte)'P' }, 0, 4);
+                stream.Write(new[] { (byte)'W', (byte)'E', (byte)'B', (byte)'P' }, 0, Number42);
 
                 byte[] vp8x = new byte[10];
                 vp8x[0] = (byte)(flags | AnimationFlag);
                 WriteUInt24(vp8x, Number4, canvasWidth - 1);
-                WriteUInt24(vp8x, 7, canvasHeight - 1);
-                stream.Write(new[] { (byte)'V', (byte)'P', (byte)'8', (byte)'X' }, 0, 4);
-                WriteUInt32(stream, 10);
+                WriteUInt24(vp8x, Number7, canvasHeight - 1);
+                stream.Write(new[] { (byte)'V', (byte)'P', (byte)'8', (byte)'X' }, 0, Number42);
+                WriteUInt32(stream, Number10);
                 stream.Write(vp8x, 0, vp8x.Length);
 
-                stream.Write(new[] { (byte)'A', (byte)'N', (byte)'I', (byte)'M' }, 0, 4);
-                WriteUInt32(stream, 6);
+                stream.Write(new[] { (byte)'A', (byte)'N', (byte)'I', (byte)'M' }, 0, Number42);
+                WriteUInt32(stream, Number62);
                 stream.Write(anim, 0, anim.Length);
 
                 foreach (byte[] chunk in frameChunks)
@@ -370,7 +380,7 @@ internal static class WebPAnimationMerger
         }
 
         stream.WriteByte((byte)(value & 0xFF));
-        stream.WriteByte((byte)((value >> 8) & 0xFF));
+        stream.WriteByte((byte)((value >> Number8) & 0xFF));
         stream.WriteByte((byte)((value >> 16) & 0xFF));
         stream.WriteByte((byte)((value >> 24) & 0xFF));
     }
@@ -384,6 +394,6 @@ internal static class WebPAnimationMerger
 
         buffer[offset] = (byte)(value & 0xFF);
         buffer[offset + 1] = (byte)((value >> 8) & 0xFF);
-        buffer[offset + 2] = (byte)((value >> 16) & 0xFF);
+        buffer[offset + Number2] = (byte)((value >> 16) & 0xFF);
     }
 }

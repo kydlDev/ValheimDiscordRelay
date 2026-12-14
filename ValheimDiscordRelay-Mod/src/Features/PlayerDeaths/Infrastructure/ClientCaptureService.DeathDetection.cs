@@ -15,6 +15,8 @@ namespace ValheimDiscordRelay.Shared.Capture;
 /// </summary>
 internal sealed partial class ClientCaptureService
 {
+    private const float Number99999 = 99999f;
+
     /// <summary>
     ///     How long the in-game death shout is held back. The recorder keeps at most 4 seconds after the death ([Player
     ///     Deaths] Client - Video Post Duration is clamped to 2-4), so a shout sent 5 seconds after the death can never
@@ -38,7 +40,7 @@ internal sealed partial class ClientCaptureService
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ClientCaptureService.RecordLocalPlayerHit", 2d,
+            ModLog.Every("ClientCaptureService.RecordLocalPlayerHit", Number2,
                 $"ClientCaptureService.RecordLocalPlayerHit(hit={hit})");
         }
 
@@ -46,7 +48,7 @@ internal sealed partial class ClientCaptureService
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ClientCaptureService.RecordLocalPlayerHit:23", 2d,
+                ModLog.Every("ClientCaptureService.RecordLocalPlayerHit:23", Number2,
                     $"ClientCaptureService.RecordLocalPlayerHit: returns (line 23) - inputs (hit={hit})");
             }
 
@@ -76,7 +78,7 @@ internal sealed partial class ClientCaptureService
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ClientCaptureService.CaptureAttackerSnapshot", 2d,
+            ModLog.Every("ClientCaptureService.CaptureAttackerSnapshot", Number2,
                 $"ClientCaptureService.CaptureAttackerSnapshot(hit={hit})");
         }
 
@@ -86,7 +88,7 @@ internal sealed partial class ClientCaptureService
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("ClientCaptureService.CaptureAttackerSnapshot:50", 2d,
+                    ModLog.Every("ClientCaptureService.CaptureAttackerSnapshot:50", Number2,
                         $"ClientCaptureService.CaptureAttackerSnapshot: returns (line 50) - inputs (hit={hit})");
                 }
 
@@ -98,7 +100,7 @@ internal sealed partial class ClientCaptureService
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("ClientCaptureService.CaptureAttackerSnapshot:54", 2d,
+                    ModLog.Every("ClientCaptureService.CaptureAttackerSnapshot:54", Number2,
                         $"ClientCaptureService.CaptureAttackerSnapshot: returns (line 54) - inputs (hit={hit})");
                 }
 
@@ -135,7 +137,7 @@ internal sealed partial class ClientCaptureService
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ClientCaptureService.CheckLocalPlayerDeath", 2d,
+            ModLog.Every("ClientCaptureService.CheckLocalPlayerDeath", Number2,
                 $"ClientCaptureService.CheckLocalPlayerDeath(player={player}, fromOnDeathSignal={fromOnDeathSignal})");
         }
 
@@ -143,7 +145,7 @@ internal sealed partial class ClientCaptureService
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ClientCaptureService.CheckLocalPlayerDeath:78", 2d,
+                ModLog.Every("ClientCaptureService.CheckLocalPlayerDeath:78", Number2,
                     $"ClientCaptureService.CheckLocalPlayerDeath: returns (line 78) - inputs (player={player}, " +
                     $"fromOnDeathSignal={fromOnDeathSignal})");
             }
@@ -155,7 +157,7 @@ internal sealed partial class ClientCaptureService
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ClientCaptureService.CheckLocalPlayerDeath:81", 2d,
+                ModLog.Every("ClientCaptureService.CheckLocalPlayerDeath:81", Number2,
                     $"ClientCaptureService.CheckLocalPlayerDeath: returns (line 81) - inputs (player={player}, " +
                     $"fromOnDeathSignal={fromOnDeathSignal})");
             }
@@ -169,7 +171,7 @@ internal sealed partial class ClientCaptureService
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("ClientCaptureService.CheckLocalPlayerDeath:86", 2d,
+                    ModLog.Every("ClientCaptureService.CheckLocalPlayerDeath:86", Number2,
                         $"ClientCaptureService.CheckLocalPlayerDeath: returns (line 86) - inputs (player={player}, " +
                         $"fromOnDeathSignal={fromOnDeathSignal})");
                 }
@@ -188,7 +190,7 @@ internal sealed partial class ClientCaptureService
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("ClientCaptureService.CheckLocalPlayerDeath:90", 2d,
+                    ModLog.Every("ClientCaptureService.CheckLocalPlayerDeath:90", Number2,
                         $"ClientCaptureService.CheckLocalPlayerDeath: returns (line 90) - inputs (player={player}, " +
                         $"fromOnDeathSignal={fromOnDeathSignal})");
                 }
@@ -206,7 +208,7 @@ internal sealed partial class ClientCaptureService
                 {
                     if (RuleLog.IsOn())
                     {
-                        ModLog.Every("ClientCaptureService.CheckLocalPlayerDeath:99", 2d,
+                        ModLog.Every("ClientCaptureService.CheckLocalPlayerDeath:99", Number2,
                             $"ClientCaptureService.CheckLocalPlayerDeath: returns (line 99) - inputs " +
                             $"(player={player}, fromOnDeathSignal={fromOnDeathSignal})");
                     }
@@ -219,7 +221,7 @@ internal sealed partial class ClientCaptureService
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("ClientCaptureService.CheckLocalPlayerDeath:103", 2d,
+                    ModLog.Every("ClientCaptureService.CheckLocalPlayerDeath:103", Number2,
                         $"ClientCaptureService.CheckLocalPlayerDeath: returns (line 103) - inputs (player={player}, " +
                         $"fromOnDeathSignal={fromOnDeathSignal})");
                 }
@@ -263,7 +265,7 @@ internal sealed partial class ClientCaptureService
                 {
                     if (RuleLog.IsOn())
                     {
-                        ModLog.Every("ClientCaptureService.CheckLocalPlayerLifecycle:133", 2d,
+                        ModLog.Every("ClientCaptureService.CheckLocalPlayerLifecycle:133", Number2,
                             $"ClientCaptureService.CheckLocalPlayerLifecycle: returns (line 133) - when current == " +
                             $"null || gameStillShuttingDown: current={current}, " +
                             $"gameStillShuttingDown={gameStillShuttingDown}");
@@ -279,7 +281,7 @@ internal sealed partial class ClientCaptureService
                 {
                     if (RuleLog.IsOn())
                     {
-                        ModLog.Every("ClientCaptureService.CheckLocalPlayerLifecycle:139", 2d,
+                        ModLog.Every("ClientCaptureService.CheckLocalPlayerLifecycle:139", Number2,
                             $"ClientCaptureService.CheckLocalPlayerLifecycle: returns (line 139) - when " +
                             $"ReferenceEquals(current, _lastKnownLocalPlayer): current={current}, " +
                             $"_lastKnownLocalPlayer={_lastKnownLocalPlayer}");
@@ -293,7 +295,7 @@ internal sealed partial class ClientCaptureService
             _lastKnownLocalPlayer = null;
             _deathEventHandledForCurrentPlayer = false;
             _lastLocalPlayerHit = null;
-            _lastLocalPlayerHitTime = -99999f;
+            _lastLocalPlayerHitTime = -Number99999;
             _lastAttacker = null;
             _pendingDeathFrame = -1;
         }
@@ -307,7 +309,7 @@ internal sealed partial class ClientCaptureService
                 _haveKnownLocalPlayer = true;
                 _deathEventHandledForCurrentPlayer = false;
                 _lastLocalPlayerHit = null;
-                _lastLocalPlayerHitTime = -99999f;
+                _lastLocalPlayerHitTime = -Number99999;
                 _lastAttacker = null;
                 _pendingDeathFrame = -1;
             }
@@ -316,7 +318,7 @@ internal sealed partial class ClientCaptureService
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("ClientCaptureService.CheckLocalPlayerLifecycle:166", 2d,
+                    ModLog.Every("ClientCaptureService.CheckLocalPlayerLifecycle:166", Number2,
                         $"ClientCaptureService.CheckLocalPlayerLifecycle: returns (line 166) - when current != null: " +
                         $"current={current}");
                 }
@@ -332,7 +334,7 @@ internal sealed partial class ClientCaptureService
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("ClientCaptureService.CheckLocalPlayerLifecycle:173", 2d,
+                    ModLog.Every("ClientCaptureService.CheckLocalPlayerLifecycle:173", Number2,
                         $"ClientCaptureService.CheckLocalPlayerLifecycle: returns (line 173) - when Game.instance != " +
                         $"null && Game.instance.IsShuttingDown(): Game.instance={Game.instance}");
                 }
@@ -356,7 +358,7 @@ internal sealed partial class ClientCaptureService
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ClientCaptureService.HandleDeathIndependentOfHitData", 2d,
+            ModLog.Every("ClientCaptureService.HandleDeathIndependentOfHitData", Number2,
                 $"ClientCaptureService.HandleDeathIndependentOfHitData(player={player})");
         }
 
@@ -364,7 +366,7 @@ internal sealed partial class ClientCaptureService
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ClientCaptureService.HandleDeathIndependentOfHitData:191", 2d,
+                ModLog.Every("ClientCaptureService.HandleDeathIndependentOfHitData:191", Number2,
                     $"ClientCaptureService.HandleDeathIndependentOfHitData: returns (line 191) - inputs " +
                     $"(player={player})");
             }
@@ -397,7 +399,7 @@ internal sealed partial class ClientCaptureService
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ClientCaptureService.ScheduleGameChatShout", 2d,
+            ModLog.Every("ClientCaptureService.ScheduleGameChatShout", Number2,
                 $"ClientCaptureService.ScheduleGameChatShout(gameText={gameText})");
         }
 
@@ -408,7 +410,7 @@ internal sealed partial class ClientCaptureService
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ClientCaptureService.SendDeathShoutDelayed", 2d,
+            ModLog.Every("ClientCaptureService.SendDeathShoutDelayed", Number2,
                 $"ClientCaptureService.SendDeathShoutDelayed(gameText={gameText})");
         }
 

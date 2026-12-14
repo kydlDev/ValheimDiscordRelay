@@ -11,6 +11,8 @@ namespace ValheimDiscordRelay.Presentation.Report;
 
 internal sealed partial class ReportStyleSheet
 {
+    private const float Number2552 = 255f;
+
     private const double Number2 = 2d;
     private const float Number255 = 255f;
     private const float Number100 = 100f;
@@ -340,7 +342,7 @@ internal sealed partial class ReportStyleSheet
                 }
             }
 
-            color = new Color(Mathf.Clamp01(r / Number255), Mathf.Clamp01(g / 255f), Mathf.Clamp01(b / 255f),
+            color = new Color(Mathf.Clamp01(r / Number255), Mathf.Clamp01(g / Number2552), Mathf.Clamp01(b / 255f),
                 Mathf.Clamp01(a));
             {
                 if (RuleLog.IsOn())

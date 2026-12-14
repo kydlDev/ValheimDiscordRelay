@@ -20,6 +20,8 @@ namespace ValheimDiscordRelay.Shared.Capture;
 /// </summary>
 internal sealed partial class ClientCaptureService
 {
+    private const int Number1024 = 1024;
+
     /// <summary>A readback normally completes within a few frames; give up on one that takes this long.</summary>
     private const float ScreenshotAttemptTimeoutSeconds = 3f;
 
@@ -67,7 +69,7 @@ internal sealed partial class ClientCaptureService
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ScreenshotAttempt.CaptureManualScreenshot", 2d,
+            ModLog.Every("ScreenshotAttempt.CaptureManualScreenshot", Number2,
                 $"ScreenshotAttempt.CaptureManualScreenshot: _screenshotIdleReleaseAt={_screenshotIdleReleaseAt}, " +
                 $"_screenshotPipeline={_screenshotPipeline}");
         }
@@ -89,7 +91,6 @@ internal sealed partial class ClientCaptureService
             string playerName = ClientConfig.IncludeScreenshotPlayerName.Value
                 ? ClientTextUtils.GetLocalPlayerName()
                 : "Valheim Player";
-
 
             ScreenshotStrategy[] order = BuildScreenshotStrategyOrder();
 
@@ -211,7 +212,7 @@ internal sealed partial class ClientCaptureService
                                       order.Length + "): " + accepted.Width + "x" + accepted.Height + ", " +
                                       accepted.Stats +
                                       ", " + accepted.Extension.ToUpperInvariant() + " " +
-                                      accepted.Image.Length / 1024 + " KB.");
+                                      accepted.Image.Length / Number1024 + " KB.");
             }
 
             ScreenshotAttempt toSend = accepted;

@@ -33,6 +33,8 @@ namespace ValheimDiscordRelay.Features.WeeklyReport.Infrastructure;
 /// </summary>
 internal static partial class ReportEmbedBuilder
 {
+    private const double Number23 = 2d;
+
     // Discord allows 1024 per field value and 6000 per embed; a margin is kept on both.
     private const int FieldValueBudget = 1000;
     private const int MaxEmbedChars = 5600;
@@ -78,7 +80,7 @@ internal static partial class ReportEmbedBuilder
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("Column.BuildMessages", 2d,
+            ModLog.Every("Column.BuildMessages", Number23,
                 $"Column.BuildMessages(snapshot={snapshot}, serverName={serverName}, isTest={isTest})");
         }
 
@@ -149,7 +151,7 @@ internal static partial class ReportEmbedBuilder
             List<string> buildMessages = messages;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("Column.BuildMessages:171", 2d,
+                ModLog.Every("Column.BuildMessages:171", Number23,
                     $"Column.BuildMessages: returns {buildMessages} (line 171)");
             }
 
@@ -167,7 +169,7 @@ internal static partial class ReportEmbedBuilder
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("Column.Paginate", 2d,
+            ModLog.Every("Column.Paginate", Number23,
                 $"Column.Paginate(tab={tab}, title={title}, description={description})");
         }
 
@@ -197,7 +199,7 @@ internal static partial class ReportEmbedBuilder
             List<List<EmbedField>> paginate = pages;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("Column.Paginate:205", 2d, $"Column.Paginate: returns {paginate} (line 205)");
+                ModLog.Every("Column.Paginate:205", Number23, $"Column.Paginate: returns {paginate} (line 205)");
             }
 
             return paginate;
@@ -209,7 +211,7 @@ internal static partial class ReportEmbedBuilder
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("Column.BuildPayload", 2d,
+            ModLog.Every("Column.BuildPayload", Number23,
                 $"Column.BuildPayload(snapshot={snapshot}, title={title}, description={description}, color={color}, " +
                 $"fields={fields}, footer={footer})");
         }
@@ -243,7 +245,7 @@ internal static partial class ReportEmbedBuilder
             string toString = sb.ToString();
             if (RuleLog.IsOn())
             {
-                ModLog.Every("Column.BuildPayload:232", 2d, $"Column.BuildPayload: returns {toString} (line 232)");
+                ModLog.Every("Column.BuildPayload:232", Number23, $"Column.BuildPayload: returns {toString} (line 232)");
             }
 
             return toString;
@@ -256,7 +258,7 @@ internal static partial class ReportEmbedBuilder
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("Column.BuildPlayersTab", 2d, $"Column.BuildPlayersTab(snapshot={snapshot})");
+            ModLog.Every("Column.BuildPlayersTab", Number23, $"Column.BuildPlayersTab(snapshot={snapshot})");
         }
 
         var tab = new TabContent
@@ -289,7 +291,7 @@ internal static partial class ReportEmbedBuilder
                 TabContent buildPlayersTab = tab;
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("Column.BuildPlayersTab:262", 2d,
+                    ModLog.Every("Column.BuildPlayersTab:262", Number23,
                         $"Column.BuildPlayersTab: returns {buildPlayersTab} (line 262)");
                 }
 
@@ -306,7 +308,7 @@ internal static partial class ReportEmbedBuilder
                 int buildPlayersTabResult = byKills;
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("Column.BuildPlayersTab:270", 2d,
+                    ModLog.Every("Column.BuildPlayersTab:270", Number23,
                         $"Column.BuildPlayersTab: returns {buildPlayersTabResult} (line 270)");
                 }
 
@@ -319,7 +321,7 @@ internal static partial class ReportEmbedBuilder
                 int buildPlayersTabValue = byDeaths;
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("Column.BuildPlayersTab:274", 2d,
+                    ModLog.Every("Column.BuildPlayersTab:274", Number23,
                         $"Column.BuildPlayersTab: returns {buildPlayersTabValue} (line 274)");
                 }
 
@@ -330,7 +332,7 @@ internal static partial class ReportEmbedBuilder
                 int buildPlayersTab2 = string.Compare(a.Name, b.Name, StringComparison.OrdinalIgnoreCase);
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("Column.BuildPlayersTab:276", 2d,
+                    ModLog.Every("Column.BuildPlayersTab:276", Number23,
                         $"Column.BuildPlayersTab: returns {buildPlayersTab2} (line 276)");
                 }
 
@@ -384,7 +386,7 @@ internal static partial class ReportEmbedBuilder
             TabContent buildPlayersTab3 = tab;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("Column.BuildPlayersTab:317", 2d,
+                ModLog.Every("Column.BuildPlayersTab:317", Number23,
                     $"Column.BuildPlayersTab: returns {buildPlayersTab3} (line 317)");
             }
 
@@ -400,6 +402,10 @@ internal static partial class ReportEmbedBuilder
 
     private sealed class EmbedField
     {
+        private const int Number1023 = 1023;
+        private const int Number250 = 250;
+        private const double Number22 = 2d;
+
         internal readonly bool Inline;
         internal readonly string Name;
         internal readonly string Value;
@@ -408,14 +414,14 @@ internal static partial class ReportEmbedBuilder
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("EmbedField.EmbedField", 2d,
+                ModLog.Every("EmbedField.EmbedField", Number22,
                     $"EmbedField.EmbedField(name={name}, value={value}, inline={inline})");
             }
 
             name = name.Replace('\r', ' ').Replace('\n', ' ');
-            Name = name.Length > 250 ? name.Substring(0, 249) + "…" : name;
+            Name = name.Length > Number250 ? name.Substring(0, 249) + "…" : name;
             // Safety net: Discord rejects the whole message when one value is over 1024 characters.
-            Value = value != null && value.Length > 1024 ? value.Substring(0, 1023) + "…" : value ?? string.Empty;
+            Value = value != null && value.Length > 1024 ? value.Substring(0, Number1023) + "…" : value ?? string.Empty;
             Inline = inline;
         }
     }
@@ -432,6 +438,8 @@ internal static partial class ReportEmbedBuilder
 
     private sealed class Column
     {
+        private const double Number2 = 2d;
+
         internal readonly string Header;
         internal readonly bool Right;
         internal readonly int Width;
@@ -440,7 +448,7 @@ internal static partial class ReportEmbedBuilder
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("Column.Column", 2d, $"Column.Column(header={header}, width={width}, right={right})");
+                ModLog.Every("Column.Column", Number2, $"Column.Column(header={header}, width={width}, right={right})");
             }
 
             Header = header;

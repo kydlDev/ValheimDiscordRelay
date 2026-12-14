@@ -12,6 +12,8 @@ namespace ValheimDiscordRelay.Features.WeeklyReport.Infrastructure;
 
 internal static partial class ReportEmbedBuilder
 {
+    private const int Number8 = 8;
+
     // ---------------------------------------------------------------- monospace tables
 
     /// <summary>
@@ -21,7 +23,7 @@ internal static partial class ReportEmbedBuilder
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportEmbedBuilder.AddTable", 2d,
+            ModLog.Every("ReportEmbedBuilder.AddTable", Number2,
                 $"ReportEmbedBuilder.AddTable(tab={tab}, title={title}, columns={columns}, rows={rows})");
         }
 
@@ -42,7 +44,7 @@ internal static partial class ReportEmbedBuilder
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportEmbedBuilder.RenderTable", 2d,
+            ModLog.Every("ReportEmbedBuilder.RenderTable", Number2,
                 $"ReportEmbedBuilder.RenderTable(columns={columns}, rows={rows})");
         }
 
@@ -64,7 +66,7 @@ internal static partial class ReportEmbedBuilder
             string block = RenderRow(columns, cells);
 
             // 8 = the opening and closing code fences with their line breaks.
-            if (rowsInCurrent > 0 && current.Length + 1 + block.Length + 8 > FieldValueBudget)
+            if (rowsInCurrent > 0 && current.Length + 1 + block.Length + Number8 > FieldValueBudget)
             {
                 chunks.Add(Fence(current.ToString()));
                 current.Length = 0;
@@ -81,7 +83,7 @@ internal static partial class ReportEmbedBuilder
             List<string> renderTable = chunks;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ReportEmbedBuilder.RenderTable:62", 2d,
+                ModLog.Every("ReportEmbedBuilder.RenderTable:62", Number2,
                     $"ReportEmbedBuilder.RenderTable: returns {renderTable} (line 62)");
             }
 
@@ -93,7 +95,7 @@ internal static partial class ReportEmbedBuilder
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportEmbedBuilder.HeaderCells", 2d, $"ReportEmbedBuilder.HeaderCells(columns={columns})");
+            ModLog.Every("ReportEmbedBuilder.HeaderCells", Number2, $"ReportEmbedBuilder.HeaderCells(columns={columns})");
         }
 
         string[] cells = new string[columns.Length];
@@ -106,7 +108,7 @@ internal static partial class ReportEmbedBuilder
             string[] headerCells = cells;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ReportEmbedBuilder.HeaderCells:72", 2d,
+                ModLog.Every("ReportEmbedBuilder.HeaderCells:72", Number2,
                     $"ReportEmbedBuilder.HeaderCells: returns {headerCells} (line 72)");
             }
 
@@ -121,7 +123,7 @@ internal static partial class ReportEmbedBuilder
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportEmbedBuilder.RenderRow", 2d,
+            ModLog.Every("ReportEmbedBuilder.RenderRow", Number2,
                 $"ReportEmbedBuilder.RenderRow(columns={columns}, cells={cells})");
         }
 
@@ -160,7 +162,7 @@ internal static partial class ReportEmbedBuilder
             string toString = sb.ToString();
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ReportEmbedBuilder.RenderRow:106", 2d,
+                ModLog.Every("ReportEmbedBuilder.RenderRow:106", Number2,
                     $"ReportEmbedBuilder.RenderRow: returns {toString} (line 106)");
             }
 
@@ -177,7 +179,7 @@ internal static partial class ReportEmbedBuilder
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportEmbedBuilder.WrapCell", 2d, $"ReportEmbedBuilder.WrapCell(text={text}, width={width})");
+            ModLog.Every("ReportEmbedBuilder.WrapCell", Number2, $"ReportEmbedBuilder.WrapCell(text={text}, width={width})");
         }
 
         var lines = new List<string>();
@@ -243,7 +245,7 @@ internal static partial class ReportEmbedBuilder
             List<string> wrapCell = lines;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ReportEmbedBuilder.WrapCell:167", 2d,
+                ModLog.Every("ReportEmbedBuilder.WrapCell:167", Number2,
                     $"ReportEmbedBuilder.WrapCell: returns {wrapCell} (line 167)");
             }
 
@@ -259,7 +261,7 @@ internal static partial class ReportEmbedBuilder
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportEmbedBuilder.FitWidth", 2d,
+            ModLog.Every("ReportEmbedBuilder.FitWidth", Number2,
                 $"ReportEmbedBuilder.FitWidth(min={min}, max={max}, texts={texts})");
         }
 
@@ -273,7 +275,7 @@ internal static partial class ReportEmbedBuilder
             int fitWidth = Math.Min(width, max);
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ReportEmbedBuilder.FitWidth:181", 2d,
+                ModLog.Every("ReportEmbedBuilder.FitWidth:181", Number2,
                     $"ReportEmbedBuilder.FitWidth: returns {fitWidth} (line 181)");
             }
 
@@ -289,7 +291,7 @@ internal static partial class ReportEmbedBuilder
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportEmbedBuilder.TableText", 2d, $"ReportEmbedBuilder.TableText(text={text})");
+            ModLog.Every("ReportEmbedBuilder.TableText", Number2, $"ReportEmbedBuilder.TableText(text={text})");
         }
 
         if (string.IsNullOrEmpty(text))
@@ -297,7 +299,7 @@ internal static partial class ReportEmbedBuilder
             string tableText = string.Empty;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ReportEmbedBuilder.TableText:191", 2d,
+                ModLog.Every("ReportEmbedBuilder.TableText:191", Number2,
                     $"ReportEmbedBuilder.TableText: returns {tableText} (line 191)");
             }
 
@@ -326,7 +328,7 @@ internal static partial class ReportEmbedBuilder
             string toString = sb.ToString().Trim();
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ReportEmbedBuilder.TableText:205", 2d,
+                ModLog.Every("ReportEmbedBuilder.TableText:205", Number2,
                     $"ReportEmbedBuilder.TableText: returns {toString} (line 205)");
             }
 
@@ -338,14 +340,14 @@ internal static partial class ReportEmbedBuilder
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportEmbedBuilder.Fence", 2d, $"ReportEmbedBuilder.Fence(body={body})");
+            ModLog.Every("ReportEmbedBuilder.Fence", Number2, $"ReportEmbedBuilder.Fence(body={body})");
         }
 
         {
             string fence = "```\n" + body + "\n```";
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ReportEmbedBuilder.Fence:211", 2d,
+                ModLog.Every("ReportEmbedBuilder.Fence:211", Number2,
                     $"ReportEmbedBuilder.Fence: returns {fence} (line 211)");
             }
 
@@ -357,14 +359,14 @@ internal static partial class ReportEmbedBuilder
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportEmbedBuilder.Number", 2d, $"ReportEmbedBuilder.Number(value={value})");
+            ModLog.Every("ReportEmbedBuilder.Number", Number2, $"ReportEmbedBuilder.Number(value={value})");
         }
 
         {
             string toString = value.ToString("N0", CultureInfo.InvariantCulture);
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ReportEmbedBuilder.Number:217", 2d,
+                ModLog.Every("ReportEmbedBuilder.Number:217", Number2,
                     $"ReportEmbedBuilder.Number: returns {toString} (line 217)");
             }
 
@@ -376,14 +378,14 @@ internal static partial class ReportEmbedBuilder
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportEmbedBuilder.Number", 2d, $"ReportEmbedBuilder.Number(value={value})");
+            ModLog.Every("ReportEmbedBuilder.Number", Number2, $"ReportEmbedBuilder.Number(value={value})");
         }
 
         {
             string toString = value.ToString("N0", CultureInfo.InvariantCulture);
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ReportEmbedBuilder.Number:223", 2d,
+                ModLog.Every("ReportEmbedBuilder.Number:223", Number2,
                     $"ReportEmbedBuilder.Number: returns {toString} (line 223)");
             }
 
@@ -397,7 +399,7 @@ internal static partial class ReportEmbedBuilder
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportEmbedBuilder.AppendField", 2d,
+            ModLog.Every("ReportEmbedBuilder.AppendField", Number2,
                 $"ReportEmbedBuilder.AppendField(sb={sb}, first={first}, name={name}, value={value}, inline={inline})");
         }
 
@@ -417,14 +419,14 @@ internal static partial class ReportEmbedBuilder
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportEmbedBuilder.Esc", 2d, $"ReportEmbedBuilder.Esc(value={value})");
+            ModLog.Every("ReportEmbedBuilder.Esc", Number2, $"ReportEmbedBuilder.Esc(value={value})");
         }
 
         {
             string esc = DiscordFormatting.JsonEscape(value);
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ReportEmbedBuilder.Esc:244", 2d, $"ReportEmbedBuilder.Esc: returns {esc} (line 244)");
+                ModLog.Every("ReportEmbedBuilder.Esc:244", Number2, $"ReportEmbedBuilder.Esc: returns {esc} (line 244)");
             }
 
             return esc;

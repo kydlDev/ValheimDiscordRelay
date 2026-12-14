@@ -14,6 +14,8 @@ namespace ValheimDiscordRelay.Features.Clips.Domain;
 /// </summary>
 internal static class FrameTiming
 {
+    private const double Number2 = 2d;
+
     /// <summary>Shortest time a frame is shown, in milliseconds.</summary>
     internal const int MinFrameDurationMs = 20;
 
@@ -42,7 +44,7 @@ internal static class FrameTiming
     {
         if (RuleLog.IsOn())
         {
-            RuleLog.Every("FrameTiming.ComputeDurationsMs", 2d,
+            RuleLog.Every("FrameTiming.ComputeDurationsMs", Number2,
                 $"FrameTiming.ComputeDurationsMs(captureTimes={captureTimes}, targetFps={targetFps})");
         }
 
@@ -58,7 +60,7 @@ internal static class FrameTiming
             int[] computeDurationsMs = durations;
             if (RuleLog.IsOn())
             {
-                RuleLog.Every("FrameTiming.ComputeDurationsMs:48", 2d,
+                RuleLog.Every("FrameTiming.ComputeDurationsMs:48", Number2,
                     $"FrameTiming.ComputeDurationsMs: returns {computeDurationsMs} (line 48)");
             }
 
@@ -85,7 +87,7 @@ internal static class FrameTiming
             int[] computeDurationsMsResult = durations;
             if (RuleLog.IsOn())
             {
-                RuleLog.Every("FrameTiming.ComputeDurationsMs:66", 2d,
+                RuleLog.Every("FrameTiming.ComputeDurationsMs:66", Number2,
                     $"FrameTiming.ComputeDurationsMs: returns {computeDurationsMsResult} (line 66)");
             }
 
@@ -98,7 +100,7 @@ internal static class FrameTiming
     {
         if (RuleLog.IsOn())
         {
-            RuleLog.Every("FrameTiming.FallbackDurationMs", 2d,
+            RuleLog.Every("FrameTiming.FallbackDurationMs", Number2,
                 $"FrameTiming.FallbackDurationMs(targetFps={targetFps})");
         }
 
@@ -108,7 +110,7 @@ internal static class FrameTiming
                 ClampDurationMs((int)Math.Round(MillisecondsPerSecond / fps, MidpointRounding.AwayFromZero));
             if (RuleLog.IsOn())
             {
-                RuleLog.Every("FrameTiming.FallbackDurationMs:74", 2d,
+                RuleLog.Every("FrameTiming.FallbackDurationMs:74", Number2,
                     $"FrameTiming.FallbackDurationMs: returns {clampDurationMs} (line 74)");
             }
 
@@ -123,14 +125,14 @@ internal static class FrameTiming
     {
         if (RuleLog.IsOn())
         {
-            RuleLog.Every("FrameTiming.ClampDurationMs", 2d, $"FrameTiming.ClampDurationMs(durationMs={durationMs})");
+            RuleLog.Every("FrameTiming.ClampDurationMs", Number2, $"FrameTiming.ClampDurationMs(durationMs={durationMs})");
         }
 
         {
             int min = Math.Min(MaxFrameDurationMs, Math.Max(MinFrameDurationMs, durationMs));
             if (RuleLog.IsOn())
             {
-                RuleLog.Every("FrameTiming.ClampDurationMs:81", 2d,
+                RuleLog.Every("FrameTiming.ClampDurationMs:81", Number2,
                     $"FrameTiming.ClampDurationMs: returns {min} (line 81)");
             }
 
@@ -145,7 +147,7 @@ internal static class FrameTiming
     {
         if (RuleLog.IsOn())
         {
-            RuleLog.Every("FrameTiming.MeasureRate", 2d,
+            RuleLog.Every("FrameTiming.MeasureRate", Number2,
                 $"FrameTiming.MeasureRate(captureTimes={captureTimes}, targetFps={targetFps})");
         }
 
@@ -163,7 +165,7 @@ internal static class FrameTiming
             var measureRate = new CaptureRate(count, spanSeconds, targetFps);
             if (RuleLog.IsOn())
             {
-                RuleLog.Every("FrameTiming.MeasureRate:98", 2d,
+                RuleLog.Every("FrameTiming.MeasureRate:98", Number2,
                     $"FrameTiming.MeasureRate: returns {measureRate} (line 98)");
             }
 
@@ -178,7 +180,7 @@ internal static class FrameTiming
     {
         if (RuleLog.IsOn())
         {
-            RuleLog.Every("FrameTiming.GapMilliseconds", 2d,
+            RuleLog.Every("FrameTiming.GapMilliseconds", Number2,
                 $"FrameTiming.GapMilliseconds(earlier={earlier}, later={later})");
         }
 
@@ -187,7 +189,7 @@ internal static class FrameTiming
             double gapMilliseconds = gap > 0d ? gap : 0d;
             if (RuleLog.IsOn())
             {
-                RuleLog.Every("FrameTiming.GapMilliseconds:106", 2d,
+                RuleLog.Every("FrameTiming.GapMilliseconds:106", Number2,
                     $"FrameTiming.GapMilliseconds: returns {gapMilliseconds} (line 106)");
             }
 

@@ -24,6 +24,7 @@ namespace ValheimDiscordRelay.Features.BossDeath.Infrastructure;
 /// </summary>
 internal static partial class BossAnnouncer
 {
+
     private const int MaxFights = 32;
     private const int MaxPlayersPerFight = 64;
     private const int MaxEntriesPerMessage = 64;
@@ -47,7 +48,7 @@ internal static partial class BossAnnouncer
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("Fight.MakeKey", 2d, $"Fight.MakeKey(user={user}, id={id})");
+            ModLog.Every("Fight.MakeKey", Number2, $"Fight.MakeKey(user={user}, id={id})");
         }
 
         {
@@ -55,7 +56,7 @@ internal static partial class BossAnnouncer
                               id.ToString(CultureInfo.InvariantCulture);
             if (RuleLog.IsOn())
             {
-                ModLog.Every("Fight.MakeKey:53", 2d, $"Fight.MakeKey: returns {toString} (line 53)");
+                ModLog.Every("Fight.MakeKey:53", Number2, $"Fight.MakeKey: returns {toString} (line 53)");
             }
 
             return toString;
@@ -95,7 +96,7 @@ internal static partial class BossAnnouncer
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("Fight.Register", 2d, $"Fight.Register(rpc={rpc})");
+            ModLog.Every("Fight.Register", Number2, $"Fight.Register(rpc={rpc})");
         }
 
         rpc.Register<ZPackage>(RelayProtocol.BossDamageRpcName, OnBossDamageRpc);
@@ -284,7 +285,7 @@ internal static partial class BossAnnouncer
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("Fight.AddDamage", 2d,
+            ModLog.Every("Fight.AddDamage", Number2,
                 $"Fight.AddDamage(key={key}, prefab={prefab}, player={player}, damage={damage})");
         }
 
@@ -292,7 +293,7 @@ internal static partial class BossAnnouncer
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("Fight.AddDamage:174", 2d,
+                ModLog.Every("Fight.AddDamage:174", Number2,
                     $"Fight.AddDamage: returns (line 174) - inputs (key={key}, prefab={prefab}, player={player}, " +
                     $"damage={damage})");
             }
@@ -304,7 +305,7 @@ internal static partial class BossAnnouncer
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("Fight.AddDamage:177", 2d,
+                ModLog.Every("Fight.AddDamage:177", Number2,
                     $"Fight.AddDamage: returns (line 177) - inputs (key={key}, prefab={prefab}, player={player}, " +
                     $"damage={damage})");
             }
@@ -322,7 +323,7 @@ internal static partial class BossAnnouncer
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("Fight.AddDamage:184", 2d,
+                ModLog.Every("Fight.AddDamage:184", Number2,
                     $"Fight.AddDamage: returns (line 184) - inputs (key={key}, prefab={prefab}, player={player}, " +
                     $"damage={damage})");
             }
@@ -336,7 +337,7 @@ internal static partial class BossAnnouncer
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("Fight.AddDamage:189", 2d,
+                    ModLog.Every("Fight.AddDamage:189", Number2,
                         $"Fight.AddDamage: returns (line 189) - inputs (key={key}, prefab={prefab}, player={player}, " +
                         $"damage={damage})");
                 }
@@ -353,7 +354,7 @@ internal static partial class BossAnnouncer
                 {
                     if (RuleLog.IsOn())
                     {
-                        ModLog.Every("Fight.AddDamage:197", 2d,
+                        ModLog.Every("Fight.AddDamage:197", Number2,
                             $"Fight.AddDamage: returns (line 197) - inputs (key={key}, prefab={prefab}, " +
                             $"player={player}, damage={damage})");
                     }
@@ -371,7 +372,7 @@ internal static partial class BossAnnouncer
             float existing;
             if (fight.Damage.TryGetValue(player, out existing))
             {
-                fight.Damage[player] = Math.Min(MaxDamagePerEntry * 10f, existing + damage);
+                fight.Damage[player] = Math.Min(MaxDamagePerEntry * Number10, existing + damage);
             }
             else if (fight.Damage.Count < MaxPlayersPerFight)
             {

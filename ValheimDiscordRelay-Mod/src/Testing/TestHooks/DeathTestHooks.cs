@@ -16,6 +16,10 @@ namespace ValheimDiscordRelay.Testing.TestHooks;
 /// </summary>
 internal static class DeathTestHooks
 {
+    private const float Number1000000 = 1000000f;
+    private const float Number5 = 5f;
+    private const float Number4 = 4f;
+
     /// <summary>
     ///     Seconds without a player after a test death before the respawn wait is a warning (a normal respawn takes
     ///     about 10-15 s).
@@ -113,7 +117,7 @@ internal static class DeathTestHooks
             m_hitType = HitData.HitType.PlayerHit,
             m_point = boss.GetCenterPoint()
         };
-        hit.m_damage.m_slash = 1000000f;
+        hit.m_damage.m_slash = Number1000000;
         boss.Damage(hit);
         // The damage is applied a frame later, so the test checks the log instead.
         return "PASS: hit sent to " + prefab + " (health " + boss.GetHealth() + ")";
@@ -145,7 +149,7 @@ internal static class DeathTestHooks
                      Time.unscaledTime >= _readyAt;
         if (!ready && Time.unscaledTime >= _nextStateLog)
         {
-            _nextStateLog = Time.unscaledTime + 5f;
+            _nextStateLog = Time.unscaledTime + Number5;
             ModLog.Info("[Test] player not ready: dead=" + player.IsDead() + " teleporting=" + player.IsTeleporting() +
                         " cutscene=" + player.InCutscene() + " waitSeconds=" +
                         (_readyAt - Time.unscaledTime).ToString("0.0"));
@@ -174,7 +178,7 @@ internal static class DeathTestHooks
             _readySince = Time.unscaledTime;
         }
 
-        return Time.unscaledTime - _readySince >= 4f ? 1 : 0;
+        return Time.unscaledTime - _readySince >= Number4 ? 1 : 0;
     }
 
     /// <summary>
@@ -191,7 +195,7 @@ internal static class DeathTestHooks
             return;
         }
 
-        _nextStateLog = Time.unscaledTime + 5f;
+        _nextStateLog = Time.unscaledTime + Number5;
         if (!ZoneSystem.instance.GetLocationIcon(Game.instance != null ? Game.instance.m_StartLocation : "StartTemple",
                 out Vector3 spawn))
         {
@@ -319,7 +323,7 @@ internal static class DeathTestHooks
 
     private static string Strike(Player player, HitData hit, string what)
     {
-        hit.m_damage.m_damage = 1000000f;
+        hit.m_damage.m_damage = Number1000000;
         hit.m_point = player.GetCenterPoint();
         hit.m_dir = player.transform.forward;
 

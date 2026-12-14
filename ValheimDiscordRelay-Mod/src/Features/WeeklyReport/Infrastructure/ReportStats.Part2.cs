@@ -9,7 +9,6 @@ namespace ValheimDiscordRelay.Features.WeeklyReport.Infrastructure;
 
 internal static partial class ReportStats
 {
-    private const double Number2 = 2d;
 
     internal static void RecordHighestHit(string playerName, double damage, string weapon, string enemy)
     {

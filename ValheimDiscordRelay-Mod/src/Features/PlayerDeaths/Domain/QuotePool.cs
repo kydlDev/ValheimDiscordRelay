@@ -13,6 +13,8 @@ namespace ValheimDiscordRelay.Features.PlayerDeaths.Domain;
 /// </summary>
 internal sealed class QuotePool
 {
+    private const double Number2 = 2d;
+
     private static readonly Random Rng = new(Guid.NewGuid().GetHashCode());
     private static readonly object RngLock = new();
 
@@ -46,7 +48,7 @@ internal sealed class QuotePool
     {
         if (RuleLog.IsOn())
         {
-            RuleLog.Every("QuotePool.Pick", 2d, $"QuotePool.Pick: _quotes={_quotes}, _recent={_recent}");
+            RuleLog.Every("QuotePool.Pick", Number2, $"QuotePool.Pick: _quotes={_quotes}, _recent={_recent}");
         }
 
         lock (RngLock)
@@ -54,7 +56,7 @@ internal sealed class QuotePool
             string pick = _quotes[_recent.Next(_quotes.Length, Rng)];
             if (RuleLog.IsOn())
             {
-                RuleLog.Every("QuotePool.Pick:40", 2d, $"QuotePool.Pick: returns {pick} (line 40)");
+                RuleLog.Every("QuotePool.Pick:40", Number2, $"QuotePool.Pick: returns {pick} (line 40)");
             }
 
             return pick;

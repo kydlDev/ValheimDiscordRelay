@@ -15,11 +15,14 @@ namespace ValheimDiscordRelay.Shared.Server;
 /// </summary>
 internal static class WebhookRules
 {
+    private const int Number2000 = 2000;
+    private const double Number2 = 2d;
+
     internal static void Complete(WebhookItem item, bool success)
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("Item.Complete", 2d, $"Item.Complete(item={item}, success={success})");
+            ModLog.Every("Item.Complete", Number2, $"Item.Complete(item={item}, success={success})");
         }
 
         Action<bool> callback = item.OnComplete;
@@ -27,7 +30,7 @@ internal static class WebhookRules
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("Item.Complete:116", 2d,
+                ModLog.Every("Item.Complete:116", Number2,
                     $"Item.Complete: returns (line 116) - inputs (item={item}, success={success})");
             }
 
@@ -73,14 +76,14 @@ internal static class WebhookRules
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("Item.CompleteAll", 2d, $"Item.CompleteAll(items={items})");
+            ModLog.Every("Item.CompleteAll", Number2, $"Item.CompleteAll(items={items})");
         }
 
         if (items == null)
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("Item.CompleteAll:192", 2d,
+                ModLog.Every("Item.CompleteAll:192", Number2,
                     $"Item.CompleteAll: returns (line 192) - inputs (items={items})");
             }
 
@@ -97,7 +100,7 @@ internal static class WebhookRules
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("SendOutcome.GetRetryAfterMilliseconds", 2d,
+            ModLog.Every("SendOutcome.GetRetryAfterMilliseconds", Number2,
                 $"SendOutcome.GetRetryAfterMilliseconds(response={response})");
         }
 
@@ -105,11 +108,11 @@ internal static class WebhookRules
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("SendOutcome.GetRetryAfterMilliseconds:481", 2d,
+                ModLog.Every("SendOutcome.GetRetryAfterMilliseconds:481", Number2,
                     $"SendOutcome.GetRetryAfterMilliseconds: returns 2000 (line 481) - inputs (response={response})");
             }
 
-            return 2000;
+            return Number2000;
         }
 
         string retryAfter = response.Headers["Retry-After"];
@@ -123,7 +126,7 @@ internal static class WebhookRules
                 int getRetryAfterMilliseconds = Math.Max(500, Math.Min(30000, (int)(seconds * 1000.0)));
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("SendOutcome.GetRetryAfterMilliseconds:490", 2d,
+                    ModLog.Every("SendOutcome.GetRetryAfterMilliseconds:490", Number2,
                         $"SendOutcome.GetRetryAfterMilliseconds: returns {getRetryAfterMilliseconds} (line 490)");
                 }
 
@@ -134,11 +137,11 @@ internal static class WebhookRules
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("SendOutcome.GetRetryAfterMilliseconds:493", 2d,
+                ModLog.Every("SendOutcome.GetRetryAfterMilliseconds:493", Number2,
                     $"SendOutcome.GetRetryAfterMilliseconds: returns 2000 (line 493) - inputs (response={response})");
             }
 
-            return 2000;
+            return Number2000;
         }
     }
 }

@@ -10,6 +10,8 @@ namespace ValheimDiscordRelay.Features.PlayerDeaths.Domain;
 /// </summary>
 internal static class DeathQuoteLists
 {
+    private const double Number2 = 2d;
+
     /// <summary>
     ///     The quote list of a kind of death.
     /// </summary>
@@ -20,7 +22,7 @@ internal static class DeathQuoteLists
     {
         if (RuleLog.IsOn())
         {
-            RuleLog.Every("DeathQuoteLists.For", 2d, $"DeathQuoteLists.For(kind={kind})");
+            RuleLog.Every("DeathQuoteLists.For", Number2, $"DeathQuoteLists.For(kind={kind})");
         }
 
         switch (kind)
@@ -30,7 +32,7 @@ internal static class DeathQuoteLists
                 QuotePool result = CrushQuotes.Tree;
                 if (RuleLog.IsOn())
                 {
-                    RuleLog.Every("DeathQuoteLists.For:22", 2d, $"DeathQuoteLists.For: returns {result} (line 22)");
+                    RuleLog.Every("DeathQuoteLists.For:22", Number2, $"DeathQuoteLists.For: returns {result} (line 22)");
                 }
 
                 return result;
@@ -40,7 +42,7 @@ internal static class DeathQuoteLists
                 QuotePool forResult = CrushQuotes.Cart;
                 if (RuleLog.IsOn())
                 {
-                    RuleLog.Every("DeathQuoteLists.For:23", 2d, $"DeathQuoteLists.For: returns {forResult} (line 23)");
+                    RuleLog.Every("DeathQuoteLists.For:23", Number2, $"DeathQuoteLists.For: returns {forResult} (line 23)");
                 }
 
                 return forResult;
@@ -50,7 +52,7 @@ internal static class DeathQuoteLists
                 QuotePool resultResult = CrushQuotes.Boat;
                 if (RuleLog.IsOn())
                 {
-                    RuleLog.Every("DeathQuoteLists.For:24", 2d,
+                    RuleLog.Every("DeathQuoteLists.For:24", Number2,
                         $"DeathQuoteLists.For: returns {resultResult} (line 24)");
                 }
 
@@ -61,7 +63,7 @@ internal static class DeathQuoteLists
                 QuotePool resultValue = CrushQuotes.Structure;
                 if (RuleLog.IsOn())
                 {
-                    RuleLog.Every("DeathQuoteLists.For:25", 2d,
+                    RuleLog.Every("DeathQuoteLists.For:25", Number2,
                         $"DeathQuoteLists.For: returns {resultValue} (line 25)");
                 }
 
@@ -72,7 +74,7 @@ internal static class DeathQuoteLists
                 QuotePool result2 = CrushQuotes.Stalagmite;
                 if (RuleLog.IsOn())
                 {
-                    RuleLog.Every("DeathQuoteLists.For:26", 2d, $"DeathQuoteLists.For: returns {result2} (line 26)");
+                    RuleLog.Every("DeathQuoteLists.For:26", Number2, $"DeathQuoteLists.For: returns {result2} (line 26)");
                 }
 
                 return result2;
@@ -82,7 +84,7 @@ internal static class DeathQuoteLists
                 QuotePool result3 = CrushQuotes.DrawBridge;
                 if (RuleLog.IsOn())
                 {
-                    RuleLog.Every("DeathQuoteLists.For:27", 2d, $"DeathQuoteLists.For: returns {result3} (line 27)");
+                    RuleLog.Every("DeathQuoteLists.For:27", Number2, $"DeathQuoteLists.For: returns {result3} (line 27)");
                 }
 
                 return result3;
@@ -92,7 +94,7 @@ internal static class DeathQuoteLists
                 QuotePool result4 = CrushQuotes.Turret;
                 if (RuleLog.IsOn())
                 {
-                    RuleLog.Every("DeathQuoteLists.For:28", 2d, $"DeathQuoteLists.For: returns {result4} (line 28)");
+                    RuleLog.Every("DeathQuoteLists.For:28", Number2, $"DeathQuoteLists.For: returns {result4} (line 28)");
                 }
 
                 return result4;
@@ -102,7 +104,7 @@ internal static class DeathQuoteLists
                 QuotePool result5 = CrushQuotes.Catapult;
                 if (RuleLog.IsOn())
                 {
-                    RuleLog.Every("DeathQuoteLists.For:29", 2d, $"DeathQuoteLists.For: returns {result5} (line 29)");
+                    RuleLog.Every("DeathQuoteLists.For:29", Number2, $"DeathQuoteLists.For: returns {result5} (line 29)");
                 }
 
                 return result5;
@@ -112,7 +114,7 @@ internal static class DeathQuoteLists
                 QuotePool result6 = CrushQuotes.Impact;
                 if (RuleLog.IsOn())
                 {
-                    RuleLog.Every("DeathQuoteLists.For:30", 2d, $"DeathQuoteLists.For: returns {result6} (line 30)");
+                    RuleLog.Every("DeathQuoteLists.For:30", Number2, $"DeathQuoteLists.For: returns {result6} (line 30)");
                 }
 
                 return result6;
@@ -122,7 +124,7 @@ internal static class DeathQuoteLists
                 QuotePool result7 = WaterQuotes.Swimming;
                 if (RuleLog.IsOn())
                 {
-                    RuleLog.Every("DeathQuoteLists.For:31", 2d, $"DeathQuoteLists.For: returns {result7} (line 31)");
+                    RuleLog.Every("DeathQuoteLists.For:31", Number2, $"DeathQuoteLists.For: returns {result7} (line 31)");
                 }
 
                 return result7;
@@ -132,7 +134,7 @@ internal static class DeathQuoteLists
                 QuotePool result8 = WaterQuotes.AshlandsSea;
                 if (RuleLog.IsOn())
                 {
-                    RuleLog.Every("DeathQuoteLists.For:32", 2d, $"DeathQuoteLists.For: returns {result8} (line 32)");
+                    RuleLog.Every("DeathQuoteLists.For:32", Number2, $"DeathQuoteLists.For: returns {result8} (line 32)");
                 }
 
                 return result8;

@@ -17,12 +17,14 @@ namespace ValheimDiscordRelay.Integrations.Harmony;
 [HarmonyPatch(typeof(ZNet), "Awake")]
 internal static class ZNetAwakePatch
 {
+    private const double Number2 = 2d;
+
     [HarmonyPostfix]
     private static void Postfix(ZNet __instance)
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ZNetAwakePatch.Postfix", 2d, $"ZNetAwakePatch.Postfix(__instance={__instance})");
+            ModLog.Every("ZNetAwakePatch.Postfix", Number2, $"ZNetAwakePatch.Postfix(__instance={__instance})");
         }
 
         try

@@ -10,13 +10,14 @@ namespace ValheimDiscordRelay.Features.WeeklyReport.Infrastructure;
 /// <summary>The writing half of the codec (server side), split out so the class stays under the size limit.</summary>
 internal static partial class ReportSnapshotCodec
 {
+
     // ---------------------------------------------------------------- writing (server side)
 
     internal static void Write(ZPackage package, ReportWindowData data)
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportSnapshotCodec.Write", 2d, $"ReportSnapshotCodec.Write(package={package}, data={data})");
+            ModLog.Every("ReportSnapshotCodec.Write", Number2, $"ReportSnapshotCodec.Write(package={package}, data={data})");
         }
 
         package.Write(ReportProtocol.ProtocolVersion);
@@ -26,7 +27,7 @@ internal static partial class ReportSnapshotCodec
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ReportSnapshotCodec.Write:21", 2d,
+                ModLog.Every("ReportSnapshotCodec.Write:21", Number2,
                     $"ReportSnapshotCodec.Write: returns (line 21) - inputs (package={package}, data={data})");
             }
 
@@ -140,7 +141,7 @@ internal static partial class ReportSnapshotCodec
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportSnapshotCodec.WriteDeathHits", 2d,
+            ModLog.Every("ReportSnapshotCodec.WriteDeathHits", Number2,
                 $"ReportSnapshotCodec.WriteDeathHits(package={package}, hits={hits})");
         }
 

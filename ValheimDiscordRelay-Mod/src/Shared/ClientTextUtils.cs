@@ -13,6 +13,9 @@ namespace ValheimDiscordRelay.Shared;
 /// </summary>
 internal static class ClientTextUtils
 {
+    private const double Number2 = 2d;
+    private const int Number80 = 80;
+
     /// <summary>
     ///     True while the player is typing into the game: the chat box has focus, the console is open, or a text-entry
     ///     dialog (a sign, a map pin name) is shown. Hotkeys must not fire then, or typing the key would trigger them.
@@ -25,7 +28,7 @@ internal static class ClientTextUtils
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("ClientTextUtils.IsTypingInGame:24", 2d,
+                    ModLog.Every("ClientTextUtils.IsTypingInGame:24", Number2,
                         $"ClientTextUtils.IsTypingInGame: returns true (line 24) - when Chat.instance != null && " +
                         $"Chat.instance.HasFocus(): Chat.instance={Chat.instance}");
                 }
@@ -37,7 +40,7 @@ internal static class ClientTextUtils
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("ClientTextUtils.IsTypingInGame:27", 2d,
+                    ModLog.Every("ClientTextUtils.IsTypingInGame:27", Number2,
                         $"ClientTextUtils.IsTypingInGame: returns true (line 27) - returns {true}");
                 }
 
@@ -48,7 +51,7 @@ internal static class ClientTextUtils
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("ClientTextUtils.IsTypingInGame:30", 2d,
+                    ModLog.Every("ClientTextUtils.IsTypingInGame:30", Number2,
                         $"ClientTextUtils.IsTypingInGame: returns true (line 30) - returns {true}");
                 }
 
@@ -67,7 +70,7 @@ internal static class ClientTextUtils
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ClientTextUtils.IsTypingInGame:37", 2d,
+                ModLog.Every("ClientTextUtils.IsTypingInGame:37", Number2,
                     $"ClientTextUtils.IsTypingInGame: returns false (line 37) - returns {false}");
             }
 
@@ -81,7 +84,7 @@ internal static class ClientTextUtils
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ClientTextUtils.GetLocalPlayerName:44", 2d,
+                ModLog.Every("ClientTextUtils.GetLocalPlayerName:44", Number2,
                     $"ClientTextUtils.GetLocalPlayerName: returns \"Valheim Player\" (line 44) - when " +
                     $"Player.m_localPlayer == null: Player.m_localPlayer={Player.m_localPlayer}");
             }
@@ -97,7 +100,7 @@ internal static class ClientTextUtils
                 string sanitizeUsername = SanitizeUsername(value);
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("ClientTextUtils.GetLocalPlayerName:50", 2d,
+                    ModLog.Every("ClientTextUtils.GetLocalPlayerName:50", Number2,
                         $"ClientTextUtils.GetLocalPlayerName: returns {sanitizeUsername} (line 50)");
                 }
 
@@ -108,7 +111,7 @@ internal static class ClientTextUtils
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ClientTextUtils.GetLocalPlayerName:catch", 2d,
+                ModLog.Every("ClientTextUtils.GetLocalPlayerName:catch", Number2,
                     $"ClientTextUtils.GetLocalPlayerName: name not readable: {ex.GetType().FullName}: {ex.Message}");
             }
         }
@@ -116,7 +119,7 @@ internal static class ClientTextUtils
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ClientTextUtils.GetLocalPlayerName:54", 2d,
+                ModLog.Every("ClientTextUtils.GetLocalPlayerName:54", Number2,
                     $"ClientTextUtils.GetLocalPlayerName: returns \"Valheim Player\" (line 54) - the name was empty " +
                     $"or not readable (player present={Player.m_localPlayer != null})");
             }
@@ -129,14 +132,14 @@ internal static class ClientTextUtils
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ClientTextUtils.SanitizeUsername", 2d, $"ClientTextUtils.SanitizeUsername(value={value})");
+            ModLog.Every("ClientTextUtils.SanitizeUsername", Number2, $"ClientTextUtils.SanitizeUsername(value={value})");
         }
 
         if (string.IsNullOrWhiteSpace(value))
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ClientTextUtils.SanitizeUsername:61", 2d,
+                ModLog.Every("ClientTextUtils.SanitizeUsername:61", Number2,
                     $"ClientTextUtils.SanitizeUsername: returns \"Valheim Player\" (line 61) - inputs (value={value})");
             }
 
@@ -147,12 +150,12 @@ internal static class ClientTextUtils
         s = s.Replace("@everyone", "@\u200beveryone")
             .Replace("@here", "@\u200bhere")
             .Trim();
-        s = TextLimit.WithEllipsis(s, 80);
+        s = TextLimit.WithEllipsis(s, Number80);
         {
             string sanitizeUsername = s;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ClientTextUtils.SanitizeUsername:68", 2d,
+                ModLog.Every("ClientTextUtils.SanitizeUsername:68", Number2,
                     $"ClientTextUtils.SanitizeUsername: returns {sanitizeUsername} (line 68)");
             }
 
@@ -174,7 +177,7 @@ internal static class ClientTextUtils
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ClientTextUtils.SafeFileNamePart", 2d,
+            ModLog.Every("ClientTextUtils.SafeFileNamePart", Number2,
                 $"ClientTextUtils.SafeFileNamePart(value={value}, fallback={fallback}, maxChars={maxChars})");
         }
 
@@ -183,7 +186,7 @@ internal static class ClientTextUtils
             string safeFileNamePart = fallback;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ClientTextUtils.SafeFileNamePart:83", 2d,
+                ModLog.Every("ClientTextUtils.SafeFileNamePart:83", Number2,
                     $"ClientTextUtils.SafeFileNamePart: returns {safeFileNamePart} (line 83)");
             }
 
@@ -220,7 +223,7 @@ internal static class ClientTextUtils
             string safeFileNamePartResult = result.Trim('_').Length == 0 ? fallback : result;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ClientTextUtils.SafeFileNamePart:106", 2d,
+                ModLog.Every("ClientTextUtils.SafeFileNamePart:106", Number2,
                     $"ClientTextUtils.SafeFileNamePart: returns {safeFileNamePartResult} (line 106)");
             }
 

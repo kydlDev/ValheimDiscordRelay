@@ -16,7 +16,6 @@ namespace ValheimDiscordRelay.Shared.Capture;
 
 internal sealed partial class ClientCaptureService
 {
-    private const double Number2 = 2d;
 
     /// <summary>
     ///     Starts the post-death part of the boss video. Called once, on the client that owned the boss when it died.

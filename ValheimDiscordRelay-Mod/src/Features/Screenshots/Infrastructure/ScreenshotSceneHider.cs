@@ -29,6 +29,8 @@ internal enum ScreenshotMode
 /// </summary>
 internal sealed class ScreenshotSceneHider
 {
+    private const double Number2 = 2d;
+
     // Ctrl+F3 in Valheim flips Hud.m_userHidden; setting it is the same thing as pressing the key.
     private static readonly FieldInfo UserHiddenField =
         typeof(Hud).GetField("m_userHidden", BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public);
@@ -48,7 +50,7 @@ internal sealed class ScreenshotSceneHider
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ScreenshotSceneHider.Apply", 2d, $"ScreenshotSceneHider.Apply(mode={mode})");
+            ModLog.Every("ScreenshotSceneHider.Apply", Number2, $"ScreenshotSceneHider.Apply(mode={mode})");
         }
 
         Restore();
@@ -57,7 +59,7 @@ internal sealed class ScreenshotSceneHider
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ScreenshotSceneHider.Apply:50", 2d,
+                ModLog.Every("ScreenshotSceneHider.Apply:50", Number2,
                     $"ScreenshotSceneHider.Apply: returns true (line 50) - inputs (mode={mode})");
             }
 
@@ -70,7 +72,7 @@ internal sealed class ScreenshotSceneHider
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("ScreenshotSceneHider.Apply:55", 2d,
+                    ModLog.Every("ScreenshotSceneHider.Apply:55", Number2,
                         $"ScreenshotSceneHider.Apply: returns false (line 55) - inputs (mode={mode})");
                 }
 
@@ -90,7 +92,7 @@ internal sealed class ScreenshotSceneHider
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("ScreenshotSceneHider.Apply:65", 2d,
+                    ModLog.Every("ScreenshotSceneHider.Apply:65", Number2,
                         $"ScreenshotSceneHider.Apply: returns true (line 65) - inputs (mode={mode})");
                 }
 
@@ -109,7 +111,7 @@ internal sealed class ScreenshotSceneHider
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("ScreenshotSceneHider.Apply:71", 2d,
+                    ModLog.Every("ScreenshotSceneHider.Apply:71", Number2,
                         $"ScreenshotSceneHider.Apply: returns false (line 71) - inputs (mode={mode})");
                 }
 
@@ -125,7 +127,7 @@ internal sealed class ScreenshotSceneHider
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ScreenshotSceneHider.Restore:80", 2d,
+                ModLog.Every("ScreenshotSceneHider.Restore:80", Number2,
                     $"ScreenshotSceneHider.Restore: returns (line 80) - when !Active && !_hudChanged && " +
                     $"_hiddenRenderers.Count == 0: Active={Active}, _hudChanged={_hudChanged}, " +
                     $"_hiddenRenderers.Count={_hiddenRenderers.Count}");
@@ -172,7 +174,7 @@ internal sealed class ScreenshotSceneHider
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ScreenshotSceneHider.HidePlayer:109", 2d,
+                ModLog.Every("ScreenshotSceneHider.HidePlayer:109", Number2,
                     $"ScreenshotSceneHider.HidePlayer: returns (line 109) - when player == null: player={player}");
             }
 

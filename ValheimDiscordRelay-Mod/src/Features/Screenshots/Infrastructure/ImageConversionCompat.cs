@@ -16,6 +16,8 @@ namespace ValheimDiscordRelay.Features.Screenshots.Infrastructure;
 /// </summary>
 internal static class ImageConversionCompat
 {
+    private const double Number2 = 2d;
+
     private static MethodInfo _loadImage;
 
     /// <summary>
@@ -27,7 +29,7 @@ internal static class ImageConversionCompat
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ImageConversionCompat.LoadImage", 2d,
+            ModLog.Every("ImageConversionCompat.LoadImage", Number2,
                 $"ImageConversionCompat.LoadImage(texture={texture}, data={data}, markNonReadable={markNonReadable})");
         }
 
@@ -52,7 +54,7 @@ internal static class ImageConversionCompat
             bool loadImage = (bool)_loadImage.Invoke(null, new object[] { texture, data, markNonReadable });
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ImageConversionCompat.LoadImage:39", 2d,
+                ModLog.Every("ImageConversionCompat.LoadImage:39", Number2,
                     $"ImageConversionCompat.LoadImage: returns {loadImage} (line 39)");
             }
 

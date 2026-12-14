@@ -17,6 +17,8 @@ namespace ValheimDiscordRelay.Presentation.Report;
 /// </summary>
 internal static class ReportDefaultStyle
 {
+    private const double Number2 = 2d;
+
     internal const string FileName = "ValheimDiscordRelay.report.uss";
 
     internal const string FileHeader = @"/*
@@ -311,14 +313,14 @@ internal static class ReportDefaultStyle
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportDefaultStyle.BuiltInText", 2d, $"ReportDefaultStyle.BuiltInText(style={style})");
+            ModLog.Every("ReportDefaultStyle.BuiltInText", Number2, $"ReportDefaultStyle.BuiltInText(style={style})");
         }
 
         {
             string builtInText = style == ReportWindowStyle.Modern ? ReportModernStyle.Text : Text;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ReportDefaultStyle.BuiltInText:313", 2d,
+                ModLog.Every("ReportDefaultStyle.BuiltInText:313", Number2,
                     $"ReportDefaultStyle.BuiltInText: returns {builtInText} (line 313)");
             }
 
@@ -331,14 +333,14 @@ internal static class ReportDefaultStyle
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportDefaultStyle.FileNameFor", 2d, $"ReportDefaultStyle.FileNameFor(style={style})");
+            ModLog.Every("ReportDefaultStyle.FileNameFor", Number2, $"ReportDefaultStyle.FileNameFor(style={style})");
         }
 
         {
             string fileNameFor = style == ReportWindowStyle.Modern ? ReportModernStyle.FileName : FileName;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ReportDefaultStyle.FileNameFor:320", 2d,
+                ModLog.Every("ReportDefaultStyle.FileNameFor:320", Number2,
                     $"ReportDefaultStyle.FileNameFor: returns {fileNameFor} (line 320)");
             }
 
@@ -351,14 +353,14 @@ internal static class ReportDefaultStyle
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportDefaultStyle.FileTextFor", 2d, $"ReportDefaultStyle.FileTextFor(style={style})");
+            ModLog.Every("ReportDefaultStyle.FileTextFor", Number2, $"ReportDefaultStyle.FileTextFor(style={style})");
         }
 
         {
             string fileTextFor = style == ReportWindowStyle.Modern ? ReportModernStyle.FileText : FileText;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ReportDefaultStyle.FileTextFor:327", 2d,
+                ModLog.Every("ReportDefaultStyle.FileTextFor:327", Number2,
                     $"ReportDefaultStyle.FileTextFor: returns {fileTextFor} (line 327)");
             }
 

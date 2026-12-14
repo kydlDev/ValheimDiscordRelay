@@ -10,13 +10,15 @@ namespace ValheimDiscordRelay.Features.WeeklyReport.Infrastructure;
 
 internal static partial class ReportTracker
 {
+    private const double Number2 = 2d;
+
     private static void FlushActivity()
     {
         if (Pending.Count == 0)
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ReportTracker.FlushActivity:16", 2d,
+                ModLog.Every("ReportTracker.FlushActivity:16", Number2,
                     $"ReportTracker.FlushActivity: returns (line 16) - when Pending.Count == 0: " +
                     $"Pending.Count={Pending.Count}");
             }
@@ -31,7 +33,7 @@ internal static partial class ReportTracker
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ReportTracker.FlushActivity:22", 2d,
+                ModLog.Every("ReportTracker.FlushActivity:22", Number2,
                     $"ReportTracker.FlushActivity: returns (line 22) - no server connection: " +
                     $"connected={HasServerConnection()}");
             }
@@ -77,7 +79,7 @@ internal static partial class ReportTracker
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ReportTracker.FlushHighestHits:55", 2d,
+                ModLog.Every("ReportTracker.FlushHighestHits:55", Number2,
                     $"ReportTracker.FlushHighestHits: returns (line 55) - when PendingHits.Count == 0: " +
                     $"PendingHits.Count={PendingHits.Count}");
             }
@@ -127,7 +129,7 @@ internal static partial class ReportTracker
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ReportTracker.FlushBossHits:88", 2d,
+                ModLog.Every("ReportTracker.FlushBossHits:88", Number2,
                     $"ReportTracker.FlushBossHits: returns (line 88) - when PendingBossHits.Count == 0: " +
                     $"PendingBossHits.Count={PendingBossHits.Count}");
             }
@@ -176,7 +178,7 @@ internal static partial class ReportTracker
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ReportTracker.FlushMobHits:120", 2d,
+                ModLog.Every("ReportTracker.FlushMobHits:120", Number2,
                     $"ReportTracker.FlushMobHits: returns (line 120) - when PendingMobHits.Count == 0: " +
                     $"PendingMobHits.Count={PendingMobHits.Count}");
             }

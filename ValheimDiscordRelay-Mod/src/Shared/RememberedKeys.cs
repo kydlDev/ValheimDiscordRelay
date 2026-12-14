@@ -19,6 +19,8 @@ namespace ValheimDiscordRelay.Shared;
 /// </summary>
 internal sealed class RememberedKeys
 {
+    private const double Number2 = 2d;
+
     /// <summary>The longest key accepted when loading from disk.</summary>
     private const int MaxKeyChars = 128;
 
@@ -47,14 +49,14 @@ internal sealed class RememberedKeys
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("RememberedKeys.Contains", 2d, $"RememberedKeys.Contains(key={key})");
+            ModLog.Every("RememberedKeys.Contains", Number2, $"RememberedKeys.Contains(key={key})");
         }
 
         {
             bool contains = key != null && _keys.Contains(key);
             if (RuleLog.IsOn())
             {
-                ModLog.Every("RememberedKeys.Contains:48", 2d,
+                ModLog.Every("RememberedKeys.Contains:48", Number2,
                     $"RememberedKeys.Contains: returns {contains} (line 48)");
             }
 
@@ -70,14 +72,14 @@ internal sealed class RememberedKeys
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("RememberedKeys.Add", 2d, $"RememberedKeys.Add(key={key})");
+            ModLog.Every("RememberedKeys.Add", Number2, $"RememberedKeys.Add(key={key})");
         }
 
         {
             bool add = Add(key, DateTime.UtcNow);
             if (RuleLog.IsOn())
             {
-                ModLog.Every("RememberedKeys.Add:56", 2d, $"RememberedKeys.Add: returns {add} (line 56)");
+                ModLog.Every("RememberedKeys.Add:56", Number2, $"RememberedKeys.Add: returns {add} (line 56)");
             }
 
             return add;
@@ -88,14 +90,14 @@ internal sealed class RememberedKeys
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("RememberedKeys.Add", 2d, $"RememberedKeys.Add(key={key}, whenUtc={whenUtc})");
+            ModLog.Every("RememberedKeys.Add", Number2, $"RememberedKeys.Add(key={key}, whenUtc={whenUtc})");
         }
 
         if (string.IsNullOrEmpty(key) || !_keys.Add(key))
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("RememberedKeys.Add:63", 2d,
+                ModLog.Every("RememberedKeys.Add:63", Number2,
                     $"RememberedKeys.Add: returns false (line 63) - inputs (key={key}, whenUtc={whenUtc})");
             }
 
@@ -111,7 +113,7 @@ internal sealed class RememberedKeys
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("RememberedKeys.Add:69", 2d,
+                ModLog.Every("RememberedKeys.Add:69", Number2,
                     $"RememberedKeys.Add: returns true (line 69) - inputs (key={key}, whenUtc={whenUtc})");
             }
 
@@ -123,7 +125,7 @@ internal sealed class RememberedKeys
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("RememberedKeys.Clear", 2d, $"RememberedKeys.Clear: _keys={_keys}, _order={_order}");
+            ModLog.Every("RememberedKeys.Clear", Number2, $"RememberedKeys.Clear: _keys={_keys}, _order={_order}");
         }
 
         _keys.Clear();
@@ -209,14 +211,14 @@ internal sealed class RememberedKeys
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("RememberedKeys.FormatTime", 2d, $"RememberedKeys.FormatTime(whenUtc={whenUtc})");
+            ModLog.Every("RememberedKeys.FormatTime", Number2, $"RememberedKeys.FormatTime(whenUtc={whenUtc})");
         }
 
         {
             string formatTime = whenUtc.ToString("O", CultureInfo.InvariantCulture);
             if (RuleLog.IsOn())
             {
-                ModLog.Every("RememberedKeys.FormatTime:115", 2d,
+                ModLog.Every("RememberedKeys.FormatTime:115", Number2,
                     $"RememberedKeys.FormatTime: returns {formatTime} (line 115)");
             }
 

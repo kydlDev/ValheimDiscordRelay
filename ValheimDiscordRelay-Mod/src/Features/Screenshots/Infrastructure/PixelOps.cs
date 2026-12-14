@@ -13,6 +13,11 @@ namespace ValheimDiscordRelay.Features.Screenshots.Infrastructure;
 /// </summary>
 internal static class PixelOps
 {
+    private const double Number2 = 2d;
+    private const int Number4 = 4;
+    private const int Number3 = 3;
+    private const int Number22 = 2;
+
     /// <summary>
     ///     Converts tightly-packed RGBA32 to tightly-packed RGB24, dropping alpha, optionally reversing the row order.
     /// </summary>
@@ -25,7 +30,7 @@ internal static class PixelOps
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("PixelOps.ConvertRgba32ToRgb24", 2d,
+            ModLog.Every("PixelOps.ConvertRgba32ToRgb24", Number2,
                 $"PixelOps.ConvertRgba32ToRgb24(rgba={rgba}, width={width}, height={height}, flipRows={flipRows}, " +
                 $"rgb={rgb})");
         }
@@ -40,9 +45,9 @@ internal static class PixelOps
             {
                 rgb[d] = rgba[s];
                 rgb[d + 1] = rgba[s + 1];
-                rgb[d + 2] = rgba[s + 2];
-                d += 3;
-                s += 4;
+                rgb[d + Number22] = rgba[s + 2];
+                d += Number3;
+                s += Number4;
             }
         }
     }
@@ -61,7 +66,7 @@ internal static class PixelOps
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("PixelOps.ComputeAspectFit", 2d,
+            ModLog.Every("PixelOps.ComputeAspectFit", Number2,
                 $"PixelOps.ComputeAspectFit(sourceWidth={sourceWidth}, sourceHeight={sourceHeight}, " +
                 $"targetWidth={targetWidth}, targetHeight={targetHeight})");
         }
@@ -86,7 +91,7 @@ internal static class PixelOps
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("PixelOps.ReadSynchronously", 2d,
+            ModLog.Every("PixelOps.ReadSynchronously", Number2,
                 $"PixelOps.ReadSynchronously(source={source}, width={width}, height={height}, " +
                 $"onComplete={onComplete})");
         }
@@ -121,7 +126,7 @@ internal static class PixelOps
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("PixelOps.GetBuffer", 2d, $"PixelOps.GetBuffer(buffer={buffer}, length={length})");
+            ModLog.Every("PixelOps.GetBuffer", Number2, $"PixelOps.GetBuffer(buffer={buffer}, length={length})");
         }
 
         if (buffer == null || buffer.Length != length)
@@ -133,7 +138,7 @@ internal static class PixelOps
             byte[] getBuffer = buffer;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("PixelOps.GetBuffer:372", 2d, $"PixelOps.GetBuffer: returns {getBuffer} (line 372)");
+                ModLog.Every("PixelOps.GetBuffer:372", Number2, $"PixelOps.GetBuffer: returns {getBuffer} (line 372)");
             }
 
             return getBuffer;
@@ -144,14 +149,14 @@ internal static class PixelOps
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("PixelOps.ReleaseTexture", 2d, $"PixelOps.ReleaseTexture(texture={texture})");
+            ModLog.Every("PixelOps.ReleaseTexture", Number2, $"PixelOps.ReleaseTexture(texture={texture})");
         }
 
         if (texture == null)
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("PixelOps.ReleaseTexture:408", 2d,
+                ModLog.Every("PixelOps.ReleaseTexture:408", Number2,
                     $"PixelOps.ReleaseTexture: returns (line 408) - inputs (texture={texture})");
             }
 

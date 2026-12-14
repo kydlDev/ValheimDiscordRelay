@@ -11,6 +11,7 @@ namespace ValheimDiscordRelay.Presentation.Report;
 
 internal sealed partial class ReportStyleSheet
 {
+
     // ---------------------------------------------------------------- reading a sheet
 
     /// <summary>
@@ -21,14 +22,14 @@ internal sealed partial class ReportStyleSheet
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportStyleSheet.AddSource", 2d, $"ReportStyleSheet.AddSource(text={text}, source={source})");
+            ModLog.Every("ReportStyleSheet.AddSource", Number2, $"ReportStyleSheet.AddSource(text={text}, source={source})");
         }
 
         if (string.IsNullOrEmpty(text))
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ReportStyleSheet.AddSource:26", 2d,
+                ModLog.Every("ReportStyleSheet.AddSource:26", Number2,
                     $"ReportStyleSheet.AddSource: returns (line 26) - inputs (text={text}, source={source})");
             }
 
@@ -105,14 +106,14 @@ internal sealed partial class ReportStyleSheet
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportStyleSheet.IsRoot", 2d, $"ReportStyleSheet.IsRoot(selector={selector})");
+            ModLog.Every("ReportStyleSheet.IsRoot", Number2, $"ReportStyleSheet.IsRoot(selector={selector})");
         }
 
         {
             bool equals = string.Equals(selector.Trim(), ":root", StringComparison.OrdinalIgnoreCase);
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ReportStyleSheet.IsRoot:89", 2d, $"ReportStyleSheet.IsRoot: returns {equals} (line 89)");
+                ModLog.Every("ReportStyleSheet.IsRoot:89", Number2, $"ReportStyleSheet.IsRoot: returns {equals} (line 89)");
             }
 
             return equals;
@@ -123,7 +124,7 @@ internal sealed partial class ReportStyleSheet
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportStyleSheet.Warn", 2d,
+            ModLog.Every("ReportStyleSheet.Warn", Number2,
                 $"ReportStyleSheet.Warn(source={source}, line={line}, message={message})");
         }
 
@@ -133,7 +134,7 @@ internal sealed partial class ReportStyleSheet
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ReportStyleSheet.Warn:98", 2d,
+                ModLog.Every("ReportStyleSheet.Warn:98", Number2,
                     $"ReportStyleSheet.Warn: returns (line 98) - inputs (source={source}, line={line}, " +
                     $"message={message})");
             }
@@ -153,7 +154,7 @@ internal sealed partial class ReportStyleSheet
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportStyleSheet.StripComments", 2d, $"ReportStyleSheet.StripComments(text={text})");
+            ModLog.Every("ReportStyleSheet.StripComments", Number2, $"ReportStyleSheet.StripComments(text={text})");
         }
 
         var builder = new StringBuilder(text.Length);
@@ -184,7 +185,7 @@ internal sealed partial class ReportStyleSheet
             string toString = builder.ToString();
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ReportStyleSheet.StripComments:130", 2d,
+                ModLog.Every("ReportStyleSheet.StripComments:130", Number2,
                     $"ReportStyleSheet.StripComments: returns {toString} (line 130)");
             }
 
@@ -196,7 +197,7 @@ internal sealed partial class ReportStyleSheet
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportStyleSheet.CountLines", 2d, $"ReportStyleSheet.CountLines(text={text}, upTo={upTo})");
+            ModLog.Every("ReportStyleSheet.CountLines", Number2, $"ReportStyleSheet.CountLines(text={text}, upTo={upTo})");
         }
 
         int lines = 0;
@@ -212,7 +213,7 @@ internal sealed partial class ReportStyleSheet
             int countLines = lines;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ReportStyleSheet.CountLines:143", 2d,
+                ModLog.Every("ReportStyleSheet.CountLines:143", Number2,
                     $"ReportStyleSheet.CountLines: returns {countLines} (line 143)");
             }
 
@@ -224,7 +225,7 @@ internal sealed partial class ReportStyleSheet
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportStyleSheet.SplitBlocks", 2d,
+            ModLog.Every("ReportStyleSheet.SplitBlocks", Number2,
                 $"ReportStyleSheet.SplitBlocks(text={text}, source={source})");
         }
 
@@ -263,7 +264,7 @@ internal sealed partial class ReportStyleSheet
             List<Block> splitBlocks = blocks;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ReportStyleSheet.SplitBlocks:178", 2d,
+                ModLog.Every("ReportStyleSheet.SplitBlocks:178", Number2,
                     $"ReportStyleSheet.SplitBlocks: returns {splitBlocks} (line 178)");
             }
 
@@ -305,7 +306,7 @@ internal sealed partial class ReportStyleSheet
             List<KeyValuePair<string, string>> splitDeclarations = pairs;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ReportStyleSheet.SplitBlocks:211", 2d,
+                ModLog.Every("ReportStyleSheet.SplitBlocks:211", Number2,
                     $"ReportStyleSheet.SplitBlocks: returns {splitDeclarations} (line 211)");
             }
 
@@ -317,7 +318,7 @@ internal sealed partial class ReportStyleSheet
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportStyleSheet.ReadDeclarations", 2d,
+            ModLog.Every("ReportStyleSheet.ReadDeclarations", Number2,
                 $"ReportStyleSheet.ReadDeclarations(block={block}, source={source})");
         }
 
@@ -362,7 +363,7 @@ internal sealed partial class ReportStyleSheet
             List<Declaration> readDeclarations = result;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ReportStyleSheet.ReadDeclarations:252", 2d,
+                ModLog.Every("ReportStyleSheet.ReadDeclarations:252", Number2,
                     $"ReportStyleSheet.ReadDeclarations: returns {readDeclarations} (line 252)");
             }
 

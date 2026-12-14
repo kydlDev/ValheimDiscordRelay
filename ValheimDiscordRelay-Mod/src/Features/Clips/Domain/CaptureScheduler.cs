@@ -18,6 +18,8 @@ namespace ValheimDiscordRelay.Features.Clips.Domain;
 /// </remarks>
 internal sealed class CaptureScheduler
 {
+    private const double Number2 = 2d;
+
     /// <summary>How many captures may be in flight at the same time unless told otherwise.</summary>
     internal const int DefaultMaxInFlight = 3;
 
@@ -66,7 +68,7 @@ internal sealed class CaptureScheduler
     {
         if (RuleLog.IsOn())
         {
-            RuleLog.Every("CaptureScheduler.TryBegin", 2d,
+            RuleLog.Every("CaptureScheduler.TryBegin", Number2,
                 $"CaptureScheduler.TryBegin(nowSeconds={nowSeconds}, targetFps={targetFps})");
         }
 
@@ -74,7 +76,7 @@ internal sealed class CaptureScheduler
         {
             if (RuleLog.IsOn())
             {
-                RuleLog.Every("CaptureScheduler.TryBegin:60", 2d,
+                RuleLog.Every("CaptureScheduler.TryBegin:60", Number2,
                     $"CaptureScheduler.TryBegin: returns false (line 60) - inputs (nowSeconds={nowSeconds}, " +
                     $"targetFps={targetFps})");
             }
@@ -88,7 +90,7 @@ internal sealed class CaptureScheduler
         {
             if (RuleLog.IsOn())
             {
-                RuleLog.Every("CaptureScheduler.TryBegin:65", 2d,
+                RuleLog.Every("CaptureScheduler.TryBegin:65", Number2,
                     $"CaptureScheduler.TryBegin: returns false (line 65) - inputs (nowSeconds={nowSeconds}, " +
                     $"targetFps={targetFps})");
             }
@@ -109,7 +111,7 @@ internal sealed class CaptureScheduler
         {
             if (RuleLog.IsOn())
             {
-                RuleLog.Every("CaptureScheduler.TryBegin:75", 2d,
+                RuleLog.Every("CaptureScheduler.TryBegin:75", Number2,
                     $"CaptureScheduler.TryBegin: returns true (line 75) - inputs (nowSeconds={nowSeconds}, " +
                     $"targetFps={targetFps})");
             }
@@ -126,7 +128,7 @@ internal sealed class CaptureScheduler
     {
         if (RuleLog.IsOn())
         {
-            RuleLog.Every("CaptureScheduler.End", 2d, $"CaptureScheduler.End: _inFlight={InFlight}");
+            RuleLog.Every("CaptureScheduler.End", Number2, $"CaptureScheduler.End: _inFlight={InFlight}");
         }
 
         if (InFlight > 0)

@@ -12,11 +12,14 @@ namespace ValheimDiscordRelay.Features.Chat.Infrastructure;
 
 internal static class RelayUsernames
 {
+    private const double Number2 = 2d;
+    private const int Number80 = 80;
+
     internal static string BuildDiscordUsername(RelayMessage message)
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("RelayUsernames.BuildDiscordUsername", 2d,
+            ModLog.Every("RelayUsernames.BuildDiscordUsername", Number2,
                 $"RelayUsernames.BuildDiscordUsername(message={message})");
         }
 
@@ -29,7 +32,7 @@ internal static class RelayUsernames
                 string buildDiscordUsername = LimitUsername(name);
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("RelayUsernames.BuildDiscordUsername:18", 2d,
+                    ModLog.Every("RelayUsernames.BuildDiscordUsername:18", Number2,
                         $"RelayUsernames.BuildDiscordUsername: returns {buildDiscordUsername} (line 18)");
                 }
 
@@ -43,7 +46,7 @@ internal static class RelayUsernames
                 string limitUsername = LimitUsername(name + " [" + suffix + "]");
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("RelayUsernames.BuildDiscordUsername:23", 2d,
+                    ModLog.Every("RelayUsernames.BuildDiscordUsername:23", Number2,
                         $"RelayUsernames.BuildDiscordUsername: returns {limitUsername} (line 23)");
                 }
 
@@ -55,7 +58,7 @@ internal static class RelayUsernames
                 string buildDiscordUsernameResult = LimitUsername(name + " [" + GetDuplicateNameNumber(message) + "]");
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("RelayUsernames.BuildDiscordUsername:26", 2d,
+                    ModLog.Every("RelayUsernames.BuildDiscordUsername:26", Number2,
                         $"RelayUsernames.BuildDiscordUsername: returns {buildDiscordUsernameResult} (line 26)");
                 }
 
@@ -67,7 +70,7 @@ internal static class RelayUsernames
                 string limitUsernameResult = LimitUsername(name);
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("RelayUsernames.BuildDiscordUsername:29", 2d,
+                    ModLog.Every("RelayUsernames.BuildDiscordUsername:29", Number2,
                         $"RelayUsernames.BuildDiscordUsername: returns {limitUsernameResult} (line 29)");
                 }
 
@@ -85,7 +88,7 @@ internal static class RelayUsernames
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("RelayUsernames.GetDuplicateNameNumber", 2d,
+            ModLog.Every("RelayUsernames.GetDuplicateNameNumber", Number2,
                 $"RelayUsernames.GetDuplicateNameNumber(message={message})");
         }
 
@@ -131,7 +134,7 @@ internal static class RelayUsernames
             int getDuplicateNameNumber = index >= 0 ? index + 1 : 1;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("RelayUsernames.GetDuplicateNameNumber:69", 2d,
+                ModLog.Every("RelayUsernames.GetDuplicateNameNumber:69", Number2,
                     $"RelayUsernames.GetDuplicateNameNumber: returns {getDuplicateNameNumber} (line 69)");
             }
 
@@ -143,14 +146,14 @@ internal static class RelayUsernames
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("RelayUsernames.SanitizeUsername", 2d, $"RelayUsernames.SanitizeUsername(value={value})");
+            ModLog.Every("RelayUsernames.SanitizeUsername", Number2, $"RelayUsernames.SanitizeUsername(value={value})");
         }
 
         if (string.IsNullOrWhiteSpace(value))
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("RelayUsernames.SanitizeUsername:76", 2d,
+                ModLog.Every("RelayUsernames.SanitizeUsername:76", Number2,
                     $"RelayUsernames.SanitizeUsername: returns \"Unknown Player\" (line 76) - inputs (value={value})");
             }
 
@@ -164,7 +167,7 @@ internal static class RelayUsernames
             string trim = s.Trim();
             if (RuleLog.IsOn())
             {
-                ModLog.Every("RelayUsernames.SanitizeUsername:81", 2d,
+                ModLog.Every("RelayUsernames.SanitizeUsername:81", Number2,
                     $"RelayUsernames.SanitizeUsername: returns {trim} (line 81)");
             }
 
@@ -176,15 +179,15 @@ internal static class RelayUsernames
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("RelayUsernames.LimitUsername", 2d, $"RelayUsernames.LimitUsername(value={value})");
+            ModLog.Every("RelayUsernames.LimitUsername", Number2, $"RelayUsernames.LimitUsername(value={value})");
         }
 
-        if (value.Length <= 80)
+        if (value.Length <= Number80)
         {
             string limitUsername = value;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("RelayUsernames.LimitUsername:88", 2d,
+                ModLog.Every("RelayUsernames.LimitUsername:88", Number2,
                     $"RelayUsernames.LimitUsername: returns {limitUsername} (line 88)");
             }
 
@@ -195,7 +198,7 @@ internal static class RelayUsernames
             string limitUsernameResult = TextLimit.WithEllipsis(value, 80);
             if (RuleLog.IsOn())
             {
-                ModLog.Every("RelayUsernames.LimitUsername:89", 2d,
+                ModLog.Every("RelayUsernames.LimitUsername:89", Number2,
                     $"RelayUsernames.LimitUsername: returns {limitUsernameResult} (line 89)");
             }
 

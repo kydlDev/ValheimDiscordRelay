@@ -16,6 +16,7 @@ namespace ValheimDiscordRelay.Shared.Capture;
 /// </summary>
 internal sealed partial class ClientCaptureService
 {
+
     /// <summary>
     ///     Frames to wait after hiding the HUD so the game has drawn a frame without it before the capture starts.
     /// </summary>
@@ -36,7 +37,7 @@ internal sealed partial class ClientCaptureService
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ClientCaptureService.ModeFileSuffix", 2d,
+            ModLog.Every("ClientCaptureService.ModeFileSuffix", Number2,
                 $"ClientCaptureService.ModeFileSuffix(mode={mode})");
         }
 
@@ -44,7 +45,7 @@ internal sealed partial class ClientCaptureService
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ClientCaptureService.ModeFileSuffix:30", 2d,
+                ModLog.Every("ClientCaptureService.ModeFileSuffix:30", Number2,
                     $"ClientCaptureService.ModeFileSuffix: returns \"-nohud\" (line 30) - inputs (mode={mode})");
             }
 
@@ -55,7 +56,7 @@ internal sealed partial class ClientCaptureService
             string modeFileSuffix = mode == ScreenshotMode.HudAndPlayerHidden ? "-nohud-noplayer" : string.Empty;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ClientCaptureService.ModeFileSuffix:32", 2d,
+                ModLog.Every("ClientCaptureService.ModeFileSuffix:32", Number2,
                     $"ClientCaptureService.ModeFileSuffix: returns {modeFileSuffix} (line 32)");
             }
 
@@ -79,7 +80,7 @@ internal sealed partial class ClientCaptureService
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ClientCaptureService.TickScreenshotHotkeys:47", 2d,
+                ModLog.Every("ClientCaptureService.TickScreenshotHotkeys:47", Number2,
                     $"ClientCaptureService.TickScreenshotHotkeys: returns (line 47) - when " +
                     $"!ClientConfig.ScreenshotsActive || _screenshotInProgress: " +
                     $"ClientConfig.ScreenshotsActive={ClientConfig.ScreenshotsActive}, " +
@@ -111,7 +112,7 @@ internal sealed partial class ClientCaptureService
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ClientCaptureService.TickScreenshotHotkeys:62", 2d,
+                ModLog.Every("ClientCaptureService.TickScreenshotHotkeys:62", Number2,
                     $"ClientCaptureService.TickScreenshotHotkeys: returns (line 62) - state: " +
                     $"_sceneHider={_sceneHider}");
             }
@@ -123,7 +124,7 @@ internal sealed partial class ClientCaptureService
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ClientCaptureService.TickScreenshotHotkeys:65", 2d,
+                ModLog.Every("ClientCaptureService.TickScreenshotHotkeys:65", Number2,
                     $"ClientCaptureService.TickScreenshotHotkeys: returns (line 65) - when " +
                     $"!ClientConfig.ScreenshotKindActive(mode): mode={mode}");
             }
@@ -135,7 +136,7 @@ internal sealed partial class ClientCaptureService
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ClientCaptureService.TickScreenshotHotkeys:68", 2d,
+                ModLog.Every("ClientCaptureService.TickScreenshotHotkeys:68", Number2,
                     $"ClientCaptureService.TickScreenshotHotkeys: returns (line 68) - when mode != " +
                     $"ScreenshotMode.Normal && ClientTextUtils.IsTypingInGame(): mode={mode}, " +
                     $"ScreenshotMode.Normal={ScreenshotMode.Normal}");
@@ -158,7 +159,7 @@ internal sealed partial class ClientCaptureService
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ClientCaptureService.IsScreenshotHotkeyDown", 2d,
+            ModLog.Every("ClientCaptureService.IsScreenshotHotkeyDown", Number2,
                 $"ClientCaptureService.IsScreenshotHotkeyDown(shortcut={shortcut})");
         }
 
@@ -167,7 +168,7 @@ internal sealed partial class ClientCaptureService
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ClientCaptureService.IsScreenshotHotkeyDown:84", 2d,
+                ModLog.Every("ClientCaptureService.IsScreenshotHotkeyDown:84", Number2,
                     $"ClientCaptureService.IsScreenshotHotkeyDown: returns false (line 84) - inputs " +
                     $"(shortcut={shortcut})");
             }
@@ -181,7 +182,7 @@ internal sealed partial class ClientCaptureService
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("ClientCaptureService.IsScreenshotHotkeyDown:89", 2d,
+                    ModLog.Every("ClientCaptureService.IsScreenshotHotkeyDown:89", Number2,
                         $"ClientCaptureService.IsScreenshotHotkeyDown: returns false (line 89) - inputs " +
                         $"(shortcut={shortcut})");
                 }
@@ -203,7 +204,7 @@ internal sealed partial class ClientCaptureService
                 {
                     if (RuleLog.IsOn())
                     {
-                        ModLog.Every("ClientCaptureService.IsScreenshotHotkeyDown:100", 2d,
+                        ModLog.Every("ClientCaptureService.IsScreenshotHotkeyDown:100", Number2,
                             $"ClientCaptureService.IsScreenshotHotkeyDown: returns false (line 100) - inputs " +
                             $"(shortcut={shortcut})");
                     }
@@ -216,7 +217,7 @@ internal sealed partial class ClientCaptureService
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ClientCaptureService.IsScreenshotHotkeyDown:104", 2d,
+                ModLog.Every("ClientCaptureService.IsScreenshotHotkeyDown:104", Number2,
                     $"ClientCaptureService.IsScreenshotHotkeyDown: returns true (line 104) - inputs " +
                     $"(shortcut={shortcut})");
             }
@@ -229,7 +230,7 @@ internal sealed partial class ClientCaptureService
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ClientCaptureService.IsHeld", 2d, $"ClientCaptureService.IsHeld(key={key})");
+            ModLog.Every("ClientCaptureService.IsHeld", Number2, $"ClientCaptureService.IsHeld(key={key})");
         }
 
         switch (key)
@@ -240,7 +241,7 @@ internal sealed partial class ClientCaptureService
                 bool isHeld = Input.GetKey(KeyCode.LeftAlt) || Input.GetKey(KeyCode.RightAlt);
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("ClientCaptureService.IsHeld:114", 2d,
+                    ModLog.Every("ClientCaptureService.IsHeld:114", Number2,
                         $"ClientCaptureService.IsHeld: returns {isHeld} (line 114)");
                 }
 
@@ -252,7 +253,7 @@ internal sealed partial class ClientCaptureService
                 bool isHeldResult = Input.GetKey(KeyCode.LeftControl) || Input.GetKey(KeyCode.RightControl);
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("ClientCaptureService.IsHeld:117", 2d,
+                    ModLog.Every("ClientCaptureService.IsHeld:117", Number2,
                         $"ClientCaptureService.IsHeld: returns {isHeldResult} (line 117)");
                 }
 
@@ -264,7 +265,7 @@ internal sealed partial class ClientCaptureService
                 bool keyResult = Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift);
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("ClientCaptureService.IsHeld:120", 2d,
+                    ModLog.Every("ClientCaptureService.IsHeld:120", Number2,
                         $"ClientCaptureService.IsHeld: returns {keyResult} (line 120)");
                 }
 
@@ -275,7 +276,7 @@ internal sealed partial class ClientCaptureService
                 bool keyValue = Input.GetKey(key);
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("ClientCaptureService.IsHeld:122", 2d,
+                    ModLog.Every("ClientCaptureService.IsHeld:122", Number2,
                         $"ClientCaptureService.IsHeld: returns {keyValue} (line 122)");
                 }
 
@@ -297,7 +298,7 @@ internal sealed partial class ClientCaptureService
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ClientCaptureService.RequestScreenshot", 2d,
+            ModLog.Every("ClientCaptureService.RequestScreenshot", Number2,
                 $"ClientCaptureService.RequestScreenshot(mode={mode}, delaySeconds={delaySeconds})");
         }
 
@@ -308,7 +309,7 @@ internal sealed partial class ClientCaptureService
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("ClientCaptureService.RequestScreenshot:138", 2d,
+                    ModLog.Every("ClientCaptureService.RequestScreenshot:138", Number2,
                         $"ClientCaptureService.RequestScreenshot: returns false (line 138) - inputs (mode={mode}, " +
                         $"delaySeconds={delaySeconds})");
                 }
@@ -324,7 +325,7 @@ internal sealed partial class ClientCaptureService
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("ClientCaptureService.RequestScreenshot:144", 2d,
+                    ModLog.Every("ClientCaptureService.RequestScreenshot:144", Number2,
                         $"ClientCaptureService.RequestScreenshot: returns false (line 144) - inputs (mode={mode}, " +
                         $"delaySeconds={delaySeconds})");
                 }
@@ -337,7 +338,7 @@ internal sealed partial class ClientCaptureService
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ClientCaptureService.RequestScreenshot:148", 2d,
+                ModLog.Every("ClientCaptureService.RequestScreenshot:148", Number2,
                     $"ClientCaptureService.RequestScreenshot: returns true (line 148) - inputs (mode={mode}, " +
                     $"delaySeconds={delaySeconds})");
             }
@@ -350,7 +351,7 @@ internal sealed partial class ClientCaptureService
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ClientCaptureService.CaptureRequestedScreenshot", 2d,
+            ModLog.Every("ClientCaptureService.CaptureRequestedScreenshot", Number2,
                 $"ClientCaptureService.CaptureRequestedScreenshot(mode={mode}, delaySeconds={delaySeconds})");
         }
 

@@ -13,7 +13,6 @@ namespace ValheimDiscordRelay.Presentation.Report;
 
 public sealed partial class ReportWindow
 {
-    private const double Number2 = 2d;
 
     /// <summary>
     ///     Reads the built-in style sheet, then the player's file on top of it (written first, with the default rules,

@@ -18,6 +18,8 @@ namespace ValheimDiscordRelay.Presentation.Report;
 /// </summary>
 internal static class ReportFonts
 {
+    private const double Number2 = 2d;
+
     private static readonly Dictionary<string, string> AssetNames = new(StringComparer.Ordinal)
     {
         { "heading", "Norse" },
@@ -35,14 +37,14 @@ internal static class ReportFonts
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportFonts.IsKeyword", 2d, $"ReportFonts.IsKeyword(keyword={keyword})");
+            ModLog.Every("ReportFonts.IsKeyword", Number2, $"ReportFonts.IsKeyword(keyword={keyword})");
         }
 
         {
             bool isKeyword = keyword != null && AssetNames.ContainsKey(keyword);
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ReportFonts.IsKeyword:39", 2d, $"ReportFonts.IsKeyword: returns {isKeyword} (line 39)");
+                ModLog.Every("ReportFonts.IsKeyword:39", Number2, $"ReportFonts.IsKeyword: returns {isKeyword} (line 39)");
             }
 
             return isKeyword;
@@ -57,7 +59,7 @@ internal static class ReportFonts
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportFonts.Reset", 2d, $"ReportFonts.Reset: _searched={_searched}");
+            ModLog.Every("ReportFonts.Reset", Number2, $"ReportFonts.Reset: _searched={_searched}");
         }
 
         Cache.Clear();
@@ -69,14 +71,14 @@ internal static class ReportFonts
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportFonts.Get", 2d, $"ReportFonts.Get(keyword={keyword})");
+            ModLog.Every("ReportFonts.Get", Number2, $"ReportFonts.Get(keyword={keyword})");
         }
 
         if (!IsKeyword(keyword))
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ReportFonts.Get:55", 2d,
+                ModLog.Every("ReportFonts.Get:55", Number2,
                     $"ReportFonts.Get: returns null (line 55) - inputs (keyword={keyword})");
             }
 
@@ -93,7 +95,7 @@ internal static class ReportFonts
             Font get = Cache.TryGetValue(keyword, out font) ? font : null;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ReportFonts.Get:61", 2d, $"ReportFonts.Get: returns {get} (line 61)");
+                ModLog.Every("ReportFonts.Get:61", Number2, $"ReportFonts.Get: returns {get} (line 61)");
             }
 
             return get;
@@ -104,7 +106,7 @@ internal static class ReportFonts
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportFonts.Search", 2d,
+            ModLog.Every("ReportFonts.Search", Number2,
                 $"ReportFonts.Search: _searched={_searched}, _loggedMissing={_loggedMissing}");
         }
 

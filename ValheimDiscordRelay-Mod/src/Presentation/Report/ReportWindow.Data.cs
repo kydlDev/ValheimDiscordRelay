@@ -11,6 +11,8 @@ namespace ValheimDiscordRelay.Presentation.Report;
 
 public sealed partial class ReportWindow
 {
+    private const double Number2 = 2d;
+
     // ---------------------------------------------------------------- data preparation
 
     /// <summary>
@@ -55,7 +57,7 @@ public sealed partial class ReportWindow
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ReportWindow.RefreshPresence:52", 2d,
+                ModLog.Every("ReportWindow.RefreshPresence:52", Number2,
                     $"ReportWindow.RefreshPresence: returns (line 52) - when fresh.SetEquals(_online) && " +
                     $"string.Equals(localName, _localName, StringCompariso: _online={_online}, " +
                     $"localName={localName}, _localName={_localName}, " +
@@ -91,7 +93,7 @@ public sealed partial class ReportWindow
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ReportWindow.RebuildRows:76", 2d,
+                ModLog.Every("ReportWindow.RebuildRows:76", Number2,
                     $"ReportWindow.RebuildRows: returns (line 76) - when _data == null: _data={_data}");
             }
 
@@ -164,7 +166,7 @@ public sealed partial class ReportWindow
                     : string.Compare(a.Name, b.Name, StringComparison.OrdinalIgnoreCase);
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("ReportWindow.RebuildRows:125", 2d,
+                    ModLog.Every("ReportWindow.RebuildRows:125", Number2,
                         $"ReportWindow.RebuildRows: returns {rebuildRows} (line 125)");
                 }
 
@@ -182,7 +184,7 @@ public sealed partial class ReportWindow
                     : string.Compare(a.Name, b.Name, StringComparison.OrdinalIgnoreCase);
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("ReportWindow.RebuildRows:132", 2d,
+                    ModLog.Every("ReportWindow.RebuildRows:132", Number2,
                         $"ReportWindow.RebuildRows: returns {rebuildRowsResult} (line 132)");
                 }
 
@@ -199,7 +201,7 @@ public sealed partial class ReportWindow
                     : string.Compare(a.Name, b.Name, StringComparison.OrdinalIgnoreCase);
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("ReportWindow.RebuildRows:138", 2d,
+                    ModLog.Every("ReportWindow.RebuildRows:138", Number2,
                         $"ReportWindow.RebuildRows: returns {rebuildRowsValue} (line 138)");
                 }
 
@@ -242,7 +244,7 @@ public sealed partial class ReportWindow
                 int rebuildRows2 = result;
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("ReportWindow.RebuildRows:170", 2d,
+                    ModLog.Every("ReportWindow.RebuildRows:170", Number2,
                         $"ReportWindow.RebuildRows: returns {rebuildRows2} (line 170)");
                 }
 
@@ -253,7 +255,7 @@ public sealed partial class ReportWindow
                 int rebuildRows3 = string.Compare(a.Name, b.Name, StringComparison.OrdinalIgnoreCase);
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("ReportWindow.RebuildRows:172", 2d,
+                    ModLog.Every("ReportWindow.RebuildRows:172", Number2,
                         $"ReportWindow.RebuildRows: returns {rebuildRows3} (line 172)");
                 }
 
@@ -272,7 +274,7 @@ public sealed partial class ReportWindow
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportWindow.UpdateHeaderLabels", 2d,
+            ModLog.Every("ReportWindow.UpdateHeaderLabels", Number2,
                 $"ReportWindow.UpdateHeaderLabels: _hdrName={_hdrName}, _hdrKills={_hdrKills}");
         }
 
@@ -288,7 +290,7 @@ public sealed partial class ReportWindow
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportWindow.SortMark", 2d, $"ReportWindow.SortMark(column={column})");
+            ModLog.Every("ReportWindow.SortMark", Number2, $"ReportWindow.SortMark(column={column})");
         }
 
         if (column != _sortColumn)
@@ -296,7 +298,7 @@ public sealed partial class ReportWindow
             string sortMark = string.Empty;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ReportWindow.SortMark:195", 2d, $"ReportWindow.SortMark: returns {sortMark} (line 195)");
+                ModLog.Every("ReportWindow.SortMark:195", Number2, $"ReportWindow.SortMark: returns {sortMark} (line 195)");
             }
 
             return sortMark;
@@ -306,7 +308,7 @@ public sealed partial class ReportWindow
             string sortMarkResult = _sortDesc ? "  v" : "  ^";
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ReportWindow.SortMark:197", 2d,
+                ModLog.Every("ReportWindow.SortMark:197", Number2,
                     $"ReportWindow.SortMark: returns {sortMarkResult} (line 197)");
             }
 
@@ -329,7 +331,7 @@ public sealed partial class ReportWindow
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("ReportWindow.RebuildTexts:213", 2d,
+                    ModLog.Every("ReportWindow.RebuildTexts:213", Number2,
                         $"ReportWindow.RebuildTexts: returns (line 213) - when data == null: data={data}");
                 }
 
@@ -360,7 +362,7 @@ public sealed partial class ReportWindow
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportWindow.FormatSpan", 2d, $"ReportWindow.FormatSpan(span={span})");
+            ModLog.Every("ReportWindow.FormatSpan", Number2, $"ReportWindow.FormatSpan(span={span})");
         }
 
         if (span.TotalDays >= 1.0)
@@ -368,7 +370,7 @@ public sealed partial class ReportWindow
             string formatSpan = ((int)span.TotalDays).ToString(Inv) + "d " + span.Hours.ToString(Inv) + "h";
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ReportWindow.FormatSpan:239", 2d,
+                ModLog.Every("ReportWindow.FormatSpan:239", Number2,
                     $"ReportWindow.FormatSpan: returns {formatSpan} (line 239)");
             }
 
@@ -380,7 +382,7 @@ public sealed partial class ReportWindow
             string toString = span.Hours.ToString(Inv) + "h " + span.Minutes.ToString(Inv) + "m";
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ReportWindow.FormatSpan:242", 2d,
+                ModLog.Every("ReportWindow.FormatSpan:242", Number2,
                     $"ReportWindow.FormatSpan: returns {toString} (line 242)");
             }
 
@@ -391,7 +393,7 @@ public sealed partial class ReportWindow
             string max = Math.Max(1, span.Minutes).ToString(Inv) + "m";
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ReportWindow.FormatSpan:244", 2d, $"ReportWindow.FormatSpan: returns {max} (line 244)");
+                ModLog.Every("ReportWindow.FormatSpan:244", Number2, $"ReportWindow.FormatSpan: returns {max} (line 244)");
             }
 
             return max;
@@ -402,14 +404,14 @@ public sealed partial class ReportWindow
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportWindow.Truncate", 2d, $"ReportWindow.Truncate(text={text}, maxChars={maxChars})");
+            ModLog.Every("ReportWindow.Truncate", Number2, $"ReportWindow.Truncate(text={text}, maxChars={maxChars})");
         }
 
         if (string.IsNullOrEmpty(text))
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ReportWindow.Truncate:251", 2d,
+                ModLog.Every("ReportWindow.Truncate:251", Number2,
                     $"ReportWindow.Truncate: returns \"?\" (line 251) - inputs (text={text}, maxChars={maxChars})");
             }
 
@@ -421,7 +423,7 @@ public sealed partial class ReportWindow
             string truncate = text;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ReportWindow.Truncate:254", 2d, $"ReportWindow.Truncate: returns {truncate} (line 254)");
+                ModLog.Every("ReportWindow.Truncate:254", Number2, $"ReportWindow.Truncate: returns {truncate} (line 254)");
             }
 
             return truncate;
@@ -431,7 +433,7 @@ public sealed partial class ReportWindow
             string truncateResult = text.Substring(0, maxChars - 3) + "...";
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ReportWindow.Truncate:256", 2d,
+                ModLog.Every("ReportWindow.Truncate:256", Number2,
                     $"ReportWindow.Truncate: returns {truncateResult} (line 256)");
             }
 

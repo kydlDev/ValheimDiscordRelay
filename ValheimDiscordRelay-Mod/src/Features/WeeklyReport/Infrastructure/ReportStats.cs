@@ -21,6 +21,7 @@ namespace ValheimDiscordRelay.Features.WeeklyReport.Infrastructure;
 /// </summary>
 internal static partial class ReportStats
 {
+
     private const string FileName = "ValheimDiscordRelay.WeeklyReport.txt";
     private const string FileHeader = "ValheimDiscordRelay weekly report data v1";
 
@@ -163,7 +164,7 @@ internal static partial class ReportStats
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("BossFight.SaveIfDirty", 2d, $"BossFight.SaveIfDirty: _dirty={_dirty}");
+            ModLog.Every("BossFight.SaveIfDirty", Number2, $"BossFight.SaveIfDirty: _dirty={_dirty}");
         }
 
         lock (Sync)
@@ -185,7 +186,7 @@ internal static partial class ReportStats
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("BossFight.MarkReportDelivered", 2d,
+            ModLog.Every("BossFight.MarkReportDelivered", Number2,
                 $"BossFight.MarkReportDelivered(periodStartUtc={periodStartUtc})");
         }
 
@@ -195,7 +196,7 @@ internal static partial class ReportStats
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("BossFight.MarkReportDelivered:170", 2d,
+                    ModLog.Every("BossFight.MarkReportDelivered:170", Number2,
                         $"BossFight.MarkReportDelivered: returns (line 170) - inputs " +
                         $"(periodStartUtc={periodStartUtc})");
                 }
@@ -315,7 +316,7 @@ internal static partial class ReportStats
                 ReportSnapshot snapshotResult = snapshot;
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("BossFight.Snapshot:264", 2d,
+                    ModLog.Every("BossFight.Snapshot:264", Number2,
                         $"BossFight.Snapshot: returns {snapshotResult} (line 264)");
                 }
 
@@ -333,7 +334,7 @@ internal static partial class ReportStats
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("BossFight.RestartPeriod", 2d, $"BossFight.RestartPeriod(onlineNames={onlineNames})");
+            ModLog.Every("BossFight.RestartPeriod", Number2, $"BossFight.RestartPeriod(onlineNames={onlineNames})");
         }
 
         lock (Sync)
@@ -352,7 +353,7 @@ internal static partial class ReportStats
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("BossFight.StartNewPeriodLocked", 2d,
+            ModLog.Every("BossFight.StartNewPeriodLocked", Number2,
                 $"BossFight.StartNewPeriodLocked(onlineNames={onlineNames})");
         }
 
@@ -394,7 +395,7 @@ internal static partial class ReportStats
             bool collecting = ReportConfig.On;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("BossFight.Collecting:320", 2d, $"BossFight.Collecting: returns {collecting} (line 320)");
+                ModLog.Every("BossFight.Collecting:320", Number2, $"BossFight.Collecting: returns {collecting} (line 320)");
             }
 
             return collecting;

@@ -15,6 +15,8 @@ namespace ValheimDiscordRelay.Features.PlayerDeaths.Infrastructure;
 /// </summary>
 internal sealed class DeathMessage
 {
+    private const double Number22 = 2d;
+
     /// <summary>
     ///     The English name of an environmental cause of death ("Drowning", "Fall damage", "Falling tree"...), taken
     ///     from the type of the killing hit, never from the wording of the message. Null when a creature or player is
@@ -51,7 +53,7 @@ internal sealed class DeathMessage
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("DeathMessage.DeathMessage", 2d, $"DeathMessage.DeathMessage(game={game}, discord={discord})");
+            ModLog.Every("DeathMessage.DeathMessage", Number22, $"DeathMessage.DeathMessage(game={game}, discord={discord})");
         }
 
         Game = game;
@@ -62,14 +64,14 @@ internal sealed class DeathMessage
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("DeathMessage.Same", 2d, $"DeathMessage.Same(text={text})");
+            ModLog.Every("DeathMessage.Same", Number22, $"DeathMessage.Same(text={text})");
         }
 
         {
             var sameResult = new DeathMessage(text, text);
             if (RuleLog.IsOn())
             {
-                ModLog.Every("DeathMessage.Same:52", 2d, $"DeathMessage.Same: returns {sameResult} (line 52)");
+                ModLog.Every("DeathMessage.Same:52", Number22, $"DeathMessage.Same: returns {sameResult} (line 52)");
             }
 
             return sameResult;
@@ -82,6 +84,7 @@ internal sealed class DeathMessage
 /// </summary>
 internal static partial class DeathMessageBuilder
 {
+
     private const string Esc = "\u001b";
 
     /// <summary>Discord ANSI code used for coloured (tagged) enemy names: dim red.</summary>
@@ -122,7 +125,7 @@ internal static partial class DeathMessageBuilder
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("DeathMessageBuilder.GetDeathMessage", 2d,
+            ModLog.Every("DeathMessageBuilder.GetDeathMessage", Number2,
                 $"DeathMessageBuilder.GetDeathMessage(fallbackHit={fallbackHit}, playerName={playerName}, " +
                 $"recentAttacker={recentAttacker})");
         }
@@ -163,7 +166,7 @@ internal static partial class DeathMessageBuilder
                     DeathMessage getDeathMessage = built;
                     if (RuleLog.IsOn())
                     {
-                        ModLog.Every("DeathMessageBuilder.GetDeathMessage:125", 2d,
+                        ModLog.Every("DeathMessageBuilder.GetDeathMessage:125", Number2,
                             $"DeathMessageBuilder.GetDeathMessage: returns {getDeathMessage} (line 125)");
                     }
 
@@ -180,7 +183,7 @@ internal static partial class DeathMessageBuilder
                     DeathMessage getDeathMessageResult = environmentalMessage;
                     if (RuleLog.IsOn())
                     {
-                        ModLog.Every("DeathMessageBuilder.GetDeathMessage:133", 2d,
+                        ModLog.Every("DeathMessageBuilder.GetDeathMessage:133", Number2,
                             $"DeathMessageBuilder.GetDeathMessage: returns {getDeathMessageResult} (line 133)");
                     }
 
@@ -202,7 +205,7 @@ internal static partial class DeathMessageBuilder
                         var sameResult = DeathMessage.Same(player + " " + DeathCauseNames.SanitizePlainText(message));
                         if (RuleLog.IsOn())
                         {
-                            ModLog.Every("DeathMessageBuilder.GetDeathMessage:146", 2d,
+                            ModLog.Every("DeathMessageBuilder.GetDeathMessage:146", Number2,
                                 $"DeathMessageBuilder.GetDeathMessage: returns {sameResult} (line 146)");
                         }
 
@@ -225,7 +228,7 @@ internal static partial class DeathMessageBuilder
             var getDeathMessageValue = DeathMessage.Same(player + " got killed by Unknown.");
             if (RuleLog.IsOn())
             {
-                ModLog.Every("DeathMessageBuilder.GetDeathMessage:155", 2d,
+                ModLog.Every("DeathMessageBuilder.GetDeathMessage:155", Number2,
                     $"DeathMessageBuilder.GetDeathMessage: returns {getDeathMessageValue} (line 155)");
             }
 
@@ -322,7 +325,7 @@ internal static partial class DeathMessageBuilder
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("DeathMessageBuilder.AttachFinishingHit", 2d,
+            ModLog.Every("DeathMessageBuilder.AttachFinishingHit", Number2,
                 $"DeathMessageBuilder.AttachFinishingHit(message={message}, fallbackHit={fallbackHit})");
         }
 
@@ -330,7 +333,7 @@ internal static partial class DeathMessageBuilder
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("DeathMessageBuilder.AttachFinishingHit:240", 2d,
+                ModLog.Every("DeathMessageBuilder.AttachFinishingHit:240", Number2,
                     $"DeathMessageBuilder.AttachFinishingHit: returns (line 240) - inputs (message={message}, " +
                     $"fallbackHit={fallbackHit})");
             }
@@ -345,7 +348,7 @@ internal static partial class DeathMessageBuilder
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("DeathMessageBuilder.AttachFinishingHit:246", 2d,
+                    ModLog.Every("DeathMessageBuilder.AttachFinishingHit:246", Number2,
                         $"DeathMessageBuilder.AttachFinishingHit: returns (line 246) - inputs (message={message}, " +
                         $"fallbackHit={fallbackHit})");
                 }
@@ -358,7 +361,7 @@ internal static partial class DeathMessageBuilder
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("DeathMessageBuilder.AttachFinishingHit:250", 2d,
+                    ModLog.Every("DeathMessageBuilder.AttachFinishingHit:250", Number2,
                         $"DeathMessageBuilder.AttachFinishingHit: returns (line 250) - inputs (message={message}, " +
                         $"fallbackHit={fallbackHit})");
                 }
@@ -388,7 +391,7 @@ internal static partial class DeathMessageBuilder
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("DeathMessageBuilder.DominantDamageType", 2d,
+            ModLog.Every("DeathMessageBuilder.DominantDamageType", Number2,
                 $"DeathMessageBuilder.DominantDamageType(hit={hit})");
         }
 
@@ -411,7 +414,7 @@ internal static partial class DeathMessageBuilder
             string dominantDamageType = d.m_damage > best ? string.Empty : type;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("DeathMessageBuilder.DominantDamageType:283", 2d,
+                ModLog.Every("DeathMessageBuilder.DominantDamageType:283", Number2,
                     $"DeathMessageBuilder.DominantDamageType: returns {dominantDamageType} (line 283)");
             }
 
@@ -423,7 +426,7 @@ internal static partial class DeathMessageBuilder
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("DeathMessageBuilder.PickLarger", 2d,
+            ModLog.Every("DeathMessageBuilder.PickLarger", Number2,
                 $"DeathMessageBuilder.PickLarger(best={best}, type={type}, amount={amount}, name={name})");
         }
 
@@ -460,7 +463,7 @@ internal static partial class DeathMessageBuilder
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("DeathMessageBuilder.BuildCreatureMessage", 2d,
+            ModLog.Every("DeathMessageBuilder.BuildCreatureMessage", Number2,
                 $"DeathMessageBuilder.BuildCreatureMessage(player={player}, attacker={attacker})");
         }
 
@@ -468,7 +471,7 @@ internal static partial class DeathMessageBuilder
             DeathMessage pickCreature = DeathQuotes.PickCreature(player, attacker);
             if (RuleLog.IsOn())
             {
-                ModLog.Every("DeathMessageBuilder.BuildCreatureMessage:309", 2d,
+                ModLog.Every("DeathMessageBuilder.BuildCreatureMessage:309", Number2,
                     $"DeathMessageBuilder.BuildCreatureMessage: returns {pickCreature} (line 309)");
             }
 
@@ -484,7 +487,7 @@ internal static partial class DeathMessageBuilder
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("DeathMessageBuilder.BuildBossMessage", 2d,
+            ModLog.Every("DeathMessageBuilder.BuildBossMessage", Number2,
                 $"DeathMessageBuilder.BuildBossMessage(player={player}, boss={boss})");
         }
 
@@ -492,7 +495,7 @@ internal static partial class DeathMessageBuilder
             DeathMessage pickBoss = DeathQuotes.PickBoss(player, boss);
             if (RuleLog.IsOn())
             {
-                ModLog.Every("DeathMessageBuilder.BuildBossMessage:319", 2d,
+                ModLog.Every("DeathMessageBuilder.BuildBossMessage:319", Number2,
                     $"DeathMessageBuilder.BuildBossMessage: returns {pickBoss} (line 319)");
             }
 

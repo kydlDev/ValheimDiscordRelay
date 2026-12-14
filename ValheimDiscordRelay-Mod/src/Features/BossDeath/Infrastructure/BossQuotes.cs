@@ -16,6 +16,8 @@ namespace ValheimDiscordRelay.Features.BossDeath.Infrastructure;
 /// </summary>
 internal static class BossQuotes
 {
+    private const double Number2 = 2d;
+
     /// <summary>
     ///     The closing paragraph shared by the solo quotes added later (the older ones carry it in their own text).
     /// </summary>
@@ -123,7 +125,7 @@ internal static class BossQuotes
     {
         if (RuleLog.IsOn())
         {
-            RuleLog.Every("BossQuotes.PickSolo", 2d,
+            RuleLog.Every("BossQuotes.PickSolo", Number2,
                 $"BossQuotes.PickSolo(boss={boss}, player={player}, damage={damage})");
         }
 
@@ -137,7 +139,7 @@ internal static class BossQuotes
             string fill = Fill(template, boss, player, damage);
             if (RuleLog.IsOn())
             {
-                RuleLog.Every("BossQuotes.PickSolo:103", 2d, $"BossQuotes.PickSolo: returns {fill} (line 103)");
+                RuleLog.Every("BossQuotes.PickSolo:103", Number2, $"BossQuotes.PickSolo: returns {fill} (line 103)");
             }
 
             return fill;
@@ -154,7 +156,7 @@ internal static class BossQuotes
     {
         if (RuleLog.IsOn())
         {
-            RuleLog.Every("BossQuotes.PickParty", 2d,
+            RuleLog.Every("BossQuotes.PickParty", Number2,
                 $"BossQuotes.PickParty(boss={boss}, player={player}, damage={damage})");
         }
 
@@ -168,7 +170,7 @@ internal static class BossQuotes
             string fill = Fill(template, boss, player, damage);
             if (RuleLog.IsOn())
             {
-                RuleLog.Every("BossQuotes.PickParty:119", 2d, $"BossQuotes.PickParty: returns {fill} (line 119)");
+                RuleLog.Every("BossQuotes.PickParty:119", Number2, $"BossQuotes.PickParty: returns {fill} (line 119)");
             }
 
             return fill;
@@ -182,14 +184,14 @@ internal static class BossQuotes
     {
         if (RuleLog.IsOn())
         {
-            RuleLog.Every("BossQuotes.Pick", 2d, $"BossQuotes.Pick(quotes={quotes}, recent={recent})");
+            RuleLog.Every("BossQuotes.Pick", Number2, $"BossQuotes.Pick(quotes={quotes}, recent={recent})");
         }
 
         {
             string pick = quotes[recent.Next(quotes.Length, Rng)];
             if (RuleLog.IsOn())
             {
-                RuleLog.Every("BossQuotes.Pick:128", 2d, $"BossQuotes.Pick: returns {pick} (line 128)");
+                RuleLog.Every("BossQuotes.Pick:128", Number2, $"BossQuotes.Pick: returns {pick} (line 128)");
             }
 
             return pick;
@@ -200,7 +202,7 @@ internal static class BossQuotes
     {
         if (RuleLog.IsOn())
         {
-            RuleLog.Every("BossQuotes.Fill", 2d,
+            RuleLog.Every("BossQuotes.Fill", Number2,
                 $"BossQuotes.Fill(template={template}, boss={boss}, player={player}, damage={damage})");
         }
 
@@ -213,7 +215,7 @@ internal static class BossQuotes
                     string fill = boss;
                     if (RuleLog.IsOn())
                     {
-                        RuleLog.Every("BossQuotes.Fill:138", 2d, $"BossQuotes.Fill: returns {fill} (line 138)");
+                        RuleLog.Every("BossQuotes.Fill:138", Number2, $"BossQuotes.Fill: returns {fill} (line 138)");
                     }
 
                     return fill;
@@ -223,7 +225,7 @@ internal static class BossQuotes
                     string fillResult = player;
                     if (RuleLog.IsOn())
                     {
-                        RuleLog.Every("BossQuotes.Fill:139", 2d, $"BossQuotes.Fill: returns {fillResult} (line 139)");
+                        RuleLog.Every("BossQuotes.Fill:139", Number2, $"BossQuotes.Fill: returns {fillResult} (line 139)");
                     }
 
                     return fillResult;
@@ -233,7 +235,7 @@ internal static class BossQuotes
                     string fillValue = damage;
                     if (RuleLog.IsOn())
                     {
-                        RuleLog.Every("BossQuotes.Fill:140", 2d, $"BossQuotes.Fill: returns {fillValue} (line 140)");
+                        RuleLog.Every("BossQuotes.Fill:140", Number2, $"BossQuotes.Fill: returns {fillValue} (line 140)");
                     }
 
                     return fillValue;

@@ -11,6 +11,8 @@ namespace ValheimDiscordRelay.Shared.Video;
 
 internal static class WebPFrameFiles
 {
+    private const int Number2 = 2;
+
     internal static void ValidateFrames(IReadOnlyList<StagedFrame> frames)
     {
         if (RuleLog.IsOn())
@@ -140,7 +142,7 @@ internal static class WebPFrameFiles
 
             if (c == '"')
             {
-                result.Append('\\', backslashes * 2 + 1);
+                result.Append('\\', backslashes * Number2 + 1);
                 result.Append('"');
                 backslashes = 0;
                 continue;
@@ -151,7 +153,7 @@ internal static class WebPFrameFiles
             result.Append(c);
         }
 
-        result.Append('\\', backslashes * 2);
+        result.Append('\\', backslashes * Number2);
         result.Append('"');
         {
             string quoteArgumentResult = result.ToString();

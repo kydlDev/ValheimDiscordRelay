@@ -27,6 +27,8 @@ namespace ValheimDiscordRelay.Shared.Capture;
 /// </summary>
 internal sealed partial class ClientCaptureService
 {
+    private const double Number2 = 2d;
+
     /// <summary>Keep buffering this long after the last boss hit this client handled.</summary>
     private const float BossEngagedSeconds = 45f;
 
@@ -81,7 +83,7 @@ internal sealed partial class ClientCaptureService
             bool usesSharedDeathFrames = ClientConfig.DeathVideoActive;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ClientCaptureService.UsesSharedDeathFrames:74", 2d,
+                ModLog.Every("ClientCaptureService.UsesSharedDeathFrames:74", Number2,
                     $"ClientCaptureService.UsesSharedDeathFrames: returns {usesSharedDeathFrames} (line 74)");
             }
 
@@ -96,7 +98,7 @@ internal sealed partial class ClientCaptureService
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ClientCaptureService.NoteBossEngaged", 2d,
+            ModLog.Every("ClientCaptureService.NoteBossEngaged", Number2,
                 $"ClientCaptureService.NoteBossEngaged: _bossEngagedUntil={_bossEngagedUntil}");
         }
 
@@ -110,7 +112,7 @@ internal sealed partial class ClientCaptureService
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ClientCaptureService.TickBossVideo", 2d,
+            ModLog.Every("ClientCaptureService.TickBossVideo", Number2,
                 $"ClientCaptureService.TickBossVideo: _bossRecording={_bossRecording}, " +
                 $"_bossUsesSharedFrames={_bossUsesSharedFrames}");
         }
@@ -134,7 +136,7 @@ internal sealed partial class ClientCaptureService
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("ClientCaptureService.TickBossVideo:106", 2d,
+                    ModLog.Every("ClientCaptureService.TickBossVideo:106", Number2,
                         $"ClientCaptureService.TickBossVideo: returns (line 106) - when shared: shared={shared}");
                 }
 
@@ -167,7 +169,7 @@ internal sealed partial class ClientCaptureService
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("ClientCaptureService.TickBossVideo:129", 2d,
+                    ModLog.Every("ClientCaptureService.TickBossVideo:129", Number2,
                         $"ClientCaptureService.TickBossVideo: returns (line 129) - when !active: active={active}");
                 }
 
@@ -187,7 +189,7 @@ internal sealed partial class ClientCaptureService
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ClientCaptureService.CaptureBossFrame", 2d,
+            ModLog.Every("ClientCaptureService.CaptureBossFrame", Number2,
                 $"ClientCaptureService.CaptureBossFrame: _bossScheduler={_bossScheduler}, " +
                 $"_bossPipeline={_bossPipeline}");
         }
@@ -217,7 +219,7 @@ internal sealed partial class ClientCaptureService
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ClientCaptureService.OnBossFrameCaptured", 2d,
+            ModLog.Every("ClientCaptureService.OnBossFrameCaptured", Number2,
                 $"ClientCaptureService.OnBossFrameCaptured(rgb24={rgb24}, width={width}, height={height}, " +
                 $"capturedAt={capturedAt}, release={release})");
         }
@@ -233,7 +235,7 @@ internal sealed partial class ClientCaptureService
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("ClientCaptureService.OnBossFrameCaptured:171", 2d,
+                    ModLog.Every("ClientCaptureService.OnBossFrameCaptured:171", Number2,
                         $"ClientCaptureService.OnBossFrameCaptured: returns (line 171) - inputs (rgb24={rgb24}, " +
                         $"width={width}, height={height}, capturedAt={capturedAt}, release={release})");
                 }
@@ -281,7 +283,7 @@ internal sealed partial class ClientCaptureService
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ClientCaptureService.EnsureBossEncodeTexture", 2d,
+            ModLog.Every("ClientCaptureService.EnsureBossEncodeTexture", Number2,
                 $"ClientCaptureService.EnsureBossEncodeTexture(width={width}, height={height})");
         }
 
@@ -289,7 +291,7 @@ internal sealed partial class ClientCaptureService
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ClientCaptureService.EnsureBossEncodeTexture:206", 2d,
+                ModLog.Every("ClientCaptureService.EnsureBossEncodeTexture:206", Number2,
                     $"ClientCaptureService.EnsureBossEncodeTexture: returns (line 206) - inputs (width={width}, " +
                     $"height={height})");
             }

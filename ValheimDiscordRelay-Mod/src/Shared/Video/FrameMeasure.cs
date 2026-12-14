@@ -8,6 +8,8 @@ namespace ValheimDiscordRelay.Shared.Video;
 
 internal static class FrameMeasure
 {
+    private const double Number22 = 2d;
+
     private const int BlackMaxChannel = 8;
     private const double BlackMeanChannel = 1.5;
 
@@ -21,7 +23,7 @@ internal static class FrameMeasure
     {
         if (RuleLog.IsOn())
         {
-            RuleLog.Every("FrameStats.MeasureRgb24", 2d, $"FrameStats.MeasureRgb24(rgb24={rgb24})");
+            RuleLog.Every("FrameStats.MeasureRgb24", Number22, $"FrameStats.MeasureRgb24(rgb24={rgb24})");
         }
 
         const int stride = 97;
@@ -45,7 +47,7 @@ internal static class FrameMeasure
             var measureRgb24 = new FrameStats { Max = max, Mean = count > 0 ? (double)sum / count : 0d };
             if (RuleLog.IsOn())
             {
-                RuleLog.Every("FrameStats.MeasureRgb24:63", 2d,
+                RuleLog.Every("FrameStats.MeasureRgb24:63", Number22,
                     $"FrameStats.MeasureRgb24: returns {measureRgb24} (line 63)");
             }
 
@@ -62,7 +64,7 @@ internal static class FrameMeasure
     {
         if (RuleLog.IsOn())
         {
-            RuleLog.Every("FrameStats.MeasureColors", 2d, $"FrameStats.MeasureColors(pixels={pixels})");
+            RuleLog.Every("FrameStats.MeasureColors", Number22, $"FrameStats.MeasureColors(pixels={pixels})");
         }
 
         const int stride = 31;
@@ -92,7 +94,7 @@ internal static class FrameMeasure
             var measureColors = new FrameStats { Max = max, Mean = count > 0 ? sum / (3d * count) : 0d };
             if (RuleLog.IsOn())
             {
-                RuleLog.Every("FrameStats.MeasureColors:93", 2d,
+                RuleLog.Every("FrameStats.MeasureColors:93", Number22,
                     $"FrameStats.MeasureColors: returns {measureColors} (line 93)");
             }
 
@@ -105,6 +107,8 @@ internal static class FrameMeasure
     /// </summary>
     internal struct FrameStats
     {
+        private const double Number2 = 2d;
+
         /// <summary>Highest colour-channel value (0-255) among the sampled pixels.</summary>
         internal int Max;
 
@@ -122,14 +126,14 @@ internal static class FrameMeasure
         {
             if (RuleLog.IsOn())
             {
-                RuleLog.Every("FrameStats.ToString", 2d, $"FrameStats.ToString: max={Max}, mean={Mean}");
+                RuleLog.Every("FrameStats.ToString", Number2, $"FrameStats.ToString: max={Max}, mean={Mean}");
             }
 
             {
                 string toString = "max=" + Max + ", mean=" + Mean.ToString("0.00", CultureInfo.InvariantCulture);
                 if (RuleLog.IsOn())
                 {
-                    RuleLog.Every("FrameStats.ToString:32", 2d, $"FrameStats.ToString: returns {toString} (line 32)");
+                    RuleLog.Every("FrameStats.ToString:32", Number2, $"FrameStats.ToString: returns {toString} (line 32)");
                 }
 
                 return toString;

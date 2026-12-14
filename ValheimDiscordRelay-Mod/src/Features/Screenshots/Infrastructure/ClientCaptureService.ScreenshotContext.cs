@@ -11,6 +11,7 @@ namespace ValheimDiscordRelay.Shared.Capture;
 
 internal sealed partial class ClientCaptureService
 {
+
     // ---------------------------------------------------------------------------------------------------------
     // Diagnostics context
     // ---------------------------------------------------------------------------------------------------------
@@ -24,7 +25,7 @@ internal sealed partial class ClientCaptureService
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ClientCaptureService.DescribeScreenshotContext", 2d,
+            ModLog.Every("ClientCaptureService.DescribeScreenshotContext", Number2,
                 $"ClientCaptureService.DescribeScreenshotContext: local player present={Player.m_localPlayer != null}");
         }
 
@@ -107,7 +108,7 @@ internal sealed partial class ClientCaptureService
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("ClientCaptureService.DescribeLoadingScreen:74", 2d,
+                    ModLog.Every("ClientCaptureService.DescribeLoadingScreen:74", Number2,
                         $"ClientCaptureService.DescribeLoadingScreen: returns \"unknown\" (line 74) - when hudType " +
                         $"== null: hudType={hudType}");
                 }
@@ -124,7 +125,7 @@ internal sealed partial class ClientCaptureService
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("ClientCaptureService.DescribeLoadingScreen:82", 2d,
+                    ModLog.Every("ClientCaptureService.DescribeLoadingScreen:82", Number2,
                         $"ClientCaptureService.DescribeLoadingScreen: returns \"no HUD\" (line 82) - when hud == " +
                         $"null: hud={hud}");
                 }
@@ -138,7 +139,7 @@ internal sealed partial class ClientCaptureService
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("ClientCaptureService.DescribeLoadingScreen:87", 2d,
+                    ModLog.Every("ClientCaptureService.DescribeLoadingScreen:87", Number2,
                         $"ClientCaptureService.DescribeLoadingScreen: returns \"unknown\" (line 87) - when screen == " +
                         $"null: screen={screen}");
                 }
@@ -160,7 +161,7 @@ internal sealed partial class ClientCaptureService
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("ClientCaptureService.DescribeLoadingScreen:98", 2d,
+                    ModLog.Every("ClientCaptureService.DescribeLoadingScreen:98", Number2,
                         $"ClientCaptureService.DescribeLoadingScreen: returns \"unknown\" (line 98) - when go == " +
                         $"null: go={go}");
                 }
@@ -181,7 +182,7 @@ internal sealed partial class ClientCaptureService
                 string describeLoadingScreen = state;
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("ClientCaptureService.DescribeLoadingScreen:106", 2d,
+                    ModLog.Every("ClientCaptureService.DescribeLoadingScreen:106", Number2,
                         $"ClientCaptureService.DescribeLoadingScreen: returns {describeLoadingScreen} (line 106)");
                 }
 
@@ -193,7 +194,7 @@ internal sealed partial class ClientCaptureService
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("ClientCaptureService.DescribeLoadingScreen:110", 2d,
+                    ModLog.Every("ClientCaptureService.DescribeLoadingScreen:110", Number2,
                         $"ClientCaptureService.DescribeLoadingScreen: returns \"unknown\" (line 110) " +
                         $"- {ex.GetType().FullName}: {ex.Message}");
                 }

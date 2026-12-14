@@ -17,6 +17,8 @@ namespace ValheimDiscordRelay.Integrations.Harmony.ServerSync;
 [HarmonyPatch]
 public partial class VersionCheck
 {
+    private const double Number2Double = 2d;
+
     private static readonly HashSet<VersionCheck> versionChecks = new();
     private static readonly Dictionary<string, string> notProcessedNames = new();
 
@@ -261,7 +263,7 @@ public partial class VersionCheck
                 string errorClient = $"{DisplayName} is not installed on the server.";
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("VersionCheck.ErrorClient:689", 2d,
+                    ModLog.Every("VersionCheck.ErrorClient:689", Number2Double,
                         $"VersionCheck.ErrorClient: returns {errorClient} (line 1010)");
                 }
 
@@ -286,7 +288,7 @@ public partial class VersionCheck
                   $"version {CurrentVersion}.";
             if (RuleLog.IsOn())
             {
-                ModLog.Every("VersionCheck.ErrorClient:692", 2d,
+                ModLog.Every("VersionCheck.ErrorClient:692", Number2Double,
                     $"VersionCheck.ErrorClient: returns {errorClientResult} (line 1027)");
             }
 
@@ -306,7 +308,7 @@ public partial class VersionCheck
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("VersionCheck.ErrorServer", 2d, $"VersionCheck.ErrorServer(rpc={rpc})");
+            ModLog.Every("VersionCheck.ErrorServer", Number2Double, $"VersionCheck.ErrorServer(rpc={rpc})");
         }
 
         if (RequireExactVersion)
@@ -332,7 +334,7 @@ public partial class VersionCheck
                 $"version {MinimumRequiredVersion}";
             if (RuleLog.IsOn())
             {
-                ModLog.Every("VersionCheck.ErrorServer:704", 2d,
+                ModLog.Every("VersionCheck.ErrorServer:704", Number2Double,
                     $"VersionCheck.ErrorServer: returns {errorServer} (line 1065)");
             }
 
@@ -352,14 +354,14 @@ public partial class VersionCheck
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("VersionCheck.Error", 2d, $"VersionCheck.Error(rpc={rpc})");
+            ModLog.Every("VersionCheck.Error", Number2Double, $"VersionCheck.Error(rpc={rpc})");
         }
 
         {
             string errorResult = rpc == null ? ErrorClient() : ErrorServer(rpc);
             if (RuleLog.IsOn())
             {
-                ModLog.Every("VersionCheck.Error:1083", 2d, $"VersionCheck.Error: returns {errorResult} (line 1083)");
+                ModLog.Every("VersionCheck.Error:1083", Number2Double, $"VersionCheck.Error: returns {errorResult} (line 1083)");
             }
 
             {

@@ -18,6 +18,7 @@ namespace ValheimDiscordRelay.Shared.Capture;
 
 internal sealed partial class ClientCaptureService : IDisposable
 {
+
     private const float CleanupIntervalSeconds = 300f;
     private const float RepeatDeathMessageWindowSeconds = 30f;
     private readonly MonoBehaviour _host;
@@ -104,7 +105,6 @@ internal sealed partial class ClientCaptureService : IDisposable
     private Texture2D _screenshotEncodeTexture;
     private int _screenshotEncodeWidth;
 
-
     internal ClientCaptureService(MonoBehaviour host)
     {
         if (RuleLog.IsOn())
@@ -119,7 +119,7 @@ internal sealed partial class ClientCaptureService : IDisposable
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ClientCaptureService.Dispose", 2d,
+            ModLog.Every("ClientCaptureService.Dispose", Number2,
                 $"ClientCaptureService.Dispose: _deathRecording={_deathRecording}, " +
                 $"_deathProcessing={_deathProcessing}");
         }
@@ -251,7 +251,7 @@ internal sealed partial class ClientCaptureService : IDisposable
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ClientCaptureService.Tick:156", 2d,
+                ModLog.Every("ClientCaptureService.Tick:156", Number2,
                     $"ClientCaptureService.Tick: returns (line 156) - when !RollingBufferWanted: " +
                     $"RollingBufferWanted={RollingBufferWanted}");
             }
@@ -273,7 +273,7 @@ internal sealed partial class ClientCaptureService : IDisposable
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ClientCaptureService.CleanupOldFiles:168", 2d,
+                ModLog.Every("ClientCaptureService.CleanupOldFiles:168", Number2,
                     $"ClientCaptureService.CleanupOldFiles: returns (line 168) - when " +
                     $"string.IsNullOrWhiteSpace(_rootDirectory) || !Directory.Exists(_rootDirectory): " +
                     $"_rootDirectory={_rootDirectory}");
@@ -368,14 +368,14 @@ internal sealed partial class ClientCaptureService : IDisposable
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ClientCaptureService.SafeDelete", 2d, $"ClientCaptureService.SafeDelete(file={file})");
+            ModLog.Every("ClientCaptureService.SafeDelete", Number2, $"ClientCaptureService.SafeDelete(file={file})");
         }
 
         if (string.IsNullOrWhiteSpace(file))
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ClientCaptureService.SafeDelete:230", 2d,
+                ModLog.Every("ClientCaptureService.SafeDelete:230", Number2,
                     $"ClientCaptureService.SafeDelete: returns (line 230) - inputs (file={file})");
             }
 
@@ -408,7 +408,7 @@ internal sealed partial class ClientCaptureService : IDisposable
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ClientCaptureService.DebugLog", 2d, $"ClientCaptureService.DebugLog(message={message})");
+            ModLog.Every("ClientCaptureService.DebugLog", Number2, $"ClientCaptureService.DebugLog(message={message})");
         }
 
         RelayDiagnostics.Debug("[DeathVideo] " + message);

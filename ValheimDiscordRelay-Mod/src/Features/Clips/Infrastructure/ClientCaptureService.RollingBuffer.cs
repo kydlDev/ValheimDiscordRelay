@@ -16,6 +16,7 @@ namespace ValheimDiscordRelay.Shared.Capture;
 /// </summary>
 internal sealed partial class ClientCaptureService
 {
+
     /// <summary>
     ///     How much footage the buffer keeps behind "now" while nothing is being recorded: 4 seconds, the largest
     ///     allowed Pre Duration of the death, boss and clip videos, plus a 0.1 s margin. Nothing older is ever kept, so
@@ -30,7 +31,7 @@ internal sealed partial class ClientCaptureService
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("FrameEntry.CaptureRollingFrame", 2d,
+            ModLog.Every("FrameEntry.CaptureRollingFrame", Number2,
                 $"FrameEntry.CaptureRollingFrame: _clipRecording={_clipRecording}");
         }
 
@@ -72,7 +73,7 @@ internal sealed partial class ClientCaptureService
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("FrameEntry.OnRollingFrameCaptured", 2d,
+            ModLog.Every("FrameEntry.OnRollingFrameCaptured", Number2,
                 $"FrameEntry.OnRollingFrameCaptured(rgb24={rgb24}, width={width}, height={height}, " +
                 $"capturedAt={capturedAt}, pruneAfterCapture={pruneAfterCapture}, release={release})");
         }
@@ -88,7 +89,7 @@ internal sealed partial class ClientCaptureService
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("FrameEntry.OnRollingFrameCaptured:79", 2d,
+                    ModLog.Every("FrameEntry.OnRollingFrameCaptured:79", Number2,
                         $"FrameEntry.OnRollingFrameCaptured: returns (line 79) - inputs (rgb24={rgb24}, " +
                         $"width={width}, height={height}, capturedAt={capturedAt}, " +
                         $"pruneAfterCapture={pruneAfterCapture}, release={release})");
@@ -132,7 +133,7 @@ internal sealed partial class ClientCaptureService
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("FrameEntry.EnsureFrameEncodeTexture", 2d,
+            ModLog.Every("FrameEntry.EnsureFrameEncodeTexture", Number2,
                 $"FrameEntry.EnsureFrameEncodeTexture(width={width}, height={height})");
         }
 
@@ -140,7 +141,7 @@ internal sealed partial class ClientCaptureService
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("FrameEntry.EnsureFrameEncodeTexture:109", 2d,
+                ModLog.Every("FrameEntry.EnsureFrameEncodeTexture:109", Number2,
                     $"FrameEntry.EnsureFrameEncodeTexture: returns (line 109) - inputs (width={width}, " +
                     $"height={height})");
             }
@@ -162,7 +163,7 @@ internal sealed partial class ClientCaptureService
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("FrameEntry.PruneRollingFramesLocked", 2d,
+            ModLog.Every("FrameEntry.PruneRollingFramesLocked", Number2,
                 $"FrameEntry.PruneRollingFramesLocked(cutoff={cutoff})");
         }
 

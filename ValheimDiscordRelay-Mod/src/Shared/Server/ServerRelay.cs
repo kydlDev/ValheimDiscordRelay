@@ -18,6 +18,7 @@ namespace ValheimDiscordRelay.Shared.Server;
 /// </summary>
 internal static partial class ServerRelay
 {
+
     /// <summary>
     ///     The longest the game's main thread waits, at server shutdown, for the queued messages (including the "going
     ///     down" notice) to reach Discord (see NotifyServerLifecycle). Startup never waits.
@@ -128,7 +129,7 @@ internal static partial class ServerRelay
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ServerRelay.RegisterRpc:89", 2d,
+                ModLog.Every("ServerRelay.RegisterRpc:89", Number2,
                     $"ServerRelay.RegisterRpc: returns (line 89) - when ZNet.instance == null || " +
                     $"!ZNet.instance.IsServer(): ZNet.instance={ZNet.instance}");
             }
@@ -151,7 +152,7 @@ internal static partial class ServerRelay
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ServerRelay.RegisterRpc:103", 2d,
+                ModLog.Every("ServerRelay.RegisterRpc:103", Number2,
                     $"ServerRelay.RegisterRpc: returns (line 103) - when ZRoutedRpc.instance == null: " +
                     $"ZRoutedRpc.instance={ZRoutedRpc.instance}");
             }
@@ -163,7 +164,7 @@ internal static partial class ServerRelay
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ServerRelay.RegisterRpc:106", 2d,
+                ModLog.Every("ServerRelay.RegisterRpc:106", Number2,
                     $"ServerRelay.RegisterRpc: returns (line 106) - when _registeredRpc == ZRoutedRpc.instance: " +
                     $"_registeredRpc={_registeredRpc}, ZRoutedRpc.instance={ZRoutedRpc.instance}");
             }
@@ -199,7 +200,7 @@ internal static partial class ServerRelay
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ServerRelay.EnqueueJson", 2d,
+            ModLog.Every("ServerRelay.EnqueueJson", Number2,
                 $"ServerRelay.EnqueueJson(webhookUrl={webhookUrl}, payloadJson={payloadJson}, label={label}, " +
                 $"onComplete={onComplete}, exemptFromLimit={exemptFromLimit})");
         }
@@ -211,7 +212,7 @@ internal static partial class ServerRelay
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("ServerRelay.EnqueueJson:141", 2d,
+                    ModLog.Every("ServerRelay.EnqueueJson:141", Number2,
                         $"ServerRelay.EnqueueJson: returns false (line 141) - inputs (webhookUrl={webhookUrl}, " +
                         $"payloadJson={payloadJson}, label={label}, onComplete={onComplete}, " +
                         $"exemptFromLimit={exemptFromLimit})");
@@ -225,7 +226,7 @@ internal static partial class ServerRelay
             bool enqueueJson = worker.EnqueueJson(webhookUrl, payloadJson, label, onComplete, exemptFromLimit);
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ServerRelay.EnqueueJson:144", 2d,
+                ModLog.Every("ServerRelay.EnqueueJson:144", Number2,
                     $"ServerRelay.EnqueueJson: returns {enqueueJson} (line 144)");
             }
 
@@ -354,7 +355,6 @@ internal static partial class ServerRelay
         }
     }
 
-
     /// <summary>
     ///     Relays a chat message typed by the local player when this game IS the server (a world hosted from Valheim's
     ///     own menu). There is no server peer to send an RPC to in that case, and the host is not in the peer list, so
@@ -366,14 +366,14 @@ internal static partial class ServerRelay
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ServerRelay.RelayHostChat", 2d, $"ServerRelay.RelayHostChat(type={type}, text={text})");
+            ModLog.Every("ServerRelay.RelayHostChat", Number2, $"ServerRelay.RelayHostChat(type={type}, text={text})");
         }
 
         if (!ServerConfig.ChatOn)
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ServerRelay.RelayHostChat:210", 2d,
+                ModLog.Every("ServerRelay.RelayHostChat:210", Number2,
                     $"ServerRelay.RelayHostChat: returns (line 210) - inputs (type={type}, text={text})");
             }
 
@@ -386,7 +386,7 @@ internal static partial class ServerRelay
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("ServerRelay.RelayHostChat:215", 2d,
+                    ModLog.Every("ServerRelay.RelayHostChat:215", Number2,
                         $"ServerRelay.RelayHostChat: returns (line 215) - inputs (type={type}, text={text})");
                 }
 
@@ -397,7 +397,7 @@ internal static partial class ServerRelay
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("ServerRelay.RelayHostChat:218", 2d,
+                    ModLog.Every("ServerRelay.RelayHostChat:218", Number2,
                         $"ServerRelay.RelayHostChat: returns (line 218) - inputs (type={type}, text={text})");
                 }
 
@@ -408,7 +408,7 @@ internal static partial class ServerRelay
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("ServerRelay.RelayHostChat:221", 2d,
+                    ModLog.Every("ServerRelay.RelayHostChat:221", Number2,
                         $"ServerRelay.RelayHostChat: returns (line 221) - inputs (type={type}, text={text})");
                 }
 

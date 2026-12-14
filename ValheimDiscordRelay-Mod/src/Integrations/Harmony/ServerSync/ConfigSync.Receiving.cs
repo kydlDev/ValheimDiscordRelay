@@ -18,6 +18,8 @@ namespace ValheimDiscordRelay.Integrations.Harmony.ServerSync;
 
 public partial class ConfigSync
 {
+    private const int Number60 = 60;
+
     private void RPC_FromServerConfigSync(ZRpc rpc, ZPackage package)
     {
         if (RuleLog.IsOn())
@@ -143,7 +145,7 @@ public partial class ConfigSync
                 {
                     dataFragments = new SortedDictionary<int, byte[]>();
                     configValueCache[cacheKey] = dataFragments;
-                    cacheExpirations.Add(new KeyValuePair<long, string>(DateTimeOffset.Now.AddSeconds(60).Ticks,
+                    cacheExpirations.Add(new KeyValuePair<long, string>(DateTimeOffset.Now.AddSeconds(Number60).Ticks,
                         cacheKey));
                 }
 

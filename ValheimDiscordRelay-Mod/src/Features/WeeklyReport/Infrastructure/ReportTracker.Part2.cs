@@ -12,6 +12,7 @@ namespace ValheimDiscordRelay.Features.WeeklyReport.Infrastructure;
 /// <summary>Part 2 of ReportTracker (split out so the class stays under the size limit).</summary>
 internal static partial class ReportTracker
 {
+
     /// <summary>
     ///     Sends the batched damage / kills / highest hits to the server about every five seconds. A damage / kills
     ///     batch is only taken out of the queue when there is a server connection to send it on.
@@ -22,7 +23,7 @@ internal static partial class ReportTracker
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ReportTracker.Tick:21", 2d,
+                ModLog.Every("ReportTracker.Tick:21", Number2,
                     $"ReportTracker.Tick: returns (line 21) - when Pending.Count == 0 && PendingHits.Count == 0 && " +
                     $"PendingBossHits.Count == 0 && Pe: Pending.Count={Pending.Count}, " +
                     $"PendingHits.Count={PendingHits.Count}, PendingBossHits.Count={PendingBossHits.Count}, " +
@@ -37,7 +38,7 @@ internal static partial class ReportTracker
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ReportTracker.Tick:25", 2d,
+                ModLog.Every("ReportTracker.Tick:25", Number2,
                     $"ReportTracker.Tick: returns (line 25) - when now < _nextFlushTime: now={now}, " +
                     $"_nextFlushTime={_nextFlushTime}");
             }
@@ -56,7 +57,7 @@ internal static partial class ReportTracker
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportTracker.FlushNow", 2d,
+            ModLog.Every("ReportTracker.FlushNow", Number2,
                 $"ReportTracker.FlushNow: pending activity entries={Pending.Count}");
         }
 
@@ -93,7 +94,7 @@ internal static partial class ReportTracker
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportTracker.ResetBestHitMemory", 2d,
+            ModLog.Every("ReportTracker.ResetBestHitMemory", Number2,
                 $"ReportTracker.ResetBestHitMemory: {SentBestHit.Count} sent best hit(s), {Pending.Count} pending " +
                 $"activity entries");
         }
@@ -115,7 +116,7 @@ internal static partial class ReportTracker
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportTracker.Collecting", 2d,
+            ModLog.Every("ReportTracker.Collecting", Number2,
                 $"ReportTracker.Collecting: On={ReportConfig.On}, ClientOn={ReportConfig.ClientOn}");
         }
 
@@ -129,7 +130,7 @@ internal static partial class ReportTracker
             bool isServerProcess = ZNet.instance != null && ZNet.instance.IsServer();
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ReportTracker.IsServerProcess:86", 2d,
+                ModLog.Every("ReportTracker.IsServerProcess:86", Number2,
                     $"ReportTracker.IsServerProcess: returns {isServerProcess} (line 86)");
             }
 
@@ -146,7 +147,7 @@ internal static partial class ReportTracker
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportTracker.Process", 2d, $"ReportTracker.Process(state={state}, dying={dying})");
+            ModLog.Every("ReportTracker.Process", Number2, $"ReportTracker.Process(state={state}, dying={dying})");
         }
 
         try
@@ -236,7 +237,7 @@ internal static partial class ReportTracker
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportTracker.FullHitDamage", 2d, $"ReportTracker.FullHitDamage(state={state})");
+            ModLog.Every("ReportTracker.FullHitDamage", Number2, $"ReportTracker.FullHitDamage(state={state})");
         }
 
         try
@@ -245,7 +246,7 @@ internal static partial class ReportTracker
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("ReportTracker.FullHitDamage:158", 2d,
+                    ModLog.Every("ReportTracker.FullHitDamage:158", Number2,
                         $"ReportTracker.FullHitDamage: returns 0f (line 158) - inputs (state={state})");
                 }
 
@@ -257,7 +258,7 @@ internal static partial class ReportTracker
                 float fullHitDamage = float.IsNaN(total) || float.IsInfinity(total) || total < 0f ? 0f : total;
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("ReportTracker.FullHitDamage:161", 2d,
+                    ModLog.Every("ReportTracker.FullHitDamage:161", Number2,
                         $"ReportTracker.FullHitDamage: returns {fullHitDamage} (line 161)");
                 }
 
@@ -274,7 +275,7 @@ internal static partial class ReportTracker
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("ReportTracker.FullHitDamage:165", 2d,
+                    ModLog.Every("ReportTracker.FullHitDamage:165", Number2,
                         $"ReportTracker.FullHitDamage: returns 0f (line 165) - inputs (state={state})");
                 }
 
@@ -287,7 +288,7 @@ internal static partial class ReportTracker
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportTracker.AddActivity", 2d,
+            ModLog.Every("ReportTracker.AddActivity", Number2,
                 $"ReportTracker.AddActivity(player={player}, damage={damage}, mobKills={mobKills})");
         }
 
@@ -295,7 +296,7 @@ internal static partial class ReportTracker
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ReportTracker.AddActivity:173", 2d,
+                ModLog.Every("ReportTracker.AddActivity:173", Number2,
                     $"ReportTracker.AddActivity: returns (line 173) - inputs (player={player}, damage={damage}, " +
                     $"mobKills={mobKills})");
             }
@@ -309,7 +310,7 @@ internal static partial class ReportTracker
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("ReportTracker.AddActivity:178", 2d,
+                    ModLog.Every("ReportTracker.AddActivity:178", Number2,
                         $"ReportTracker.AddActivity: returns (line 178) - inputs (player={player}, damage={damage}, " +
                         $"mobKills={mobKills})");
                 }
@@ -325,7 +326,7 @@ internal static partial class ReportTracker
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("ReportTracker.AddActivity:185", 2d,
+                    ModLog.Every("ReportTracker.AddActivity:185", Number2,
                         $"ReportTracker.AddActivity: returns (line 185) - inputs (player={player}, damage={damage}, " +
                         $"mobKills={mobKills})");
                 }
@@ -351,7 +352,7 @@ internal static partial class ReportTracker
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportTracker.QueueHighestHit", 2d,
+            ModLog.Every("ReportTracker.QueueHighestHit", Number2,
                 $"ReportTracker.QueueHighestHit(player={player}, damage={damage}, weapon={weapon}, enemy={enemy})");
         }
 
@@ -359,7 +360,7 @@ internal static partial class ReportTracker
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ReportTracker.QueueHighestHit:205", 2d,
+                ModLog.Every("ReportTracker.QueueHighestHit:205", Number2,
                     $"ReportTracker.QueueHighestHit: returns (line 205) - inputs (player={player}, damage={damage}, " +
                     $"weapon={weapon}, enemy={enemy})");
             }
@@ -372,7 +373,7 @@ internal static partial class ReportTracker
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ReportTracker.QueueHighestHit:209", 2d,
+                ModLog.Every("ReportTracker.QueueHighestHit:209", Number2,
                     $"ReportTracker.QueueHighestHit: returns (line 209) - inputs (player={player}, damage={damage}, " +
                     $"weapon={weapon}, enemy={enemy})");
             }
@@ -387,7 +388,7 @@ internal static partial class ReportTracker
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("ReportTracker.QueueHighestHit:215", 2d,
+                    ModLog.Every("ReportTracker.QueueHighestHit:215", Number2,
                         $"ReportTracker.QueueHighestHit: returns (line 215) - inputs (player={player}, " +
                         $"damage={damage}, weapon={weapon}, enemy={enemy})");
                 }
@@ -403,7 +404,7 @@ internal static partial class ReportTracker
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ReportTracker.QueueHighestHit:222", 2d,
+                ModLog.Every("ReportTracker.QueueHighestHit:222", Number2,
                     $"ReportTracker.QueueHighestHit: returns (line 222) - inputs (player={player}, damage={damage}, " +
                     $"weapon={weapon}, enemy={enemy})");
             }

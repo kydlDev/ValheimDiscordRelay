@@ -17,6 +17,14 @@ namespace ValheimDiscordRelay.Configuration;
 /// </summary>
 internal static class BossConfig
 {
+    private const int FullTurnDegrees = 360;
+    private const int Number640 = 640;
+    private const int Number270 = 270;
+    private const int Number480 = 480;
+    private const int Number540 = 540;
+    private const int Number960 = 960;
+    private const double Number2 = 2d;
+
     internal const string Section = "Boss Death";
 
     /// <summary>Video Source value: the player whose game owns the boss when it dies records the video.</summary>
@@ -57,23 +65,23 @@ internal static class BossConfig
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("BossConfig.GetVideoResolution", 2d,
+            ModLog.Every("BossConfig.GetVideoResolution", Number2,
                 $"BossConfig.GetVideoResolution: setting '{VideoResolution.Value}'");
         }
 
-        width = 960;
-        height = 540;
+        width = Number960;
+        height = Number540;
 
         string value = VideoResolution.Value;
         if (value == "480x270")
         {
-            width = 480;
-            height = 270;
+            width = Number480;
+            height = Number270;
         }
         else if (value == "640x360")
         {
-            width = 640;
-            height = 360;
+            width = Number640;
+            height = FullTurnDegrees;
         }
     }
 }

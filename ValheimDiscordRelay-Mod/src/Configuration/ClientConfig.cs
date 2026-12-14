@@ -18,6 +18,14 @@ namespace ValheimDiscordRelay.Configuration;
 /// </summary>
 internal static class ClientConfig
 {
+    private const double Number2 = 2d;
+    private const int Number540 = 540;
+    private const int Number960 = 960;
+    private const int FullTurnDegrees = 360;
+    private const int Number640 = 640;
+    private const int Number270 = 270;
+    private const int Number480 = 480;
+
     internal const string ChatSection = "Chat";
     internal const string ScreenshotsSection = "Screenshots";
     internal const string PlayerDeathsSection = "Player Deaths";
@@ -89,7 +97,7 @@ internal static class ClientConfig
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ClientConfig.ScreenshotWebhookFor", 2d, $"ClientConfig.ScreenshotWebhookFor(mode={mode})");
+            ModLog.Every("ClientConfig.ScreenshotWebhookFor", Number2, $"ClientConfig.ScreenshotWebhookFor(mode={mode})");
         }
 
         ConfigEntry<string> own = mode == ScreenshotMode.HudHidden ? ScreenshotHudHiddenWebhookUrl
@@ -101,7 +109,7 @@ internal static class ClientConfig
             string screenshotWebhookFor = own.Value.Trim();
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ClientConfig.ScreenshotWebhookFor:80", 2d,
+                ModLog.Every("ClientConfig.ScreenshotWebhookFor:80", Number2,
                     $"ClientConfig.ScreenshotWebhookFor: returns {screenshotWebhookFor} (line 80)");
             }
 
@@ -112,7 +120,7 @@ internal static class ClientConfig
             string screenshotWebhookForResult = (ScreenshotWebhookUrl.Value ?? string.Empty).Trim();
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ClientConfig.ScreenshotWebhookFor:82", 2d,
+                ModLog.Every("ClientConfig.ScreenshotWebhookFor:82", Number2,
                     $"ClientConfig.ScreenshotWebhookFor: returns {screenshotWebhookForResult} (line 82)");
             }
 
@@ -129,14 +137,14 @@ internal static class ClientConfig
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ClientConfig.ScreenshotKindActive", 2d, $"ClientConfig.ScreenshotKindActive(mode={mode})");
+            ModLog.Every("ClientConfig.ScreenshotKindActive", Number2, $"ClientConfig.ScreenshotKindActive(mode={mode})");
         }
 
         if (!ScreenshotsActive)
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ClientConfig.ScreenshotKindActive:93", 2d,
+                ModLog.Every("ClientConfig.ScreenshotKindActive:93", Number2,
                     $"ClientConfig.ScreenshotKindActive: returns false (line 93) - inputs (mode={mode})");
             }
 
@@ -151,7 +159,7 @@ internal static class ClientConfig
             bool screenshotKindActive = kind.Value && ScreenshotWebhookFor(mode).Length > 0;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ClientConfig.ScreenshotKindActive:99", 2d,
+                ModLog.Every("ClientConfig.ScreenshotKindActive:99", Number2,
                     $"ClientConfig.ScreenshotKindActive: returns {screenshotKindActive} (line 99)");
             }
 
@@ -162,18 +170,18 @@ internal static class ClientConfig
 
     internal static bool TryGetDeathResolution(out int width, out int height)
     {
-        width = 960;
-        height = 540;
+        width = Number960;
+        height = Number540;
 
         string value = DeathVideoResolution.Value;
         if (value == "480x270")
         {
-            width = 480;
-            height = 270;
+            width = Number480;
+            height = Number270;
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("ClientConfig.TryGetDeathResolution:127", 2d,
+                    ModLog.Every("ClientConfig.TryGetDeathResolution:127", Number2,
                         $"ClientConfig.TryGetDeathResolution: returns true (line 127) - when value == '480x270': " +
                         $"value={value}");
                 }
@@ -184,12 +192,12 @@ internal static class ClientConfig
 
         if (value == "640x360")
         {
-            width = 640;
-            height = 360;
+            width = Number640;
+            height = FullTurnDegrees;
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("ClientConfig.TryGetDeathResolution:128", 2d,
+                    ModLog.Every("ClientConfig.TryGetDeathResolution:128", Number2,
                         $"ClientConfig.TryGetDeathResolution: returns true (line 128) - when value == '640x360': " +
                         $"value={value}");
                 }
@@ -200,12 +208,12 @@ internal static class ClientConfig
 
         if (value == "960x540")
         {
-            width = 960;
-            height = 540;
+            width = Number960;
+            height = Number540;
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("ClientConfig.TryGetDeathResolution:129", 2d,
+                    ModLog.Every("ClientConfig.TryGetDeathResolution:129", Number2,
                         $"ClientConfig.TryGetDeathResolution: returns true (line 129) - when value == '960x540': " +
                         $"value={value}");
                 }
@@ -218,7 +226,7 @@ internal static class ClientConfig
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ClientConfig.TryGetDeathResolution:132", 2d,
+                ModLog.Every("ClientConfig.TryGetDeathResolution:132", Number2,
                     $"ClientConfig.TryGetDeathResolution: returns true (line 132) - returns {true}");
             }
 

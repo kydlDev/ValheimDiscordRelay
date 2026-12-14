@@ -14,6 +14,9 @@ namespace ValheimDiscordRelay.Features.WeeklyReport.Infrastructure;
 /// </summary>
 internal static class ReportSchedule
 {
+    private const double Number2 = 2d;
+    private const int Number14 = 14;
+
     /// <summary>
     ///     The first moment after <paramref name="periodStartUtc" /> that is the configured weekday at the configured
     ///     time (server local time), as UTC.
@@ -22,14 +25,14 @@ internal static class ReportSchedule
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("DeliveryBatch.NextDueUtc", 2d, $"DeliveryBatch.NextDueUtc(periodStartUtc={periodStartUtc})");
+            ModLog.Every("DeliveryBatch.NextDueUtc", Number2, $"DeliveryBatch.NextDueUtc(periodStartUtc={periodStartUtc})");
         }
 
         TimeSpan timeOfDay = ReportConfig.GetReportTime();
         DayOfWeek day = ReportConfig.ReportDay.Value;
         DateTime startLocal = periodStartUtc.ToLocalTime();
 
-        for (int offset = 0; offset <= 14; offset++)
+        for (int offset = 0; offset <= Number14; offset++)
         {
             DateTime date = startLocal.Date.AddDays(offset);
             if (date.DayOfWeek != day)
@@ -43,7 +46,7 @@ internal static class ReportSchedule
                 DateTime toUniversalTime = candidate.ToUniversalTime();
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("DeliveryBatch.NextDueUtc:204", 2d,
+                    ModLog.Every("DeliveryBatch.NextDueUtc:204", Number2,
                         $"DeliveryBatch.NextDueUtc: returns {toUniversalTime} (line 204)");
                 }
 
@@ -55,7 +58,7 @@ internal static class ReportSchedule
             DateTime addDays = periodStartUtc.AddDays(7);
             if (RuleLog.IsOn())
             {
-                ModLog.Every("DeliveryBatch.NextDueUtc:207", 2d,
+                ModLog.Every("DeliveryBatch.NextDueUtc:207", Number2,
                     $"DeliveryBatch.NextDueUtc: returns {addDays} (line 207)");
             }
 
@@ -67,7 +70,7 @@ internal static class ReportSchedule
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("DeliveryBatch.AnyTrue", 2d, $"DeliveryBatch.AnyTrue(values={values})");
+            ModLog.Every("DeliveryBatch.AnyTrue", Number2, $"DeliveryBatch.AnyTrue(values={values})");
         }
 
         foreach (bool value in values)
@@ -76,7 +79,7 @@ internal static class ReportSchedule
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("DeliveryBatch.AnyTrue:422", 2d,
+                    ModLog.Every("DeliveryBatch.AnyTrue:422", Number2,
                         $"DeliveryBatch.AnyTrue: returns true (line 422) - inputs (values={values})");
                 }
 
@@ -87,7 +90,7 @@ internal static class ReportSchedule
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("DeliveryBatch.AnyTrue:425", 2d,
+                ModLog.Every("DeliveryBatch.AnyTrue:425", Number2,
                     $"DeliveryBatch.AnyTrue: returns false (line 425) - inputs (values={values})");
             }
 
@@ -99,7 +102,7 @@ internal static class ReportSchedule
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("DeliveryBatch.LogReportSummary", 2d,
+            ModLog.Every("DeliveryBatch.LogReportSummary", Number2,
                 $"DeliveryBatch.LogReportSummary(snapshot={snapshot}, isTest={isTest}, messageCount={messageCount})");
         }
 
@@ -117,7 +120,7 @@ internal static class ReportSchedule
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("DeliveryBatch.ClearTestSetting", 2d,
+            ModLog.Every("DeliveryBatch.ClearTestSetting", Number2,
                 $"DeliveryBatch.ClearTestSetting: test setting present={ReportConfig.SendTestReport != null}");
         }
 

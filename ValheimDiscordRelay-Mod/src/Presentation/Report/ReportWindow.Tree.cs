@@ -8,6 +8,15 @@ namespace ValheimDiscordRelay.Presentation.Report;
 
 public sealed partial class ReportWindow
 {
+    private const float Number3Float = 3f;
+    private const float Number28 = 28f;
+    private const float Number20 = 20f;
+    private const float Number10 = 10f;
+    private const float Number2p5 = 2.5f;
+    private const float Number50 = 50f;
+    private const float Number26 = 26f;
+    private const float Number42 = 4f;
+
     // ---------------------------------------------------------------- the element tree
 
     private VisualElement CreateWindowTree()
@@ -43,7 +52,7 @@ public sealed partial class ReportWindow
         bodyHost.style.flexGrow = 1f;
         bodyHost.style.flexShrink = 1f;
         bodyHost.style.minHeight = 0f;
-        bodyHost.style.marginBottom = 4f;
+        bodyHost.style.marginBottom = Number42;
         bodyHost.style.flexDirection = FlexDirection.Column;
         bodyHost.Add(CreateEmptyBody());
         bodyHost.Add(CreateReportBody());
@@ -61,7 +70,7 @@ public sealed partial class ReportWindow
             VisualElement createWindowTree = window;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ReportWindow.CreateWindowTree:61", 2d,
+                ModLog.Every("ReportWindow.CreateWindowTree:61", Number2,
                     $"ReportWindow.CreateWindowTree: returns {createWindowTree} (line 61)");
             }
 
@@ -80,7 +89,7 @@ public sealed partial class ReportWindow
         bar.style.alignItems = Align.Center;
         bar.style.paddingLeft = Pad;
         bar.style.paddingRight = Pad;
-        bar.style.paddingTop = 3f;
+        bar.style.paddingTop = Number3Float;
 
         if (_modern)
         {
@@ -89,13 +98,13 @@ public sealed partial class ReportWindow
 
         Label title = MakeLabel(Loc.T("vdr_title"), "vdr-title");
         title.style.flexGrow = 1f;
-        title.style.height = 30f;
+        title.style.height = Number30;
         bar.Add(title);
 
         var close = new Btn(delegate { Guard(OnCloseClicked); }, "vdr-btn", "vdr-btn-close");
         close.Element.text = "X";
-        close.Element.style.width = 28f;
-        close.Element.style.height = 26f;
+        close.Element.style.width = Number28;
+        close.Element.style.height = Number26;
         close.Element.style.flexShrink = 0f;
         bar.Add(close.Element);
 
@@ -110,7 +119,7 @@ public sealed partial class ReportWindow
             VisualElement createTitleBar = bar;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ReportWindow.CreateTitleBar:100", 2d,
+                ModLog.Every("ReportWindow.CreateTitleBar:100", Number2,
                     $"ReportWindow.CreateTitleBar: returns {createTitleBar} (line 100)");
             }
 
@@ -122,7 +131,7 @@ public sealed partial class ReportWindow
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportWindow.CreateDivider", 2d, $"ReportWindow.CreateDivider(cssClass={cssClass})");
+            ModLog.Every("ReportWindow.CreateDivider", Number2, $"ReportWindow.CreateDivider(cssClass={cssClass})");
         }
 
         var line = new VisualElement();
@@ -137,7 +146,7 @@ public sealed partial class ReportWindow
             VisualElement createDivider = line;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ReportWindow.CreateDivider:114", 2d,
+                ModLog.Every("ReportWindow.CreateDivider:114", Number2,
                     $"ReportWindow.CreateDivider: returns {createDivider} (line 114)");
             }
 
@@ -150,18 +159,18 @@ public sealed partial class ReportWindow
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportWindow.AddDiamond", 2d, $"ReportWindow.AddDiamond(line={line})");
+            ModLog.Every("ReportWindow.AddDiamond", Number2, $"ReportWindow.AddDiamond(line={line})");
         }
 
         var diamond = new VisualElement();
         diamond.AddToClassList("vdr-diamond");
         ResetBox(diamond);
         diamond.style.position = Position.Absolute;
-        diamond.style.left = Percent(50f);
-        diamond.style.marginLeft = -3f;
-        diamond.style.top = -2.5f;
-        diamond.style.width = 6f;
-        diamond.style.height = 6f;
+        diamond.style.left = Percent(Number50);
+        diamond.style.marginLeft = -Number3Float;
+        diamond.style.top = -Number2p5;
+        diamond.style.width = Number6;
+        diamond.style.height = Number6;
         diamond.style.rotate = new StyleRotate(new Rotate(45f));
         diamond.pickingMode = PickingMode.Ignore;
         line.Add(diamond);
@@ -177,10 +186,10 @@ public sealed partial class ReportWindow
         badge.AddToClassList("vdr-badge");
         ResetBox(badge);
         SetBorderWidth(badge, 1f);
-        badge.style.width = 28f;
-        badge.style.height = 28f;
+        badge.style.width = Number28;
+        badge.style.height = Number28;
         badge.style.flexShrink = 0f;
-        badge.style.marginRight = 10f;
+        badge.style.marginRight = Number10;
         badge.pickingMode = PickingMode.Ignore;
 
         // Inside the 1 px frame the badge is 26 x 26; the bars sit on a baseline 6 px above its bottom edge.
@@ -191,10 +200,10 @@ public sealed partial class ReportWindow
             bar.AddToClassList("vdr-badge-bar");
             ResetBox(bar);
             bar.style.position = Position.Absolute;
-            bar.style.left = 6f + i * 5f;
-            bar.style.width = 3f;
+            bar.style.left = Number6 + i * 5f;
+            bar.style.width = Number3Float;
             bar.style.height = heights[i];
-            bar.style.top = 20f - heights[i];
+            bar.style.top = Number20 - heights[i];
             bar.pickingMode = PickingMode.Ignore;
             badge.Add(bar);
         }
@@ -203,7 +212,7 @@ public sealed partial class ReportWindow
             VisualElement createBadge = badge;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ReportWindow.CreateBadge:168", 2d,
+                ModLog.Every("ReportWindow.CreateBadge:168", Number2,
                     $"ReportWindow.CreateBadge: returns {createBadge} (line 168)");
             }
 
@@ -216,8 +225,8 @@ public sealed partial class ReportWindow
         var body = new VisualElement();
         ResetBox(body);
         body.style.marginTop = EmptyBodyTop - TitleBarHeight - 1f;
-        body.style.marginLeft = Pad + 30f;
-        body.style.marginRight = Pad + 30f;
+        body.style.marginLeft = Pad + Number30;
+        body.style.marginRight = Pad + Number30;
         body.style.height = EmptyBodyHeight;
         body.style.flexShrink = 0f;
         body.style.flexDirection = FlexDirection.Column;
@@ -234,7 +243,7 @@ public sealed partial class ReportWindow
             VisualElement createEmptyBody = body;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ReportWindow.CreateEmptyBody:191", 2d,
+                ModLog.Every("ReportWindow.CreateEmptyBody:191", Number2,
                     $"ReportWindow.CreateEmptyBody: returns {createEmptyBody} (line 191)");
             }
 
@@ -306,7 +315,7 @@ public sealed partial class ReportWindow
             VisualElement createReportBody = body;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ReportWindow.CreateReportBody:255", 2d,
+                ModLog.Every("ReportWindow.CreateReportBody:255", Number2,
                     $"ReportWindow.CreateReportBody: returns {createReportBody} (line 255)");
             }
 
@@ -329,7 +338,7 @@ public sealed partial class ReportWindow
             Loc.T("vdr_top_damage")
         };
 
-        for (int i = 0; i < 5; i++)
+        for (int i = 0; i < Number5Int; i++)
         {
             var tile = new VisualElement();
             tile.AddToClassList("vdr-tile");
@@ -338,7 +347,7 @@ public sealed partial class ReportWindow
             tile.style.flexDirection = FlexDirection.Column;
 
             // The last tile is wider: it carries a player name.
-            if (i < 4)
+            if (i < Number4Int)
             {
                 tile.style.width = TileSmall;
                 tile.style.flexShrink = 0f;
@@ -354,13 +363,13 @@ public sealed partial class ReportWindow
             Label value = i == 2
                 ? MakeLabel("0", "vdr-tile-value", "vdr-tile-value-death")
                 : MakeLabel("0", "vdr-tile-value");
-            value.style.marginTop = 6f;
-            value.style.height = 28f;
+            value.style.marginTop = Number6;
+            value.style.height = Number28;
             tile.Add(value);
 
             Label caption = MakeLabel(captions[i], "vdr-tile-caption");
             caption.style.marginTop = 1f;
-            caption.style.height = 18f;
+            caption.style.height = Number18;
             tile.Add(caption);
 
             _tileValues[i] = value;
@@ -372,7 +381,7 @@ public sealed partial class ReportWindow
             VisualElement createTiles = row;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ReportWindow.CreateTiles:309", 2d,
+                ModLog.Every("ReportWindow.CreateTiles:309", Number2,
                     $"ReportWindow.CreateTiles: returns {createTiles} (line 309)");
             }
 
@@ -404,7 +413,7 @@ public sealed partial class ReportWindow
             VisualElement createTabs = holder;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ReportWindow.CreateTabs:333", 2d,
+                ModLog.Every("ReportWindow.CreateTabs:333", Number2,
                     $"ReportWindow.CreateTabs: returns {createTabs} (line 333)");
             }
 
@@ -416,7 +425,7 @@ public sealed partial class ReportWindow
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportWindow.MakeTabRow", 2d, $"ReportWindow.MakeTabRow(marginTop={marginTop})");
+            ModLog.Every("ReportWindow.MakeTabRow", Number2, $"ReportWindow.MakeTabRow(marginTop={marginTop})");
         }
 
         var row = new VisualElement();
@@ -429,7 +438,7 @@ public sealed partial class ReportWindow
             VisualElement makeTabRow = row;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ReportWindow.MakeTabRow:345", 2d,
+                ModLog.Every("ReportWindow.MakeTabRow:345", Number2,
                     $"ReportWindow.MakeTabRow: returns {makeTabRow} (line 345)");
             }
 
@@ -441,7 +450,7 @@ public sealed partial class ReportWindow
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportWindow.AddTab", 2d,
+            ModLog.Every("ReportWindow.AddTab", Number2,
                 $"ReportWindow.AddTab(row={row}, tab={tab}, text={text}, gapAfter={gapAfter})");
         }
 

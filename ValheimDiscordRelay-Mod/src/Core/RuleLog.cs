@@ -15,6 +15,9 @@ namespace ValheimDiscordRelay.Core;
 /// </summary>
 public static class RuleLog
 {
+    private const int Number160 = 160;
+    private const double Number1000 = 1000d;
+
     private static readonly Dictionary<string, long> LastWritten = new();
     private static readonly Stopwatch Clock = Stopwatch.StartNew();
 
@@ -62,7 +65,7 @@ public static class RuleLog
         long now = Clock.ElapsedMilliseconds;
         lock (LastWritten)
         {
-            if (LastWritten.TryGetValue(key, out long last) && now - last < seconds * 1000d)
+            if (LastWritten.TryGetValue(key, out long last) && now - last < seconds * Number1000)
             {
                 return false;
             }
@@ -83,6 +86,6 @@ public static class RuleLog
     {
         string text = value == null ? "null" : value.ToString();
         text = text.Replace("\r\n", " | ").Replace("\n", " | ").Replace("\r", " | ").Replace("CHECK OFF", "CHECK_OFF");
-        return text.Length <= 160 ? text : text.Substring(0, 160) + "... (" + text.Length + " chars)";
+        return text.Length <= Number160 ? text : text.Substring(0, 160) + "... (" + text.Length + " chars)";
     }
 }

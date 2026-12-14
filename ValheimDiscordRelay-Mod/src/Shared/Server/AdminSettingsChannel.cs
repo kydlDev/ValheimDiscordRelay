@@ -94,6 +94,7 @@ internal static class AdminOnly
 /// </summary>
 internal static partial class AdminSettingsChannel
 {
+
     internal const string GetRpc = "ValheimDiscordRelay.AdminSettingsGet.v1";
     internal const string SetRpc = "ValheimDiscordRelay.AdminSettingsSet.v1";
     internal const string ValuesRpc = "ValheimDiscordRelay.AdminSettingsValues.v1";
@@ -146,7 +147,7 @@ internal static partial class AdminSettingsChannel
             long serverUid = peer == null ? 0L : peer.m_uid;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("AdminSettingsChannel.ServerUid:77", 2d,
+                ModLog.Every("AdminSettingsChannel.ServerUid:77", Number2,
                     $"AdminSettingsChannel.ServerUid: returns {serverUid} (line 134)");
             }
 
@@ -222,7 +223,7 @@ internal static partial class AdminSettingsChannel
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("AdminSettingsChannel.Register:109", 2d,
+                ModLog.Every("AdminSettingsChannel.Register:109", Number2,
                     $"AdminSettingsChannel.Register: returns (line 194) - when rpc == null || rpc == _registeredRpc: " +
                     $"rpc={rpc}, _registeredRpc={_registeredRpc}");
             }
@@ -248,7 +249,7 @@ internal static partial class AdminSettingsChannel
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("AdminSettingsChannel.Tick:124", 2d,
+                    ModLog.Every("AdminSettingsChannel.Tick:124", Number2,
                         $"AdminSettingsChannel.Tick: returns (line 220) - when _registeredRpc == null || " +
                         $"ZRoutedRpc.instance != _registeredRpc || ZNet.instance: " +
                         $"_registeredRpc={_registeredRpc}, ZRoutedRpc.instance={ZRoutedRpc.instance}, " +
@@ -269,7 +270,7 @@ internal static partial class AdminSettingsChannel
                 {
                     if (RuleLog.IsOn())
                     {
-                        ModLog.Every("AdminSettingsChannel.Tick:131", 2d,
+                        ModLog.Every("AdminSettingsChannel.Tick:131", Number2,
                             $"AdminSettingsChannel.Tick: returns (line 241) - when IsServer: IsServer={IsServer}");
                     }
 
@@ -310,7 +311,7 @@ internal static partial class AdminSettingsChannel
                 List<ConfigEntryBase> takeDirty = list;
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("AdminSettingsChannel.TakeDirty:158", 2d,
+                    ModLog.Every("AdminSettingsChannel.TakeDirty:158", Number2,
                         $"AdminSettingsChannel.TakeDirty: returns {takeDirty} (line 282)");
                 }
 
@@ -335,7 +336,7 @@ internal static partial class AdminSettingsChannel
             ZPackage header = p;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("AdminSettingsChannel.Header:167", 2d,
+                ModLog.Every("AdminSettingsChannel.Header:167", Number2,
                     $"AdminSettingsChannel.Header: returns {header} (line 299)");
             }
 
@@ -355,7 +356,7 @@ internal static partial class AdminSettingsChannel
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("AdminSettingsChannel.Pack", 2d, $"AdminSettingsChannel.Pack(entries={entries})");
+            ModLog.Every("AdminSettingsChannel.Pack", Number2, $"AdminSettingsChannel.Pack(entries={entries})");
         }
 
         ZPackage p = Header();
@@ -370,7 +371,7 @@ internal static partial class AdminSettingsChannel
             ZPackage pack = p;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("AdminSettingsChannel.Pack:180", 2d,
+                ModLog.Every("AdminSettingsChannel.Pack:180", Number2,
                     $"AdminSettingsChannel.Pack: returns {pack} (line 326)");
             }
 

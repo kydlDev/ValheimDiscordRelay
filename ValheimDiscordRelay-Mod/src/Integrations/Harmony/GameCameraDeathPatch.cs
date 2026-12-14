@@ -13,11 +13,13 @@ namespace ValheimDiscordRelay.Integrations.Harmony;
 [HarmonyPatch(typeof(GameCamera), "UpdateCamera")]
 internal static class GameCameraDeathPatch
 {
+    private const double Number2 = 2d;
+
     private static void Postfix(GameCamera __instance)
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("GameCameraDeathPatch.Postfix", 2d, $"GameCameraDeathPatch.Postfix(__instance={__instance})");
+            ModLog.Every("GameCameraDeathPatch.Postfix", Number2, $"GameCameraDeathPatch.Postfix(__instance={__instance})");
         }
 
         DeathCamera.Apply(__instance);

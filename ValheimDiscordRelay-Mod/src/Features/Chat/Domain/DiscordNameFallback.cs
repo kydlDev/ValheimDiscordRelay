@@ -11,6 +11,8 @@ namespace ValheimDiscordRelay.Features.Chat.Domain;
 /// </summary>
 internal static class DiscordNameFallback
 {
+    private const double Number2 = 2d;
+
     /// <summary>The sender name used for the second try.</summary>
     internal const string FallbackName = "Valheim Player";
 
@@ -29,7 +31,7 @@ internal static class DiscordNameFallback
     {
         if (RuleLog.IsOn())
         {
-            RuleLog.Every("DiscordNameFallback.TryBuild", 2d,
+            RuleLog.Every("DiscordNameFallback.TryBuild", Number2,
                 $"DiscordNameFallback.TryBuild(username={username}, content={content})");
         }
 
@@ -40,7 +42,7 @@ internal static class DiscordNameFallback
         {
             if (RuleLog.IsOn())
             {
-                RuleLog.Every("DiscordNameFallback.TryBuild:34", 2d,
+                RuleLog.Every("DiscordNameFallback.TryBuild:34", Number2,
                     $"DiscordNameFallback.TryBuild: returns false (line 34) - inputs (username={username}, " +
                     $"content={content})");
             }
@@ -58,7 +60,7 @@ internal static class DiscordNameFallback
         {
             if (RuleLog.IsOn())
             {
-                RuleLog.Every("DiscordNameFallback.TryBuild:41", 2d,
+                RuleLog.Every("DiscordNameFallback.TryBuild:41", Number2,
                     $"DiscordNameFallback.TryBuild: returns true (line 41) - inputs (username={username}, " +
                     $"content={content})");
             }

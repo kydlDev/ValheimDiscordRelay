@@ -18,13 +18,14 @@ namespace ValheimDiscordRelay.Integrations.Harmony.ServerSync;
 
 public partial class ConfigSync
 {
+
     private static ZPackage ConfigsToPackage(IEnumerable<ConfigEntryBase>? configs = null,
         IEnumerable<CustomSyncedValueBase>? customValues = null, IEnumerable<PackageEntry>? packageEntries = null,
         bool partial = true)
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ConfigSync.ConfigsToPackage", 2d,
+            ModLog.Every("ConfigSync.ConfigsToPackage", Number2,
                 $"ConfigSync.ConfigsToPackage(configs={configs}, customValues={customValues}, " +
                 $"packageEntries={packageEntries}, partial={partial})");
         }
@@ -68,7 +69,7 @@ public partial class ConfigSync
             ZPackage configsToPackage = package;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ConfigSync.ConfigsToPackage:48", 2d,
+                ModLog.Every("ConfigSync.ConfigsToPackage:48", Number2,
                     $"ConfigSync.ConfigsToPackage: returns {configsToPackage} (line 70)");
             }
 
@@ -80,7 +81,7 @@ public partial class ConfigSync
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ConfigSync.AddEntryToPackage", 2d,
+            ModLog.Every("ConfigSync.AddEntryToPackage", Number2,
                 $"ConfigSync.AddEntryToPackage(package={package}, entry={entry})");
         }
 
@@ -112,7 +113,7 @@ public partial class ConfigSync
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ConfigSync.AddValueToZPackage", 2d,
+            ModLog.Every("ConfigSync.AddValueToZPackage", Number2,
                 $"ConfigSync.AddValueToZPackage(package={package}, value={value})");
         }
 
@@ -132,7 +133,7 @@ public partial class ConfigSync
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("ConfigSync.AddValueToZPackage:77", 2d,
+                    ModLog.Every("ConfigSync.AddValueToZPackage:77", Number2,
                         $"ConfigSync.AddValueToZPackage: returns (line 122) - inputs (package={package}, " +
                         $"value={value})");
                 }
@@ -162,7 +163,7 @@ public partial class ConfigSync
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("ConfigSync.AddValueToZPackage:88", 2d,
+                    ModLog.Every("ConfigSync.AddValueToZPackage:88", Number2,
                         $"ConfigSync.AddValueToZPackage: returns (line 143) - inputs (package={package}, " +
                         $"value={value})");
                 }

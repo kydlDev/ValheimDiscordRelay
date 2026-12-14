@@ -13,6 +13,8 @@ namespace ValheimDiscordRelay.Features.WeeklyReport.Infrastructure;
 /// <summary>Text of the weekly report fields (split out of ReportEmbedBuilder, release gate G04).</summary>
 internal static class ReportEmbedText
 {
+    private const double Number2 = 2d;
+
     /// <summary>
     ///     "4,210 - Astrid (Iron sword)": the damage, then who landed the hit and with what. "-" when it is not known.
     /// </summary>
@@ -20,14 +22,14 @@ internal static class ReportEmbedText
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("Column.FormatBossHit", 2d, $"Column.FormatBossHit(kill={kill})");
+            ModLog.Every("Column.FormatBossHit", Number2, $"Column.FormatBossHit(kill={kill})");
         }
 
         if (kill.HighestHit <= 0.0)
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("Column.FormatBossHit:365", 2d,
+                ModLog.Every("Column.FormatBossHit:365", Number2,
                     $"Column.FormatBossHit: returns \"-\" (line 365) - inputs (kill={kill})");
             }
 
@@ -44,7 +46,7 @@ internal static class ReportEmbedText
                                    BossCatalog.EscapeDiscordMarkdown(kill.HighestHitWeapon) + ")";
             if (RuleLog.IsOn())
             {
-                ModLog.Every("Column.FormatBossHit:372", 2d,
+                ModLog.Every("Column.FormatBossHit:372", Number2,
                     $"Column.FormatBossHit: returns {formatBossHit} (line 372)");
             }
 
@@ -56,7 +58,7 @@ internal static class ReportEmbedText
             string formatBossHitResult = text + " — " + BossCatalog.EscapeDiscordMarkdown(kill.HighestHitBy);
             if (RuleLog.IsOn())
             {
-                ModLog.Every("Column.FormatBossHit:375", 2d,
+                ModLog.Every("Column.FormatBossHit:375", Number2,
                     $"Column.FormatBossHit: returns {formatBossHitResult} (line 375)");
             }
 
@@ -68,7 +70,7 @@ internal static class ReportEmbedText
             string formatBossHitValue = text + " (" + BossCatalog.EscapeDiscordMarkdown(kill.HighestHitWeapon) + ")";
             if (RuleLog.IsOn())
             {
-                ModLog.Every("Column.FormatBossHit:378", 2d,
+                ModLog.Every("Column.FormatBossHit:378", Number2,
                     $"Column.FormatBossHit: returns {formatBossHitValue} (line 378)");
             }
 
@@ -79,7 +81,7 @@ internal static class ReportEmbedText
             string formatBossHit2 = text;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("Column.FormatBossHit:380", 2d,
+                ModLog.Every("Column.FormatBossHit:380", Number2,
                     $"Column.FormatBossHit: returns {formatBossHit2} (line 380)");
             }
 
@@ -92,7 +94,7 @@ internal static class ReportEmbedText
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("Column.FormatWhen", 2d, $"Column.FormatWhen(timeUtc={timeUtc})");
+            ModLog.Every("Column.FormatWhen", Number2, $"Column.FormatWhen(timeUtc={timeUtc})");
         }
 
         long seconds = (timeUtc.Ticks - ReportEmbedBuilder.UnixEpochTicks) / TimeSpan.TicksPerSecond;
@@ -100,7 +102,7 @@ internal static class ReportEmbedText
             string formatWhen = "<t:" + seconds.ToString(CultureInfo.InvariantCulture) + ":f>";
             if (RuleLog.IsOn())
             {
-                ModLog.Every("Column.FormatWhen:388", 2d, $"Column.FormatWhen: returns {formatWhen} (line 388)");
+                ModLog.Every("Column.FormatWhen:388", Number2, $"Column.FormatWhen: returns {formatWhen} (line 388)");
             }
 
             return formatWhen;
@@ -111,7 +113,7 @@ internal static class ReportEmbedText
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("Column.BuildBossesValue", 2d, $"Column.BuildBossesValue(snapshot={snapshot})");
+            ModLog.Every("Column.BuildBossesValue", Number2, $"Column.BuildBossesValue(snapshot={snapshot})");
         }
 
         int total = snapshot.BossKills.Count;
@@ -119,7 +121,7 @@ internal static class ReportEmbedText
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("Column.BuildBossesValue:411", 2d,
+                ModLog.Every("Column.BuildBossesValue:411", Number2,
                     $"Column.BuildBossesValue: returns \"0\" (line 411) - inputs (snapshot={snapshot})");
             }
 
@@ -171,7 +173,7 @@ internal static class ReportEmbedText
             string buildBossesValue = "**" + total.ToString(CultureInfo.InvariantCulture) + "**\n" + list;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("Column.BuildBossesValue:448", 2d,
+                ModLog.Every("Column.BuildBossesValue:448", Number2,
                     $"Column.BuildBossesValue: returns {buildBossesValue} (line 448)");
             }
 
@@ -183,7 +185,7 @@ internal static class ReportEmbedText
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("Column.BuildTopDamageValue", 2d, $"Column.BuildTopDamageValue(snapshot={snapshot})");
+            ModLog.Every("Column.BuildTopDamageValue", Number2, $"Column.BuildTopDamageValue(snapshot={snapshot})");
         }
 
         ReportPlayer top = snapshot.TopDamage();
@@ -191,7 +193,7 @@ internal static class ReportEmbedText
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("Column.BuildTopDamageValue:456", 2d,
+                ModLog.Every("Column.BuildTopDamageValue:456", Number2,
                     $"Column.BuildTopDamageValue: returns \"No damage recorded\" (line 456) - inputs " +
                     $"(snapshot={snapshot})");
             }

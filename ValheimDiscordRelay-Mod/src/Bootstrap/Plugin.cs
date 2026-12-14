@@ -35,6 +35,8 @@ namespace ValheimDiscordRelay.Bootstrap;
 // ignores that setting. MIGRATION_PLAN part 0 (decision Agent-36 2026-11-27, ValheimDiscordRelay D-entry).
 public sealed class ValheimDiscordRelayPlugin : BaseUnityPlugin
 {
+    private const double Number2 = 2d;
+
     public const string
         ModGuid = "com.kydldev.ValheimDiscordRelay"; // also the config file name: com.kydldev.ValheimDiscordRelay.cfg
 
@@ -120,7 +122,7 @@ public sealed class ValheimDiscordRelayPlugin : BaseUnityPlugin
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ValheimDiscordRelayPlugin.Update:146", 2d,
+                ModLog.Every("ValheimDiscordRelayPlugin.Update:146", Number2,
                     $"ValheimDiscordRelayPlugin.Update: returns (line 146) - when !ModSettings.On: " +
                     $"ModSettings.On={ModSettings.On}");
             }
@@ -139,7 +141,7 @@ public sealed class ValheimDiscordRelayPlugin : BaseUnityPlugin
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("ValheimDiscordRelayPlugin.Update:156", 2d,
+                    ModLog.Every("ValheimDiscordRelayPlugin.Update:156", Number2,
                         $"ValheimDiscordRelayPlugin.Update: returns (line 156) - when ZNet.instance != null && " +
                         $"ZNet.instance.IsDedicated(): ZNet.instance={ZNet.instance}");
                 }
@@ -297,7 +299,7 @@ public sealed class ValheimDiscordRelayPlugin : BaseUnityPlugin
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ValheimDiscordRelayPlugin.SendDeathShout:189", 2d,
+                ModLog.Every("ValheimDiscordRelayPlugin.SendDeathShout:189", Number2,
                     $"ValheimDiscordRelayPlugin.SendDeathShout: returns (line 189) - inputs (message={message})");
             }
 
@@ -310,7 +312,7 @@ public sealed class ValheimDiscordRelayPlugin : BaseUnityPlugin
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("ValheimDiscordRelayPlugin.SendDeathShout:194", 2d,
+                    ModLog.Every("ValheimDiscordRelayPlugin.SendDeathShout:194", Number2,
                         $"ValheimDiscordRelayPlugin.SendDeathShout: returns (line 194) - inputs (message={message})");
                 }
 

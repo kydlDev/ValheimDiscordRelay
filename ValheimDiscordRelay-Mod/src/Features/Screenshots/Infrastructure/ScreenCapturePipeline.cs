@@ -15,6 +15,8 @@ namespace ValheimDiscordRelay.Features.Screenshots.Infrastructure;
 /// </summary>
 internal sealed partial class ScreenCapturePipeline : IDisposable
 {
+    private const int Number4 = 4;
+
     private static bool _environmentLogged;
 
     private readonly bool _asyncSupported;
@@ -37,7 +39,7 @@ internal sealed partial class ScreenCapturePipeline : IDisposable
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ScreenCapturePipeline.ScreenCapturePipeline", 2d,
+            ModLog.Every("ScreenCapturePipeline.ScreenCapturePipeline", Number2,
                 $"ScreenCapturePipeline.ScreenCapturePipeline: _asyncSupported={_asyncSupported}");
         }
 
@@ -54,7 +56,7 @@ internal sealed partial class ScreenCapturePipeline : IDisposable
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ScreenCapturePipeline.Dispose", 2d,
+            ModLog.Every("ScreenCapturePipeline.Dispose", Number2,
                 $"ScreenCapturePipeline.Dispose: full-res texture present={_fullResTexture != null}, fit texture " +
                 $"present={_fitTexture != null}");
         }
@@ -72,7 +74,7 @@ internal sealed partial class ScreenCapturePipeline : IDisposable
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ScreenCapturePipeline.LogEnvironmentOnce:66", 2d,
+                ModLog.Every("ScreenCapturePipeline.LogEnvironmentOnce:66", Number2,
                     $"ScreenCapturePipeline.LogEnvironmentOnce: returns (line 66) - when _environmentLogged: " +
                     $"_environmentLogged={_environmentLogged}");
             }
@@ -117,7 +119,7 @@ internal sealed partial class ScreenCapturePipeline : IDisposable
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ScreenCapturePipeline.CaptureAsync", 2d,
+            ModLog.Every("ScreenCapturePipeline.CaptureAsync", Number2,
                 $"ScreenCapturePipeline.CaptureAsync(targetWidth={targetWidth}, targetHeight={targetHeight}, " +
                 $"onComplete={onComplete}, onFailure={onFailure}, style={style})");
         }
@@ -150,7 +152,7 @@ internal sealed partial class ScreenCapturePipeline : IDisposable
                     {
                         if (RuleLog.IsOn())
                         {
-                            ModLog.Every("ScreenCapturePipeline.CaptureAsync:123", 2d,
+                            ModLog.Every("ScreenCapturePipeline.CaptureAsync:123", Number2,
                                 $"ScreenCapturePipeline.CaptureAsync: returns (line 123) - inputs " +
                                 $"(targetWidth={targetWidth}, targetHeight={targetHeight}, " +
                                 $"onComplete={onComplete}, onFailure={onFailure}, style={style})");
@@ -166,7 +168,7 @@ internal sealed partial class ScreenCapturePipeline : IDisposable
                 {
                     if (RuleLog.IsOn())
                     {
-                        ModLog.Every("ScreenCapturePipeline.CaptureAsync:129", 2d,
+                        ModLog.Every("ScreenCapturePipeline.CaptureAsync:129", Number2,
                             $"ScreenCapturePipeline.CaptureAsync: returns (line 129) - inputs " +
                             $"(targetWidth={targetWidth}, targetHeight={targetHeight}, onComplete={onComplete}, " +
                             $"onFailure={onFailure}, style={style})");
@@ -188,7 +190,7 @@ internal sealed partial class ScreenCapturePipeline : IDisposable
                 {
                     if (RuleLog.IsOn())
                     {
-                        ModLog.Every("ScreenCapturePipeline.CaptureAsync:141", 2d,
+                        ModLog.Every("ScreenCapturePipeline.CaptureAsync:141", Number2,
                             $"ScreenCapturePipeline.CaptureAsync: returns (line 141) - inputs " +
                             $"(targetWidth={targetWidth}, targetHeight={targetHeight}, onComplete={onComplete}, " +
                             $"onFailure={onFailure}, style={style})");
@@ -241,7 +243,7 @@ internal sealed partial class ScreenCapturePipeline : IDisposable
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ScreenCapturePipeline.RequestReadback", 2d,
+            ModLog.Every("ScreenCapturePipeline.RequestReadback", Number2,
                 $"ScreenCapturePipeline.RequestReadback(source={source}, width={width}, height={height}, " +
                 $"onComplete={onComplete}, onFailure={onFailure}, nativeRgba={nativeRgba})");
         }
@@ -259,7 +261,7 @@ internal sealed partial class ScreenCapturePipeline : IDisposable
                     {
                         if (RuleLog.IsOn())
                         {
-                            ModLog.Every("ScreenCapturePipeline.RequestReadback:187", 2d,
+                            ModLog.Every("ScreenCapturePipeline.RequestReadback:187", Number2,
                                 $"ScreenCapturePipeline.RequestReadback: returns (line 187) - inputs " +
                                 $"(source={source}, width={width}, height={height}, onComplete={onComplete}, " +
                                 $"onFailure={onFailure}, nativeRgba={nativeRgba})");
@@ -273,15 +275,15 @@ internal sealed partial class ScreenCapturePipeline : IDisposable
 
                 if (nativeRgba)
                 {
-                    if (data.Length != width * height * 4)
+                    if (data.Length != width * height * Number4)
                     {
                         RelayDiagnostics.Error("Native RGBA32 readback returned " + data.Length + " bytes, expected " +
-                                               width * height * 4 + ".");
+                                               width * height * Number4 + ".");
                         onFailure?.Invoke();
                         {
                             if (RuleLog.IsOn())
                             {
-                                ModLog.Every("ScreenCapturePipeline.RequestReadback:198", 2d,
+                                ModLog.Every("ScreenCapturePipeline.RequestReadback:198", Number2,
                                     $"ScreenCapturePipeline.RequestReadback: returns (line 198) - inputs " +
                                     $"(source={source}, width={width}, height={height}, onComplete={onComplete}, " +
                                     $"onFailure={onFailure}, nativeRgba={nativeRgba})");
@@ -300,7 +302,7 @@ internal sealed partial class ScreenCapturePipeline : IDisposable
                     {
                         if (RuleLog.IsOn())
                         {
-                            ModLog.Every("ScreenCapturePipeline.RequestReadback:207", 2d,
+                            ModLog.Every("ScreenCapturePipeline.RequestReadback:207", Number2,
                                 $"ScreenCapturePipeline.RequestReadback: returns (line 207) - inputs " +
                                 $"(source={source}, width={width}, height={height}, onComplete={onComplete}, " +
                                 $"onFailure={onFailure}, nativeRgba={nativeRgba})");
@@ -338,7 +340,7 @@ internal sealed partial class ScreenCapturePipeline : IDisposable
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ScreenCapturePipeline.FlipRowsVertically", 2d,
+            ModLog.Every("ScreenCapturePipeline.FlipRowsVertically", Number2,
                 $"ScreenCapturePipeline.FlipRowsVertically(data={data}, width={width}, height={height})");
         }
 
@@ -357,7 +359,7 @@ internal sealed partial class ScreenCapturePipeline : IDisposable
             byte[] flipRowsVertically = flipped;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ScreenCapturePipeline.FlipRowsVertically:274", 2d,
+                ModLog.Every("ScreenCapturePipeline.FlipRowsVertically:274", Number2,
                     $"ScreenCapturePipeline.FlipRowsVertically: returns {flipRowsVertically} (line 274)");
             }
 
@@ -381,7 +383,7 @@ internal sealed partial class ScreenCapturePipeline : IDisposable
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ScreenCapturePipeline.Letterbox", 2d,
+            ModLog.Every("ScreenCapturePipeline.Letterbox", Number2,
                 $"ScreenCapturePipeline.Letterbox(fitBytes={fitBytes}, fitWidth={fitWidth}, fitHeight={fitHeight}, " +
                 $"targetWidth={targetWidth}, targetHeight={targetHeight}, offsetX={offsetX}, offsetY={offsetY})");
         }
@@ -407,14 +409,13 @@ internal sealed partial class ScreenCapturePipeline : IDisposable
             byte[] letterbox = result;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ScreenCapturePipeline.Letterbox:308", 2d,
+                ModLog.Every("ScreenCapturePipeline.Letterbox:308", Number2,
                     $"ScreenCapturePipeline.Letterbox: returns {letterbox} (line 308)");
             }
 
             return letterbox;
         }
     }
-
 
     /// <summary>
     ///     How a captured frame is read back from the GPU.

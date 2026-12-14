@@ -16,6 +16,8 @@ namespace ValheimDiscordRelay.Features.WeeklyReport.Infrastructure;
 /// </summary>
 internal static partial class ReportStats
 {
+    private const double Number2 = 2d;
+
     /// <summary>
     ///     Counts one boss kill. The numbers collected about this boss while it was alive (players it killed, the
     ///     highest hit it received) are moved onto the kill.
@@ -27,7 +29,7 @@ internal static partial class ReportStats
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportStats.RecordBossKill", 2d,
+            ModLog.Every("ReportStats.RecordBossKill", Number2,
                 $"ReportStats.RecordBossKill(key={key}, bossName={bossName}, killer={killer})");
         }
 
@@ -35,7 +37,7 @@ internal static partial class ReportStats
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ReportStats.RecordBossKill:265", 2d,
+                ModLog.Every("ReportStats.RecordBossKill:265", Number2,
                     $"ReportStats.RecordBossKill: returns (line 265) - inputs (key={key}, bossName={bossName}, " +
                     $"killer={killer})");
             }
@@ -75,7 +77,7 @@ internal static partial class ReportStats
                 {
                     if (RuleLog.IsOn())
                     {
-                        ModLog.Every("ReportStats.RecordBossKill:289", 2d,
+                        ModLog.Every("ReportStats.RecordBossKill:289", Number2,
                             $"ReportStats.RecordBossKill: returns (line 289) - inputs (key={key}, " +
                             $"bossName={bossName}, killer={killer})");
                     }
@@ -91,7 +93,7 @@ internal static partial class ReportStats
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("ReportStats.RecordBossKill:296", 2d,
+                    ModLog.Every("ReportStats.RecordBossKill:296", Number2,
                         $"ReportStats.RecordBossKill: returns (line 296) - inputs (key={key}, bossName={bossName}, " +
                         $"killer={killer})");
                 }
@@ -149,7 +151,7 @@ internal static partial class ReportStats
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportStats.RecordBossPlayerKill", 2d,
+            ModLog.Every("ReportStats.RecordBossPlayerKill", Number2,
                 $"ReportStats.RecordBossPlayerKill(killerPrefab={killerPrefab}, objectKey={objectKey})");
         }
 
@@ -157,7 +159,7 @@ internal static partial class ReportStats
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ReportStats.RecordBossPlayerKill:337", 2d,
+                ModLog.Every("ReportStats.RecordBossPlayerKill:337", Number2,
                     $"ReportStats.RecordBossPlayerKill: returns (line 337) - inputs (killerPrefab={killerPrefab}, " +
                     $"objectKey={objectKey})");
             }
@@ -170,7 +172,7 @@ internal static partial class ReportStats
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ReportStats.RecordBossPlayerKill:341", 2d,
+                ModLog.Every("ReportStats.RecordBossPlayerKill:341", Number2,
                     $"ReportStats.RecordBossPlayerKill: returns (line 341) - inputs (killerPrefab={killerPrefab}, " +
                     $"objectKey={objectKey})");
             }
@@ -208,7 +210,7 @@ internal static partial class ReportStats
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportStats.RecordBossHit", 2d,
+            ModLog.Every("ReportStats.RecordBossHit", Number2,
                 $"ReportStats.RecordBossHit(instanceKey={instanceKey}, playerName={playerName}, damage={damage}, " +
                 $"weapon={weapon})");
         }
@@ -217,7 +219,7 @@ internal static partial class ReportStats
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ReportStats.RecordBossHit:367", 2d,
+                ModLog.Every("ReportStats.RecordBossHit:367", Number2,
                     $"ReportStats.RecordBossHit: returns (line 367) - inputs (instanceKey={instanceKey}, " +
                     $"playerName={playerName}, damage={damage}, weapon={weapon})");
             }
@@ -230,7 +232,7 @@ internal static partial class ReportStats
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ReportStats.RecordBossHit:371", 2d,
+                ModLog.Every("ReportStats.RecordBossHit:371", Number2,
                     $"ReportStats.RecordBossHit: returns (line 371) - inputs (instanceKey={instanceKey}, " +
                     $"playerName={playerName}, damage={damage}, weapon={weapon})");
             }
@@ -258,7 +260,7 @@ internal static partial class ReportStats
                 {
                     if (RuleLog.IsOn())
                     {
-                        ModLog.Every("ReportStats.RecordBossHit:389", 2d,
+                        ModLog.Every("ReportStats.RecordBossHit:389", Number2,
                             $"ReportStats.RecordBossHit: returns (line 389) - inputs (instanceKey={instanceKey}, " +
                             $"playerName={playerName}, damage={damage}, weapon={weapon})");
                     }
@@ -287,7 +289,7 @@ internal static partial class ReportStats
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportStats.FindRecentBossKillLocked", 2d,
+            ModLog.Every("ReportStats.FindRecentBossKillLocked", Number2,
                 $"ReportStats.FindRecentBossKillLocked(instanceKey={instanceKey})");
         }
 
@@ -305,7 +307,7 @@ internal static partial class ReportStats
                     DateTime.UtcNow - kill.TimeUtc <= BossLateUpdateWindow ? kill : null;
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("ReportStats.FindRecentBossKillLocked:417", 2d,
+                    ModLog.Every("ReportStats.FindRecentBossKillLocked:417", Number2,
                         $"ReportStats.FindRecentBossKillLocked: returns {findRecentBossKillLocked} (line 417)");
                 }
 
@@ -316,7 +318,7 @@ internal static partial class ReportStats
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ReportStats.FindRecentBossKillLocked:420", 2d,
+                ModLog.Every("ReportStats.FindRecentBossKillLocked:420", Number2,
                     $"ReportStats.FindRecentBossKillLocked: returns null (line 420) - inputs " +
                     $"(instanceKey={instanceKey})");
             }
@@ -333,7 +335,7 @@ internal static partial class ReportStats
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportStats.GetOrAddBossFightLocked", 2d,
+            ModLog.Every("ReportStats.GetOrAddBossFightLocked", Number2,
                 $"ReportStats.GetOrAddBossFightLocked(instanceKey={instanceKey})");
         }
 
@@ -370,7 +372,7 @@ internal static partial class ReportStats
             BossFight getOrAddBossFightLocked = fight;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ReportStats.GetOrAddBossFightLocked:457", 2d,
+                ModLog.Every("ReportStats.GetOrAddBossFightLocked:457", Number2,
                     $"ReportStats.GetOrAddBossFightLocked: returns {getOrAddBossFightLocked} (line 457)");
             }
 
@@ -385,7 +387,7 @@ internal static partial class ReportStats
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ReportStats.PruneBossFightsLocked:465", 2d,
+                ModLog.Every("ReportStats.PruneBossFightsLocked:465", Number2,
                     $"ReportStats.PruneBossFightsLocked: returns (line 465) - when BossFights.Count == 0: " +
                     $"BossFights.Count={BossFights.Count}");
             }
@@ -412,7 +414,7 @@ internal static partial class ReportStats
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ReportStats.PruneBossFightsLocked:480", 2d,
+                ModLog.Every("ReportStats.PruneBossFightsLocked:480", Number2,
                     $"ReportStats.PruneBossFightsLocked: returns (line 480) - when old == null: old={old}");
             }
 

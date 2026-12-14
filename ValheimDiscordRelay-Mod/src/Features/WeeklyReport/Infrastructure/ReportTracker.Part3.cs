@@ -8,7 +8,6 @@ namespace ValheimDiscordRelay.Features.WeeklyReport.Infrastructure;
 
 internal static partial class ReportTracker
 {
-    private const double Number2 = 2d;
 
     /// <summary>
     ///     The cause of death for the report: the killer's name (already English, or a key for the server to finish),

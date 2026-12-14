@@ -17,6 +17,8 @@ namespace ValheimDiscordRelay.Features.WeeklyReport.Infrastructure;
 /// </summary>
 internal static class ReportWindowRpc
 {
+    private const double Number2 = 2d;
+
     private static ZRoutedRpc _registeredOn;
 
     /// <summary>
@@ -30,7 +32,7 @@ internal static class ReportWindowRpc
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ReportWindowRpc.Register:31", 2d,
+                ModLog.Every("ReportWindowRpc.Register:31", Number2,
                     $"ReportWindowRpc.Register: returns (line 31) - when rpc == null || ReferenceEquals(rpc, " +
                     $"_registeredOn): rpc={rpc}, _registeredOn={_registeredOn}");
             }
@@ -42,7 +44,7 @@ internal static class ReportWindowRpc
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ReportWindowRpc.Register:34", 2d,
+                ModLog.Every("ReportWindowRpc.Register:34", Number2,
                     $"ReportWindowRpc.Register: returns (line 34) - when ZNet.instance != null && " +
                     $"ZNet.instance.IsDedicated(): ZNet.instance={ZNet.instance}");
             }
@@ -74,7 +76,7 @@ internal static class ReportWindowRpc
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("ReportWindowRpc.RequestSnapshot:57", 2d,
+                    ModLog.Every("ReportWindowRpc.RequestSnapshot:57", Number2,
                         $"ReportWindowRpc.RequestSnapshot: returns false (line 57) - when znet == null: znet={znet}");
                 }
 
@@ -87,7 +89,7 @@ internal static class ReportWindowRpc
                 {
                     if (RuleLog.IsOn())
                     {
-                        ModLog.Every("ReportWindowRpc.RequestSnapshot:62", 2d,
+                        ModLog.Every("ReportWindowRpc.RequestSnapshot:62", Number2,
                             $"ReportWindowRpc.RequestSnapshot: returns true (line 62) - returns {true}");
                     }
 
@@ -99,7 +101,7 @@ internal static class ReportWindowRpc
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("ReportWindowRpc.RequestSnapshot:66", 2d,
+                    ModLog.Every("ReportWindowRpc.RequestSnapshot:66", Number2,
                         $"ReportWindowRpc.RequestSnapshot: returns false (line 66) - when ZRoutedRpc.instance == " +
                         $"null: ZRoutedRpc.instance={ZRoutedRpc.instance}");
                 }
@@ -112,7 +114,7 @@ internal static class ReportWindowRpc
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("ReportWindowRpc.RequestSnapshot:70", 2d,
+                    ModLog.Every("ReportWindowRpc.RequestSnapshot:70", Number2,
                         $"ReportWindowRpc.RequestSnapshot: returns false (line 70) - when serverPeer == null: " +
                         $"serverPeer={serverPeer}");
                 }
@@ -130,7 +132,7 @@ internal static class ReportWindowRpc
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("ReportWindowRpc.RequestSnapshot:80", 2d,
+                    ModLog.Every("ReportWindowRpc.RequestSnapshot:80", Number2,
                         $"ReportWindowRpc.RequestSnapshot: returns true (line 80) - returns {true}");
                 }
 
@@ -148,7 +150,7 @@ internal static class ReportWindowRpc
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("ReportWindowRpc.RequestSnapshot:85", 2d,
+                    ModLog.Every("ReportWindowRpc.RequestSnapshot:85", Number2,
                         $"ReportWindowRpc.RequestSnapshot: returns false (line 85) - returns {false}");
                 }
 

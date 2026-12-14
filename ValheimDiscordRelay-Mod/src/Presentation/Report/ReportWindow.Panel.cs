@@ -14,6 +14,11 @@ namespace ValheimDiscordRelay.Presentation.Report;
 
 public sealed partial class ReportWindow
 {
+    private const int Number16Int = 16;
+    private const int Number4Int = 4;
+    private const int Number22Int = 2;
+    private const int Number3 = 3;
+
     // ---------------------------------------------------------------- per-frame UI update
 
     private void UpdateUi()
@@ -22,7 +27,7 @@ public sealed partial class ReportWindow
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ReportWindow.UpdateUi:22", 2d,
+                ModLog.Every("ReportWindow.UpdateUi:22", Number2,
                     $"ReportWindow.UpdateUi: returns (line 22) - when _window == null: _window={_window}");
             }
 
@@ -50,7 +55,7 @@ public sealed partial class ReportWindow
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportWindow.ApplyRect", 2d, $"ReportWindow.ApplyRect: _window={_window}, _rect={_rect}");
+            ModLog.Every("ReportWindow.ApplyRect", Number2, $"ReportWindow.ApplyRect: _window={_window}, _rect={_rect}");
         }
 
         IStyle s = _window.style;
@@ -67,7 +72,7 @@ public sealed partial class ReportWindow
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportWindow.UpdateChrome", 2d,
+            ModLog.Every("ReportWindow.UpdateChrome", Number2,
                 $"ReportWindow.UpdateChrome: _data={_data}, _emptyBody={_emptyBody}");
         }
 
@@ -91,10 +96,10 @@ public sealed partial class ReportWindow
 
             _tileValues[0].text = _tileJoined;
             _tileValues[1].text = _tileKills;
-            _tileValues[2].text = _tileDeaths;
-            _tileValues[3].text = _tileBosses;
-            _tileValues[4].text = _tileTopValue;
-            _tileCaptions[4].text = _tileTopCaption;
+            _tileValues[Number22Int].text = _tileDeaths;
+            _tileValues[Number3].text = _tileBosses;
+            _tileValues[Number4Int].text = _tileTopValue;
+            _tileCaptions[Number4Int].text = _tileTopCaption;
 
             _tabButtons[TabPlayers].Element.text = _tabPlayersLabel;
             _tabButtons[TabBosses].Element.text = _tabBossesLabel;
@@ -157,7 +162,7 @@ public sealed partial class ReportWindow
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ReportWindow.UpdateToggleKeyHint:135", 2d,
+                ModLog.Every("ReportWindow.UpdateToggleKeyHint:135", Number2,
                     $"ReportWindow.UpdateToggleKeyHint: returns (line 135) - when _toggleKeyLabel == null || " +
                     $"_toggleKeyGroup == null: _toggleKeyLabel={_toggleKeyLabel}, " +
                     $"_toggleKeyGroup={_toggleKeyGroup}");
@@ -181,7 +186,7 @@ public sealed partial class ReportWindow
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportWindow.SetDisplay", 2d,
+            ModLog.Every("ReportWindow.SetDisplay", Number2,
                 $"ReportWindow.SetDisplay(element={element}, visible={visible})");
         }
 
@@ -199,7 +204,7 @@ public sealed partial class ReportWindow
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ReportWindow.EnsureUi:160", 2d,
+                ModLog.Every("ReportWindow.EnsureUi:160", Number2,
                     $"ReportWindow.EnsureUi: returns true (line 160) - when _window != null && _document != null: " +
                     $"_window={_window}, _document={_document}");
             }
@@ -213,7 +218,7 @@ public sealed partial class ReportWindow
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("ReportWindow.EnsureUi:165", 2d,
+                    ModLog.Every("ReportWindow.EnsureUi:165", Number2,
                         $"ReportWindow.EnsureUi: returns true (line 165) - returns {true}");
                 }
 
@@ -232,7 +237,7 @@ public sealed partial class ReportWindow
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("ReportWindow.EnsureUi:171", 2d,
+                    ModLog.Every("ReportWindow.EnsureUi:171", Number2,
                         $"ReportWindow.EnsureUi: returns false (line 171) - returns {false}");
                 }
 
@@ -250,7 +255,7 @@ public sealed partial class ReportWindow
                 : ReportWindowStyle.Classic;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ReportWindow.CurrentStyle:179", 2d,
+                ModLog.Every("ReportWindow.CurrentStyle:179", Number2,
                     $"ReportWindow.CurrentStyle: returns {currentStyle} (line 179)");
             }
 
@@ -262,7 +267,7 @@ public sealed partial class ReportWindow
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportWindow.BuildUi", 2d,
+            ModLog.Every("ReportWindow.BuildUi", Number2,
                 $"ReportWindow.BuildUi: _builtStyle={_builtStyle}, _modern={_modern}");
         }
 
@@ -315,7 +320,7 @@ public sealed partial class ReportWindow
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportWindow.DestroyUi", 2d,
+            ModLog.Every("ReportWindow.DestroyUi", Number2,
                 $"ReportWindow.DestroyUi: _uiObject={_uiObject}, _panelSettings={_panelSettings}");
         }
 
@@ -371,7 +376,7 @@ public sealed partial class ReportWindow
             try
             {
                 font = Font.CreateDynamicFontFromOSFont(new[] { "Segoe UI", "Arial", "Liberation Sans", "DejaVu Sans" },
-                    16);
+                    Number16Int);
             }
             catch (Exception caught)
             {
@@ -387,7 +392,7 @@ public sealed partial class ReportWindow
             Font loadFont = font;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ReportWindow.LoadFont:280", 2d, $"ReportWindow.LoadFont: returns {loadFont} (line 280)");
+                ModLog.Every("ReportWindow.LoadFont:280", Number2, $"ReportWindow.LoadFont: returns {loadFont} (line 280)");
             }
 
             return loadFont;
@@ -410,7 +415,7 @@ public sealed partial class ReportWindow
                 : Path.Combine(directory, ReportDefaultStyle.FileNameFor(_builtStyle));
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ReportWindow.StylePath:292", 2d,
+                ModLog.Every("ReportWindow.StylePath:292", Number2,
                     $"ReportWindow.StylePath: returns {stylePath} (line 292)");
             }
 

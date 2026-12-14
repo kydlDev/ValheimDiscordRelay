@@ -21,6 +21,8 @@ namespace ValheimDiscordRelay.Testing;
 /// </summary>
 internal static class InGameTests
 {
+    private const int Number60 = 60;
+
     /// The one plugin of the mod is loaded by BepInEx (in the game and on a dedicated server alike).
     private static string Startup_PluginLoaded()
     {
@@ -40,7 +42,7 @@ internal static class InGameTests
 
         var keys = info.Plugin.Config.Keys.ToList();
         bool file = info.Plugin.Config.ConfigFilePath.EndsWith(ValheimDiscordRelayPlugin.ModGuid + ".cfg");
-        return file && keys.Count >= 60 && ModSettings.EnableMod != null
+        return file && keys.Count >= Number60 && ModSettings.EnableMod != null
             ? "PASS: " + keys.Count + " entries in " + Path.GetFileName(info.Plugin.Config.ConfigFilePath)
             : "FAIL: " + keys.Count + " entries (want >= 60) in " + info.Plugin.Config.ConfigFilePath;
     }

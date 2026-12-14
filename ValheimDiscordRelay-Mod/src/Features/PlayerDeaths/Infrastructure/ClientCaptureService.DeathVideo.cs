@@ -19,11 +19,12 @@ namespace ValheimDiscordRelay.Shared.Capture;
 /// </summary>
 internal sealed partial class ClientCaptureService
 {
+
     private IEnumerator FinishDeathRecording()
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ClientCaptureService.FinishDeathRecording", 2d,
+            ModLog.Every("ClientCaptureService.FinishDeathRecording", Number2,
                 $"ClientCaptureService.FinishDeathRecording: death at {_deathTime}, post " +
                 $"duration {ClientConfig.DeathVideoPostDuration.Value} s");
         }
@@ -48,7 +49,7 @@ internal sealed partial class ClientCaptureService
             player = _deathPlayer;
             deathMessage = _deathMessage;
 
-            start = _deathTime - Mathf.Clamp(ClientConfig.DeathVideoPreDuration.Value, 2, 4);
+            start = _deathTime - Mathf.Clamp(ClientConfig.DeathVideoPreDuration.Value, Number22, 4);
             float end = postEnd;
 
             // Copy, never remove: the rolling buffer keeps running and a boss clip may need the very same frames
@@ -103,7 +104,7 @@ internal sealed partial class ClientCaptureService
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ClientCaptureService.StageDeathFrames", 2d,
+            ModLog.Every("ClientCaptureService.StageDeathFrames", Number2,
                 $"ClientCaptureService.StageDeathFrames(frames={frames}, durationsMs={durationsMs}, " +
                 $"directoryPrefix={directoryPrefix})");
         }
@@ -181,7 +182,7 @@ internal sealed partial class ClientCaptureService
             List<StagedFrame> stageDeathFrames = staged;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ClientCaptureService.StageDeathFrames:139", 2d,
+                ModLog.Every("ClientCaptureService.StageDeathFrames:139", Number2,
                     $"ClientCaptureService.StageDeathFrames: returns {stageDeathFrames} (line 139)");
             }
 
@@ -193,7 +194,7 @@ internal sealed partial class ClientCaptureService
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ClientCaptureService.ProcessDeathVideo", 2d,
+            ModLog.Every("ClientCaptureService.ProcessDeathVideo", Number2,
                 $"ClientCaptureService.ProcessDeathVideo(player={player}, deathMessage={deathMessage}, " +
                 $"frames={frames})");
         }
@@ -208,7 +209,7 @@ internal sealed partial class ClientCaptureService
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("ClientCaptureService.ProcessDeathVideo:152", 2d,
+                    ModLog.Every("ClientCaptureService.ProcessDeathVideo:152", Number2,
                         $"ClientCaptureService.ProcessDeathVideo: returns (line 152) - inputs (player={player}, " +
                         $"deathMessage={deathMessage}, frames={frames})");
                 }
@@ -243,7 +244,7 @@ internal sealed partial class ClientCaptureService
                 {
                     if (RuleLog.IsOn())
                     {
-                        ModLog.Every("ClientCaptureService.ProcessDeathVideo:175", 2d,
+                        ModLog.Every("ClientCaptureService.ProcessDeathVideo:175", Number2,
                             $"ClientCaptureService.ProcessDeathVideo: returns (line 175) - inputs (player={player}, " +
                             $"deathMessage={deathMessage}, frames={frames})");
                     }
@@ -390,7 +391,7 @@ internal sealed partial class ClientCaptureService
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ClientCaptureService.SendDeathMessageOnlyOnce", 2d,
+            ModLog.Every("ClientCaptureService.SendDeathMessageOnlyOnce", Number2,
                 $"ClientCaptureService.SendDeathMessageOnlyOnce(player={player}, deathMessage={deathMessage})");
         }
 
@@ -398,7 +399,7 @@ internal sealed partial class ClientCaptureService
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ClientCaptureService.SendDeathMessageOnlyOnce:298", 2d,
+                ModLog.Every("ClientCaptureService.SendDeathMessageOnlyOnce:298", Number2,
                     $"ClientCaptureService.SendDeathMessageOnlyOnce: returns (line 298) - inputs (player={player}, " +
                     $"deathMessage={deathMessage})");
             }
@@ -410,7 +411,7 @@ internal sealed partial class ClientCaptureService
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ClientCaptureService.SendDeathMessageOnlyOnce:301", 2d,
+                ModLog.Every("ClientCaptureService.SendDeathMessageOnlyOnce:301", Number2,
                     $"ClientCaptureService.SendDeathMessageOnlyOnce: returns (line 301) - inputs (player={player}, " +
                     $"deathMessage={deathMessage})");
             }
@@ -425,7 +426,7 @@ internal sealed partial class ClientCaptureService
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ClientCaptureService.SendDeathMessageOnly", 2d,
+            ModLog.Every("ClientCaptureService.SendDeathMessageOnly", Number2,
                 $"ClientCaptureService.SendDeathMessageOnly(player={player}, deathMessage={deathMessage})");
         }
 
@@ -438,7 +439,7 @@ internal sealed partial class ClientCaptureService
                 {
                     if (RuleLog.IsOn())
                     {
-                        ModLog.Every("ClientCaptureService.SendDeathMessageOnly:315", 2d,
+                        ModLog.Every("ClientCaptureService.SendDeathMessageOnly:315", Number2,
                             $"ClientCaptureService.SendDeathMessageOnly: returns (line 315) - inputs " +
                             $"(player={player}, deathMessage={deathMessage})");
                     }

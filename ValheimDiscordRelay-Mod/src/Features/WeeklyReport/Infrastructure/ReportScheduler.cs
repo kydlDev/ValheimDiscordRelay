@@ -30,6 +30,7 @@ namespace ValheimDiscordRelay.Features.WeeklyReport.Infrastructure;
 /// </summary>
 internal static partial class ReportScheduler
 {
+
     private const float CheckIntervalSeconds = 30f;
     private const float NoWebhookWarningIntervalSeconds = 3600f;
 
@@ -109,7 +110,7 @@ internal static partial class ReportScheduler
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("DeliveryBatch.OnServerShutdown", 2d,
+            ModLog.Every("DeliveryBatch.OnServerShutdown", Number2,
                 $"DeliveryBatch.OnServerShutdown: reports on={ReportConfig.On}");
         }
 
@@ -149,7 +150,7 @@ internal static partial class ReportScheduler
                 {
                     if (RuleLog.IsOn())
                     {
-                        ModLog.Every("DeliveryBatch.Tick:133", 2d,
+                        ModLog.Every("DeliveryBatch.Tick:133", Number2,
                             $"DeliveryBatch.Tick: returns (line 133) - when znet != null && !znet.IsServer(): " +
                             $"znet={znet}");
                     }
@@ -162,7 +163,7 @@ internal static partial class ReportScheduler
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("DeliveryBatch.Tick:137", 2d,
+                    ModLog.Every("DeliveryBatch.Tick:137", Number2,
                         $"DeliveryBatch.Tick: returns (line 137) - when znet == null || !ServerRelay.IsActive: " +
                         $"znet={znet}, ServerRelay.IsActive={ServerRelay.IsActive}");
                 }
@@ -182,7 +183,7 @@ internal static partial class ReportScheduler
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("DeliveryBatch.Tick:148", 2d,
+                    ModLog.Every("DeliveryBatch.Tick:148", Number2,
                         $"DeliveryBatch.Tick: returns (line 148) - when now < _nextCheckTime: now={now}, " +
                         $"_nextCheckTime={_nextCheckTime}");
                 }
@@ -201,7 +202,7 @@ internal static partial class ReportScheduler
                 {
                     if (RuleLog.IsOn())
                     {
-                        ModLog.Every("DeliveryBatch.Tick:158", 2d,
+                        ModLog.Every("DeliveryBatch.Tick:158", Number2,
                             $"DeliveryBatch.Tick: returns (line 158) - when !ReportConfig.On: " +
                             $"ReportConfig.On={ReportConfig.On}");
                     }
@@ -218,7 +219,7 @@ internal static partial class ReportScheduler
                 {
                     if (RuleLog.IsOn())
                     {
-                        ModLog.Every("DeliveryBatch.Tick:166", 2d,
+                        ModLog.Every("DeliveryBatch.Tick:166", Number2,
                             $"DeliveryBatch.Tick: returns (line 166) - when _wasDisabled: _wasDisabled={_wasDisabled}");
                     }
 
@@ -232,7 +233,7 @@ internal static partial class ReportScheduler
                 {
                     if (RuleLog.IsOn())
                     {
-                        ModLog.Every("DeliveryBatch.Tick:172", 2d,
+                        ModLog.Every("DeliveryBatch.Tick:172", Number2,
                             $"DeliveryBatch.Tick: returns (line 172) - when _delivering: _delivering={_delivering}");
                     }
 
@@ -267,7 +268,7 @@ internal static partial class ReportScheduler
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("DeliveryBatch.OnDeliveryComplete", 2d,
+            ModLog.Every("DeliveryBatch.OnDeliveryComplete", Number2,
                 $"DeliveryBatch.OnDeliveryComplete(deliveryId={deliveryId}, delivered={delivered}, " +
                 $"periodStartUtc={periodStartUtc})");
         }
@@ -303,7 +304,7 @@ internal static partial class ReportScheduler
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("DeliveryBatch.ForgetParts", 2d,
+            ModLog.Every("DeliveryBatch.ForgetParts", Number2,
                 $"DeliveryBatch.ForgetParts: _parts={_parts}, _partDelivered={_partDelivered}");
         }
 
@@ -319,7 +320,7 @@ internal static partial class ReportScheduler
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("DeliveryBatch.ForgetDelivery", 2d,
+            ModLog.Every("DeliveryBatch.ForgetDelivery", Number2,
                 $"DeliveryBatch.ForgetDelivery: _deliveryId={_deliveryId}, _deliveryResult={_deliveryResult}");
         }
 
@@ -341,7 +342,7 @@ internal static partial class ReportScheduler
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("DeliveryBatch.HandleDeliveryResult:262", 2d,
+                ModLog.Every("DeliveryBatch.HandleDeliveryResult:262", Number2,
                     $"DeliveryBatch.HandleDeliveryResult: returns (line 262) - when result == DeliveryWaiting: " +
                     $"result={result}, DeliveryWaiting={DeliveryWaiting}");
             }
@@ -362,7 +363,7 @@ internal static partial class ReportScheduler
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("DeliveryBatch.HandleDeliveryResult:274", 2d,
+                    ModLog.Every("DeliveryBatch.HandleDeliveryResult:274", Number2,
                         $"DeliveryBatch.HandleDeliveryResult: returns (line 274) - when result == DeliveryDelivered: " +
                         $"result={result}, DeliveryDelivered={DeliveryDelivered}");
                 }
@@ -383,7 +384,7 @@ internal static partial class ReportScheduler
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("DeliveryBatch.HandleDeliveryResult:286", 2d,
+                    ModLog.Every("DeliveryBatch.HandleDeliveryResult:286", Number2,
                         $"DeliveryBatch.HandleDeliveryResult: returns (line 286) - when _deliveryAttempts >= " +
                         $"MaxDeliveryAttempts: _deliveryAttempts={_deliveryAttempts}, " +
                         $"MaxDeliveryAttempts={MaxDeliveryAttempts}");

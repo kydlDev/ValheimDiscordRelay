@@ -11,6 +11,7 @@ namespace ValheimDiscordRelay.Shared.Capture;
 
 internal sealed partial class ClientCaptureService
 {
+
     // ---------------------------------------------------------------------------------------------------------
     // Encoding and upload
     // ---------------------------------------------------------------------------------------------------------
@@ -19,7 +20,7 @@ internal sealed partial class ClientCaptureService
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ClientCaptureService.EncodeScreenshotPng", 2d,
+            ModLog.Every("ClientCaptureService.EncodeScreenshotPng", Number2,
                 $"ClientCaptureService.EncodeScreenshotPng(rgb24={rgb24}, width={width}, height={height})");
         }
 
@@ -37,7 +38,7 @@ internal sealed partial class ClientCaptureService
             byte[] encodeScreenshotPng = image;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ClientCaptureService.EncodeScreenshotPng:30", 2d,
+                ModLog.Every("ClientCaptureService.EncodeScreenshotPng:30", Number2,
                     $"ClientCaptureService.EncodeScreenshotPng: returns {encodeScreenshotPng} (line 30)");
             }
 
@@ -50,7 +51,7 @@ internal sealed partial class ClientCaptureService
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ClientCaptureService.QueueScreenshotUpload", 2d,
+            ModLog.Every("ClientCaptureService.QueueScreenshotUpload", Number2,
                 $"ClientCaptureService.QueueScreenshotUpload(webhookUrl={webhookUrl}, playerName={playerName}, " +
                 $"image={image}, extension={extension}, contentType={contentType}, " +
                 $"filenameSuffix={filenameSuffix})");
@@ -82,7 +83,7 @@ internal sealed partial class ClientCaptureService
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ClientCaptureService.EnsureScreenshotEncodeTexture", 2d,
+            ModLog.Every("ClientCaptureService.EnsureScreenshotEncodeTexture", Number2,
                 $"ClientCaptureService.EnsureScreenshotEncodeTexture(width={width}, height={height})");
         }
 
@@ -90,7 +91,7 @@ internal sealed partial class ClientCaptureService
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ClientCaptureService.EnsureScreenshotEncodeTexture:55", 2d,
+                ModLog.Every("ClientCaptureService.EnsureScreenshotEncodeTexture:55", Number2,
                     $"ClientCaptureService.EnsureScreenshotEncodeTexture: returns (line 55) - inputs (width={width}, " +
                     $"height={height})");
             }

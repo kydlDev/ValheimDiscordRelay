@@ -14,6 +14,7 @@ namespace ValheimDiscordRelay.Shared.Video;
 
 internal static partial class WebPTool
 {
+
     /// <summary>Never fewer frames than this per parallel chunk: every chunk costs one extra key frame.</summary>
     private const int MinFramesPerChunk = 16;
 
@@ -22,7 +23,6 @@ internal static partial class WebPTool
     private static string _toolDirectory;
     private static string _initializationError;
     private static bool _initialized;
-
 
     /// <summary>Kills every running encoder (the game is quitting); see <see cref="WebPProcessRunner" />.</summary>
     internal static void CancelActive()
@@ -39,7 +39,7 @@ internal static partial class WebPTool
     {
         if (RuleLog.IsOn())
         {
-            RuleLog.Every("WebPTool.IsAvailable", 2d, $"WebPTool.IsAvailable: _toolPath={_toolPath}");
+            RuleLog.Every("WebPTool.IsAvailable", Number2, $"WebPTool.IsAvailable: _toolPath={_toolPath}");
         }
 
         EnsureTool();
@@ -47,7 +47,7 @@ internal static partial class WebPTool
             bool isAvailable = !string.IsNullOrWhiteSpace(_toolPath) && File.Exists(_toolPath);
             if (RuleLog.IsOn())
             {
-                RuleLog.Every("WebPTool.IsAvailable:37", 2d, $"WebPTool.IsAvailable: returns {isAvailable} (line 37)");
+                RuleLog.Every("WebPTool.IsAvailable:37", Number2, $"WebPTool.IsAvailable: returns {isAvailable} (line 37)");
             }
 
             return isAvailable;
@@ -58,7 +58,7 @@ internal static partial class WebPTool
     {
         if (RuleLog.IsOn())
         {
-            RuleLog.Every("WebPTool.GetStatus", 2d,
+            RuleLog.Every("WebPTool.GetStatus", Number2,
                 $"WebPTool.GetStatus: _toolPath={_toolPath}, _toolDirectory={_toolDirectory}");
         }
 
@@ -394,12 +394,11 @@ internal static partial class WebPTool
         }
     }
 
-
     internal static void SafeDelete(string path)
     {
         if (RuleLog.IsOn())
         {
-            RuleLog.Every("EncodeSettings.SafeDelete", 2d, $"EncodeSettings.SafeDelete(path={path})");
+            RuleLog.Every("EncodeSettings.SafeDelete", Number2, $"EncodeSettings.SafeDelete(path={path})");
         }
 
         try

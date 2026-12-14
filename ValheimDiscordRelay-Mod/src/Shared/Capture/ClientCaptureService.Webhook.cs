@@ -19,6 +19,14 @@ namespace ValheimDiscordRelay.Shared.Capture;
 /// </summary>
 internal sealed partial class ClientCaptureService
 {
+    private const int Number300 = 300;
+    private const int Number3000 = 3000;
+    private const int Number500 = 500;
+    private const int Number2000 = 2000;
+    private const int Number429 = 429;
+    private const int Number413 = 413;
+    private const int Number30000 = 30000;
+
     /// <summary>Set when the game is quitting; file uploads then refuse to start (see AbortActiveUploads).</summary>
     private static volatile bool _uploadsCancelled;
 
@@ -108,8 +116,8 @@ internal sealed partial class ClientCaptureService
         request.Method = "POST";
         request.ContentType = "multipart/form-data; boundary=" + boundary;
         request.UserAgent = "ValheimDiscordRelay/" + ValheimDiscordRelayPlugin.ModVersion;
-        request.Timeout = 30000;
-        request.ReadWriteTimeout = 30000;
+        request.Timeout = Number30000;
+        request.ReadWriteTimeout = Number30000;
         request.ContentLength = body.Length;
 
         // Registered so a quit can abort it; checked under the same lock AbortActiveUploads uses, so a quit that lands
@@ -134,7 +142,7 @@ internal sealed partial class ClientCaptureService
             using (var response = (HttpWebResponse)request.GetResponse())
             {
                 int status = (int)response.StatusCode;
-                if (status < 200 || status >= 300)
+                if (status < 200 || status >= Number300)
                 {
                     throw new InvalidOperationException("Discord webhook returned HTTP " + status + ".");
                 }
@@ -170,7 +178,7 @@ internal sealed partial class ClientCaptureService
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ClientCaptureService.UploadWithRetry", 2d,
+            ModLog.Every("ClientCaptureService.UploadWithRetry", Number2,
                 $"ClientCaptureService.UploadWithRetry(upload={upload})");
         }
 
@@ -185,7 +193,7 @@ internal sealed partial class ClientCaptureService
                 {
                     if (RuleLog.IsOn())
                     {
-                        ModLog.Every("ClientCaptureService.UploadWithRetry:145", 2d,
+                        ModLog.Every("ClientCaptureService.UploadWithRetry:145", Number2,
                             $"ClientCaptureService.UploadWithRetry: returns true (line 145) - inputs " +
                             $"(upload={upload})");
                     }
@@ -204,7 +212,7 @@ internal sealed partial class ClientCaptureService
                 {
                     if (RuleLog.IsOn())
                     {
-                        ModLog.Every("ClientCaptureService.UploadWithRetry:150", 2d,
+                        ModLog.Every("ClientCaptureService.UploadWithRetry:150", Number2,
                             $"ClientCaptureService.UploadWithRetry: returns false (line 150) - inputs " +
                             $"(upload={upload})");
                     }
@@ -221,14 +229,14 @@ internal sealed partial class ClientCaptureService
                     var response = web.Response as HttpWebResponse;
                     int status = response != null ? (int)response.StatusCode : 0;
 
-                    if (status == 413)
+                    if (status == Number413)
                     {
                         tooLarge = true;
                         RelayDiagnostics.Warning("Discord refused the upload as too large (HTTP 413).");
                         {
                             if (RuleLog.IsOn())
                             {
-                                ModLog.Every("ClientCaptureService.UploadWithRetry:165", 2d,
+                                ModLog.Every("ClientCaptureService.UploadWithRetry:165", Number2,
                                     $"ClientCaptureService.UploadWithRetry: returns false (line 165) - inputs " +
                                     $"(upload={upload})");
                             }
@@ -237,23 +245,23 @@ internal sealed partial class ClientCaptureService
                         }
                     }
 
-                    if (status == 429)
+                    if (status == Number429)
                     {
                         retry = true;
-                        delayMs = 2000;
+                        delayMs = Number2000;
                         double seconds;
                         string retryAfter = response.Headers["Retry-After"];
                         if (!string.IsNullOrWhiteSpace(retryAfter) &&
                             double.TryParse(retryAfter, NumberStyles.Float,
                                 CultureInfo.InvariantCulture, out seconds))
                         {
-                            delayMs = Math.Max(500, Math.Min(15000, (int)(seconds * 1000.0)));
+                            delayMs = Math.Max(Number500, Math.Min(15000, (int)(seconds * 1000.0)));
                         }
                     }
-                    else if (status >= 500 && status <= 599)
+                    else if (status >= Number500 && status <= 599)
                     {
                         retry = true;
-                        delayMs = 3000;
+                        delayMs = Number3000;
                     }
                     else if (response == null &&
                              (web.Status == WebExceptionStatus.NameResolutionFailure ||
@@ -261,7 +269,7 @@ internal sealed partial class ClientCaptureService
                               web.Status == WebExceptionStatus.SendFailure))
                     {
                         retry = true;
-                        delayMs = 3000;
+                        delayMs = Number3000;
                     }
                     else if (response == null && web.Status == WebExceptionStatus.Timeout)
                     {
@@ -278,7 +286,7 @@ internal sealed partial class ClientCaptureService
                     {
                         if (RuleLog.IsOn())
                         {
-                            ModLog.Every("ClientCaptureService.UploadWithRetry:201", 2d,
+                            ModLog.Every("ClientCaptureService.UploadWithRetry:201", Number2,
                                 $"ClientCaptureService.UploadWithRetry: returns false (line 201) - inputs " +
                                 $"(upload={upload})");
                         }
@@ -295,7 +303,7 @@ internal sealed partial class ClientCaptureService
                 {
                     if (RuleLog.IsOn())
                     {
-                        ModLog.Every("ClientCaptureService.UploadWithRetry:208", 2d,
+                        ModLog.Every("ClientCaptureService.UploadWithRetry:208", Number2,
                             $"ClientCaptureService.UploadWithRetry: returns false (line 208) - inputs " +
                             $"(upload={upload})");
                     }
@@ -308,7 +316,7 @@ internal sealed partial class ClientCaptureService
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ClientCaptureService.UploadWithRetry:212", 2d,
+                ModLog.Every("ClientCaptureService.UploadWithRetry:212", Number2,
                     $"ClientCaptureService.UploadWithRetry: returns false (line 212) - inputs (upload={upload})");
             }
 
@@ -321,7 +329,7 @@ internal sealed partial class ClientCaptureService
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ClientCaptureService.SendWebhookJson", 2d,
+            ModLog.Every("ClientCaptureService.SendWebhookJson", Number2,
                 $"ClientCaptureService.SendWebhookJson(webhookUrl={webhookUrl}, username={username}, " +
                 $"content={content}, timeoutMilliseconds={timeoutMilliseconds})");
         }
@@ -350,7 +358,7 @@ internal sealed partial class ClientCaptureService
         using (var response = (HttpWebResponse)request.GetResponse())
         {
             int status = (int)response.StatusCode;
-            if (status < 200 || status >= 300)
+            if (status < 200 || status >= Number300)
             {
                 throw new InvalidOperationException("Discord webhook returned HTTP " + status + ".");
             }

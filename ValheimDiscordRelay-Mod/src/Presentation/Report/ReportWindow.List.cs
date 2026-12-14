@@ -10,6 +10,7 @@ namespace ValheimDiscordRelay.Presentation.Report;
 
 public sealed partial class ReportWindow
 {
+
     // ---------------------------------------------------------------- the list under the tabs
 
     /// <summary>
@@ -19,7 +20,7 @@ public sealed partial class ReportWindow
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportWindow.RebuildList", 2d,
+            ModLog.Every("ReportWindow.RebuildList", Number2,
                 $"ReportWindow.RebuildList: _listDirty={_listDirty}, _builtTab={_builtTab}");
         }
 
@@ -102,7 +103,7 @@ public sealed partial class ReportWindow
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ReportWindow.BuildPlayersTab:99", 2d,
+                ModLog.Every("ReportWindow.BuildPlayersTab:99", Number2,
                     $"ReportWindow.BuildPlayersTab: returns false (line 99) - when count == 0: count={count}");
             }
 
@@ -125,7 +126,7 @@ public sealed partial class ReportWindow
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ReportWindow.BuildPlayersTab:112", 2d,
+                ModLog.Every("ReportWindow.BuildPlayersTab:112", Number2,
                     $"ReportWindow.BuildPlayersTab: returns true (line 112) - returns {true}");
             }
 
@@ -137,7 +138,7 @@ public sealed partial class ReportWindow
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportWindow.MakePlayerRow", 2d,
+            ModLog.Every("ReportWindow.MakePlayerRow", Number2,
                 $"ReportWindow.MakePlayerRow(index={index}, player={player})");
         }
 
@@ -161,7 +162,7 @@ public sealed partial class ReportWindow
             VisualElement makePlayerRow = row;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ReportWindow.MakePlayerRow:132", 2d,
+                ModLog.Every("ReportWindow.MakePlayerRow:132", Number2,
                     $"ReportWindow.MakePlayerRow: returns {makePlayerRow} (line 132)");
             }
 
@@ -189,7 +190,7 @@ public sealed partial class ReportWindow
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ReportWindow.BuildBossesTab:154", 2d,
+                ModLog.Every("ReportWindow.BuildBossesTab:154", Number2,
                     $"ReportWindow.BuildBossesTab: returns false (line 154) - when count == 0: count={count}");
             }
 
@@ -224,7 +225,7 @@ public sealed partial class ReportWindow
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ReportWindow.BuildBossesTab:179", 2d,
+                ModLog.Every("ReportWindow.BuildBossesTab:179", Number2,
                     $"ReportWindow.BuildBossesTab: returns true (line 179) - returns {true}");
             }
 
@@ -239,14 +240,14 @@ public sealed partial class ReportWindow
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportWindow.FormatBossHit", 2d, $"ReportWindow.FormatBossHit(kill={kill})");
+            ModLog.Every("ReportWindow.FormatBossHit", Number2, $"ReportWindow.FormatBossHit(kill={kill})");
         }
 
         if (kill.HighestHit <= 0.0)
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ReportWindow.FormatBossHit:187", 2d,
+                ModLog.Every("ReportWindow.FormatBossHit:187", Number2,
                     $"ReportWindow.FormatBossHit: returns \"-\" (line 187) - inputs (kill={kill})");
             }
 
@@ -262,7 +263,7 @@ public sealed partial class ReportWindow
             string formatBossHit = text + " \u2014 " + kill.HighestHitBy + " (" + kill.HighestHitWeapon + ")";
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ReportWindow.FormatBossHit:194", 2d,
+                ModLog.Every("ReportWindow.FormatBossHit:194", Number2,
                     $"ReportWindow.FormatBossHit: returns {formatBossHit} (line 194)");
             }
 
@@ -274,7 +275,7 @@ public sealed partial class ReportWindow
             string formatBossHitResult = text + " \u2014 " + kill.HighestHitBy;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ReportWindow.FormatBossHit:197", 2d,
+                ModLog.Every("ReportWindow.FormatBossHit:197", Number2,
                     $"ReportWindow.FormatBossHit: returns {formatBossHitResult} (line 197)");
             }
 
@@ -286,7 +287,7 @@ public sealed partial class ReportWindow
             string formatBossHitValue = text + " (" + kill.HighestHitWeapon + ")";
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ReportWindow.FormatBossHit:200", 2d,
+                ModLog.Every("ReportWindow.FormatBossHit:200", Number2,
                     $"ReportWindow.FormatBossHit: returns {formatBossHitValue} (line 200)");
             }
 
@@ -297,7 +298,7 @@ public sealed partial class ReportWindow
             string formatBossHit2 = text;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ReportWindow.FormatBossHit:202", 2d,
+                ModLog.Every("ReportWindow.FormatBossHit:202", Number2,
                     $"ReportWindow.FormatBossHit: returns {formatBossHit2} (line 202)");
             }
 
@@ -327,7 +328,7 @@ public sealed partial class ReportWindow
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ReportWindow.BuildHighestHits:224", 2d,
+                ModLog.Every("ReportWindow.BuildHighestHits:224", Number2,
                     $"ReportWindow.BuildHighestHits: returns false (line 224) - when count == 0: count={count}");
             }
 
@@ -356,7 +357,7 @@ public sealed partial class ReportWindow
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ReportWindow.BuildHighestHits:244", 2d,
+                ModLog.Every("ReportWindow.BuildHighestHits:244", Number2,
                     $"ReportWindow.BuildHighestHits: returns true (line 244) - returns {true}");
             }
 
