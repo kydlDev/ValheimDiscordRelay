@@ -313,7 +313,7 @@ internal static class BossVideoRpc
         BossCatalog.TryGet(prefab, out info);
 
         string name = BossCatalog.StripTags(hoverName);
-        string displayName = info != null ? info.DisplayName : name.Length > 0 ? name : prefab;
+        string displayName = BossKillTracker.DisplayNameOf(info, name, prefab);
 
         bool accepted = capture.BeginBossVideo(displayName, info != null ? info.AvatarUrl : null, key, owner);
 

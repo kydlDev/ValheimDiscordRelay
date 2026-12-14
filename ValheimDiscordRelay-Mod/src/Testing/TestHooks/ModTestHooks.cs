@@ -136,9 +136,20 @@ internal static class ModTestHooks
     [TestHook("valheimdiscordrelay.setKindEnabled")]
     private static int SetKindEnabled(int mode, int on)
     {
-        ConfigEntry<bool> entry = mode == 1 ? ClientConfig.ScreenshotHudHiddenEnabled
-            : mode == 2 ? ClientConfig.ScreenshotHudPlayerHiddenEnabled
-            : ClientConfig.ScreenshotNormalEnabled;
+        ConfigEntry<bool> entry;
+        switch (mode)
+        {
+            case 1:
+                entry = ClientConfig.ScreenshotHudHiddenEnabled;
+                break;
+            case 2:
+                entry = ClientConfig.ScreenshotHudPlayerHiddenEnabled;
+                break;
+            default:
+                entry = ClientConfig.ScreenshotNormalEnabled;
+                break;
+        }
+
         entry.Value = on != 0;
         return entry.Value ? 1 : 0;
     }
@@ -199,7 +210,13 @@ internal static class ModTestHooks
     [TestHook("valheimdiscordrelay.enabled")]
     private static int Enabled()
     {
-        return ModSettings.EnableMod == null ? -1 : ModSettings.EnableMod.Value ? 1 : 0;
+        int state = -1;
+        if (ModSettings.EnableMod != null)
+        {
+            state = ModSettings.EnableMod.Value ? 1 : 0;
+        }
+
+        return state;
     }
 
     // ---- live Discord checks (suite test discord-live): the webhook comes from the environment variable

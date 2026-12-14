@@ -113,6 +113,26 @@ internal static partial class DeathMessageBuilder
     private static FieldInfo _lastHitField;
     private static bool _lastHitFieldSearched;
 
+    /// <summary>Expected outcome: a one-line description of the attacker for the log ("none" when unknown).</summary>
+    private static string DescribeAttacker(AttackerInfo attacker)
+    {
+        string text = "none";
+        if (attacker != null)
+        {
+            string animal = attacker.IsAnimal ? " animal" : string.Empty;
+            string boss = attacker.IsBoss ? " boss" : string.Empty;
+            text = "'" + attacker.Name + "' L" + attacker.Level + " prefab=" + (attacker.PrefabName ?? "?") + animal +
+                   boss;
+        }
+
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Verbose($"DeathMessageBuilder.DescribeAttacker: returns {text}");
+        }
+
+        return text;
+    }
+
     /// <summary>
     ///     Resolves the most likely death-cause message for the local player.
     /// </summary>
@@ -144,12 +164,7 @@ internal static partial class DeathMessageBuilder
             RelayDiagnostics.Debug(
                 "[Death] hitType=" + (hit == null ? "none" : hit.m_hitType.ToString()) +
                 ", haveAttacker=" + (hit != null && hit.HaveAttacker()) +
-                ", attacker=" + (attacker == null
-                    ? "none"
-                    : "'" + attacker.Name + "' L" + attacker.Level +
-                      " prefab=" + (attacker.PrefabName ?? "?") +
-                      (attacker.IsAnimal ? " animal" : string.Empty) +
-                      (attacker.IsBoss ? " boss" : string.Empty)) +
+                ", attacker=" + DescribeAttacker(attacker) +
                 ", source=" + source + ".");
 
             if (attacker != null)

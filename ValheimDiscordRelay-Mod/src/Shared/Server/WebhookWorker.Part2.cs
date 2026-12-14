@@ -148,10 +148,10 @@ internal sealed partial class WebhookWorker
             {
                 if (AdminConfig.LogSuccessfulSends.Value)
                 {
+                    string who = string.IsNullOrEmpty(item.Username) ? "a" : item.Username;
                     RelayDiagnostics.Info(item.Label != null
                         ? "Relayed " + item.Label + " to Discord."
-                        : "Relayed " + (string.IsNullOrEmpty(item.Username) ? "a" : item.Username) +
-                          " chat message to Discord.");
+                        : "Relayed " + who + " chat message to Discord.");
                 }
 
                 {

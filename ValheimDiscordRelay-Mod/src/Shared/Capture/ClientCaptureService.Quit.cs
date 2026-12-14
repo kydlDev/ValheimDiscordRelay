@@ -85,8 +85,18 @@ internal sealed partial class ClientCaptureService
             return;
         }
 
+        string pendingKind = "clip";
+        if (deathPending)
+        {
+            pendingKind = "death";
+        }
+        else if (bossPending)
+        {
+            pendingKind = "boss";
+        }
+
         RelayDiagnostics.Info(
-            "The game is quitting while a " + (deathPending ? "death" : bossPending ? "boss" : "clip") +
+            "The game is quitting while a " + pendingKind +
             " video is still being processed; cancelling it.");
 
         // Unblock the worker threads first: kill the encoder, abort the upload. They see QuitRequested and stop.

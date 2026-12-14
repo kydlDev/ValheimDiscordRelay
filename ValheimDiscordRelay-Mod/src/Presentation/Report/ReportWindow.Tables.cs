@@ -383,10 +383,12 @@ public sealed partial class ReportWindow
             ReportDeathHit hit = null;
             bool hasHit = details && hits != null && hits.TryGetValue(top[i].Key, out hit) && hit != null &&
                           hit.Damage > 0.0;
-            string hitText = !hasHit
-                ? "-"
-                : Math.Round(hit.Damage).ToString("N0", Inv) +
-                  (string.IsNullOrEmpty(hit.Type) ? string.Empty : " " + hit.Type);
+            string hitText = "-";
+            if (hasHit)
+            {
+                string hitType = string.IsNullOrEmpty(hit.Type) ? string.Empty : " " + hit.Type;
+                hitText = Math.Round(hit.Damage).ToString("N0", Inv) + hitType;
+            }
 
             row.Add(WrappedNameCell(top[i].Key, "vdr-cell", null, nameMinWidth));
             row.Add(WrappedFixedCell(hitText, "vdr-cell", true, DeathHitWidth, null));

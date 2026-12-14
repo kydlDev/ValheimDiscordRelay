@@ -85,11 +85,17 @@ public sealed partial class ReportWindow
 
         if (!hasData)
         {
-            _emptyLabel.text = _awaiting
-                ? "Loading the weekly report..."
-                : string.IsNullOrEmpty(_message)
-                    ? "No data yet."
-                    : _message;
+            string emptyText = _message;
+            if (_awaiting)
+            {
+                emptyText = "Loading the weekly report...";
+            }
+            else if (string.IsNullOrEmpty(_message))
+            {
+                emptyText = "No data yet.";
+            }
+
+            _emptyLabel.text = emptyText;
         }
         else
         {
@@ -117,11 +123,7 @@ public sealed partial class ReportWindow
                 }
             }
 
-            _legendLabel.text = _tab == TabPlayers ? Loc.T("vdr_legend_players")
-                : _tab == TabBosses ? Loc.T("vdr_legend_bosses")
-                : _tab == TabMobsKilled ? Loc.T("vdr_legend_mobs")
-                : _tab == TabKillerMobs ? Loc.T("vdr_legend_killers")
-                : _tab == TabDeathCauses ? Loc.T("vdr_legend_causes") : string.Empty;
+            _legendLabel.text = LegendFor(_tab);
         }
 
         // Footer: when something went wrong with the last refresh say so instead of the usual two lines.
@@ -424,5 +426,39 @@ public sealed partial class ReportWindow
 
             return stylePath;
         }
+    }
+
+    /// <summary>Expected outcome: the legend text under the list of the tab (empty for an unknown tab).</summary>
+    private static string LegendFor(int tab)
+    {
+        string legend;
+        switch (tab)
+        {
+            case TabPlayers:
+                legend = Loc.T("vdr_legend_players");
+                break;
+            case TabBosses:
+                legend = Loc.T("vdr_legend_bosses");
+                break;
+            case TabMobsKilled:
+                legend = Loc.T("vdr_legend_mobs");
+                break;
+            case TabKillerMobs:
+                legend = Loc.T("vdr_legend_killers");
+                break;
+            case TabDeathCauses:
+                legend = Loc.T("vdr_legend_causes");
+                break;
+            default:
+                legend = string.Empty;
+                break;
+        }
+
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Verbose($"ReportWindow.LegendFor: returns '{legend}' for tab {tab}");
+        }
+
+        return legend;
     }
 }

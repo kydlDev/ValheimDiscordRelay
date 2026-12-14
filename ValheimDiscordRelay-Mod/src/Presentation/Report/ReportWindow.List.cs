@@ -146,10 +146,18 @@ public sealed partial class ReportWindow
         bool isOnline = _online.Contains(player.Name);
 
         // As tall as its tallest cell: a long name wraps onto a second line instead of being cut off.
-        VisualElement row = MakeFlexRow(isYou ? "vdr-row-you" : (index & 1) == 0 ? "vdr-row-alt" : null);
+        VisualElement row = MakeFlexRow(RowStyleFor(isYou, index));
 
         string label = isYou ? player.Name + "  (you)" : player.Name;
-        string nameState = isYou ? "vdr-you" : isOnline ? "vdr-online" : null;
+        string nameState = null;
+        if (isYou)
+        {
+            nameState = "vdr-you";
+        }
+        else if (isOnline)
+        {
+            nameState = "vdr-online";
+        }
 
         row.Add(WrappedCell(label, "vdr-cell", nameState));
         row.Add(RowCell(player.MobKills.ToString("N0", Inv), "vdr-cell", true, ColMobsWidth, false, null));
@@ -341,7 +349,7 @@ public sealed partial class ReportWindow
             bool isYou = IsYou(player.Name);
 
             // As tall as its tallest cell: a long player, weapon or enemy name wraps onto a second line.
-            VisualElement row = MakeFlexRow(isYou ? "vdr-row-you" : (i & 1) == 0 ? "vdr-row-alt" : null);
+            VisualElement row = MakeFlexRow(RowStyleFor(isYou, i));
 
             string weapon = string.IsNullOrEmpty(player.HighestHitWeapon) ? "Unknown weapon" : player.HighestHitWeapon;
             string enemy = string.IsNullOrEmpty(player.HighestHitEnemy) ? "Unknown enemy" : player.HighestHitEnemy;

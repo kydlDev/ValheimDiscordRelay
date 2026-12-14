@@ -135,4 +135,25 @@ public sealed partial class ReportWindow
             return makeSortHeader;
         }
     }
+    /// <summary>Expected outcome: the style class of a list row: yours is highlighted, every other row alternates.</summary>
+    private static string RowStyleFor(bool isYou, int index)
+    {
+        string style = null;
+        if (isYou)
+        {
+            style = "vdr-row-you";
+        }
+        else if ((index & 1) == 0)
+        {
+            style = "vdr-row-alt";
+        }
+
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Verbose($"ReportWindow.RowStyleFor: returns {style ?? "none"} (row {index}, yours: {isYou})");
+        }
+
+        return style;
+    }
+
 }

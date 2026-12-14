@@ -104,9 +104,19 @@ internal static class ClientConfig
                 $"ClientConfig.ScreenshotWebhookFor(mode={mode})");
         }
 
-        ConfigEntry<string> own = mode == ScreenshotMode.HudHidden ? ScreenshotHudHiddenWebhookUrl
-            : mode == ScreenshotMode.HudAndPlayerHidden ? ScreenshotHudPlayerHiddenWebhookUrl
-            : null;
+        ConfigEntry<string> own;
+        switch (mode)
+        {
+            case ScreenshotMode.HudHidden:
+                own = ScreenshotHudHiddenWebhookUrl;
+                break;
+            case ScreenshotMode.HudAndPlayerHidden:
+                own = ScreenshotHudPlayerHiddenWebhookUrl;
+                break;
+            default:
+                own = null;
+                break;
+        }
 
         if (own != null && !string.IsNullOrWhiteSpace(own.Value))
         {
@@ -156,9 +166,19 @@ internal static class ClientConfig
             return false;
         }
 
-        ConfigEntry<bool> kind = mode == ScreenshotMode.HudHidden ? ScreenshotHudHiddenEnabled
-            : mode == ScreenshotMode.HudAndPlayerHidden ? ScreenshotHudPlayerHiddenEnabled
-            : ScreenshotNormalEnabled;
+        ConfigEntry<bool> kind;
+        switch (mode)
+        {
+            case ScreenshotMode.HudHidden:
+                kind = ScreenshotHudHiddenEnabled;
+                break;
+            case ScreenshotMode.HudAndPlayerHidden:
+                kind = ScreenshotHudPlayerHiddenEnabled;
+                break;
+            default:
+                kind = ScreenshotNormalEnabled;
+                break;
+        }
 
         {
             bool screenshotKindActive = kind.Value && ScreenshotWebhookFor(mode).Length > 0;

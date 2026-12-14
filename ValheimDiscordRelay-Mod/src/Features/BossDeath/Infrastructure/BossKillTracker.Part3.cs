@@ -94,8 +94,7 @@ internal static partial class BossKillTracker
         if (BossConfig.GameChatEnabled != null && BossConfig.GameChatEnabled.Value &&
             ValheimDiscordRelayPlugin.CaptureService != null)
         {
-            string shoutName = info != null ? info.DisplayName :
-                hoverName.Length > 0 ? hoverName : BossCatalog.CleanPrefabName(prefab);
+            string shoutName = DisplayNameOf(info, hoverName, BossCatalog.CleanPrefabName(prefab));
             string shout = BossShoutQuotes.Pick(BossCatalog.CapitalizeFirst(shoutName));
             RelayDiagnostics.Info("[Boss] Game chat message: '" + shout + "'.");
             ValheimDiscordRelayPlugin.CaptureService.ScheduleGameChatShout(shout);
@@ -107,7 +106,7 @@ internal static partial class BossKillTracker
         ClientCaptureService capture = ValheimDiscordRelayPlugin.CaptureService;
         bool ownVideo = capture != null &&
                         capture.BeginBossVideo(
-                            info != null ? info.DisplayName : hoverName.Length > 0 ? hoverName : prefab,
+                            DisplayNameOf(info, hoverName, prefab),
                             info != null ? info.AvatarUrl : null,
                             key);
 
@@ -240,5 +239,30 @@ internal static partial class BossKillTracker
 
             RelayDiagnostics.Error("Could not send boss report to the server.", ex);
         }
+    }
+
+    /// <summary>Expected outcome: the catalog name of the boss, else the name the game shows, else the fallback.</summary>
+    internal static string DisplayNameOf(BossInfo info, string hoverName, string fallback)
+    {
+        string shown;
+        if (info != null)
+        {
+            shown = info.DisplayName;
+        }
+        else if (hoverName.Length > 0)
+        {
+            shown = hoverName;
+        }
+        else
+        {
+            shown = fallback;
+        }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Verbose($"BossKillTracker.DisplayNameOf: returns '{shown}' (catalog entry: {info != null})");
+        }
+
+        return shown;
     }
 }
