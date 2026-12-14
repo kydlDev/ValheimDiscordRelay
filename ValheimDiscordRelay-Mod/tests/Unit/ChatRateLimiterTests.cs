@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 using NUnit.Framework;
-using ValheimDiscordRelay.Server;
+using ValheimDiscordRelay.Features.Chat.Domain;
 
 namespace ValheimDiscordRelay.Tests.Unit;
 

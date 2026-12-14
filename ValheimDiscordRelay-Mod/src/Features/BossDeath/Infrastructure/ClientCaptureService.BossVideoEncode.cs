@@ -6,8 +6,9 @@ using ValheimDiscordRelay.Core;
 using ValheimDiscordRelay.Features.Clips.Domain;
 using ValheimDiscordRelay.Shared;
 using ValheimDiscordRelay.Shared.Video;
+using ValheimDiscordRelay.Features.BossDeath.Infrastructure;
 
-namespace ValheimDiscordRelay.Features.BossDeath.Infrastructure
+namespace ValheimDiscordRelay.Shared.Capture
 {
     internal sealed partial class ClientCaptureService
     {
@@ -65,7 +66,7 @@ namespace ValheimDiscordRelay.Features.BossDeath.Infrastructure
                     }
 
                     DebugLog("Boss WebP attempt " + (i + 1) + "/4: quality=" + qualities[i] + ", method=" + methods[i] + ".");
-                    Shared.Capture.ClientCaptureService.SafeDelete(output);
+                    ClientCaptureService.SafeDelete(output);
 
                     if (!WebPTool.EncodeAnimation(frames, output, qualities[i], methods[i]))
                     {
@@ -102,8 +103,8 @@ namespace ValheimDiscordRelay.Features.BossDeath.Infrastructure
                     byte[] fileBytes = File.ReadAllBytes(output);
                     string fileName = Path.GetFileName(output);
 
-                    if (Shared.Capture.ClientCaptureService.UploadWithRetry(
-                            () => Shared.Capture.ClientCaptureService.SendWebhookFile(webhookUrl, username, fileName, "image/webp", fileBytes, null, avatarUrl),
+                    if (ClientCaptureService.UploadWithRetry(
+                            () => ClientCaptureService.SendWebhookFile(webhookUrl, username, fileName, "image/webp", fileBytes, null, avatarUrl),
                             out tooLarge))
                     {
                         uploaded = true;
@@ -140,10 +141,10 @@ namespace ValheimDiscordRelay.Features.BossDeath.Infrastructure
                 if (remoteOwner != 0)
                     BossKillTracker.ClearRemoteCancelled(announceKey);
 
-                Shared.Capture.ClientCaptureService.SafeDelete(output);
+                ClientCaptureService.SafeDelete(output);
 
                 foreach (StagedFrame frame in frames)
-                    Shared.Capture.ClientCaptureService.SafeDelete(frame.FilePath);
+                    ClientCaptureService.SafeDelete(frame.FilePath);
 
                 try
                 {

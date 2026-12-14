@@ -55,16 +55,16 @@ namespace ValheimDiscordRelay.Presentation.Hub
                 { var build = page; if (RuleLog.IsOn()) ModLog.Every("ScreenshotHubPage.Build:52", 2d, $"ScreenshotHubPage.Build: returns {build} (line 52)"); return build; }
             }
 
-            section.Note("Each button closes this window and sends the screenshot to Discord, the same as pressing its key. A kind you switched off, or that has no webhook, has no button.");
+            section.Note(Loc.T("vdr_shot_note"));
 
             if (normal)
-                section.Button("Screenshot with HUD (" + normalKey + ")", () => Press(service, ScreenshotMode.Normal));
+                section.Button(Loc.T("vdr_shot_hud", normalKey), () => Press(service, ScreenshotMode.Normal));
 
             if (hud)
-                section.Button("Screenshot without HUD (" + hudKey + ")", () => Press(service, ScreenshotMode.HudHidden));
+                section.Button(Loc.T("vdr_shot_nohud", hudKey), () => Press(service, ScreenshotMode.HudHidden));
 
             if (both)
-                section.Button("Screenshot without HUD and without your character (" + bothKey + ")", () => Press(service, ScreenshotMode.HudAndPlayerHidden));
+                section.Button(Loc.T("vdr_shot_nohud_noplayer", bothKey), () => Press(service, ScreenshotMode.HudAndPlayerHidden));
 
             { var buildResult = page; if (RuleLog.IsOn()) ModLog.Every("ScreenshotHubPage.Build:66", 2d, $"ScreenshotHubPage.Build: returns {buildResult} (line 66)"); return buildResult; }
         }

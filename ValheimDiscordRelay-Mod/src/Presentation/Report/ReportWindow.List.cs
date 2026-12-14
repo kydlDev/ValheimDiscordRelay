@@ -136,11 +136,11 @@ namespace ValheimDiscordRelay.Presentation.Report
         /// </summary>
         private bool BuildBossesTab()
         {
-            _tableHeader.Add(RowCell("Boss", "vdr-head-cell", false, 0f, false, null));
-            _tableHeader.Add(RowCell("Killing blow", "vdr-head-cell", false, ColKillerWidth, false, null));
-            _tableHeader.Add(RowCell("Highest hit received", "vdr-head-cell", false, ColBossHitWidth, false, null));
-            _tableHeader.Add(RowCell("Kills", "vdr-head-cell", true, ColBossKillsWidth, false, null));
-            _tableHeader.Add(RowCell("When", "vdr-head-cell", false, ColWhenWidth, false, null));
+            _tableHeader.Add(RowCell(Loc.T("vdr_col_boss"), "vdr-head-cell", false, 0f, false, null));
+            _tableHeader.Add(RowCell(Loc.T("vdr_col_killing_blow"), "vdr-head-cell", false, ColKillerWidth, false, null));
+            _tableHeader.Add(RowCell(Loc.T("vdr_col_hit_received"), "vdr-head-cell", false, ColBossHitWidth, false, null));
+            _tableHeader.Add(RowCell(Loc.T("vdr_col_kills"), "vdr-head-cell", true, ColBossKillsWidth, false, null));
+            _tableHeader.Add(RowCell(Loc.T("vdr_col_when"), "vdr-head-cell", false, ColWhenWidth, false, null));
 
             int count = _bossRows.Count;
             if (count == 0)
@@ -206,10 +206,10 @@ namespace ValheimDiscordRelay.Presentation.Report
             const float damagePct = 12f;
             const float weaponPct = 30f;
 
-            _tableHeader.Add(RowCell("Player", "vdr-head-cell", false, playerPct, true, null));
-            _tableHeader.Add(RowCell("Damage", "vdr-head-cell", true, damagePct, true, null));
-            _tableHeader.Add(RowCell("Weapon", "vdr-head-cell", false, weaponPct, true, null));
-            _tableHeader.Add(RowCell("Enemy", "vdr-head-cell", false, 0f, false, null));
+            _tableHeader.Add(RowCell(Loc.T("vdr_col_player"), "vdr-head-cell", false, playerPct, true, null));
+            _tableHeader.Add(RowCell(Loc.T("vdr_col_damage"), "vdr-head-cell", true, damagePct, true, null));
+            _tableHeader.Add(RowCell(Loc.T("vdr_col_weapon"), "vdr-head-cell", false, weaponPct, true, null));
+            _tableHeader.Add(RowCell(Loc.T("vdr_col_enemy"), "vdr-head-cell", false, 0f, false, null));
 
             int count = _hitRows.Count;
             if (count == 0)

@@ -58,7 +58,7 @@ namespace ValheimDiscordRelay.Presentation.Report
             head.style.minHeight = HeaderHeight;
             head.Add(WrappedNameCell("Name of mob", "vdr-head-cell", null, nameMinWidth));
             head.Add(WrappedFixedCell("Amount", "vdr-head-cell", true, MobsAmountWidth, null));
-            head.Add(WrappedFixedCell("Highest hit received", "vdr-head-cell", true, MobsHitWidth, null));
+            head.Add(WrappedFixedCell(Loc.T("vdr_col_hit_received"), "vdr-head-cell", true, MobsHitWidth, null));
             if (serverTable)
                 head.Add(WrappedFixedCell("By who", "vdr-head-cell", false, MobsByWhoWidth, null));
             content.Add(head);

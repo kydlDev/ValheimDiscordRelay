@@ -157,8 +157,8 @@ namespace ValheimDiscordRelay.Shared.Capture
             // running while any is in flight, so a boss kill (or second death) that lands during an upload still
             // has fresh frames to cut its clip from. Only the "recording" flags pause pruning, never capture.
             // It runs for death videos, and also when manual clips are ready (see RollingBufferWanted).
-            if (!Features.Clips.Infrastructure.ClientCaptureService.RollingBufferWanted)
-            { if (RuleLog.IsOn()) ModLog.Every("ClientCaptureService.Tick:156", 2d, $"ClientCaptureService.Tick: returns (line 156) - when !RollingBufferWanted: RollingBufferWanted={(Features.Clips.Infrastructure.ClientCaptureService.RollingBufferWanted)}"); return; }
+            if (!ClientCaptureService.RollingBufferWanted)
+            { if (RuleLog.IsOn()) ModLog.Every("ClientCaptureService.Tick:156", 2d, $"ClientCaptureService.Tick: returns (line 156) - when !RollingBufferWanted: RollingBufferWanted={(ClientCaptureService.RollingBufferWanted)}"); return; }
 
             int fps = Mathf.Clamp(ClientConfig.DeathVideoFps.Value, 20, 30);
 

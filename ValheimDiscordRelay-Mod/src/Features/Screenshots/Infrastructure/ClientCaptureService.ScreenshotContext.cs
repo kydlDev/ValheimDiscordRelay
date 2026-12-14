@@ -4,8 +4,9 @@ using System.Reflection;
 using KydlCore.Common;
 using UnityEngine;
 using ValheimDiscordRelay.Core;
+using ValheimDiscordRelay.Features.Screenshots.Infrastructure;
 
-namespace ValheimDiscordRelay.Features.Screenshots.Infrastructure
+namespace ValheimDiscordRelay.Shared.Capture
 {
     internal sealed partial class ClientCaptureService
     {
@@ -44,7 +45,7 @@ namespace ValheimDiscordRelay.Features.Screenshots.Infrastructure
             catch (Exception caught) { if (RuleLog.IsOn()) RuleLog.Verbose($"ClientCaptureService.ScreenshotContext.47: caught {caught.GetType().FullName}: {caught.Message}"); paused = "unknown"; }
 
             float bufferedAge;
-            Clips.Infrastructure.ClientCaptureService.FrameEntry buffered = GetNewestBufferedFrame(out bufferedAge);
+            ClientCaptureService.FrameEntry buffered = GetNewestBufferedFrame(out bufferedAge);
             string bufferedText = buffered == null
                 ? "none"
                 : "age " + bufferedAge.ToString("0.00", CultureInfo.InvariantCulture) + "s";

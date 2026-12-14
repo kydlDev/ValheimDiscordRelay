@@ -6,8 +6,9 @@ using UnityEngine;
 using ValheimDiscordRelay.Configuration;
 using ValheimDiscordRelay.Core;
 using ValheimDiscordRelay.Shared;
+using ValheimDiscordRelay.Features.Clips.Infrastructure;
 
-namespace ValheimDiscordRelay.Features.Clips.Infrastructure
+namespace ValheimDiscordRelay.Shared.Capture
 {
     /// <summary>
     /// The in-memory rolling pre/post-death frame buffer.
@@ -37,7 +38,7 @@ namespace ValheimDiscordRelay.Features.Clips.Infrastructure
         {
             if (RuleLog.IsOn()) ModLog.Every("FrameEntry.CaptureRollingFrame", 2d, $"FrameEntry.CaptureRollingFrame: _clipRecording={(_clipRecording)}");
             // Tick has already counted this capture as in flight; it is released exactly once, when it delivers or fails.
-            Action release = Shared.Capture.ClientCaptureService.CreateSlotRelease(_rollingScheduler);
+            Action release = ClientCaptureService.CreateSlotRelease(_rollingScheduler);
             yield return new WaitForEndOfFrame();
 
             int width, height;

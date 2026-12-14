@@ -10,8 +10,9 @@ using ValheimDiscordRelay.Core;
 using ValheimDiscordRelay.Features.Clips.Domain;
 using ValheimDiscordRelay.Shared;
 using ValheimDiscordRelay.Shared.Video;
+using ValheimDiscordRelay.Features.PlayerDeaths.Infrastructure;
 
-namespace ValheimDiscordRelay.Features.PlayerDeaths.Infrastructure
+namespace ValheimDiscordRelay.Shared.Capture
 {
     /// <summary>
     /// Turns the staged frames from a death into a WebP upload, with a text-only fallback.
@@ -32,7 +33,7 @@ namespace ValheimDiscordRelay.Features.PlayerDeaths.Infrastructure
             string player;
             string deathMessage;
             float start;
-            List<Clips.Infrastructure.ClientCaptureService.FrameEntry> selected = new List<Clips.Infrastructure.ClientCaptureService.FrameEntry>();
+            List<ClientCaptureService.FrameEntry> selected = new List<ClientCaptureService.FrameEntry>();
 
             lock (_sync)
             {
@@ -47,7 +48,7 @@ namespace ValheimDiscordRelay.Features.PlayerDeaths.Infrastructure
                 // rolling prune drops them once they are old enough.
                 for (int i = 0; i < _frames.Count; i++)
                 {
-                    Clips.Infrastructure.ClientCaptureService.FrameEntry frame = _frames[i];
+                    ClientCaptureService.FrameEntry frame = _frames[i];
                     if (frame.Time >= start && frame.Time <= end)
                         selected.Add(frame);
                 }
@@ -59,7 +60,7 @@ namespace ValheimDiscordRelay.Features.PlayerDeaths.Infrastructure
 
             // Read here, on the main thread, like everything else the worker needs.
             int targetFps = Mathf.Clamp(ClientConfig.DeathVideoFps.Value, 20, 30);
-            int[] durations = Clips.Infrastructure.ClientCaptureService.PlanFrameDurations("Death", selected, targetFps, postEnd - start);
+            int[] durations = ClientCaptureService.PlanFrameDurations("Death", selected, targetFps, postEnd - start);
 
             ThreadPool.QueueUserWorkItem(delegate
             {
@@ -81,7 +82,7 @@ namespace ValheimDiscordRelay.Features.PlayerDeaths.Infrastructure
             });
         }
 
-        private List<StagedFrame> StageDeathFrames(List<Clips.Infrastructure.ClientCaptureService.FrameEntry> frames, IReadOnlyList<int> durationsMs, string directoryPrefix = "")
+        private List<StagedFrame> StageDeathFrames(List<ClientCaptureService.FrameEntry> frames, IReadOnlyList<int> durationsMs, string directoryPrefix = "")
         {
             if (RuleLog.IsOn()) ModLog.Every("ClientCaptureService.StageDeathFrames", 2d, $"ClientCaptureService.StageDeathFrames(frames={frames}, durationsMs={durationsMs}, directoryPrefix={directoryPrefix})");
             if (durationsMs == null || durationsMs.Count != frames.Count)
@@ -120,7 +121,7 @@ namespace ValheimDiscordRelay.Features.PlayerDeaths.Infrastructure
                         {
                             RelayDiagnostics.Error("Buffered death frame was empty; skipping.");
                             DebugLog("ERROR: Buffered death frame was empty; skipping.");
-                            Clips.Infrastructure.ClientCaptureService.GiveDurationToPreviousFrame(staged, durationsMs[i]);
+                            ClientCaptureService.GiveDurationToPreviousFrame(staged, durationsMs[i]);
                             continue;
                         }
 
@@ -132,7 +133,7 @@ namespace ValheimDiscordRelay.Features.PlayerDeaths.Infrastructure
                         if (RuleLog.IsOn()) RuleLog.Verbose($"ClientCaptureService.DeathVideo.126: caught {ex.GetType().FullName}: {ex.Message}");
                         RelayDiagnostics.Error("Could not stage death frame '" + destination + "'.", ex);
                         DebugLog("ERROR: Could not stage death frame '" + destination + "': " + ex);
-                        Clips.Infrastructure.ClientCaptureService.GiveDurationToPreviousFrame(staged, durationsMs[i]);
+                        ClientCaptureService.GiveDurationToPreviousFrame(staged, durationsMs[i]);
                     }
                 }
             }
@@ -197,7 +198,7 @@ namespace ValheimDiscordRelay.Features.PlayerDeaths.Infrastructure
                         break;
 
                     DebugLog("WebP attempt " + (i + 1) + "/4: quality=" + qualities[i] + ", method=" + methods[i] + ".");
-                    Shared.Capture.ClientCaptureService.SafeDelete(output);
+                    ClientCaptureService.SafeDelete(output);
 
                     if (!WebPTool.EncodeAnimation(frames, output, qualities[i], methods[i]))
                     {
@@ -225,8 +226,8 @@ namespace ValheimDiscordRelay.Features.PlayerDeaths.Infrastructure
                     string deathHook = ClientConfig.DeathVideoWebhookUrl.Value.Trim();
                     string deathUser = ClientTextUtils.SanitizeUsername(player);
 
-                    if (Shared.Capture.ClientCaptureService.UploadWithRetry(
-                            () => Shared.Capture.ClientCaptureService.SendWebhookFile(deathHook, deathUser, attachmentName, "image/webp", fileBytes, deathText),
+                    if (ClientCaptureService.UploadWithRetry(
+                            () => ClientCaptureService.SendWebhookFile(deathHook, deathUser, attachmentName, "image/webp", fileBytes, deathText),
                             out tooLarge))
                     {
                         uploaded = true;
@@ -244,7 +245,7 @@ namespace ValheimDiscordRelay.Features.PlayerDeaths.Infrastructure
                     }
                 }
 
-                Shared.Capture.ClientCaptureService.SafeDelete(output);
+                ClientCaptureService.SafeDelete(output);
 
                 if (!uploaded)
                 {
@@ -264,13 +265,13 @@ namespace ValheimDiscordRelay.Features.PlayerDeaths.Infrastructure
             {
                 if (RuleLog.IsOn()) RuleLog.Verbose($"ClientCaptureService.DeathVideo.259: caught {ex.GetType().FullName}: {ex.Message}");
                 RelayDiagnostics.Error("Death WebP processing failed.", ex);
-                Shared.Capture.ClientCaptureService.SafeDelete(output);
+                ClientCaptureService.SafeDelete(output);
                 SendDeathMessageOnlyOnce(player, deathMessage);
             }
             finally
             {
                 foreach (StagedFrame frame in frames)
-                    Shared.Capture.ClientCaptureService.SafeDelete(frame.FilePath);
+                    ClientCaptureService.SafeDelete(frame.FilePath);
 
                 try
                 {
@@ -325,7 +326,7 @@ namespace ValheimDiscordRelay.Features.PlayerDeaths.Infrastructure
                 }
 
                 string content = deathMessage;
-                Shared.Capture.ClientCaptureService.SendWebhookJson(
+                ClientCaptureService.SendWebhookJson(
                     url,
                     ClientTextUtils.SanitizeUsername(player),
                     content);

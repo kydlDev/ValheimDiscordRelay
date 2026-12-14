@@ -9,8 +9,9 @@ using ValheimDiscordRelay.Core;
 using ValheimDiscordRelay.Features.Clips.Domain;
 using ValheimDiscordRelay.Features.Screenshots.Infrastructure;
 using ValheimDiscordRelay.Shared;
+using ValheimDiscordRelay.Features.BossDeath.Infrastructure;
 
-namespace ValheimDiscordRelay.Features.BossDeath.Infrastructure
+namespace ValheimDiscordRelay.Shared.Capture
 {
     /// <summary>
     /// Boss death video.
@@ -34,7 +35,7 @@ namespace ValheimDiscordRelay.Features.BossDeath.Infrastructure
         private const float BossEngagedSeconds = 45f;
 
         private readonly object _bossSync = new();
-        private readonly List<Clips.Infrastructure.ClientCaptureService.FrameEntry> _bossFrames = new();
+        private readonly List<ClientCaptureService.FrameEntry> _bossFrames = new();
 
         private ScreenCapturePipeline _bossPipeline;
         private Texture2D _bossEncodeTexture;
@@ -141,7 +142,7 @@ namespace ValheimDiscordRelay.Features.BossDeath.Infrastructure
         {
             if (RuleLog.IsOn()) ModLog.Every("ClientCaptureService.CaptureBossFrame", 2d, $"ClientCaptureService.CaptureBossFrame: _bossScheduler={(_bossScheduler)}, _bossPipeline={(_bossPipeline)}");
             // TickBossVideo has already counted this capture as in flight; it is released exactly once.
-            Action release = Shared.Capture.ClientCaptureService.CreateSlotRelease(_bossScheduler);
+            Action release = ClientCaptureService.CreateSlotRelease(_bossScheduler);
             yield return new WaitForEndOfFrame();
 
             if (_bossPipeline == null)
@@ -174,7 +175,7 @@ namespace ValheimDiscordRelay.Features.BossDeath.Infrastructure
 
                 lock (_bossSync)
                 {
-                    _bossFrames.Add(new Clips.Infrastructure.ClientCaptureService.FrameEntry
+                    _bossFrames.Add(new ClientCaptureService.FrameEntry
                     {
                         Data = jpg,
                         Time = capturedAt
@@ -345,7 +346,7 @@ namespace ValheimDiscordRelay.Features.BossDeath.Infrastructure
             _bossRecording = false;
             _bossProcessing = true;
 
-            List<Clips.Infrastructure.ClientCaptureService.FrameEntry> selected = new List<Clips.Infrastructure.ClientCaptureService.FrameEntry>();
+            List<ClientCaptureService.FrameEntry> selected = new List<ClientCaptureService.FrameEntry>();
             bool shared = _bossUsesSharedFrames;
             float start = _bossDeathTime - Mathf.Clamp(BossConfig.VideoPreDuration.Value, 2, 4);
 
@@ -359,7 +360,7 @@ namespace ValheimDiscordRelay.Features.BossDeath.Infrastructure
                 {
                     for (int i = 0; i < _frames.Count; i++)
                     {
-                        Clips.Infrastructure.ClientCaptureService.FrameEntry frame = _frames[i];
+                        ClientCaptureService.FrameEntry frame = _frames[i];
                         if (frame.Time >= start && frame.Time <= postEnd)
                             selected.Add(frame);
                     }
@@ -397,7 +398,7 @@ namespace ValheimDiscordRelay.Features.BossDeath.Infrastructure
             int fps = shared
                 ? Mathf.Clamp(ClientConfig.DeathVideoFps.Value, 20, 30)
                 : Mathf.Clamp(BossConfig.VideoFps.Value, 20, 30);
-            int[] durations = Clips.Infrastructure.ClientCaptureService.PlanFrameDurations("Boss", selected, fps, postEnd - start);
+            int[] durations = ClientCaptureService.PlanFrameDurations("Boss", selected, fps, postEnd - start);
 
             ThreadPool.QueueUserWorkItem(delegate
             {

@@ -144,7 +144,7 @@ namespace ValheimDiscordRelay.Testing.TestHooks
         [TestHook("valheimdiscordrelay.videoPlaysInRealTime")]
         static int VideoPlaysInRealTime()
         {
-            PlaybackReport? report = Features.Clips.Infrastructure.ClientCaptureService.LastPlaybackReport;
+            PlaybackReport? report = Shared.Capture.ClientCaptureService.LastPlaybackReport;
             if (!report.HasValue) return -1;
             return report.Value.PlaysInRealTime(0.1d) ? 1 : 0;
         }
@@ -153,7 +153,7 @@ namespace ValheimDiscordRelay.Testing.TestHooks
         [TestHook("valheimdiscordrelay.videoCaptureRateOk")]
         static int VideoCaptureRateOk()
         {
-            PlaybackReport? report = Features.Clips.Infrastructure.ClientCaptureService.LastPlaybackReport;
+            PlaybackReport? report = Shared.Capture.ClientCaptureService.LastPlaybackReport;
             if (!report.HasValue) return -1;
             return report.Value.CapturedAtLeast(0.75d) ? 1 : 0;
         }
@@ -162,7 +162,7 @@ namespace ValheimDiscordRelay.Testing.TestHooks
         [TestHook("valheimdiscordrelay.videoCaptureRate")]
         static string VideoCaptureRate()
         {
-            PlaybackReport? report = Features.Clips.Infrastructure.ClientCaptureService.LastPlaybackReport;
+            PlaybackReport? report = Shared.Capture.ClientCaptureService.LastPlaybackReport;
             return report.HasValue ? report.Value.Rate.ToString() : "none";
         }
 
@@ -196,7 +196,7 @@ namespace ValheimDiscordRelay.Testing.TestHooks
             try
             {
                 byte[] webp = System.Convert.FromBase64String("UklGRhoAAABXRUJQVlA4TA0AAAAvAAAAEAcQERGIiP4HAA==");
-                Features.Clips.Infrastructure.ClientCaptureService.SendClipFile(url, "vdr-test.webp", webp, "[VDR test] clip upload");
+                Shared.Capture.ClientCaptureService.SendClipFile(url, "vdr-test.webp", webp, "[VDR test] clip upload");
                 return "ok";
             }
             catch (System.Exception ex)

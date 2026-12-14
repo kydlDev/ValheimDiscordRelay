@@ -5,8 +5,9 @@ using ValheimDiscordRelay.Configuration;
 using ValheimDiscordRelay.Core;
 using ValheimDiscordRelay.Shared;
 using ValheimDiscordRelay.Shared.Video;
+using ValheimDiscordRelay.Features.Screenshots.Infrastructure;
 
-namespace ValheimDiscordRelay.Features.Screenshots.Infrastructure
+namespace ValheimDiscordRelay.Shared.Capture
 {
     /// <summary>
     /// The manual hotkey screenshot path, with a built-in black-frame check and automatic retry.

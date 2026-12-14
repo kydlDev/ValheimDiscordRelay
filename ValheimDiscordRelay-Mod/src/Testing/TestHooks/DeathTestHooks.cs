@@ -2,7 +2,7 @@ using System;
 using KydlCore.Common;
 using UnityEngine;
 using ValheimDiscordRelay.Core;
-using ClientCaptureService = ValheimDiscordRelay.Features.PlayerDeaths.Infrastructure.ClientCaptureService;
+using ClientCaptureService = ValheimDiscordRelay.Shared.Capture.ClientCaptureService;
 
 namespace ValheimDiscordRelay.Testing.TestHooks
 {

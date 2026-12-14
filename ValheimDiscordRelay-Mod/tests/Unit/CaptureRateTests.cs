@@ -1,7 +1,7 @@
 using System.Globalization;
 using System.Threading;
 using NUnit.Framework;
-using ValheimDiscordRelay.Client;
+using ValheimDiscordRelay.Features.Clips.Domain;
 
 namespace ValheimDiscordRelay.Tests.Unit;
 

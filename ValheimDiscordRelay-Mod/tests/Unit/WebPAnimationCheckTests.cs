@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using NUnit.Framework;
-using ValheimDiscordRelay.Client;
+using ValheimDiscordRelay.Features.Clips.Domain;
+using ValheimDiscordRelay.Shared.Video;
 
 namespace ValheimDiscordRelay.Tests.Unit;
 

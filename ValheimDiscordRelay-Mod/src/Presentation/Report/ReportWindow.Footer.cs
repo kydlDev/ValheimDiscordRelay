@@ -86,11 +86,11 @@ namespace ValheimDiscordRelay.Presentation.Report
             buttons.style.alignItems = Align.FlexStart;
             buttons.style.marginTop = 11f;
 
-            _refreshButton = MakeFooterButton("Refresh", OnRefreshClicked, "vdr-btn-primary");
+            _refreshButton = MakeFooterButton(Loc.T("vdr_btn_refresh"), OnRefreshClicked, "vdr-btn-primary");
             _refreshButton.Element.style.marginRight = 8f;
             buttons.Add(_refreshButton.Element);
 
-            Btn closeButton = MakeFooterButton("Close", OnCloseClicked);
+            Btn closeButton = MakeFooterButton(Loc.T("vdr_btn_close"), OnCloseClicked);
             buttons.Add(closeButton.Element);
 
             row.Add(buttons);

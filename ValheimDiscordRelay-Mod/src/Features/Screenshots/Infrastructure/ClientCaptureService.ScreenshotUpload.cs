@@ -4,8 +4,9 @@ using KydlCore.Common;
 using UnityEngine;
 using ValheimDiscordRelay.Core;
 using ValheimDiscordRelay.Shared;
+using ValheimDiscordRelay.Features.Screenshots.Infrastructure;
 
-namespace ValheimDiscordRelay.Features.Screenshots.Infrastructure
+namespace ValheimDiscordRelay.Shared.Capture
 {
     internal sealed partial class ClientCaptureService
     {
@@ -36,7 +37,7 @@ namespace ValheimDiscordRelay.Features.Screenshots.Infrastructure
             {
                 try
                 {
-                    Shared.Capture.ClientCaptureService.SendWebhookFile(webhookUrl, playerName, filename, contentType, image);
+                    ClientCaptureService.SendWebhookFile(webhookUrl, playerName, filename, contentType, image);
                 }
                 catch (Exception ex)
                 {

@@ -72,13 +72,13 @@ namespace ValheimDiscordRelay.Presentation.Report
 
             if (!ReportConfig.On)
             {
-                Notify("The weekly report is turned off on this server.");
+                Notify(Loc.T("vdr_report_off"));
                 { if (RuleLog.IsOn()) ModLog.Every("ReportWindow.TryOpen:80", 2d, $"ReportWindow.TryOpen: returns (line 80) - when !ReportConfig.On: ReportConfig.On={(ReportConfig.On)}"); return; }
             }
 
             if (!ReportConfig.WindowOn)
             {
-                Notify("The in-game weekly report is turned off on this server.");
+                Notify(Loc.T("vdr_report_ingame_off"));
                 { if (RuleLog.IsOn()) ModLog.Every("ReportWindow.TryOpen:86", 2d, $"ReportWindow.TryOpen: returns (line 86) - when !ReportConfig.WindowOn: ReportConfig.WindowOn={(ReportConfig.WindowOn)}"); return; }
             }
 
@@ -97,7 +97,7 @@ namespace ValheimDiscordRelay.Presentation.Report
 
             if (open && !EnsureUi())
             {
-                Notify("The weekly report window could not be created. See the BepInEx log.");
+                Notify(Loc.T("vdr_report_failed"));
                 { if (RuleLog.IsOn()) ModLog.Every("ReportWindow.SetOpen:105", 2d, $"ReportWindow.SetOpen: returns (line 105) - inputs (open={open})"); return; }
             }
 
@@ -196,7 +196,7 @@ namespace ValheimDiscordRelay.Presentation.Report
 
             _data = data;
             _message = null;
-            _updatedText = "Updated " + DateTime.Now.ToString("HH:mm:ss", Inv);
+            _updatedText = Loc.T("vdr_updated", DateTime.Now.ToString("HH:mm:ss", Inv));
 
             _tileJoined = data.JoinedTotal.ToString("N0", Inv);
             _tileKills = data.KillsTotal.ToString("N0", Inv);
@@ -206,17 +206,17 @@ namespace ValheimDiscordRelay.Presentation.Report
             if (data.TopDamage > 0.0)
             {
                 _tileTopValue = Math.Round(data.TopDamage).ToString("N0", Inv);
-                _tileTopCaption = "Top damage: " + Truncate(data.TopDamageName, 14);
+                _tileTopCaption = Loc.T("vdr_top_damage_name", Truncate(data.TopDamageName, 14));
             }
             else
             {
                 _tileTopValue = "-";
-                _tileTopCaption = "Top damage";
+                _tileTopCaption = Loc.T("vdr_top_damage");
             }
 
             int listedPlayers = data.Players.Count + data.HiddenPlayers;
-            _tabPlayersLabel = "Players (" + listedPlayers.ToString(Inv) + ")";
-            _tabBossesLabel = "Bosses (" + data.BossTotal.ToString(Inv) + ")";
+            _tabPlayersLabel = Loc.T("vdr_tab_players_n", listedPlayers.ToString(Inv));
+            _tabBossesLabel = Loc.T("vdr_tab_bosses_n", data.BossTotal.ToString(Inv));
 
             RebuildRows();
             UpdateHeaderLabels();
@@ -244,10 +244,10 @@ namespace ValheimDiscordRelay.Presentation.Report
         {
             if (RuleLog.IsOn()) ModLog.Every("ReportWindow.StatusText", 2d, $"ReportWindow.StatusText(status={status})");
             if (status == ReportProtocol.SnapshotStatusReportDisabled)
-            { if (RuleLog.IsOn()) ModLog.Every("ReportWindow.StatusText:251", 2d, $"ReportWindow.StatusText: returns \"The weekly report is turned off on this server.\" (line 251) - inputs (status={status})"); return "The weekly report is turned off on this server."; }
+            { if (RuleLog.IsOn()) ModLog.Every("ReportWindow.StatusText:251", 2d, $"ReportWindow.StatusText: returns \"The weekly report is turned off on this server.\" (line 251) - inputs (status={status})"); return Loc.T("vdr_report_off"); }
 
             if (status == ReportProtocol.SnapshotStatusWindowDisabled)
-            { if (RuleLog.IsOn()) ModLog.Every("ReportWindow.StatusText:254", 2d, $"ReportWindow.StatusText: returns \"The server admin has turned off the in-game weekly report.\" (line 254) - inputs (status={status})"); return "The server admin has turned off the in-game weekly report."; }
+            { if (RuleLog.IsOn()) ModLog.Every("ReportWindow.StatusText:254", 2d, $"ReportWindow.StatusText: returns \"The server admin has turned off the in-game weekly report.\" (line 254) - inputs (status={status})"); return Loc.T("vdr_report_admin_off"); }
 
             { var statusText = BadReplyText; if (RuleLog.IsOn()) ModLog.Every("ReportWindow.StatusText:256", 2d, $"ReportWindow.StatusText: returns {statusText} (line 256)"); return statusText; }
         }

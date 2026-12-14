@@ -5,8 +5,9 @@ using UnityEngine;
 using ValheimDiscordRelay.Core;
 using ValheimDiscordRelay.Shared;
 using ValheimDiscordRelay.Shared.Video;
+using ValheimDiscordRelay.Features.Screenshots.Infrastructure;
 
-namespace ValheimDiscordRelay.Features.Screenshots.Infrastructure
+namespace ValheimDiscordRelay.Shared.Capture
 {
     /// <summary>Part 2 of ClientCaptureService (split out so the class stays under the size limit).</summary>
     internal sealed partial class ClientCaptureService
@@ -172,7 +173,7 @@ namespace ValheimDiscordRelay.Features.Screenshots.Infrastructure
             try
             {
                 float age;
-                Clips.Infrastructure.ClientCaptureService.FrameEntry newest = GetNewestBufferedFrame(out age);
+                ClientCaptureService.FrameEntry newest = GetNewestBufferedFrame(out age);
 
                 if (newest == null || newest.Data == null)
                 {
@@ -228,13 +229,13 @@ namespace ValheimDiscordRelay.Features.Screenshots.Infrastructure
         /// The newest frame of the rolling buffer, or null if it is empty.
         /// </summary>
         /// <param name="ageSeconds">How long ago the frame was captured.</param>
-        private Clips.Infrastructure.ClientCaptureService.FrameEntry GetNewestBufferedFrame(out float ageSeconds)
+        private ClientCaptureService.FrameEntry GetNewestBufferedFrame(out float ageSeconds)
         {
             ageSeconds = 0f;
 
             lock (_sync)
             {
-                Clips.Infrastructure.ClientCaptureService.FrameEntry newest = null;
+                ClientCaptureService.FrameEntry newest = null;
 
                 for (int i = 0; i < _frames.Count; i++)
                 {

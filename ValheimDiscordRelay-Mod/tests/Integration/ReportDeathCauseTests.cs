@@ -16,8 +16,8 @@ namespace ValheimDiscordRelay.Tests.Integration;
 public class ReportDeathCauseTests
 {
     const BindingFlags All = BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static | BindingFlags.Instance;
-    const string Stats = "ValheimDiscordRelay.Report.ReportStats";
-    const string Codec = "ValheimDiscordRelay.Report.ReportSnapshotCodec";
+    const string Stats = "ValheimDiscordRelay.Features.WeeklyReport.Infrastructure.ReportStats";
+    const string Codec = "ValheimDiscordRelay.Features.WeeklyReport.Infrastructure.ReportSnapshotCodec";
 
     string _dir;
     object _snapshotBeforeSave;
@@ -56,7 +56,7 @@ public class ReportDeathCauseTests
 
     static string ResolveCause(string killer, string text, string env, string player)
     {
-        return (string)ModAssembly.Call("ValheimDiscordRelay.Report.ReportTracker", "ResolveDeathCause", killer, text, env, player);
+        return (string)ModAssembly.Call("ValheimDiscordRelay.Features.WeeklyReport.Infrastructure.ReportTracker", "ResolveDeathCause", killer, text, env, player);
     }
 
     static void Death(string who, string prefab, string cause, double dmg, string type)
@@ -78,7 +78,7 @@ public class ReportDeathCauseTests
                 m.Invoke(null, new object[] { Path.Combine(_dir, "valheim.exe"), Path.Combine(_dir, "BepInEx"), _dir, new string[0] });
 
         ConfigFile cf = new ConfigFile(Path.Combine(_dir, "t.cfg"), true);
-        string report = "ValheimDiscordRelay.Report.ReportConfig";
+        string report = "ValheimDiscordRelay.Configuration.ReportConfig";
         ModAssembly.SetStatic(report, "Enabled", cf.Bind("r", "e", true, ""));
         ModAssembly.SetStatic(report, "ClientEnabled", cf.Bind("r", "c", true, ""));
         ModAssembly.SetStatic(report, "WindowEnabled", cf.Bind("r", "w", true, ""));
@@ -153,7 +153,7 @@ public class ReportDeathCauseTests
     [Test]
     public void EveryHitType_HasANameOrIsACreatureHit()
     {
-        Type builder = ModAssembly.Type("ValheimDiscordRelay.Client.DeathCauseNames");
+        Type builder = ModAssembly.Type("ValheimDiscordRelay.Features.PlayerDeaths.Infrastructure.DeathCauseNames");
         MethodInfo m = builder.GetMethod("EnvironmentalCauseName", All);
         foreach (object t in Enum.GetValues(GameType("HitData+HitType")))
             Assert.DoesNotThrow(() => m.Invoke(null, new object[] { t }), t.ToString());

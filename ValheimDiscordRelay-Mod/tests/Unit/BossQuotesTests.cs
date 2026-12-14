@@ -3,7 +3,7 @@ using System.Linq;
 using System.Reflection;
 using System.Text.RegularExpressions;
 using NUnit.Framework;
-using ValheimDiscordRelay.Server;
+using ValheimDiscordRelay.Features.BossDeath.Infrastructure;
 
 namespace ValheimDiscordRelay.Tests.Unit;
 

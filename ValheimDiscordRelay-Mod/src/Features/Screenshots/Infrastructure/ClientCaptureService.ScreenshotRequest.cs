@@ -5,8 +5,9 @@ using UnityEngine;
 using ValheimDiscordRelay.Configuration;
 using ValheimDiscordRelay.Core;
 using ValheimDiscordRelay.Shared;
+using ValheimDiscordRelay.Features.Screenshots.Infrastructure;
 
-namespace ValheimDiscordRelay.Features.Screenshots.Infrastructure
+namespace ValheimDiscordRelay.Shared.Capture
 {
     /// <summary>
     /// Which screenshot was asked for (key or F6 hub button) and the hiding of the HUD / player around it.

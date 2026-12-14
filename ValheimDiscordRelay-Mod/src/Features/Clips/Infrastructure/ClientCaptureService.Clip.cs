@@ -12,8 +12,9 @@ using ValheimDiscordRelay.Core;
 using ValheimDiscordRelay.Features.Clips.Domain;
 using ValheimDiscordRelay.Shared;
 using ValheimDiscordRelay.Shared.Video;
+using ValheimDiscordRelay.Features.Clips.Infrastructure;
 
-namespace ValheimDiscordRelay.Features.Clips.Infrastructure
+namespace ValheimDiscordRelay.Shared.Capture
 {
     /// <summary>
     /// Manual clips: press the hotkey and the last few seconds plus the next few seconds are sent to Discord as an
@@ -289,7 +290,7 @@ namespace ValheimDiscordRelay.Features.Clips.Infrastructure
                         break;
 
                     ClipLog("WebP attempt " + (i + 1) + "/4: quality=" + qualities[i] + ", method=" + methods[i] + ".");
-                    Shared.Capture.ClientCaptureService.SafeDelete(output);
+                    ClientCaptureService.SafeDelete(output);
 
                     if (!WebPTool.EncodeAnimation(frames, output, qualities[i], methods[i]))
                     {
@@ -316,7 +317,7 @@ namespace ValheimDiscordRelay.Features.Clips.Infrastructure
                     byte[] fileBytes = File.ReadAllBytes(output);
                     string clipFileName = Path.GetFileName(output);
 
-                    if (Shared.Capture.ClientCaptureService.UploadWithRetry(() => SendClipFile(webhookUrl, clipFileName, fileBytes, content), out tooLarge))
+                    if (ClientCaptureService.UploadWithRetry(() => SendClipFile(webhookUrl, clipFileName, fileBytes, content), out tooLarge))
                     {
                         uploaded = true;
                         ClipLog("Clip uploaded successfully.");
@@ -344,12 +345,12 @@ namespace ValheimDiscordRelay.Features.Clips.Infrastructure
             }
             finally
             {
-                Shared.Capture.ClientCaptureService.SafeDelete(output);
+                ClientCaptureService.SafeDelete(output);
 
                 if (frames != null)
                 {
                     foreach (StagedFrame frame in frames)
-                        Shared.Capture.ClientCaptureService.SafeDelete(frame.FilePath);
+                        ClientCaptureService.SafeDelete(frame.FilePath);
 
                     DeleteClipStagingDirectory(frames);
                 }
@@ -373,7 +374,7 @@ namespace ValheimDiscordRelay.Features.Clips.Infrastructure
 
             try
             {
-                Shared.Capture.ClientCaptureService.SendWebhookFile(webhookUrl, sender, filename, "image/webp", file, content);
+                ClientCaptureService.SendWebhookFile(webhookUrl, sender, filename, "image/webp", file, content);
             }
             catch (WebException ex) when (!_clipSenderNameRejected && IsBadRequest(ex))
             {
@@ -382,7 +383,7 @@ namespace ValheimDiscordRelay.Features.Clips.Infrastructure
                     "Discord answered HTTP 400 for the clip sender name '" + ClipConfig.SenderName +
                     "'; retrying once as '" + ClipConfig.FallbackSenderName + "'.");
 
-                Shared.Capture.ClientCaptureService.SendWebhookFile(webhookUrl, ClipConfig.FallbackSenderName, filename, "image/webp", file, content);
+                ClientCaptureService.SendWebhookFile(webhookUrl, ClipConfig.FallbackSenderName, filename, "image/webp", file, content);
                 _clipSenderNameRejected = true;
             }
         }

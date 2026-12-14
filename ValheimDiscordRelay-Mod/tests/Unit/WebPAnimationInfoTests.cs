@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Text;
 using NUnit.Framework;
-using ValheimDiscordRelay.Client;
+using ValheimDiscordRelay.Shared.Video;
 
 namespace ValheimDiscordRelay.Tests.Unit;
 

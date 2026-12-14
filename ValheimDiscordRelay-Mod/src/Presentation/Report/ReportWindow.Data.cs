@@ -175,7 +175,7 @@ namespace ValheimDiscordRelay.Presentation.Report
         private void UpdateHeaderLabels()
         {
             if (RuleLog.IsOn()) ModLog.Every("ReportWindow.UpdateHeaderLabels", 2d, $"ReportWindow.UpdateHeaderLabels: _hdrName={(_hdrName)}, _hdrKills={(_hdrKills)}");
-            _hdrName = "Player" + SortMark(ColName);
+            _hdrName = Loc.T("vdr_col_player") + SortMark(ColName);
             _hdrKills = "Mobs Killed" + SortMark(ColKills);
             _hdrBosses = "Bosses killed" + SortMark(ColBosses);
             _hdrDeaths = "Deaths" + SortMark(ColDeaths);

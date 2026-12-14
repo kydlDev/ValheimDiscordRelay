@@ -88,11 +88,11 @@ namespace ValheimDiscordRelay.Presentation.Report
                     }
                 }
 
-                _legendLabel.text = _tab == TabPlayers ? "Green = online    Gold = you"
-                    : (_tab == TabBosses ? "Kills = players this boss killed    Gold = you"
-                        : (_tab == TabMobsKilled ? "Highest hit = biggest single hit on that kind of mob    Gold = you"
-                            : (_tab == TabKillerMobs ? "Most deaths by whom = who died to that mob most (bosses included)    Gold = you"
-                                : (_tab == TabDeathCauses ? "Finishing hit/damage = the hit that killed the player (the biggest one per cause)    Gold = you" : string.Empty))));
+                _legendLabel.text = _tab == TabPlayers ? Loc.T("vdr_legend_players")
+                    : (_tab == TabBosses ? Loc.T("vdr_legend_bosses")
+                        : (_tab == TabMobsKilled ? Loc.T("vdr_legend_mobs")
+                            : (_tab == TabKillerMobs ? Loc.T("vdr_legend_killers")
+                                : (_tab == TabDeathCauses ? Loc.T("vdr_legend_causes") : string.Empty))));
             }
 
             // Footer: when something went wrong with the last refresh say so instead of the usual two lines.
@@ -108,7 +108,7 @@ namespace ValheimDiscordRelay.Presentation.Report
             {
                 bool optedOut = ReportConfig.ClientEnabled != null && !ReportConfig.ClientEnabled.Value;
 
-                _statusLabel.text = _awaiting ? "Refreshing..." : _updatedText;
+                _statusLabel.text = _awaiting ? Loc.T("vdr_refreshing") : _updatedText;
                 _hintLabel.text = optedOut
                     ? "You opted out of the report: your kills and deaths are not counted."
                     : "Mob kills and damage are counted for players running the mod.";

@@ -12,8 +12,8 @@ namespace ValheimDiscordRelay.Tests.Integration;
 [TestFixture]
 public class DeathQuoteListsInModTests
 {
-    const string Quotes = "ValheimDiscordRelay.Client.DeathQuotes";
-    const string KindType = "ValheimDiscordRelay.Client.DeathQuoteKind";
+    const string Quotes = "ValheimDiscordRelay.Features.PlayerDeaths.Infrastructure.DeathQuotes";
+    const string KindType = "ValheimDiscordRelay.Features.PlayerDeaths.Domain.DeathQuoteKind";
 
     static readonly Regex Token = new(@"\{([^{}]*)\}", RegexOptions.CultureInvariant);
 

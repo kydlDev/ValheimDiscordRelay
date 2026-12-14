@@ -4,8 +4,9 @@ using ValheimDiscordRelay.Core;
 using ValheimDiscordRelay.Features.Clips.Domain;
 using ValheimDiscordRelay.Shared;
 using static System.FormattableString;
+using ValheimDiscordRelay.Features.Clips.Infrastructure;
 
-namespace ValheimDiscordRelay.Features.Clips.Infrastructure
+namespace ValheimDiscordRelay.Shared.Capture
 {
     /// <summary>
     /// Frame timing of a recorded clip: how long each frame is shown, and how fast the footage was really captured. The

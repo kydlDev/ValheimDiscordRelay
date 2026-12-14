@@ -69,7 +69,7 @@ namespace ValheimDiscordRelay.Presentation.Report
             if (_modern)
                 bar.Add(CreateBadge());
 
-            Label title = MakeLabel("WEEKLY REPORT", "vdr-title");
+            Label title = MakeLabel(Loc.T("vdr_title"), "vdr-title");
             title.style.flexGrow = 1f;
             title.style.height = 30f;
             bar.Add(title);
@@ -252,7 +252,7 @@ namespace ValheimDiscordRelay.Presentation.Report
             row.style.flexShrink = 0f;
             row.style.flexDirection = FlexDirection.Row;
 
-            string[] captions = { "Players joined", "Mob kills", "Deaths", "Bosses defeated", "Top damage" };
+            string[] captions = { Loc.T("vdr_cap_joined"), Loc.T("vdr_cap_kills"), Loc.T("vdr_cap_deaths"), Loc.T("vdr_cap_bosses"), Loc.T("vdr_top_damage") };
 
             for (int i = 0; i < 5; i++)
             {
@@ -305,15 +305,15 @@ namespace ValheimDiscordRelay.Presentation.Report
 
             // Two rows of three tabs.
             VisualElement rowOne = MakeTabRow(TabsGap);
-            AddTab(rowOne, TabPlayers, "Players", true);
-            AddTab(rowOne, TabBosses, "Bosses", true);
-            AddTab(rowOne, TabMobsKilled, "Mobs killed", false);
+            AddTab(rowOne, TabPlayers, Loc.T("vdr_tab_players"), true);
+            AddTab(rowOne, TabBosses, Loc.T("vdr_tab_bosses"), true);
+            AddTab(rowOne, TabMobsKilled, Loc.T("vdr_tab_mobs_killed"), false);
             holder.Add(rowOne);
 
             VisualElement rowTwo = MakeTabRow(TabRowGap);
-            AddTab(rowTwo, TabKillerMobs, "Killer mobs", true);
-            AddTab(rowTwo, TabDeathCauses, "Death causes", true);
-            AddTab(rowTwo, TabHighestHits, "Highest hits", false);
+            AddTab(rowTwo, TabKillerMobs, Loc.T("vdr_tab_killer_mobs"), true);
+            AddTab(rowTwo, TabDeathCauses, Loc.T("vdr_tab_death_causes"), true);
+            AddTab(rowTwo, TabHighestHits, Loc.T("vdr_tab_highest_hits"), false);
             holder.Add(rowTwo);
 
             { var createTabs = holder; if (RuleLog.IsOn()) ModLog.Every("ReportWindow.CreateTabs:333", 2d, $"ReportWindow.CreateTabs: returns {createTabs} (line 333)"); return createTabs; }

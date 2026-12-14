@@ -1,7 +1,8 @@
 using System;
 using BenchmarkDotNet.Attributes;
-using ValheimDiscordRelay.Client;
-using ValheimDiscordRelay.Server;
+using ValheimDiscordRelay.Features.Chat.Domain;
+using ValheimDiscordRelay.Features.Clips.Domain;
+using ValheimDiscordRelay.Features.PlayerDeaths.Domain;
 
 namespace ValheimDiscordRelay.Benchmarks;
 

@@ -14,7 +14,7 @@ namespace ValheimDiscordRelay.Presentation.Hub.Registration
         /// <summary>Registers the mod page (a game client only; a dedicated server has no hub window).</summary>
         internal static bool RegisterModPage(ConfigFile config, ClientCaptureService service)
         {
-            global::KydlCore.Features.Hub.Contracts.KyHub.SetModTitle(ValheimDiscordRelayPlugin.ModGuid, "Valheim Discord Relay");
+            global::KydlCore.Features.Hub.Contracts.KyHub.SetModTitle(ValheimDiscordRelayPlugin.ModGuid, Loc.T("vdr_mod_title"));
             ScreenshotHubPage.Register(ValheimDiscordRelayPlugin.ModGuid, config, service);
             bool registered = global::KydlCore.Features.Hub.Contracts.KyHub.HasTab(ValheimDiscordRelayPlugin.ModGuid, SettingsId);
             ModLog.Verbose("HubTabs: settings tab " + (registered ? "registered" : "FAILED"));

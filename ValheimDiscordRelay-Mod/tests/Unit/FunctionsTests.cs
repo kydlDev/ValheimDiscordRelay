@@ -1,4 +1,5 @@
 using ValheimDiscordRelay;
+using ValheimDiscordRelay.Core;
 
 namespace ValheimDiscordRelay.Tests.Unit;
 

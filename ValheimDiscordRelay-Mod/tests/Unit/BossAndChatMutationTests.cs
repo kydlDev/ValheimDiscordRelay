@@ -1,6 +1,7 @@
 using System;
 using NUnit.Framework;
-using ValheimDiscordRelay.Server;
+using ValheimDiscordRelay.Features.Chat.Domain;
+using ValheimDiscordRelay.Features.BossDeath.Domain;
 
 namespace ValheimDiscordRelay.Tests.Unit;
 

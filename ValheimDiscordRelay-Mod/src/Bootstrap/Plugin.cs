@@ -23,14 +23,14 @@ namespace ValheimDiscordRelay.Bootstrap
     /// the capture parts only in a game with a screen. A hosted world runs both.
     /// </summary>
     [BepInPlugin(ModGuid, ModName, ModVersion)]
-    [BepInDependency(KydlCore.Bootstrap.Plugin.ModGuid, "1.2.0")]
+    [BepInDependency(KydlCore.Bootstrap.Plugin.ModGuid, "1.2.4")]
 // Network check: this mod's own ServerSync (Integrations/Harmony/ServerSync, Shared/Server/VersionEnforcement, [Admin] Server - Require Same Version). KydlCore's KyNetwork is NOT used here:
 // it would add a second version check that ignores that setting. MIGRATION_PLAN part 0 (decision Agent-36 2026-11-27, ValheimDiscordRelay D-entry).
     public sealed class ValheimDiscordRelayPlugin : BaseUnityPlugin
     {
         public const string ModGuid = "com.kydldev.ValheimDiscordRelay";   // also the config file name: com.kydldev.ValheimDiscordRelay.cfg
         public const string ModName = "ValheimDiscordRelay";
-        public const string ModVersion = "2.1.2";
+        public const string ModVersion = "2.1.3";
 
         /// <summary>
         /// Names what is special about this build, so a log can be matched to the code that produced it even when the
@@ -70,6 +70,7 @@ namespace ValheimDiscordRelay.Bootstrap
         {
             ModLog.Init(Logger, ModName, () => ModSettings.Verbose);
             ModSettings.Bind(Config);
+            Loc.Register(VdrText.En); // translation table: config/ValheimDiscordRelay/translation/English.json (KydlCore 1.2.4)
 
             ReportScheduler.Initialize();
             ServerRelay.Initialize();

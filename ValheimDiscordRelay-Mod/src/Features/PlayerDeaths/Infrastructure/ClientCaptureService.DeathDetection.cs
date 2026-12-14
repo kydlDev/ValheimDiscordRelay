@@ -9,8 +9,9 @@ using ValheimDiscordRelay.Core;
 using ValheimDiscordRelay.Features.WeeklyReport.Infrastructure;
 using ValheimDiscordRelay.Shared;
 using ValheimDiscordRelay.Shared.Capture;
+using ValheimDiscordRelay.Features.PlayerDeaths.Infrastructure;
 
-namespace ValheimDiscordRelay.Features.PlayerDeaths.Infrastructure
+namespace ValheimDiscordRelay.Shared.Capture
 {
     /// <summary>
     /// Tracks local-player hit/death state and decides when a death has occurred.
@@ -329,7 +330,7 @@ namespace ValheimDiscordRelay.Features.PlayerDeaths.Infrastructure
             }
 
             float now = Time.unscaledTime;
-            bool repeatDeath = now - _lastDeathEventTime < Shared.Capture.ClientCaptureService.RepeatDeathMessageWindowSeconds;
+            bool repeatDeath = now - _lastDeathEventTime < ClientCaptureService.RepeatDeathMessageWindowSeconds;
             _lastDeathEventTime = now;
 
             if (repeatDeath || _deathRecording || _deathProcessing)
