@@ -4,7 +4,7 @@ using BepInEx.Configuration;
 using KydlCore.Common;
 using ValheimDiscordRelay.Bootstrap;
 using ValheimDiscordRelay.Core;
-using ValheimDiscordRelay.Integrations.Harmony.ServerSync;
+using KydlCore.ServerSync;
 
 namespace ValheimDiscordRelay.Configuration;
 
@@ -21,25 +21,26 @@ internal static class SyncedConfig
     // new builds would stop talking.
     internal const string SyncName = ValheimDiscordRelayPlugin.ModGuid;
 
-    internal static readonly ConfigSync Sync = new(SyncName)
+    // Registered through KydlCore's KyNetwork (the ServerSync inside KydlCore; the version rule below is this mod's own).
+    // ClientOnly: ModRequired stays false, so a player who HAS this mod can join a server that does not have it. The
+    // server decides instead, with RequireExactVersion (switched on by Server.VersionEnforcement when this game is a
+    // server and [Admin] Server - Require Same Version is on). MinimumRequiredVersion is intentionally left unset (the
+    // check is "exactly this version" and only when the admin asks for it), so the equal-versions default of
+    // KyNetwork is cleared here.
+    internal static readonly ConfigSync Sync = CreateSync();
+
+    private static ConfigSync CreateSync()
     {
-        DisplayName = "Valheim Discord Relay",
+        ConfigSync sync = KyNetwork.Register(SyncName, "Valheim Discord Relay", ValheimDiscordRelayPlugin.ModVersion,
+            KyNetworkLevel.ClientOnly);
+        sync.MinimumRequiredVersion = null;
+        sync.RequireExactVersion = false;
+        ModLog.Verbose(
+            $"SyncedConfig.CreateSync: returns {sync.Name} {sync.CurrentVersion} (required on every player: " +
+            $"{sync.ModRequired}, exact version: {sync.RequireExactVersion})");
+        return sync;
+    }
 
-        // The version players and server must share (see AdminConfig.RequireSameVersion). MinimumRequiredVersion is
-        // intentionally left unset: the check is "exactly this version", not "at least".
-        CurrentVersion = ValheimDiscordRelayPlugin.ModVersion,
-
-        // Must stay false: with true, a player who HAS this mod could not join any server that does not have it. The
-        // server decides instead, with RequireExactVersion (switched on by Server.VersionEnforcement when this game is
-        // a server and [Admin] Server - Require Same Version is on).
-        ModRequired = false,
-
-        // Every game tells the server its version when it connects, even though ModRequired is false. Without it the
-        // server could not tell a player who has the mod from one who has not.
-        AnnounceVersion = true,
-
-        RequireExactVersion = false
-    };
 
     // Binds a setting in the shared config file AND registers it with ServerSync. Everything bound through here is sent
     // to every connected player, so never use it for webhook URLs only the server uses - use ModSettings.File.Bind for

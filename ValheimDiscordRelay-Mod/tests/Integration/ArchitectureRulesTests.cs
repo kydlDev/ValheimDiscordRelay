@@ -120,16 +120,16 @@ public class ArchitectureRulesTests
             Assert.That(proj, Does.Not.Contain("KydlUseCore"),
                 "the shared code lives in KydlCore.dll; the old build switch is gone");
             Assert.That(plugin, Does.Match(@"\[BepInDependency\((KydlCore\.Bootstrap\.)?Plugin\.ModGuid"));
-            // KydlCore 1.2.0 (MIGRATION_PLAN part 0). This mod keeps its OWN ServerSync (version handshake + the server
-            // decides with [Admin] Server - Require Same Version); KydlCore's KyNetwork must not be added, it would be
-            // a second version check that ignores that setting.
+            // The network check is KydlCore's ServerSync (KyNetwork.Register, level ClientOnly: a player with the mod
+            // still joins servers without it); the server decides with [Admin] Server - Require Same Version, which
+            // switches RequireExactVersion on the registered sync. No second version check, no bundled copy.
             string synced = File.ReadAllText(Path.Combine(Src, "Configuration", "SyncedConfig.cs"));
             Assert.That(plugin, Does.Not.Contain("NetworkCompatibility"),
-                "the mod's own ServerSync does the network check");
-            Assert.That(synced, Does.Contain("new(SyncName)"),
-                "the mod's own ServerSync instance is the network check");
-            Assert.That(File.Exists(Path.Combine(Src, "Configuration", "ModSync.cs")), Is.False,
-                "no KyNetwork ModSync in this mod (own ServerSync, see the note above)");
+                "the version check is the registered KydlCore sync");
+            Assert.That(synced, Does.Contain("KyNetwork.Register("),
+                "the mod's sync is registered through KydlCore's ServerSync");
+            Assert.That(Directory.Exists(Path.Combine(Src, "Integrations", "Harmony", "ServerSync")), Is.False,
+                "no bundled copy of ServerSync (KydlCore has it)");
         }
     }
 

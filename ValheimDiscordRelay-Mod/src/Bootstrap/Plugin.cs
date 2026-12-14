@@ -31,9 +31,8 @@ namespace ValheimDiscordRelay.Bootstrap;
 /// </summary>
 [BepInPlugin(ModGuid, ModName, ModVersion)]
 [BepInDependency(Plugin.ModGuid, "1.2.4")]
-// Network check: this mod's own ServerSync (Integrations/Harmony/ServerSync, Shared/Server/VersionEnforcement, [Admin]
-// Server - Require Same Version). KydlCore's KyNetwork is NOT used here: it would add a second version check that
-// ignores that setting. MIGRATION_PLAN part 0 (decision Agent-36 2026-11-27, ValheimDiscordRelay D-entry).
+// Network check: KydlCore's ServerSync, registered in Configuration/SyncedConfig.cs; the exact-version rule is switched
+// by Shared/Server/VersionEnforcement ([Admin] Server - Require Same Version).
 public sealed class ValheimDiscordRelayPlugin : BaseUnityPlugin
 {
     private const double Number2 = 2d;
