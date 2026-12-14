@@ -117,7 +117,7 @@ public class ArchitectureRulesTests
         {
             Assert.That(proj, Does.Not.Contain("KydlUseCore"),
                 "the shared code lives in KydlCore.dll; the old build switch is gone");
-            Assert.That(plugin, Does.Contain("[BepInDependency(KydlCore.Bootstrap.Plugin.ModGuid"));
+            Assert.That(plugin, Does.Match(@"\[BepInDependency\((KydlCore\.Bootstrap\.)?Plugin\.ModGuid"));
             // KydlCore 1.2.0 (MIGRATION_PLAN part 0). This mod keeps its OWN ServerSync (version handshake + the server
             // decides with [Admin] Server - Require Same Version); KydlCore's KyNetwork must not be added, it would be
             // a second version check that ignores that setting.

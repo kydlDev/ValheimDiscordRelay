@@ -20,6 +20,7 @@ internal sealed class PlayerDeathsFeature : IFeature
 
     public bool IsEnabled()
     {
+        if (RuleLog.IsOn()) ModLog.Verbose($"PlayerDeathsFeature.IsEnabled()");
         return Functions.IsOn(ModSettings.On,
             ClientConfig.DeathServerEnabled != null && ClientConfig.DeathServerEnabled.Value);
     }

@@ -38,10 +38,10 @@ internal static class AdminOnly
             ConfigEntry<T> bind = Bind(section, key, defaultValue, new ConfigDescription(description));
             if (RuleLog.IsOn())
             {
-                ModLog.Verbose($"AdminOnly.Bind: returns {bind} (line 26)");
+                ModLog.Verbose($"AdminOnly.Bind: returns {bind} (line 41)");
             }
 
-            return bind;
+            { var bindResult = bind; if (RuleLog.IsOn()) ModLog.Verbose($"AdminOnly.Bind: returns {bindResult} (line 44)"); return bindResult; }
         }
     }
 
@@ -61,10 +61,10 @@ internal static class AdminOnly
             ConfigEntry<T> bind = entry;
             if (RuleLog.IsOn())
             {
-                ModLog.Verbose($"AdminOnly.Bind: returns {bind} (line 35)");
+                ModLog.Verbose($"AdminOnly.Bind: returns {bind} (line 64)");
             }
 
-            return bind;
+            { var bindResult = bind; if (RuleLog.IsOn()) ModLog.Verbose($"AdminOnly.Bind: returns {bindResult} (line 67)"); return bindResult; }
         }
     }
 }
@@ -131,10 +131,10 @@ internal static class AdminSettingsChannel
             if (RuleLog.IsOn())
             {
                 ModLog.Every("AdminSettingsChannel.ServerUid:77", 2d,
-                    $"AdminSettingsChannel.ServerUid: returns {serverUid} (line 77)");
+                    $"AdminSettingsChannel.ServerUid: returns {serverUid} (line 134)");
             }
 
-            return serverUid;
+            { var serverUidResult = serverUid; if (RuleLog.IsOn()) ModLog.Verbose($"AdminSettingsChannel.ServerUid: returns {serverUidResult} (line 137)"); return serverUidResult; }
         }
     }
 
@@ -166,10 +166,10 @@ internal static class AdminSettingsChannel
             if (RuleLog.IsOn())
             {
                 ModLog.Verbose(
-                    $"AdminSettingsChannel.OnSettingChanged: returns (line 98) - inputs (sender={sender}, e={e})");
+                    $"AdminSettingsChannel.OnSettingChanged: returns (line 169) - inputs (sender={sender}, e={e})");
             }
 
-            return;
+            { if (RuleLog.IsOn()) ModLog.Verbose($"AdminSettingsChannel.OnSettingChanged: returns (line 172) - inputs (sender={sender}, e={e})"); return; }
         }
 
         lock (Dirty)
@@ -191,11 +191,11 @@ internal static class AdminSettingsChannel
             if (RuleLog.IsOn())
             {
                 ModLog.Every("AdminSettingsChannel.Register:109", 2d,
-                    $"AdminSettingsChannel.Register: returns (line 109) - when rpc == null || rpc == _registeredRpc: " +
+                    $"AdminSettingsChannel.Register: returns (line 194) - when rpc == null || rpc == _registeredRpc: " +
                     $"rpc={rpc}, _registeredRpc={_registeredRpc}");
             }
 
-            return;
+            { if (RuleLog.IsOn()) ModLog.Verbose("AdminSettingsChannel.Register: returns (line 198)"); return; }
         }
 
         _registeredRpc = rpc;
@@ -217,13 +217,13 @@ internal static class AdminSettingsChannel
                 if (RuleLog.IsOn())
                 {
                     ModLog.Every("AdminSettingsChannel.Tick:124", 2d,
-                        $"AdminSettingsChannel.Tick: returns (line 124) - when _registeredRpc == null || " +
+                        $"AdminSettingsChannel.Tick: returns (line 220) - when _registeredRpc == null || " +
                         $"ZRoutedRpc.instance != _registeredRpc || ZNet.instance: " +
                         $"_registeredRpc={_registeredRpc}, ZRoutedRpc.instance={ZRoutedRpc.instance}, " +
                         $"ZNet.instance={ZNet.instance}");
                 }
 
-                return;
+                { if (RuleLog.IsOn()) ModLog.Verbose("AdminSettingsChannel.Tick: returns (line 226)"); return; }
             }
 
             List<ConfigEntryBase> changed = TakeDirty();
@@ -238,10 +238,10 @@ internal static class AdminSettingsChannel
                     if (RuleLog.IsOn())
                     {
                         ModLog.Every("AdminSettingsChannel.Tick:131", 2d,
-                            $"AdminSettingsChannel.Tick: returns (line 131) - when IsServer: IsServer={IsServer}");
+                            $"AdminSettingsChannel.Tick: returns (line 241) - when IsServer: IsServer={IsServer}");
                     }
 
-                    return;
+                    { if (RuleLog.IsOn()) ModLog.Verbose("AdminSettingsChannel.Tick: returns (line 244)"); return; }
                 }
             }
 
@@ -279,10 +279,10 @@ internal static class AdminSettingsChannel
                 if (RuleLog.IsOn())
                 {
                     ModLog.Every("AdminSettingsChannel.TakeDirty:158", 2d,
-                        $"AdminSettingsChannel.TakeDirty: returns {takeDirty} (line 158)");
+                        $"AdminSettingsChannel.TakeDirty: returns {takeDirty} (line 282)");
                 }
 
-                return takeDirty;
+                { var takeDirtyResult = takeDirty; if (RuleLog.IsOn()) ModLog.Verbose($"AdminSettingsChannel.TakeDirty: returns {takeDirtyResult} (line 285)"); return takeDirtyResult; }
             }
         }
     }
@@ -296,10 +296,10 @@ internal static class AdminSettingsChannel
             if (RuleLog.IsOn())
             {
                 ModLog.Every("AdminSettingsChannel.Header:167", 2d,
-                    $"AdminSettingsChannel.Header: returns {header} (line 167)");
+                    $"AdminSettingsChannel.Header: returns {header} (line 299)");
             }
 
-            return header;
+            { var headerResult = header; if (RuleLog.IsOn()) ModLog.Verbose($"AdminSettingsChannel.Header: returns {headerResult} (line 302)"); return headerResult; }
         }
     }
 
@@ -323,16 +323,17 @@ internal static class AdminSettingsChannel
             if (RuleLog.IsOn())
             {
                 ModLog.Every("AdminSettingsChannel.Pack:180", 2d,
-                    $"AdminSettingsChannel.Pack: returns {pack} (line 180)");
+                    $"AdminSettingsChannel.Pack: returns {pack} (line 326)");
             }
 
-            return pack;
+            { var packResult = pack; if (RuleLog.IsOn()) ModLog.Verbose($"AdminSettingsChannel.Pack: returns {packResult} (line 329)"); return packResult; }
         }
     }
 
     private static string Id(ConfigEntryBase e)
     {
-        return e.Definition.Section + "/" + e.Definition.Key;
+        if (RuleLog.IsOn()) ModLog.Verbose($"AdminSettingsChannel.Id(e={e})");
+        { var idResult = e.Definition.Section + "/" + e.Definition.Key; if (RuleLog.IsOn()) ModLog.Verbose($"AdminSettingsChannel.Id: returns {idResult} (line 336)"); return idResult; }
     }
 
     // ---- server side
@@ -346,11 +347,11 @@ internal static class AdminSettingsChannel
                 if (RuleLog.IsOn())
                 {
                     ModLog.Verbose(
-                        $"AdminSettingsChannel.OnGet: returns (line 191) - inputs (sender={sender}, " +
+                        $"AdminSettingsChannel.OnGet: returns (line 350) - inputs (sender={sender}, " +
                         $"package={package})");
                 }
 
-                return;
+                { if (RuleLog.IsOn()) ModLog.Verbose($"AdminSettingsChannel.OnGet: returns (line 354) - inputs (sender={sender}, package={package})"); return; }
             }
 
             ZRoutedRpc.instance.InvokeRoutedRPC(sender, ValuesRpc, Pack(Entries));
@@ -370,11 +371,11 @@ internal static class AdminSettingsChannel
                 if (RuleLog.IsOn())
                 {
                     ModLog.Verbose(
-                        $"AdminSettingsChannel.OnSet: returns (line 205) - inputs (sender={sender}, " +
+                        $"AdminSettingsChannel.OnSet: returns (line 374) - inputs (sender={sender}, " +
                         $"package={package})");
                 }
 
-                return;
+                { if (RuleLog.IsOn()) ModLog.Verbose($"AdminSettingsChannel.OnSet: returns (line 378) - inputs (sender={sender}, package={package})"); return; }
             }
 
             int applied = Apply(package, "from admin " + sender);
@@ -402,10 +403,10 @@ internal static class AdminSettingsChannel
             bool acceptsFrom = package.ReadInt() == ProtocolVersion;
             if (RuleLog.IsOn())
             {
-                ModLog.Verbose($"AdminSettingsChannel.AcceptsFrom: returns {acceptsFrom} (line 224)");
+                ModLog.Verbose($"AdminSettingsChannel.AcceptsFrom: returns {acceptsFrom} (line 406)");
             }
 
-            return acceptsFrom;
+            { var acceptsFromResult = acceptsFrom; if (RuleLog.IsOn()) ModLog.Verbose($"AdminSettingsChannel.AcceptsFrom: returns {acceptsFromResult} (line 409)"); return acceptsFromResult; }
         }
     }
 
@@ -449,10 +450,10 @@ internal static class AdminSettingsChannel
                 if (RuleLog.IsOn())
                 {
                     ModLog.Every("AdminSettingsChannel.IsAdminPeer:249", 2d,
-                        $"AdminSettingsChannel.IsAdminPeer: returns {isAdminPeer} (line 249)");
+                        $"AdminSettingsChannel.IsAdminPeer: returns {isAdminPeer} (line 453)");
                 }
 
-                return isAdminPeer;
+                { var isAdminPeerValue = isAdminPeer; if (RuleLog.IsOn()) ModLog.Verbose($"AdminSettingsChannel.IsAdminPeer: returns {isAdminPeerValue} (line 456)"); return isAdminPeerValue; }
             }
 
             {
@@ -461,10 +462,10 @@ internal static class AdminSettingsChannel
                 if (RuleLog.IsOn())
                 {
                     ModLog.Every("AdminSettingsChannel.IsAdminPeer:250", 2d,
-                        $"AdminSettingsChannel.IsAdminPeer: returns {isAdminPeerResult} (line 250)");
+                        $"AdminSettingsChannel.IsAdminPeer: returns {isAdminPeerResult} (line 465)");
                 }
 
-                return isAdminPeerResult;
+                { var isAdminPeer2 = isAdminPeerResult; if (RuleLog.IsOn()) ModLog.Verbose($"AdminSettingsChannel.IsAdminPeer: returns {isAdminPeer2} (line 468)"); return isAdminPeer2; }
             }
         }
         catch (Exception caught)
@@ -478,10 +479,10 @@ internal static class AdminSettingsChannel
                 if (RuleLog.IsOn())
                 {
                     ModLog.Every("AdminSettingsChannel.IsAdminPeer:254", 2d,
-                        $"AdminSettingsChannel.IsAdminPeer: returns false (line 254) - inputs (peer={peer})");
+                        $"AdminSettingsChannel.IsAdminPeer: returns false (line 482) - inputs (peer={peer})");
                 }
 
-                return false;
+                { if (RuleLog.IsOn()) ModLog.Verbose($"AdminSettingsChannel.IsAdminPeer: returns false (line 485) - inputs (peer={peer})"); return false; }
             }
         }
     }
@@ -497,11 +498,11 @@ internal static class AdminSettingsChannel
                 if (RuleLog.IsOn())
                 {
                     ModLog.Verbose(
-                        $"AdminSettingsChannel.OnValues: returns (line 264) - inputs (sender={sender}, " +
+                        $"AdminSettingsChannel.OnValues: returns (line 501) - inputs (sender={sender}, " +
                         $"package={package})");
                 }
 
-                return;
+                { if (RuleLog.IsOn()) ModLog.Verbose($"AdminSettingsChannel.OnValues: returns (line 505) - inputs (sender={sender}, package={package})"); return; }
             }
 
             Apply(package, "from the server");

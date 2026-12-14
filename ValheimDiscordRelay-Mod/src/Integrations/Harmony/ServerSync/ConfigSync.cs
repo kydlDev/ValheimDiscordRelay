@@ -301,10 +301,10 @@ public partial class ConfigSync
             SyncedConfigEntry<T> addConfigEntry = syncedEntry;
             if (RuleLog.IsOn())
             {
-                ModLog.Verbose($"ConfigSync.AddConfigEntry: returns {addConfigEntry} (line 252)");
+                ModLog.Verbose($"ConfigSync.AddConfigEntry: returns {addConfigEntry} (line 304)");
             }
 
-            return addConfigEntry;
+            { var addConfigEntryResult = addConfigEntry; if (RuleLog.IsOn()) ModLog.Verbose($"ConfigSync.AddConfigEntry: returns {addConfigEntryResult} (line 307)"); return addConfigEntryResult; }
         }
     }
 
@@ -327,10 +327,10 @@ public partial class ConfigSync
             var addLockingConfigEntry = (SyncedConfigEntry<T>)lockedConfig;
             if (RuleLog.IsOn())
             {
-                ModLog.Verbose($"ConfigSync.AddLockingConfigEntry: returns {addLockingConfigEntry} (line 266)");
+                ModLog.Verbose($"ConfigSync.AddLockingConfigEntry: returns {addLockingConfigEntry} (line 330)");
             }
 
-            return addLockingConfigEntry;
+            { var addLockingConfigEntryResult = addLockingConfigEntry; if (RuleLog.IsOn()) ModLog.Verbose($"ConfigSync.AddLockingConfigEntry: returns {addLockingConfigEntryResult} (line 333)"); return addLockingConfigEntryResult; }
         }
     }
 
@@ -372,10 +372,10 @@ public partial class ConfigSync
                 if (RuleLog.IsOn())
                 {
                     ModLog.Verbose(
-                        $"ResetConfigsOnShutdown.isWritableConfig: returns true (line 409) - inputs (config={config})");
+                        $"ResetConfigsOnShutdown.isWritableConfig: returns true (line 375) - inputs (config={config})");
                 }
 
-                return true;
+                { if (RuleLog.IsOn()) ModLog.Verbose($"ConfigSync.isWritableConfig: returns true (line 378) - inputs (config={config})"); return true; }
             }
         }
 
@@ -386,10 +386,10 @@ public partial class ConfigSync
                                                                              lockExempt));
             if (RuleLog.IsOn())
             {
-                ModLog.Verbose($"ResetConfigsOnShutdown.isWritableConfig: returns {isWritableConfigResult} (line 412)");
+                ModLog.Verbose($"ResetConfigsOnShutdown.isWritableConfig: returns {isWritableConfigResult} (line 389)");
             }
 
-            return isWritableConfigResult;
+            { var isWritableConfigValue = isWritableConfigResult; if (RuleLog.IsOn()) ModLog.Verbose($"ConfigSync.isWritableConfig: returns {isWritableConfigValue} (line 392)"); return isWritableConfigValue; }
         }
     }
 
@@ -484,10 +484,10 @@ public partial class ConfigSync
                 config.Description.Tags?.OfType<OwnConfigEntryBase>().SingleOrDefault();
             if (RuleLog.IsOn())
             {
-                ModLog.Verbose($"PackageEntry.configData: returns {configDataResult} (line 486)");
+                ModLog.Verbose($"PackageEntry.configData: returns {configDataResult} (line 487)");
             }
 
-            return configDataResult;
+            { var configDataValue = configDataResult; if (RuleLog.IsOn()) ModLog.Verbose($"ConfigSync.configData: returns {configDataValue} (line 490)"); return configDataValue; }
         }
     }
 
@@ -503,10 +503,10 @@ public partial class ConfigSync
                 config.Description.Tags?.OfType<SyncedConfigEntry<T>>().SingleOrDefault();
             if (RuleLog.IsOn())
             {
-                ModLog.Verbose($"PackageEntry.ConfigData: returns {configDataResult} (line 492)");
+                ModLog.Verbose($"PackageEntry.ConfigData: returns {configDataResult} (line 506)");
             }
 
-            return configDataResult;
+            { var configDataValue = configDataResult; if (RuleLog.IsOn()) ModLog.Verbose($"ConfigSync.ConfigData: returns {configDataValue} (line 509)"); return configDataValue; }
         }
     }
 
@@ -521,21 +521,23 @@ public partial class ConfigSync
             T configAttributeResult = config.Description.Tags.OfType<T>().First();
             if (RuleLog.IsOn())
             {
-                ModLog.Verbose($"PackageEntry.configAttribute: returns {configAttributeResult} (line 498)");
+                ModLog.Verbose($"PackageEntry.configAttribute: returns {configAttributeResult} (line 524)");
             }
 
-            return configAttributeResult;
+            { var configAttributeValue = configAttributeResult; if (RuleLog.IsOn()) ModLog.Verbose($"ConfigSync.configAttribute: returns {configAttributeValue} (line 527)"); return configAttributeValue; }
         }
     }
 
     private static Type configType(ConfigEntryBase config)
     {
-        return configType(config.SettingType);
+        if (RuleLog.IsOn()) ModLog.Verbose($"ConfigSync.configType(config={config})");
+        { var configTypeResult = configType(config.SettingType); if (RuleLog.IsOn()) ModLog.Verbose($"ConfigSync.configType: returns {configTypeResult} (line 534)"); return configTypeResult; }
     }
 
     private static Type configType(Type type)
     {
-        return type.IsEnum ? Enum.GetUnderlyingType(type) : type;
+        if (RuleLog.IsOn()) ModLog.Verbose($"ConfigSync.configType(type={type})");
+        { var configTypeResult = type.IsEnum ? Enum.GetUnderlyingType(type) : type; if (RuleLog.IsOn()) ModLog.Verbose($"ConfigSync.configType: returns {configTypeResult} (line 540)"); return configTypeResult; }
     }
 
     [HarmonyPatch(typeof(ZRpc), "HandlePackage")]
@@ -546,6 +548,7 @@ public partial class ConfigSync
         [HarmonyPrefix]
         private static void Prefix(ZRpc __instance)
         {
+            if (RuleLog.IsOn()) ModLog.Every("SnatchCurrentlyHandlingRPC.Prefix", 2d, $"SnatchCurrentlyHandlingRPC.Prefix(__instance={__instance})");
             currentRpc = __instance;
         }
     }
@@ -616,10 +619,10 @@ public partial class ConfigSync
                                 if (RuleLog.IsOn())
                                 {
                                     ModLog.Every("RegisterRPCPatch.WatchAdminListChanges:345", 2d,
-                                        $"RegisterRPCPatch.WatchAdminListChanges: returns {postfixResult} (line 345)");
+                                        $"RegisterRPCPatch.WatchAdminListChanges: returns {postfixResult} (line 622)");
                                 }
 
-                                return postfixResult;
+                                { var postfixValue = postfixResult; if (RuleLog.IsOn()) ModLog.Every("RegisterRPCPatch.WatchAdminListChanges:625", 2d, $"RegisterRPCPatch.WatchAdminListChanges: returns {postfixValue} (line 625)"); return postfixValue; }
                             }
                         }).ToList();
                         List<ZNetPeer> nonAdminPeer = ZNet.instance.GetPeers().Except(adminPeer).ToList();
@@ -709,11 +712,11 @@ public partial class ConfigSync
                     if (RuleLog.IsOn())
                     {
                         ModLog.Every("PreventSavingServerInfo.Prefix:514", 2d,
-                            $"PreventSavingServerInfo.Prefix: returns true (line 514) - inputs " +
+                            $"PreventSavingServerInfo.Prefix: returns true (line 715) - inputs " +
                             $"(__instance={__instance}, __result={__result})");
                     }
 
-                    return true;
+                    { if (RuleLog.IsOn()) ModLog.Every("PreventSavingServerInfo.Prefix:719", 2d, $"PreventSavingServerInfo.Prefix: returns true (line 719) - inputs (__instance={__instance}, __result={__result})"); return true; }
                 }
             }
 
@@ -722,11 +725,11 @@ public partial class ConfigSync
                 if (RuleLog.IsOn())
                 {
                     ModLog.Every("PreventSavingServerInfo.Prefix:518", 2d,
-                        $"PreventSavingServerInfo.Prefix: returns false (line 518) - inputs " +
+                        $"PreventSavingServerInfo.Prefix: returns false (line 728) - inputs " +
                         $"(__instance={__instance}, __result={__result})");
                 }
 
-                return false;
+                { if (RuleLog.IsOn()) ModLog.Every("PreventSavingServerInfo.Prefix:732", 2d, $"PreventSavingServerInfo.Prefix: returns false (line 732) - inputs (__instance={__instance}, __result={__result})"); return false; }
             }
         }
     }
@@ -749,11 +752,11 @@ public partial class ConfigSync
                     if (RuleLog.IsOn())
                     {
                         ModLog.Every("PreventConfigRereadChangingValues.Prefix:531", 2d,
-                            $"PreventConfigRereadChangingValues.Prefix: returns true (line 531) - inputs " +
+                            $"PreventConfigRereadChangingValues.Prefix: returns true (line 755) - inputs " +
                             $"(__instance={__instance}, value={value})");
                     }
 
-                    return true;
+                    { if (RuleLog.IsOn()) ModLog.Every("PreventConfigRereadChangingValues.Prefix:759", 2d, $"PreventConfigRereadChangingValues.Prefix: returns true (line 759) - inputs (__instance={__instance}, value={value})"); return true; }
                 }
             }
 
@@ -777,11 +780,11 @@ public partial class ConfigSync
                 if (RuleLog.IsOn())
                 {
                     ModLog.Every("PreventConfigRereadChangingValues.Prefix:542", 2d,
-                        $"PreventConfigRereadChangingValues.Prefix: returns false (line 542) - inputs " +
+                        $"PreventConfigRereadChangingValues.Prefix: returns false (line 783) - inputs " +
                         $"(__instance={__instance}, value={value})");
                 }
 
-                return false;
+                { if (RuleLog.IsOn()) ModLog.Every("PreventConfigRereadChangingValues.Prefix:787", 2d, $"PreventConfigRereadChangingValues.Prefix: returns false (line 787) - inputs (__instance={__instance}, value={value})"); return false; }
             }
         }
     }
@@ -850,11 +853,11 @@ public class VersionCheck
                 if (RuleLog.IsOn())
                 {
                     ModLog.Verbose(
-                        $"VersionCheck.PatchServerSync: returns (line 605) - the ServerSync patch is already applied " +
+                        $"VersionCheck.PatchServerSync: returns (line 856) - the ServerSync patch is already applied " +
                         $"({alreadyPatched} postfix(es))");
                 }
 
-                return;
+                { if (RuleLog.IsOn()) ModLog.Verbose("VersionCheck.PatchServerSync: returns (line 860)"); return; }
             }
         }
 
@@ -911,11 +914,11 @@ public class VersionCheck
                 if (RuleLog.IsOn())
                 {
                     ModLog.Verbose(
-                        $"VersionCheck.Initialize: returns (line 644) - when ConfigSync == null: " +
+                        $"VersionCheck.Initialize: returns (line 917) - when ConfigSync == null: " +
                         $"ConfigSync={ConfigSync}");
                 }
 
-                return;
+                { if (RuleLog.IsOn()) ModLog.Verbose("VersionCheck.Initialize: returns (line 921)"); return; }
             }
         }
 
@@ -947,10 +950,10 @@ public class VersionCheck
                                         string.Equals(announced, CurrentVersion, StringComparison.Ordinal);
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Verbose($"VersionCheck.IsClientAccepted: returns {isClientAccepted} (line 664)");
+                    ModLog.Verbose($"VersionCheck.IsClientAccepted: returns {isClientAccepted} (line 953)");
                 }
 
-                return isClientAccepted;
+                { var isClientAcceptedResult = isClientAccepted; if (RuleLog.IsOn()) ModLog.Verbose($"VersionCheck.IsClientAccepted: returns {isClientAcceptedResult} (line 956)"); return isClientAcceptedResult; }
             }
         }
 
@@ -958,10 +961,10 @@ public class VersionCheck
             bool isVersionOk = IsVersionOk();
             if (RuleLog.IsOn())
             {
-                ModLog.Verbose($"VersionCheck.IsClientAccepted: returns {isVersionOk} (line 667)");
+                ModLog.Verbose($"VersionCheck.IsClientAccepted: returns {isVersionOk} (line 964)");
             }
 
-            return isVersionOk;
+            { var isClientAcceptedValue = isVersionOk; if (RuleLog.IsOn()) ModLog.Verbose($"VersionCheck.IsClientAccepted: returns {isClientAcceptedValue} (line 967)"); return isClientAcceptedValue; }
         }
     }
 
@@ -974,10 +977,10 @@ public class VersionCheck
                 bool isVersionOk = !ModRequired;
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Verbose($"VersionCheck.IsVersionOk: returns {isVersionOk} (line 676)");
+                    ModLog.Verbose($"VersionCheck.IsVersionOk: returns {isVersionOk} (line 980)");
                 }
 
-                return isVersionOk;
+                { var isVersionOkValue = isVersionOk; if (RuleLog.IsOn()) ModLog.Verbose($"VersionCheck.IsVersionOk: returns {isVersionOkValue} (line 983)"); return isVersionOkValue; }
             }
         }
 
@@ -987,10 +990,10 @@ public class VersionCheck
             bool isVersionOkResult = myVersionOk && otherVersionOk;
             if (RuleLog.IsOn())
             {
-                ModLog.Verbose($"VersionCheck.IsVersionOk: returns {isVersionOkResult} (line 680)");
+                ModLog.Verbose($"VersionCheck.IsVersionOk: returns {isVersionOkResult} (line 993)");
             }
 
-            return isVersionOkResult;
+            { var isVersionOk2 = isVersionOkResult; if (RuleLog.IsOn()) ModLog.Verbose($"VersionCheck.IsVersionOk: returns {isVersionOk2} (line 996)"); return isVersionOk2; }
         }
     }
 
@@ -1004,10 +1007,10 @@ public class VersionCheck
                 if (RuleLog.IsOn())
                 {
                     ModLog.Every("VersionCheck.ErrorClient:689", 2d,
-                        $"VersionCheck.ErrorClient: returns {errorClient} (line 689)");
+                        $"VersionCheck.ErrorClient: returns {errorClient} (line 1010)");
                 }
 
-                return errorClient;
+                { var errorClientValue = errorClient; if (RuleLog.IsOn()) ModLog.Verbose($"VersionCheck.ErrorClient: returns {errorClientValue} (line 1013)"); return errorClientValue; }
             }
         }
 
@@ -1021,10 +1024,10 @@ public class VersionCheck
             if (RuleLog.IsOn())
             {
                 ModLog.Every("VersionCheck.ErrorClient:692", 2d,
-                    $"VersionCheck.ErrorClient: returns {errorClientResult} (line 692)");
+                    $"VersionCheck.ErrorClient: returns {errorClientResult} (line 1027)");
             }
 
-            return errorClientResult;
+            { var errorClient2 = errorClientResult; if (RuleLog.IsOn()) ModLog.Verbose($"VersionCheck.ErrorClient: returns {errorClient2} (line 1030)"); return errorClient2; }
         }
     }
 
@@ -1059,10 +1062,10 @@ public class VersionCheck
             if (RuleLog.IsOn())
             {
                 ModLog.Every("VersionCheck.ErrorServer:704", 2d,
-                    $"VersionCheck.ErrorServer: returns {errorServer} (line 704)");
+                    $"VersionCheck.ErrorServer: returns {errorServer} (line 1065)");
             }
 
-            return errorServer;
+            { var errorServerResult = errorServer; if (RuleLog.IsOn()) ModLog.Verbose($"VersionCheck.ErrorServer: returns {errorServerResult} (line 1068)"); return errorServerResult; }
         }
     }
 
@@ -1077,10 +1080,10 @@ public class VersionCheck
             string errorResult = rpc == null ? ErrorClient() : ErrorServer(rpc);
             if (RuleLog.IsOn())
             {
-                ModLog.Every("VersionCheck.Error:710", 2d, $"VersionCheck.Error: returns {errorResult} (line 710)");
+                ModLog.Every("VersionCheck.Error:1083", 2d, $"VersionCheck.Error: returns {errorResult} (line 1083)");
             }
 
-            return errorResult;
+            { var errorValue = errorResult; if (RuleLog.IsOn()) ModLog.Verbose($"VersionCheck.Error: returns {errorValue} (line 1086)"); return errorValue; }
         }
     }
 
@@ -1129,6 +1132,7 @@ public class VersionCheck
 
     private static void CheckVersion(ZRpc rpc, ZPackage pkg)
     {
+        if (RuleLog.IsOn()) ModLog.Verbose($"VersionCheck.CheckVersion(rpc={rpc}, pkg={pkg})");
         CheckVersion(rpc, pkg, null);
     }
 
@@ -1201,11 +1205,11 @@ public class VersionCheck
                 if (RuleLog.IsOn())
                 {
                     ModLog.Verbose(
-                        $"VersionCheck.RPC_PeerInfo: returns true (line 793) - inputs (rpc={rpc}, " +
+                        $"VersionCheck.RPC_PeerInfo: returns true (line 1208) - inputs (rpc={rpc}, " +
                         $"__instance={__instance})");
                 }
 
-                return true;
+                { if (RuleLog.IsOn()) ModLog.Verbose($"VersionCheck.RPC_PeerInfo: returns true (line 1212) - inputs (rpc={rpc}, __instance={__instance})"); return true; }
             }
         }
 
@@ -1227,11 +1231,11 @@ public class VersionCheck
             if (RuleLog.IsOn())
             {
                 ModLog.Verbose(
-                    $"VersionCheck.RPC_PeerInfo: returns false (line 809) - inputs (rpc={rpc}, " +
+                    $"VersionCheck.RPC_PeerInfo: returns false (line 1234) - inputs (rpc={rpc}, " +
                     $"__instance={__instance})");
             }
 
-            return false;
+            { if (RuleLog.IsOn()) ModLog.Verbose($"VersionCheck.RPC_PeerInfo: returns false (line 1238) - inputs (rpc={rpc}, __instance={__instance})"); return false; }
         }
     }
 
@@ -1298,11 +1302,11 @@ public class VersionCheck
                 if (RuleLog.IsOn())
                 {
                     ModLog.Verbose(
-                        $"VersionCheck.RemoveDisconnected: returns (line 855) - inputs (peer={peer}, " +
+                        $"VersionCheck.RemoveDisconnected: returns (line 1305) - inputs (peer={peer}, " +
                         $"__instance={__instance})");
                 }
 
-                return;
+                { if (RuleLog.IsOn()) ModLog.Verbose($"VersionCheck.RemoveDisconnected: returns (line 1309) - inputs (peer={peer}, __instance={__instance})"); return; }
             }
         }
 
@@ -1321,7 +1325,7 @@ public class VersionCheck
         if (!__instance.m_connectionFailedPanel.activeSelf ||
             ZNet.GetConnectionStatus() != ZNet.ConnectionStatus.ErrorVersion)
         {
-            { if (RuleLog.IsOn()) ModLog.Verbose($"VersionCheck.ShowConnectionError: returns (line 871) - inputs " +
+            { if (RuleLog.IsOn()) ModLog.Verbose($"VersionCheck.ShowConnectionError: returns (line 1328) - inputs " +
                 $"(__instance={__instance})"); return; }
         }
         bool failedCheck = false;

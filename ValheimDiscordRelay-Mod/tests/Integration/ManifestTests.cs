@@ -113,7 +113,7 @@ public class ManifestTests
     private static string PluginCoreDependencyVersion()
     {
         Match m = Regex.Match(File.ReadAllText(Path.Combine(TestPaths.Src, "Bootstrap", "Plugin.cs")),
-            @"\[BepInDependency\(\s*(KydlCore\.Bootstrap\.Plugin\.ModGuid|""com\.kydldev\.KydlCore"")\s*,\s*""(\d+\.\" +
+            @"\[BepInDependency\(\s*((?:KydlCore\.Bootstrap\.)?Plugin\.ModGuid|""com\.kydldev\.KydlCore"")\s*,\s*""(\d+\.\" +
             @"d+\.\d+)""");
         return m.Success ? m.Groups[2].Value : null;
     }

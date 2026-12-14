@@ -128,10 +128,10 @@ public partial class ConfigSync
                 IEnumerator<object> sendZPackageResult = Enumerable.Empty<object>().GetEnumerator();
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Verbose($"ConfigSync.sendZPackage: returns {sendZPackageResult} (line 118)");
+                    ModLog.Verbose($"ConfigSync.sendZPackage: returns {sendZPackageResult} (line 131)");
                 }
 
-                return sendZPackageResult;
+                { var sendZPackage2 = sendZPackageResult; if (RuleLog.IsOn()) ModLog.Verbose($"ConfigSync.sendZPackage: returns {sendZPackage2} (line 134)"); return sendZPackage2; }
             }
         }
 
@@ -146,10 +146,10 @@ public partial class ConfigSync
             IEnumerator sendZPackageValue = sendZPackage(peers, package);
             if (RuleLog.IsOn())
             {
-                ModLog.Verbose($"ConfigSync.sendZPackage: returns {sendZPackageValue} (line 127)");
+                ModLog.Verbose($"ConfigSync.sendZPackage: returns {sendZPackageValue} (line 149)");
             }
 
-            return sendZPackageValue;
+            { var sendZPackage3 = sendZPackageValue; if (RuleLog.IsOn()) ModLog.Verbose($"ConfigSync.sendZPackage: returns {sendZPackage3} (line 152)"); return sendZPackage3; }
         }
     }
 

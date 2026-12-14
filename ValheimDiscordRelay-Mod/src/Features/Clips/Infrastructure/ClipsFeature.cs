@@ -20,7 +20,8 @@ internal sealed class ClipsFeature : IFeature
 
     public bool IsEnabled()
     {
-        return Functions.IsOn(ModSettings.On, ClipConfig.ServerEnabled != null && ClipConfig.ServerEnabled.Value);
+        if (RuleLog.IsOn()) ModLog.Verbose($"ClipsFeature.IsEnabled()");
+        { var isEnabled = Functions.IsOn(ModSettings.On, ClipConfig.ServerEnabled != null && ClipConfig.ServerEnabled.Value); if (RuleLog.IsOn()) ModLog.Verbose($"ClipsFeature.IsEnabled: returns {isEnabled} (line 24)"); return isEnabled; }
     }
 
     public bool Start()

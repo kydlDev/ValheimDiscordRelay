@@ -34,6 +34,7 @@ public partial class ConfigSync
 
     private void RPC_FromOtherClientConfigSync(long sender, ZPackage package)
     {
+        if (RuleLog.IsOn()) ModLog.Verbose($"ConfigSync.RPC_FromOtherClientConfigSync(sender={sender}, package={package})");
         HandleConfigSyncRPC(sender, package, true);
     }
 
@@ -61,11 +62,11 @@ public partial class ConfigSync
                         if (RuleLog.IsOn())
                         {
                             ModLog.Verbose(
-                                $"ConfigSync.HandleConfigSyncRPC: returns false (line 53) - inputs (sender={sender}, " +
+                                $"ConfigSync.HandleConfigSyncRPC: returns false (line 65) - inputs (sender={sender}, " +
                                 $"package={package}, clientUpdate={clientUpdate})");
                         }
 
-                        return false;
+                        { if (RuleLog.IsOn()) ModLog.Verbose($"ConfigSync.HandleConfigSyncRPC: returns false (line 69) - inputs (sender={sender}, package={package}, clientUpdate={clientUpdate})"); return false; }
                     }
                 }
             }
@@ -79,11 +80,11 @@ public partial class ConfigSync
                         if (RuleLog.IsOn())
                         {
                             ModLog.Verbose(
-                                $"ConfigSync.HandleConfigSyncRPC: returns true (line 62) - inputs (sender={sender}, " +
+                                $"ConfigSync.HandleConfigSyncRPC: returns true (line 83) - inputs (sender={sender}, " +
                                 $"package={package}, clientUpdate={clientUpdate})");
                         }
 
-                        return true;
+                        { if (RuleLog.IsOn()) ModLog.Verbose($"ConfigSync.HandleConfigSyncRPC: returns true (line 87) - inputs (sender={sender}, package={package}, clientUpdate={clientUpdate})"); return true; }
                     }
                 }
 
@@ -91,11 +92,11 @@ public partial class ConfigSync
                     if (RuleLog.IsOn())
                     {
                         ModLog.Verbose(
-                            $"ConfigSync.HandleConfigSyncRPC: returns false (line 65) - inputs (sender={sender}, " +
+                            $"ConfigSync.HandleConfigSyncRPC: returns false (line 95) - inputs (sender={sender}, " +
                             $"package={package}, clientUpdate={clientUpdate})");
                     }
 
-                    return false;
+                    { if (RuleLog.IsOn()) ModLog.Verbose($"ConfigSync.HandleConfigSyncRPC: returns false (line 99) - inputs (sender={sender}, package={package}, clientUpdate={clientUpdate})"); return false; }
                 }
             });
 
@@ -124,11 +125,11 @@ public partial class ConfigSync
                         if (RuleLog.IsOn())
                         {
                             ModLog.Verbose(
-                                $"ConfigSync.HandleConfigSyncRPC: returns false (line 88) - inputs (sender={sender}, " +
+                                $"ConfigSync.HandleConfigSyncRPC: returns false (line 128) - inputs (sender={sender}, " +
                                 $"package={package}, clientUpdate={clientUpdate})");
                         }
 
-                        return false;
+                        { if (RuleLog.IsOn()) ModLog.Verbose($"ConfigSync.HandleConfigSyncRPC: returns false (line 132) - inputs (sender={sender}, package={package}, clientUpdate={clientUpdate})"); return false; }
                     }
                 }
 
@@ -211,11 +212,11 @@ public partial class ConfigSync
                 if (RuleLog.IsOn())
                 {
                     ModLog.Verbose(
-                        $"ConfigSync.HandleConfigSyncRPC: returns true (line 161) - inputs (sender={sender}, " +
+                        $"ConfigSync.HandleConfigSyncRPC: returns true (line 215) - inputs (sender={sender}, " +
                         $"package={package}, clientUpdate={clientUpdate})");
                 }
 
-                return true;
+                { if (RuleLog.IsOn()) ModLog.Verbose($"ConfigSync.HandleConfigSyncRPC: returns true (line 219) - inputs (sender={sender}, package={package}, clientUpdate={clientUpdate})"); return true; }
             }
         }
         finally
@@ -332,10 +333,10 @@ public partial class ConfigSync
                     if (RuleLog.IsOn())
                     {
                         ModLog.Verbose(
-                            $"ParsedConfigs.ReadConfigsFromPackage: returns {readConfigsFromPackage} (line 251)");
+                            $"ParsedConfigs.ReadConfigsFromPackage: returns {readConfigsFromPackage} (line 336)");
                     }
 
-                    return readConfigsFromPackage;
+                    { var readConfigsFromPackageValue = readConfigsFromPackage; if (RuleLog.IsOn()) ModLog.Verbose($"ConfigSync.ReadConfigsFromPackage: returns {readConfigsFromPackageValue} (line 339)"); return readConfigsFromPackageValue; }
                 }
             }
         }
@@ -345,10 +346,10 @@ public partial class ConfigSync
             if (RuleLog.IsOn())
             {
                 ModLog.Verbose(
-                    $"ParsedConfigs.ReadConfigsFromPackage: returns {readConfigsFromPackageResult} (line 255)");
+                    $"ParsedConfigs.ReadConfigsFromPackage: returns {readConfigsFromPackageResult} (line 349)");
             }
 
-            return readConfigsFromPackageResult;
+            { var readConfigsFromPackage2 = readConfigsFromPackageResult; if (RuleLog.IsOn()) ModLog.Verbose($"ConfigSync.ReadConfigsFromPackage: returns {readConfigsFromPackage2} (line 352)"); return readConfigsFromPackage2; }
         }
     }
 
