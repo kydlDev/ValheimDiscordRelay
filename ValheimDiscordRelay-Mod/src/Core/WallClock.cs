@@ -1,6 +1,7 @@
 // WallClock.cs - The one place that reads the wall clock; tests replace it to run on a fixed time
 
 using System;
+using System.Diagnostics.CodeAnalysis;
 
 namespace ValheimDiscordRelay.Core;
 
@@ -36,6 +37,10 @@ internal static class WallClock
         }
     }
 
+    // Approved by the user for this one line (2026-12-14): this is THE provider the rule asks for; the single read of the
+    // system clock has to live somewhere (no TimeProvider on net48, no wall-clock provider in KydlCore).
+    [SuppressMessage("Major Code Smell", "S6354:Use a testable (date) time provider instead",
+        Justification = "This is the time provider itself: the one place that reads the system clock")]
     private static DateTimeOffset ReadSystemClock()
     {
         DateTimeOffset system = DateTimeOffset.UtcNow;
