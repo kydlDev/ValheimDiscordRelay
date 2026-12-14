@@ -20,9 +20,13 @@ internal sealed class ScreenshotsFeature : IFeature
 
     public bool IsEnabled()
     {
-        if (RuleLog.IsOn()) ModLog.Verbose($"ScreenshotsFeature.IsEnabled()");
-        return Functions.IsOn(ModSettings.On,
-            ClientConfig.ScreenshotServerEnabled != null && ClientConfig.ScreenshotServerEnabled.Value);
+        bool isEnabled = Functions.IsOn(ModSettings.On, ClientConfig.ScreenshotServerEnabled != null && ClientConfig.ScreenshotServerEnabled.Value);
+        if (RuleLog.IsOn())
+        {
+            ModLog.Verbose($"ScreenshotsFeature.IsEnabled: returns {isEnabled}");
+        }
+
+        return isEnabled;
     }
 
     public bool Start()

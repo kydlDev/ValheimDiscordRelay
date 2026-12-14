@@ -20,8 +20,15 @@ internal sealed class ChatFeature : IFeature
 
     public bool IsEnabled()
     {
-        if (RuleLog.IsOn()) ModLog.Verbose($"ChatFeature.IsEnabled()");
-        { var isEnabled = Functions.IsOn(ModSettings.On, ServerConfig.Enabled != null && ServerConfig.Enabled.Value); if (RuleLog.IsOn()) ModLog.Verbose($"ChatFeature.IsEnabled: returns {isEnabled} (line 24)"); return isEnabled; }
+        {
+            bool isEnabled = Functions.IsOn(ModSettings.On, ServerConfig.Enabled != null && ServerConfig.Enabled.Value);
+            if (RuleLog.IsOn())
+            {
+                ModLog.Verbose($"ChatFeature.IsEnabled: returns {isEnabled} (line 24)");
+            }
+
+            return isEnabled;
+        }
     }
 
     public bool Start()

@@ -90,8 +90,20 @@ public partial class ConfigSync
 
     private static string GetZPackageTypeString(Type type)
     {
-        if (RuleLog.IsOn()) ModLog.Verbose($"ConfigSync.GetZPackageTypeString(type={type})");
-        { var getZPackageTypeString = type.AssemblyQualifiedName!; if (RuleLog.IsOn()) ModLog.Verbose($"ConfigSync.GetZPackageTypeString: returns {getZPackageTypeString} (line 94)"); return getZPackageTypeString; }
+        if (RuleLog.IsOn())
+        {
+            ModLog.Verbose($"ConfigSync.GetZPackageTypeString(type={type})");
+        }
+
+        {
+            string getZPackageTypeString = type.AssemblyQualifiedName!;
+            if (RuleLog.IsOn())
+            {
+                ModLog.Verbose($"ConfigSync.GetZPackageTypeString: returns {getZPackageTypeString} (line 94)");
+            }
+
+            return getZPackageTypeString;
+        }
     }
 
     private static void AddValueToZPackage(ZPackage package, object? value)
@@ -123,7 +135,16 @@ public partial class ConfigSync
                         $"value={value})");
                 }
 
-                { if (RuleLog.IsOn()) ModLog.Verbose($"ConfigSync.AddValueToZPackage: returns (line 126) - inputs (package={package}, value={value})"); return; }
+                {
+                    if (RuleLog.IsOn())
+                    {
+                        ModLog.Verbose(
+                            $"ConfigSync.AddValueToZPackage: returns (line 126) - inputs (package={package}, " +
+                            $"value={value})");
+                    }
+
+                    return;
+                }
             }
         }
         else if (type is { IsValueType: true, IsPrimitive: false })
@@ -144,7 +165,16 @@ public partial class ConfigSync
                         $"value={value})");
                 }
 
-                { if (RuleLog.IsOn()) ModLog.Verbose($"ConfigSync.AddValueToZPackage: returns (line 147) - inputs (package={package}, value={value})"); return; }
+                {
+                    if (RuleLog.IsOn())
+                    {
+                        ModLog.Verbose(
+                            $"ConfigSync.AddValueToZPackage: returns (line 147) - inputs (package={package}, " +
+                            $"value={value})");
+                    }
+
+                    return;
+                }
             }
         }
 
@@ -197,7 +227,17 @@ public partial class ConfigSync
                         $"116)");
                 }
 
-                { var readValueWithTypeFromZPackage3 = readValueWithTypeFromZPackage; if (RuleLog.IsOn()) ModLog.Verbose($"ConfigSync.ReadValueWithTypeFromZPackage: returns {readValueWithTypeFromZPackage3} (line 200)"); return readValueWithTypeFromZPackage3; }
+                {
+                    object readValueWithTypeFromZPackage3 = readValueWithTypeFromZPackage;
+                    if (RuleLog.IsOn())
+                    {
+                        ModLog.Verbose(
+                            $"ConfigSync.ReadValueWithTypeFromZPackage: returns {readValueWithTypeFromZPackage3} " +
+                            $"(line 200)");
+                    }
+
+                    return readValueWithTypeFromZPackage3;
+                }
             }
         }
 
@@ -223,7 +263,17 @@ public partial class ConfigSync
                         $"(line 130)");
                 }
 
-                { var readValueWithTypeFromZPackage4 = readValueWithTypeFromZPackageResult; if (RuleLog.IsOn()) ModLog.Verbose($"ConfigSync.ReadValueWithTypeFromZPackage: returns {readValueWithTypeFromZPackage4} (line 226)"); return readValueWithTypeFromZPackage4; }
+                {
+                    IDictionary readValueWithTypeFromZPackage4 = readValueWithTypeFromZPackageResult;
+                    if (RuleLog.IsOn())
+                    {
+                        ModLog.Verbose(
+                            $"ConfigSync.ReadValueWithTypeFromZPackage: returns {readValueWithTypeFromZPackage4} " +
+                            $"(line 226)");
+                    }
+
+                    return readValueWithTypeFromZPackage4;
+                }
             }
         }
 
@@ -248,7 +298,17 @@ public partial class ConfigSync
                         $"(line 141)");
                 }
 
-                { var readValueWithTypeFromZPackage5 = readValueWithTypeFromZPackageValue; if (RuleLog.IsOn()) ModLog.Verbose($"ConfigSync.ReadValueWithTypeFromZPackage: returns {readValueWithTypeFromZPackage5} (line 251)"); return readValueWithTypeFromZPackage5; }
+                {
+                    object readValueWithTypeFromZPackage5 = readValueWithTypeFromZPackageValue;
+                    if (RuleLog.IsOn())
+                    {
+                        ModLog.Verbose(
+                            $"ConfigSync.ReadValueWithTypeFromZPackage: returns {readValueWithTypeFromZPackage5} " +
+                            $"(line 251)");
+                    }
+
+                    return readValueWithTypeFromZPackage5;
+                }
             }
         }
 
@@ -264,7 +324,17 @@ public partial class ConfigSync
                     $"ConfigSync.ReadValueWithTypeFromZPackage: returns {readValueWithTypeFromZPackage2} (line 264)");
             }
 
-            { var readValueWithTypeFromZPackage6 = readValueWithTypeFromZPackage2; if (RuleLog.IsOn()) ModLog.Verbose($"ConfigSync.ReadValueWithTypeFromZPackage: returns {readValueWithTypeFromZPackage6} (line 267)"); return readValueWithTypeFromZPackage6; }
+            {
+                object readValueWithTypeFromZPackage6 = readValueWithTypeFromZPackage2;
+                if (RuleLog.IsOn())
+                {
+                    ModLog.Verbose(
+                        $"ConfigSync.ReadValueWithTypeFromZPackage: returns {readValueWithTypeFromZPackage6} (line " +
+                        $"267)");
+                }
+
+                return readValueWithTypeFromZPackage6;
+            }
         }
     }
 

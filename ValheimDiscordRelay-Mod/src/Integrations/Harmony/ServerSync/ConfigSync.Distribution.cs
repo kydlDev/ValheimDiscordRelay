@@ -131,7 +131,15 @@ public partial class ConfigSync
                     ModLog.Verbose($"ConfigSync.sendZPackage: returns {sendZPackageResult} (line 131)");
                 }
 
-                { var sendZPackage2 = sendZPackageResult; if (RuleLog.IsOn()) ModLog.Verbose($"ConfigSync.sendZPackage: returns {sendZPackage2} (line 134)"); return sendZPackage2; }
+                {
+                    IEnumerator<object> sendZPackage2 = sendZPackageResult;
+                    if (RuleLog.IsOn())
+                    {
+                        ModLog.Verbose($"ConfigSync.sendZPackage: returns {sendZPackage2} (line 134)");
+                    }
+
+                    return sendZPackage2;
+                }
             }
         }
 
@@ -149,7 +157,15 @@ public partial class ConfigSync
                 ModLog.Verbose($"ConfigSync.sendZPackage: returns {sendZPackageValue} (line 149)");
             }
 
-            { var sendZPackage3 = sendZPackageValue; if (RuleLog.IsOn()) ModLog.Verbose($"ConfigSync.sendZPackage: returns {sendZPackage3} (line 152)"); return sendZPackage3; }
+            {
+                IEnumerator sendZPackage3 = sendZPackageValue;
+                if (RuleLog.IsOn())
+                {
+                    ModLog.Verbose($"ConfigSync.sendZPackage: returns {sendZPackage3} (line 152)");
+                }
+
+                return sendZPackage3;
+            }
         }
     }
 

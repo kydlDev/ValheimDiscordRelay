@@ -587,6 +587,11 @@ internal static class WebPTool
     {
         internal EncodeSettings(int quality, int method)
         {
+            if (RuleLog.IsOn())
+            {
+                RuleLog.Verbose($"WebPTool.EncodeSettings: quality={quality}, method={method}");
+            }
+
             Quality = quality;
             Method = method;
         }

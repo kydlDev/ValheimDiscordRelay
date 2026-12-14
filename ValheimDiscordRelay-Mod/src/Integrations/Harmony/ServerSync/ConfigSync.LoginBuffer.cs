@@ -69,7 +69,16 @@ public partial class ConfigSync
                             $"__instance={__instance}, rpc={rpc})");
                     }
 
-                    { if (RuleLog.IsOn()) ModLog.Every("SendConfigsAfterLogin.Postfix:72", 2d, $"SendConfigsAfterLogin.Postfix: returns (line 72) - inputs (__state={__state}, __instance={__instance}, rpc={rpc})"); return; }
+                    {
+                        if (RuleLog.IsOn())
+                        {
+                            ModLog.Every("SendConfigsAfterLogin.Postfix:72", 2d,
+                                $"SendConfigsAfterLogin.Postfix: returns (line 72) - inputs (__state={__state}, " +
+                                $"__instance={__instance}, rpc={rpc})");
+                        }
+
+                        return;
+                    }
                 }
             }
 
@@ -124,7 +133,16 @@ public partial class ConfigSync
                             $"__instance={__instance}, rpc={rpc})");
                     }
 
-                    { if (RuleLog.IsOn()) ModLog.Every("SendConfigsAfterLogin.Postfix:127", 2d, $"SendConfigsAfterLogin.Postfix: returns (line 127) - inputs (__state={__state}, __instance={__instance}, rpc={rpc})"); return; }
+                    {
+                        if (RuleLog.IsOn())
+                        {
+                            ModLog.Every("SendConfigsAfterLogin.Postfix:127", 2d,
+                                $"SendConfigsAfterLogin.Postfix: returns (line 127) - inputs (__state={__state}, " +
+                                $"__instance={__instance}, rpc={rpc})");
+                        }
+
+                        return;
+                    }
                 }
             }
 
@@ -196,62 +214,123 @@ public partial class ConfigSync
 
             public new bool IsConnected()
             {
-                if (RuleLog.IsOn()) ModLog.Verbose($"BufferingSocket.IsConnected()");
-                { var isConnected = Original.IsConnected(); if (RuleLog.IsOn()) ModLog.Verbose($"BufferingSocket.IsConnected: returns {isConnected} (line 200)"); return isConnected; }
+                {
+                    bool isConnected = Original.IsConnected();
+                    if (RuleLog.IsOn())
+                    {
+                        ModLog.Verbose($"BufferingSocket.IsConnected: returns {isConnected} (line 200)");
+                    }
+
+                    return isConnected;
+                }
             }
 
             public new ZPackage Recv()
             {
-                if (RuleLog.IsOn()) ModLog.Verbose($"BufferingSocket.Recv()");
-                { var recv = Original.Recv(); if (RuleLog.IsOn()) ModLog.Verbose($"BufferingSocket.Recv: returns {recv} (line 206)"); return recv; }
+                {
+                    ZPackage recv = Original.Recv();
+                    if (RuleLog.IsOn())
+                    {
+                        ModLog.Verbose($"BufferingSocket.Recv: returns {recv} (line 206)");
+                    }
+
+                    return recv;
+                }
             }
 
             public new int GetSendQueueSize()
             {
-                if (RuleLog.IsOn()) ModLog.Verbose($"BufferingSocket.GetSendQueueSize()");
-                { var sendQueueSize = Original.GetSendQueueSize(); if (RuleLog.IsOn()) ModLog.Verbose($"BufferingSocket.GetSendQueueSize: returns {sendQueueSize} (line 212)"); return sendQueueSize; }
+                {
+                    int sendQueueSize = Original.GetSendQueueSize();
+                    if (RuleLog.IsOn())
+                    {
+                        ModLog.Verbose($"BufferingSocket.GetSendQueueSize: returns {sendQueueSize} (line 212)");
+                    }
+
+                    return sendQueueSize;
+                }
             }
 
             public new int GetCurrentSendRate()
             {
-                if (RuleLog.IsOn()) ModLog.Verbose($"BufferingSocket.GetCurrentSendRate()");
-                { var currentSendRate = Original.GetCurrentSendRate(); if (RuleLog.IsOn()) ModLog.Verbose($"BufferingSocket.GetCurrentSendRate: returns {currentSendRate} (line 218)"); return currentSendRate; }
+                {
+                    int currentSendRate = Original.GetCurrentSendRate();
+                    if (RuleLog.IsOn())
+                    {
+                        ModLog.Verbose($"BufferingSocket.GetCurrentSendRate: returns {currentSendRate} (line 218)");
+                    }
+
+                    return currentSendRate;
+                }
             }
 
             public new bool IsHost()
             {
-                if (RuleLog.IsOn()) ModLog.Verbose($"BufferingSocket.IsHost()");
-                { var isHost = Original.IsHost(); if (RuleLog.IsOn()) ModLog.Verbose($"BufferingSocket.IsHost: returns {isHost} (line 224)"); return isHost; }
+                {
+                    bool isHost = Original.IsHost();
+                    if (RuleLog.IsOn())
+                    {
+                        ModLog.Verbose($"BufferingSocket.IsHost: returns {isHost} (line 224)");
+                    }
+
+                    return isHost;
+                }
             }
 
             public new void Dispose()
             {
-                if (RuleLog.IsOn()) ModLog.Verbose($"BufferingSocket.Dispose()");
+                if (RuleLog.IsOn())
+                {
+                    ModLog.Every("BufferingSocket.Dispose", 2d, $"BufferingSocket.Dispose: original={Original}");
+                }
+
                 Original.Dispose();
             }
 
             public new bool GotNewData()
             {
-                if (RuleLog.IsOn()) ModLog.Verbose($"BufferingSocket.GotNewData()");
-                { var gotNewData = Original.GotNewData(); if (RuleLog.IsOn()) ModLog.Verbose($"BufferingSocket.GotNewData: returns {gotNewData} (line 236)"); return gotNewData; }
+                {
+                    bool gotNewData = Original.GotNewData();
+                    if (RuleLog.IsOn())
+                    {
+                        ModLog.Verbose($"BufferingSocket.GotNewData: returns {gotNewData} (line 236)");
+                    }
+
+                    return gotNewData;
+                }
             }
 
             public new void Close()
             {
-                if (RuleLog.IsOn()) ModLog.Verbose($"BufferingSocket.Close()");
+                if (RuleLog.IsOn())
+                {
+                    ModLog.Every("BufferingSocket.Close", 2d, $"BufferingSocket.Close: original={Original}");
+                }
+
                 Original.Close();
             }
 
             public new string GetEndPointString()
             {
-                if (RuleLog.IsOn()) ModLog.Verbose($"BufferingSocket.GetEndPointString()");
-                { var endPointString = Original.GetEndPointString(); if (RuleLog.IsOn()) ModLog.Verbose($"BufferingSocket.GetEndPointString: returns {endPointString} (line 248)"); return endPointString; }
+                {
+                    string endPointString = Original.GetEndPointString();
+                    if (RuleLog.IsOn())
+                    {
+                        ModLog.Verbose($"BufferingSocket.GetEndPointString: returns {endPointString} (line 248)");
+                    }
+
+                    return endPointString;
+                }
             }
 
             public new void GetAndResetStats(out int totalSent, out int totalRecv)
             {
-                if (RuleLog.IsOn()) ModLog.Verbose($"BufferingSocket.GetAndResetStats()");
                 Original.GetAndResetStats(out totalSent, out totalRecv);
+                if (RuleLog.IsOn())
+                {
+                    ModLog.Every("BufferingSocket.GetAndResetStats", 2d,
+                        $"BufferingSocket.GetAndResetStats: totalSent={totalSent}, totalRecv={totalRecv}");
+                }
             }
 
             public new void GetConnectionQuality(out float localQuality, out float remoteQuality, out int ping,
@@ -263,26 +342,55 @@ public partial class ConfigSync
 
             public new ISocket Accept()
             {
-                if (RuleLog.IsOn()) ModLog.Verbose($"BufferingSocket.Accept()");
-                { var accept = Original.Accept(); if (RuleLog.IsOn()) ModLog.Verbose($"BufferingSocket.Accept: returns {accept} (line 267)"); return accept; }
+                {
+                    ISocket accept = Original.Accept();
+                    if (RuleLog.IsOn())
+                    {
+                        ModLog.Verbose($"BufferingSocket.Accept: returns {accept} (line 267)");
+                    }
+
+                    return accept;
+                }
             }
 
             public new int GetHostPort()
             {
-                if (RuleLog.IsOn()) ModLog.Verbose($"BufferingSocket.GetHostPort()");
-                { var hostPort = Original.GetHostPort(); if (RuleLog.IsOn()) ModLog.Verbose($"BufferingSocket.GetHostPort: returns {hostPort} (line 273)"); return hostPort; }
+                {
+                    int hostPort = Original.GetHostPort();
+                    if (RuleLog.IsOn())
+                    {
+                        ModLog.Verbose($"BufferingSocket.GetHostPort: returns {hostPort} (line 273)");
+                    }
+
+                    return hostPort;
+                }
             }
 
             public new bool Flush()
             {
-                if (RuleLog.IsOn()) ModLog.Verbose($"BufferingSocket.Flush()");
-                { var flush = Original.Flush(); if (RuleLog.IsOn()) ModLog.Verbose($"BufferingSocket.Flush: returns {flush} (line 279)"); return flush; }
+                {
+                    bool flush = Original.Flush();
+                    if (RuleLog.IsOn())
+                    {
+                        ModLog.Verbose($"BufferingSocket.Flush: returns {flush} (line 279)");
+                    }
+
+                    return flush;
+                }
             }
 
             public new string GetHostName()
             {
-                if (RuleLog.IsOn()) ModLog.Every("BufferingSocket.GetHostName", 2d, $"BufferingSocket.GetHostName()");
-                { var hostName = Original.GetHostName(); if (RuleLog.IsOn()) ModLog.Every("BufferingSocket.GetHostName:285", 2d, $"BufferingSocket.GetHostName: returns {hostName} (line 285)"); return hostName; }
+                {
+                    string hostName = Original.GetHostName();
+                    if (RuleLog.IsOn())
+                    {
+                        ModLog.Every("BufferingSocket.GetHostName:285", 2d,
+                            $"BufferingSocket.GetHostName: returns {hostName} (line 285)");
+                    }
+
+                    return hostName;
+                }
             }
 
             public new void VersionMatch()

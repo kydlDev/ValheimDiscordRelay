@@ -20,8 +20,15 @@ internal sealed class WeeklyReportFeature : IFeature
 
     public bool IsEnabled()
     {
-        if (RuleLog.IsOn()) ModLog.Verbose($"WeeklyReportFeature.IsEnabled()");
-        { var isEnabled = Functions.IsOn(ModSettings.On, ReportConfig.Enabled != null && ReportConfig.Enabled.Value); if (RuleLog.IsOn()) ModLog.Verbose($"WeeklyReportFeature.IsEnabled: returns {isEnabled} (line 24)"); return isEnabled; }
+        {
+            bool isEnabled = Functions.IsOn(ModSettings.On, ReportConfig.Enabled != null && ReportConfig.Enabled.Value);
+            if (RuleLog.IsOn())
+            {
+                ModLog.Verbose($"WeeklyReportFeature.IsEnabled: returns {isEnabled} (line 24)");
+            }
+
+            return isEnabled;
+        }
     }
 
     public bool Start()
