@@ -20,7 +20,8 @@ internal sealed class ServerNotificationsFeature : IFeature
 
     public bool IsEnabled()
     {
-        bool isEnabled = Functions.IsOn(ModSettings.On, ServerConfig.ServerNotificationsEnabled != null && ServerConfig.ServerNotificationsEnabled.Value);
+        bool isEnabled = Functions.IsOn(ModSettings.On,
+            ServerConfig.ServerNotificationsEnabled != null && ServerConfig.ServerNotificationsEnabled.Value);
         if (RuleLog.IsOn())
         {
             ModLog.Verbose($"ServerNotificationsFeature.IsEnabled: returns {isEnabled}");

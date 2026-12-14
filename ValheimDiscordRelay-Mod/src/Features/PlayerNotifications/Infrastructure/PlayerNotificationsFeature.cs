@@ -20,7 +20,8 @@ internal sealed class PlayerNotificationsFeature : IFeature
 
     public bool IsEnabled()
     {
-        bool isEnabled = Functions.IsOn(ModSettings.On, PlayerNotificationConfig.Enabled != null && PlayerNotificationConfig.Enabled.Value);
+        bool isEnabled = Functions.IsOn(ModSettings.On,
+            PlayerNotificationConfig.Enabled != null && PlayerNotificationConfig.Enabled.Value);
         if (RuleLog.IsOn())
         {
             ModLog.Verbose($"PlayerNotificationsFeature.IsEnabled: returns {isEnabled}");
