@@ -1,8 +1,8 @@
 // BossKillTracker.Part3.cs - more members of BossKillTracker (class split: no class over 500 lines)
 
-using System.Diagnostics.CodeAnalysis;
 using System;
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 using KydlCore.Common;
 using UnityEngine;
 using ValheimDiscordRelay.Bootstrap;
@@ -15,18 +15,27 @@ using ValheimDiscordRelay.Shared.Capture;
 namespace ValheimDiscordRelay.Features.BossDeath.Infrastructure;
 
 [SuppressMessage("Major Code Smell", "S4055:Literals should not be passed as localized parameters",
-    Justification = "Log and diagnostic text for the mod log, not player-facing text: everything the player reads goes through KydlCore Loc (checked by the text-check gate)")]
+    Justification =
+        "Log and diagnostic text for the mod log, not player-facing text: everything the player reads goes through " +
+        "KydlCore Loc (checked by the text-check gate)")]
 [SuppressMessage("Major Code Smell", "S3776:Cognitive Complexity of methods should not be too high",
-    Justification = "Legacy relay code written for readability as one flow; verified by the unit, integration and TestLab tests. Listed in ALL_MODS_PLAN_1.2.4.md for a later verified refactor")]
+    Justification =
+        "Legacy relay code written for readability as one flow; verified by the unit, integration and TestLab tests. " +
+        "Listed in ALL_MODS_PLAN_1.2.4.md for a later verified refactor")]
 [SuppressMessage("Major Code Smell", "S3358:Ternary operators should not be nested",
-    Justification = "Legacy relay code written for readability as one flow; verified by the unit, integration and TestLab tests. Listed in ALL_MODS_PLAN_1.2.4.md for a later verified refactor")]
+    Justification =
+        "Legacy relay code written for readability as one flow; verified by the unit, integration and TestLab tests. " +
+        "Listed in ALL_MODS_PLAN_1.2.4.md for a later verified refactor")]
 [SuppressMessage("Major Code Smell", "S1541:Methods and properties should not be too complex",
-    Justification = "Legacy relay code written for readability as one flow; verified by the unit, integration and TestLab tests. Listed in ALL_MODS_PLAN_1.2.4.md for a later verified refactor")]
+    Justification =
+        "Legacy relay code written for readability as one flow; verified by the unit, integration and TestLab tests. " +
+        "Listed in ALL_MODS_PLAN_1.2.4.md for a later verified refactor")]
 [SuppressMessage("Major Code Smell", "S138:Functions should not have too many lines of code",
-    Justification = "Legacy relay code written for readability as one flow; verified by the unit, integration and TestLab tests. Listed in ALL_MODS_PLAN_1.2.4.md for a later verified refactor")]
+    Justification =
+        "Legacy relay code written for readability as one flow; verified by the unit, integration and TestLab tests. " +
+        "Listed in ALL_MODS_PLAN_1.2.4.md for a later verified refactor")]
 internal static partial class BossKillTracker
 {
-
     private static void ReportDeath(Character boss, string key, long user, long id, string prefab)
     {
         if (RuleLog.IsOn())
@@ -209,7 +218,8 @@ internal static partial class BossKillTracker
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("HitState.SendToServer", Number2, $"HitState.SendToServer(rpcName={rpcName}, package={package})");
+            ModLog.Every("HitState.SendToServer", Number2,
+                $"HitState.SendToServer(rpcName={rpcName}, package={package})");
         }
 
         try

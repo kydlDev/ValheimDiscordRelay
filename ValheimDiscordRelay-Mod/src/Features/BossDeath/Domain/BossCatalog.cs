@@ -1,8 +1,8 @@
 // BossCatalog.cs - Static presentation data for one boss
 
-using System.Diagnostics.CodeAnalysis;
 using System;
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 using System.Text.RegularExpressions;
 using System.Threading;
 using ValheimDiscordRelay.Core;
@@ -13,7 +13,10 @@ namespace ValheimDiscordRelay.Features.BossDeath.Domain;
 ///     Static presentation data for one boss.
 /// </summary>
 [SuppressMessage("Major Code Smell", "S3994",
-    Justification = "Shape fixed by the game, Harmony or the bundled ConfigSync library (hooks found by reflection, fields assigned at Bind, network and Uri handling kept as written); changing it risks the network handshake. Listed in ALL_MODS_PLAN_1.2.4.md")]
+    Justification =
+        "Shape fixed by the game, Harmony or the bundled ConfigSync library (hooks found by reflection, fields " +
+        "assigned at Bind, network and Uri handling kept as written); changing it risks the network handshake. " +
+        "Listed in ALL_MODS_PLAN_1.2.4.md")]
 internal sealed class BossInfo
 {
     private const double Number22 = 2d;
@@ -49,12 +52,17 @@ internal sealed class BossInfo
 ///     and the server for boss announcements.
 /// </summary>
 [SuppressMessage("Major Code Smell", "S3995",
-    Justification = "Shape fixed by the game, Harmony or the bundled ConfigSync library (hooks found by reflection, fields assigned at Bind, network and Uri handling kept as written); changing it risks the network handshake. Listed in ALL_MODS_PLAN_1.2.4.md")]
+    Justification =
+        "Shape fixed by the game, Harmony or the bundled ConfigSync library (hooks found by reflection, fields " +
+        "assigned at Bind, network and Uri handling kept as written); changing it risks the network handshake. " +
+        "Listed in ALL_MODS_PLAN_1.2.4.md")]
 [SuppressMessage("Major Code Smell", "S3994",
-    Justification = "Shape fixed by the game, Harmony or the bundled ConfigSync library (hooks found by reflection, fields assigned at Bind, network and Uri handling kept as written); changing it risks the network handshake. Listed in ALL_MODS_PLAN_1.2.4.md")]
+    Justification =
+        "Shape fixed by the game, Harmony or the bundled ConfigSync library (hooks found by reflection, fields " +
+        "assigned at Bind, network and Uri handling kept as written); changing it risks the network handshake. " +
+        "Listed in ALL_MODS_PLAN_1.2.4.md")]
 internal static partial class BossCatalog
 {
-
     private const string CenterPhotoOptions = "&w=800&h=600&fit=contain&cbg=00000000&output=png";
 
     private const string FightKeyPrefix = "fight:";
@@ -143,7 +151,8 @@ internal static partial class BossCatalog
     {
         if (RuleLog.IsOn())
         {
-            RuleLog.Every("BossCatalog.CenteredPhotoUrl", Number2, $"BossCatalog.CenteredPhotoUrl(photoUrl={photoUrl})");
+            RuleLog.Every("BossCatalog.CenteredPhotoUrl", Number2,
+                $"BossCatalog.CenteredPhotoUrl(photoUrl={photoUrl})");
         }
 
         if (!CenterPhoto || string.IsNullOrEmpty(photoUrl))
@@ -251,7 +260,8 @@ internal static partial class BossCatalog
     {
         if (RuleLog.IsOn())
         {
-            RuleLog.Every("BossCatalog.PhaseFamilyOfPrefab", Number2, $"BossCatalog.PhaseFamilyOfPrefab(prefab={prefab})");
+            RuleLog.Every("BossCatalog.PhaseFamilyOfPrefab", Number2,
+                $"BossCatalog.PhaseFamilyOfPrefab(prefab={prefab})");
         }
 
         if (string.IsNullOrWhiteSpace(prefab))
@@ -300,7 +310,8 @@ internal static partial class BossCatalog
     {
         if (RuleLog.IsOn())
         {
-            RuleLog.Every("BossCatalog.IsIntermediatePhase", Number2, $"BossCatalog.IsIntermediatePhase(prefab={prefab})");
+            RuleLog.Every("BossCatalog.IsIntermediatePhase", Number2,
+                $"BossCatalog.IsIntermediatePhase(prefab={prefab})");
         }
 
         if (string.IsNullOrWhiteSpace(prefab))

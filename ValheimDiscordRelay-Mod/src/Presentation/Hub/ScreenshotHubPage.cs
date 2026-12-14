@@ -1,7 +1,7 @@
 // ScreenshotHubPage.cs - The "Take a screenshot now" panel at the TOP of the mod's "Screenshots" tab in the KY ...
 
-using System.Diagnostics.CodeAnalysis;
 using System;
+using System.Diagnostics.CodeAnalysis;
 using BepInEx.Configuration;
 using KydlCore.Common;
 using KydlCore.Features.Hub.Contracts;
@@ -21,7 +21,9 @@ namespace ValheimDiscordRelay.Presentation.Hub;
 ///     disappear and then takes the screenshot exactly like its key does.
 /// </summary>
 [SuppressMessage("Major Code Smell", "S4055:Literals should not be passed as localized parameters",
-    Justification = "Log and diagnostic text for the mod log, not player-facing text: everything the player reads goes through KydlCore Loc (checked by the text-check gate)")]
+    Justification =
+        "Log and diagnostic text for the mod log, not player-facing text: everything the player reads goes through " +
+        "KydlCore Loc (checked by the text-check gate)")]
 internal static class ScreenshotHubPage
 {
     private const double Number2 = 2d;
@@ -163,7 +165,8 @@ internal static class ScreenshotHubPage
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ScreenshotHubPage.Press", Number2, $"ScreenshotHubPage.Press(service={service}, mode={mode})");
+            ModLog.Every("ScreenshotHubPage.Press", Number2,
+                $"ScreenshotHubPage.Press(service={service}, mode={mode})");
         }
 
         try

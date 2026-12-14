@@ -1,4 +1,4 @@
-// DeathReport.cs - What is known about one death of the local player, as handed to 
+// DeathReport.cs - What is known about one death of the local player, as handed to
 
 namespace ValheimDiscordRelay.Features.WeeklyReport.Infrastructure;
 

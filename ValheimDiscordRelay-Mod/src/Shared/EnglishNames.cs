@@ -1,8 +1,8 @@
 // EnglishNames.cs - English display names for the things the weekly report shows (the weapon of a player's ...
 
-using System.Diagnostics.CodeAnalysis;
 using System;
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 using System.Text.RegularExpressions;
 using KydlCore.Common;
 using ValheimDiscordRelay.Core;
@@ -29,12 +29,15 @@ namespace ValheimDiscordRelay.Shared;
 ///     no game in the chain can give English text. The table is a fallback; the game's own English text always wins.
 /// </summary>
 [SuppressMessage("Major Code Smell", "S3776:Cognitive Complexity of methods should not be too high",
-    Justification = "Legacy relay code written for readability as one flow; verified by the unit, integration and TestLab tests. Listed in ALL_MODS_PLAN_1.2.4.md for a later verified refactor")]
+    Justification =
+        "Legacy relay code written for readability as one flow; verified by the unit, integration and TestLab tests. " +
+        "Listed in ALL_MODS_PLAN_1.2.4.md for a later verified refactor")]
 [SuppressMessage("Major Code Smell", "S1541:Methods and properties should not be too complex",
-    Justification = "Legacy relay code written for readability as one flow; verified by the unit, integration and TestLab tests. Listed in ALL_MODS_PLAN_1.2.4.md for a later verified refactor")]
+    Justification =
+        "Legacy relay code written for readability as one flow; verified by the unit, integration and TestLab tests. " +
+        "Listed in ALL_MODS_PLAN_1.2.4.md for a later verified refactor")]
 internal static partial class EnglishNames
 {
-
     private const string English = "English";
 
     /// <summary>Words that end a key ("sword_iron") but start the English name ("Iron sword").</summary>
@@ -142,7 +145,8 @@ internal static partial class EnglishNames
             string toEnglish = ToEnglish(prefabName);
             if (RuleLog.IsOn())
             {
-                ModLog.Every("EnglishNames.FromGame:68", Number2, $"EnglishNames.FromGame: returns {toEnglish} (line 68)");
+                ModLog.Every("EnglishNames.FromGame:68", Number2,
+                    $"EnglishNames.FromGame: returns {toEnglish} (line 68)");
             }
 
             return toEnglish;
@@ -153,7 +157,8 @@ internal static partial class EnglishNames
             string fromGame = name;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("EnglishNames.FromGame:71", Number2, $"EnglishNames.FromGame: returns {fromGame} (line 71)");
+                ModLog.Every("EnglishNames.FromGame:71", Number2,
+                    $"EnglishNames.FromGame: returns {fromGame} (line 71)");
             }
 
             return fromGame;
@@ -191,7 +196,8 @@ internal static partial class EnglishNames
             string toEnglish = string.Empty;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("EnglishNames.ToEnglish:88", Number2, $"EnglishNames.ToEnglish: returns {toEnglish} (line 88)");
+                ModLog.Every("EnglishNames.ToEnglish:88", Number2,
+                    $"EnglishNames.ToEnglish: returns {toEnglish} (line 88)");
             }
 
             return toEnglish;

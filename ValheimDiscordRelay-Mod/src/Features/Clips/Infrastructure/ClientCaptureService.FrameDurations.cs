@@ -1,7 +1,8 @@
-// ClientCaptureService.FrameDurations.cs - Frame timing of a recorded clip: how long each frame is shown, and how fast the ...
+// ClientCaptureService.FrameDurations.cs - Frame timing of a recorded clip: how long each frame is shown, and how fast
+// the ...
 
-using System.Diagnostics.CodeAnalysis;
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 using KydlCore.Common;
 using ValheimDiscordRelay.Core;
 using ValheimDiscordRelay.Features.Clips.Domain;
@@ -15,7 +16,9 @@ namespace ValheimDiscordRelay.Shared.Capture;
 ///     log.
 /// </summary>
 [SuppressMessage("Major Code Smell", "S109",
-    Justification = "Legacy relay code written for readability as one flow; verified by the unit, integration and TestLab tests. Listed in ALL_MODS_PLAN_1.2.4.md for a later verified refactor")]
+    Justification =
+        "Legacy relay code written for readability as one flow; verified by the unit, integration and TestLab tests. " +
+        "Listed in ALL_MODS_PLAN_1.2.4.md for a later verified refactor")]
 internal sealed partial class ClientCaptureService
 {
     private const int Number22 = 2;

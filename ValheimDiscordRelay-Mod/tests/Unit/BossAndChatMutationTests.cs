@@ -1,7 +1,8 @@
-// BossAndChatMutationTests.cs - Cases found by mutation testing: the last "(Clone)" is not cut, list numbers and the ...
+// BossAndChatMutationTests.cs - Cases found by mutation testing: the last "(Clone)" is not cut, list numbers and the
+// ...
 
-using System.Diagnostics.CodeAnalysis;
 using System;
+using System.Diagnostics.CodeAnalysis;
 using ValheimDiscordRelay.Features.BossDeath.Domain;
 using ValheimDiscordRelay.Features.Chat.Domain;
 
@@ -13,7 +14,9 @@ namespace ValheimDiscordRelay.Tests.Unit;
 /// </summary>
 [TestFixture]
 [SuppressMessage("Major Code Smell", "S6566:Use \"DateTimeOffset\" instead of \"DateTime\"",
-    Justification = "Wall-clock time of the running game and the report schedule; a time-provider abstraction changes no behavior and is listed in ALL_MODS_PLAN_1.2.4.md for a later refactor")]
+    Justification =
+        "Wall-clock time of the running game and the report schedule; a time-provider abstraction changes no " +
+        "behavior and is listed in ALL_MODS_PLAN_1.2.4.md for a later refactor")]
 public class BossAndChatMutationTests
 {
     [Test]

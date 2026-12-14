@@ -1,7 +1,7 @@
 // ReportConfig.cs - The two looks of the in-game report window (see ReportDefaultStyle and ReportModernStyle)
 
-using System.Diagnostics.CodeAnalysis;
 using System;
+using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using BepInEx.Configuration;
 using KydlCore.Common;
@@ -34,7 +34,10 @@ internal enum ReportWindowStyle
 ///     the player gave the window by dragging its corner; saved by the window itself).
 /// </summary>
 [SuppressMessage("Major Code Smell", "S2223:Non-constant static fields should not be visible",
-    Justification = "Shape fixed by the game, Harmony or the bundled ConfigSync library (hooks found by reflection, fields assigned at Bind, network and Uri handling kept as written); changing it risks the network handshake. Listed in ALL_MODS_PLAN_1.2.4.md")]
+    Justification =
+        "Shape fixed by the game, Harmony or the bundled ConfigSync library (hooks found by reflection, fields " +
+        "assigned at Bind, network and Uri handling kept as written); changing it risks the network handshake. " +
+        "Listed in ALL_MODS_PLAN_1.2.4.md")]
 internal static class ReportConfig
 {
     private const double Number2 = 2d;

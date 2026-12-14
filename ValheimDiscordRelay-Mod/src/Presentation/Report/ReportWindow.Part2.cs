@@ -1,7 +1,7 @@
 // ReportWindow.Part2.cs - more members of ReportWindow (class split: no class over 500 lines)
 
-using System.Diagnostics.CodeAnalysis;
 using System;
+using System.Diagnostics.CodeAnalysis;
 using System.IO;
 using System.Text;
 using KydlCore.Common;
@@ -13,12 +13,15 @@ using ValheimDiscordRelay.Shared;
 namespace ValheimDiscordRelay.Presentation.Report;
 
 [SuppressMessage("Major Code Smell", "S6566:Use \"DateTimeOffset\" instead of \"DateTime\"",
-    Justification = "Wall-clock time of the running game and the report schedule; a time-provider abstraction changes no behavior and is listed in ALL_MODS_PLAN_1.2.4.md for a later refactor")]
+    Justification =
+        "Wall-clock time of the running game and the report schedule; a time-provider abstraction changes no " +
+        "behavior and is listed in ALL_MODS_PLAN_1.2.4.md for a later refactor")]
 [SuppressMessage("Major Code Smell", "S4055:Literals should not be passed as localized parameters",
-    Justification = "Log and diagnostic text for the mod log, not player-facing text: everything the player reads goes through KydlCore Loc (checked by the text-check gate)")]
+    Justification =
+        "Log and diagnostic text for the mod log, not player-facing text: everything the player reads goes through " +
+        "KydlCore Loc (checked by the text-check gate)")]
 public sealed partial class ReportWindow
 {
-
     /// <summary>
     ///     Reads the built-in style sheet, then the player's file on top of it (written first, with the default rules,
     ///     when it does not exist yet). A file that cannot be read is skipped; the built-in look still applies.

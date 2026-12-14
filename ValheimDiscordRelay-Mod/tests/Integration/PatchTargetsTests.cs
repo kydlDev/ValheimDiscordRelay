@@ -1,8 +1,8 @@
 // PatchTargetsTests.cs - Game-update guard (user, 2026-10-28: "more automated testing, game logic included"): ...
 
-using System.Diagnostics.CodeAnalysis;
 using System;
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using Mono.Cecil;
 
@@ -24,7 +24,9 @@ namespace ValheimDiscordRelay.Tests.Integration;
 /// </summary>
 [TestFixture]
 [SuppressMessage("Major Code Smell", "S3776:Cognitive Complexity of methods should not be too high",
-    Justification = "Legacy relay code written for readability as one flow; verified by the unit, integration and TestLab tests. Listed in ALL_MODS_PLAN_1.2.4.md for a later verified refactor")]
+    Justification =
+        "Legacy relay code written for readability as one flow; verified by the unit, integration and TestLab tests. " +
+        "Listed in ALL_MODS_PLAN_1.2.4.md for a later verified refactor")]
 public class PatchTargetsTests
 {
     /// "Namespace.Type:Method" (nested types "Outer/Inner") of assembly_valheim methods the mod patches by hand

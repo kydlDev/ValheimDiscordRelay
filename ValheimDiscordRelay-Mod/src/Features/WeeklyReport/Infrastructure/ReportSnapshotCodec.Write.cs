@@ -1,7 +1,8 @@
-// ReportSnapshotCodec.Write.cs - The writing half of the codec (server side), split out so the class stays under the ...
+// ReportSnapshotCodec.Write.cs - The writing half of the codec (server side), split out so the class stays under the
+// ...
 
-using System.Diagnostics.CodeAnalysis;
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 using KydlCore.Common;
 using ValheimDiscordRelay.Core;
 using ValheimDiscordRelay.Presentation.Report;
@@ -10,19 +11,23 @@ namespace ValheimDiscordRelay.Features.WeeklyReport.Infrastructure;
 
 /// <summary>The writing half of the codec (server side), split out so the class stays under the size limit.</summary>
 [SuppressMessage("Major Code Smell", "S1541:Methods and properties should not be too complex",
-    Justification = "Legacy relay code written for readability as one flow; verified by the unit, integration and TestLab tests. Listed in ALL_MODS_PLAN_1.2.4.md for a later verified refactor")]
+    Justification =
+        "Legacy relay code written for readability as one flow; verified by the unit, integration and TestLab tests. " +
+        "Listed in ALL_MODS_PLAN_1.2.4.md for a later verified refactor")]
 [SuppressMessage("Major Code Smell", "S138:Functions should not have too many lines of code",
-    Justification = "Legacy relay code written for readability as one flow; verified by the unit, integration and TestLab tests. Listed in ALL_MODS_PLAN_1.2.4.md for a later verified refactor")]
+    Justification =
+        "Legacy relay code written for readability as one flow; verified by the unit, integration and TestLab tests. " +
+        "Listed in ALL_MODS_PLAN_1.2.4.md for a later verified refactor")]
 internal static partial class ReportSnapshotCodec
 {
-
     // ---------------------------------------------------------------- writing (server side)
 
     internal static void Write(ZPackage package, ReportWindowData data)
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportSnapshotCodec.Write", Number2, $"ReportSnapshotCodec.Write(package={package}, data={data})");
+            ModLog.Every("ReportSnapshotCodec.Write", Number2,
+                $"ReportSnapshotCodec.Write(package={package}, data={data})");
         }
 
         package.Write(ReportProtocol.ProtocolVersion);

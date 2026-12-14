@@ -1,8 +1,8 @@
 // WebhookWorker.cs - Owns the background thread that POSTs relayed messages to Discord webhooks
 
-using System.Diagnostics.CodeAnalysis;
 using System;
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 using System.Threading;
 using KydlCore.Common;
 using ValheimDiscordRelay.Configuration;
@@ -14,15 +14,27 @@ namespace ValheimDiscordRelay.Shared.Server;
 ///     Owns the background thread that POSTs relayed messages to Discord webhooks.
 /// </summary>
 [SuppressMessage("Major Code Smell", "S4055:Literals should not be passed as localized parameters",
-    Justification = "Log and diagnostic text for the mod log, not player-facing text: everything the player reads goes through KydlCore Loc (checked by the text-check gate)")]
+    Justification =
+        "Log and diagnostic text for the mod log, not player-facing text: everything the player reads goes through " +
+        "KydlCore Loc (checked by the text-check gate)")]
 [SuppressMessage("Major Code Smell", "S3994",
-    Justification = "Shape fixed by the game, Harmony or the bundled ConfigSync library (hooks found by reflection, fields assigned at Bind, network and Uri handling kept as written); changing it risks the network handshake. Listed in ALL_MODS_PLAN_1.2.4.md")]
+    Justification =
+        "Shape fixed by the game, Harmony or the bundled ConfigSync library (hooks found by reflection, fields " +
+        "assigned at Bind, network and Uri handling kept as written); changing it risks the network handshake. " +
+        "Listed in ALL_MODS_PLAN_1.2.4.md")]
 [SuppressMessage("Major Code Smell", "S3898:Value types should implement \"IEquatable<T>\"",
-    Justification = "Shape fixed by the game, Harmony or the bundled ConfigSync library (hooks found by reflection, fields assigned at Bind, network and Uri handling kept as written); changing it risks the network handshake. Listed in ALL_MODS_PLAN_1.2.4.md")]
+    Justification =
+        "Shape fixed by the game, Harmony or the bundled ConfigSync library (hooks found by reflection, fields " +
+        "assigned at Bind, network and Uri handling kept as written); changing it risks the network handshake. " +
+        "Listed in ALL_MODS_PLAN_1.2.4.md")]
 [SuppressMessage("Major Code Smell", "S3353:Unchanged local variables should be \"const\"",
-    Justification = "Legacy relay code written for readability as one flow; verified by the unit, integration and TestLab tests. Listed in ALL_MODS_PLAN_1.2.4.md for a later verified refactor")]
+    Justification =
+        "Legacy relay code written for readability as one flow; verified by the unit, integration and TestLab tests. " +
+        "Listed in ALL_MODS_PLAN_1.2.4.md for a later verified refactor")]
 [SuppressMessage("Major Code Smell", "S109",
-    Justification = "Legacy relay code written for readability as one flow; verified by the unit, integration and TestLab tests. Listed in ALL_MODS_PLAN_1.2.4.md for a later verified refactor")]
+    Justification =
+        "Legacy relay code written for readability as one flow; verified by the unit, integration and TestLab tests. " +
+        "Listed in ALL_MODS_PLAN_1.2.4.md for a later verified refactor")]
 internal sealed partial class WebhookWorker
 {
     private const int Number50 = 50;

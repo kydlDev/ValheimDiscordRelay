@@ -1,4 +1,4 @@
-// ModSettings.cs - The ONE config of the mod (PROJECT_RULES 11), bound once by  into ONE file,
+// ModSettings.cs - The ONE config of the mod (PROJECT_RULES 11), bound once by into ONE file,
 
 using System.Diagnostics.CodeAnalysis;
 using BepInEx.Configuration;
@@ -21,7 +21,10 @@ namespace ValheimDiscordRelay.Configuration;
 ///     PlayerNotificationConfig, ReportConfig, AdminConfig) that the rest of the code reads.
 /// </summary>
 [SuppressMessage("Major Code Smell", "S2223:Non-constant static fields should not be visible",
-    Justification = "Shape fixed by the game, Harmony or the bundled ConfigSync library (hooks found by reflection, fields assigned at Bind, network and Uri handling kept as written); changing it risks the network handshake. Listed in ALL_MODS_PLAN_1.2.4.md")]
+    Justification =
+        "Shape fixed by the game, Harmony or the bundled ConfigSync library (hooks found by reflection, fields " +
+        "assigned at Bind, network and Uri handling kept as written); changing it risks the network handshake. " +
+        "Listed in ALL_MODS_PLAN_1.2.4.md")]
 internal static partial class ModSettings
 {
     private const int Number120 = 120;
@@ -152,9 +155,10 @@ internal static partial class ModSettings
             "Send the chat you type in this game to the server so it can be relayed to Discord. Turn off to keep " +
             "your own chat out of Discord. " +
             "(The server must also have [Chat] Enable on.)");
-        ClientConfig.ChatMaxMessageLength = c.Bind("Chat", "Client - Max Message Length", Number1000, new ConfigDescription(
-            "Maximum characters sent by the client. The server applies its own limit too.",
-            new AcceptableValueRange<int>(1, 1000)));
+        ClientConfig.ChatMaxMessageLength = c.Bind("Chat", "Client - Max Message Length", Number1000,
+            new ConfigDescription(
+                "Maximum characters sent by the client. The server applies its own limit too.",
+                new AcceptableValueRange<int>(1, 1000)));
     }
 
     // ---- [Screenshots]
@@ -393,12 +397,14 @@ internal static partial class ModSettings
             "Boss death video resolution. Only used when [Player Deaths] Client - Video Enabled is off; otherwise " +
             "the boss video reuses the death video frames and its resolution.",
             new AcceptableValueList<string>("480x270", "640x360", "960x540")));
-        BossConfig.VideoPreDuration = c.Bind("Boss Death", "Client - Video Pre Duration", Number4, new ConfigDescription(
-            "Seconds captured before the boss dies. Allowed range is 2 to 4.",
-            new AcceptableValueRange<int>(2, 4)));
-        BossConfig.VideoPostDuration = c.Bind("Boss Death", "Client - Video Post Duration", Number4, new ConfigDescription(
-            "Seconds captured after the boss dies. Allowed range is 2 to 4.",
-            new AcceptableValueRange<int>(2, 4)));
+        BossConfig.VideoPreDuration = c.Bind("Boss Death", "Client - Video Pre Duration", Number4,
+            new ConfigDescription(
+                "Seconds captured before the boss dies. Allowed range is 2 to 4.",
+                new AcceptableValueRange<int>(2, 4)));
+        BossConfig.VideoPostDuration = c.Bind("Boss Death", "Client - Video Post Duration", Number4,
+            new ConfigDescription(
+                "Seconds captured after the boss dies. Allowed range is 2 to 4.",
+                new AcceptableValueRange<int>(2, 4)));
     }
 
     // ---- [Server Notifications]

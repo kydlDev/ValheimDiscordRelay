@@ -1,7 +1,7 @@
 // BossConfig.cs - All [Boss Death] settings, bound once into these fields by Init(). "Server - ..." ...
 
-using System.Diagnostics.CodeAnalysis;
 using System;
+using System.Diagnostics.CodeAnalysis;
 using BepInEx.Configuration;
 using KydlCore.Common;
 using ValheimDiscordRelay.Core;
@@ -17,7 +17,10 @@ namespace ValheimDiscordRelay.Configuration;
 ///     server and every client receives it.
 /// </summary>
 [SuppressMessage("Major Code Smell", "S2223:Non-constant static fields should not be visible",
-    Justification = "Shape fixed by the game, Harmony or the bundled ConfigSync library (hooks found by reflection, fields assigned at Bind, network and Uri handling kept as written); changing it risks the network handshake. Listed in ALL_MODS_PLAN_1.2.4.md")]
+    Justification =
+        "Shape fixed by the game, Harmony or the bundled ConfigSync library (hooks found by reflection, fields " +
+        "assigned at Bind, network and Uri handling kept as written); changing it risks the network handshake. " +
+        "Listed in ALL_MODS_PLAN_1.2.4.md")]
 internal static class BossConfig
 {
     private const int FullTurnDegrees = 360;

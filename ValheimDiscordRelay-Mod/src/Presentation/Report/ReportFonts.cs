@@ -1,8 +1,8 @@
 // ReportFonts.cs - Valheim's own UI fonts, for the style sheet property -unity-font-definition. The game ...
 
-using System.Diagnostics.CodeAnalysis;
 using System;
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 using KydlCore.Common;
 using UnityEngine;
 using ValheimDiscordRelay.Core;
@@ -18,9 +18,14 @@ namespace ValheimDiscordRelay.Presentation.Report;
 ///     the element on the window's own font), so a game update that renames a font costs the look, never the window.
 /// </summary>
 [SuppressMessage("Major Code Smell", "S3776:Cognitive Complexity of methods should not be too high",
-    Justification = "Legacy relay code written for readability as one flow; verified by the unit, integration and TestLab tests. Listed in ALL_MODS_PLAN_1.2.4.md for a later verified refactor")]
-[SuppressMessage("Major Code Smell", "S134:Control flow statements \"if\", \"for\", \"while\", \"switch\" and \"try\" should not be nested too deeply",
-    Justification = "Legacy relay code written for readability as one flow; verified by the unit, integration and TestLab tests. Listed in ALL_MODS_PLAN_1.2.4.md for a later verified refactor")]
+    Justification =
+        "Legacy relay code written for readability as one flow; verified by the unit, integration and TestLab tests. " +
+        "Listed in ALL_MODS_PLAN_1.2.4.md for a later verified refactor")]
+[SuppressMessage("Major Code Smell",
+    "S134:Control flow statements \"if\", \"for\", \"while\", \"switch\" and \"try\" should not be nested too deeply",
+    Justification =
+        "Legacy relay code written for readability as one flow; verified by the unit, integration and TestLab tests. " +
+        "Listed in ALL_MODS_PLAN_1.2.4.md for a later verified refactor")]
 internal static class ReportFonts
 {
     private const double Number2 = 2d;
@@ -49,7 +54,8 @@ internal static class ReportFonts
             bool isKeyword = keyword != null && AssetNames.ContainsKey(keyword);
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ReportFonts.IsKeyword:39", Number2, $"ReportFonts.IsKeyword: returns {isKeyword} (line 39)");
+                ModLog.Every("ReportFonts.IsKeyword:39", Number2,
+                    $"ReportFonts.IsKeyword: returns {isKeyword} (line 39)");
             }
 
             return isKeyword;

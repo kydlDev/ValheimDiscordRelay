@@ -25,7 +25,8 @@ internal static class ReportSchedule
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("DeliveryBatch.NextDueUtc", Number2, $"DeliveryBatch.NextDueUtc(periodStartUtc={periodStartUtc})");
+            ModLog.Every("DeliveryBatch.NextDueUtc", Number2,
+                $"DeliveryBatch.NextDueUtc(periodStartUtc={periodStartUtc})");
         }
 
         TimeSpan timeOfDay = ReportConfig.GetReportTime();

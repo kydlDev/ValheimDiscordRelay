@@ -1,8 +1,8 @@
 // ReportWindow.cs - The in-game weekly report window: the same numbers as the Discord report, as they ...
 
-using System.Diagnostics.CodeAnalysis;
 using System;
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using KydlCore.Common;
 using UnityEngine;
@@ -41,16 +41,24 @@ namespace ValheimDiscordRelay.Presentation.Report;
 ///     player does not move or attack, and the mouse cursor is free (see ReportWindowPatches).
 /// </summary>
 [SuppressMessage("Major Code Smell", "S6566:Use \"DateTimeOffset\" instead of \"DateTime\"",
-    Justification = "Wall-clock time of the running game and the report schedule; a time-provider abstraction changes no behavior and is listed in ALL_MODS_PLAN_1.2.4.md for a later refactor")]
+    Justification =
+        "Wall-clock time of the running game and the report schedule; a time-provider abstraction changes no " +
+        "behavior and is listed in ALL_MODS_PLAN_1.2.4.md for a later refactor")]
 [SuppressMessage("Major Code Smell", "S3776:Cognitive Complexity of methods should not be too high",
-    Justification = "Legacy relay code written for readability as one flow; verified by the unit, integration and TestLab tests. Listed in ALL_MODS_PLAN_1.2.4.md for a later verified refactor")]
+    Justification =
+        "Legacy relay code written for readability as one flow; verified by the unit, integration and TestLab tests. " +
+        "Listed in ALL_MODS_PLAN_1.2.4.md for a later verified refactor")]
 [SuppressMessage("Major Code Smell", "S2696:Instance members should not write to \"static\" fields",
-    Justification = "Shape fixed by the game, Harmony or the bundled ConfigSync library (hooks found by reflection, fields assigned at Bind, network and Uri handling kept as written); changing it risks the network handshake. Listed in ALL_MODS_PLAN_1.2.4.md")]
+    Justification =
+        "Shape fixed by the game, Harmony or the bundled ConfigSync library (hooks found by reflection, fields " +
+        "assigned at Bind, network and Uri handling kept as written); changing it risks the network handshake. " +
+        "Listed in ALL_MODS_PLAN_1.2.4.md")]
 [SuppressMessage("Major Code Smell", "S1541:Methods and properties should not be too complex",
-    Justification = "Legacy relay code written for readability as one flow; verified by the unit, integration and TestLab tests. Listed in ALL_MODS_PLAN_1.2.4.md for a later verified refactor")]
+    Justification =
+        "Legacy relay code written for readability as one flow; verified by the unit, integration and TestLab tests. " +
+        "Listed in ALL_MODS_PLAN_1.2.4.md for a later verified refactor")]
 public sealed partial class ReportWindow : MonoBehaviour
 {
-
     // ---------------------------------------------------------------- layout (panel pixels, before the window scale)
     //
     // These are the same numbers the IMGUI window used. The element tree is laid out with flexbox, but the fixed parts

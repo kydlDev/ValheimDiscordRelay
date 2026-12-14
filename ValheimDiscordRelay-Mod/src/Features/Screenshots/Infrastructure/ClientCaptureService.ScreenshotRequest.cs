@@ -1,7 +1,8 @@
-// ClientCaptureService.ScreenshotRequest.cs - Which screenshot was asked for (key or F6 hub button) and the hiding of the HUD / ...
+// ClientCaptureService.ScreenshotRequest.cs - Which screenshot was asked for (key or F6 hub button) and the hiding of
+// the HUD / ...
 
-using System.Diagnostics.CodeAnalysis;
 using System.Collections;
+using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using BepInEx.Configuration;
 using KydlCore.Common;
@@ -16,14 +17,20 @@ namespace ValheimDiscordRelay.Shared.Capture;
 ///     Which screenshot was asked for (key or F6 hub button) and the hiding of the HUD / player around it.
 /// </summary>
 [SuppressMessage("Major Code Smell", "S3776:Cognitive Complexity of methods should not be too high",
-    Justification = "Legacy relay code written for readability as one flow; verified by the unit, integration and TestLab tests. Listed in ALL_MODS_PLAN_1.2.4.md for a later verified refactor")]
+    Justification =
+        "Legacy relay code written for readability as one flow; verified by the unit, integration and TestLab tests. " +
+        "Listed in ALL_MODS_PLAN_1.2.4.md for a later verified refactor")]
 [SuppressMessage("Major Code Smell", "S1541:Methods and properties should not be too complex",
-    Justification = "Legacy relay code written for readability as one flow; verified by the unit, integration and TestLab tests. Listed in ALL_MODS_PLAN_1.2.4.md for a later verified refactor")]
-[SuppressMessage("Major Code Smell", "S134:Control flow statements \"if\", \"for\", \"while\", \"switch\" and \"try\" should not be nested too deeply",
-    Justification = "Legacy relay code written for readability as one flow; verified by the unit, integration and TestLab tests. Listed in ALL_MODS_PLAN_1.2.4.md for a later verified refactor")]
+    Justification =
+        "Legacy relay code written for readability as one flow; verified by the unit, integration and TestLab tests. " +
+        "Listed in ALL_MODS_PLAN_1.2.4.md for a later verified refactor")]
+[SuppressMessage("Major Code Smell",
+    "S134:Control flow statements \"if\", \"for\", \"while\", \"switch\" and \"try\" should not be nested too deeply",
+    Justification =
+        "Legacy relay code written for readability as one flow; verified by the unit, integration and TestLab tests. " +
+        "Listed in ALL_MODS_PLAN_1.2.4.md for a later verified refactor")]
 internal sealed partial class ClientCaptureService
 {
-
     /// <summary>
     ///     Frames to wait after hiding the HUD so the game has drawn a frame without it before the capture starts.
     /// </summary>

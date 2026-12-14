@@ -30,7 +30,6 @@ namespace ValheimDiscordRelay.Features.PlayerDeaths.Infrastructure;
 /// </summary>
 internal static partial class DeathQuotes
 {
-
     /// <summary>
     ///     Prefab names counted as animals (compared ignoring case, without the "(Clone)" suffix). Everything else that
     ///     kills the player uses the non-animal list. Add a prefab name here to make another creature an animal.

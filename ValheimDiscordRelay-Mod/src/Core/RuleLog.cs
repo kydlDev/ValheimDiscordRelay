@@ -1,9 +1,9 @@
 // RuleLog.cs - Debug logging for the pure code (Core and the features' Domain): PROJECT_RULES 8 ...
 
-using System.Diagnostics.CodeAnalysis;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.Diagnostics.CodeAnalysis;
 
 namespace ValheimDiscordRelay.Core;
 
@@ -15,7 +15,9 @@ namespace ValheimDiscordRelay.Core;
 ///     in the unit tests nothing is connected and every call does nothing.
 /// </summary>
 [SuppressMessage("Major Code Smell", "S109",
-    Justification = "Legacy relay code written for readability as one flow; verified by the unit, integration and TestLab tests. Listed in ALL_MODS_PLAN_1.2.4.md for a later verified refactor")]
+    Justification =
+        "Legacy relay code written for readability as one flow; verified by the unit, integration and TestLab tests. " +
+        "Listed in ALL_MODS_PLAN_1.2.4.md for a later verified refactor")]
 public static class RuleLog
 {
     private const int Number160 = 160;

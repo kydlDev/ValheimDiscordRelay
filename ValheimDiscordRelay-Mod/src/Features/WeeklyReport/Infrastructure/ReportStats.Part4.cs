@@ -10,7 +10,6 @@ namespace ValheimDiscordRelay.Features.WeeklyReport.Infrastructure;
 
 internal static partial class ReportStats
 {
-
     /// <summary>
     ///     Strips rich-text tags, the zero-width space the mod itself inserts into "@everyone", and surrounding blanks.
     ///     Returns null for an empty name.
@@ -86,7 +85,8 @@ internal static partial class ReportStats
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("BossFight.AddCount", Number2, $"BossFight.AddCount(counts={counts}, key={key}, amount={amount})");
+            ModLog.Every("BossFight.AddCount", Number2,
+                $"BossFight.AddCount(counts={counts}, key={key}, amount={amount})");
         }
 
         int count;

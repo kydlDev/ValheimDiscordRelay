@@ -1,8 +1,8 @@
 // ReportTracker.cs - Measures what the weekly report needs, in the game that has the authority to see it:
 
-using System.Diagnostics.CodeAnalysis;
 using System;
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using KydlCore.Common;
 using UnityEngine;
@@ -33,16 +33,23 @@ namespace ValheimDiscordRelay.Features.WeeklyReport.Infrastructure;
 ///     damage, it is only measured when the game that owns the creature runs this mod.
 /// </summary>
 [SuppressMessage("Major Code Smell", "S4055:Literals should not be passed as localized parameters",
-    Justification = "Log and diagnostic text for the mod log, not player-facing text: everything the player reads goes through KydlCore Loc (checked by the text-check gate)")]
+    Justification =
+        "Log and diagnostic text for the mod log, not player-facing text: everything the player reads goes through " +
+        "KydlCore Loc (checked by the text-check gate)")]
 [SuppressMessage("Major Code Smell", "S3776:Cognitive Complexity of methods should not be too high",
-    Justification = "Legacy relay code written for readability as one flow; verified by the unit, integration and TestLab tests. Listed in ALL_MODS_PLAN_1.2.4.md for a later verified refactor")]
+    Justification =
+        "Legacy relay code written for readability as one flow; verified by the unit, integration and TestLab tests. " +
+        "Listed in ALL_MODS_PLAN_1.2.4.md for a later verified refactor")]
 [SuppressMessage("Major Code Smell", "S1541:Methods and properties should not be too complex",
-    Justification = "Legacy relay code written for readability as one flow; verified by the unit, integration and TestLab tests. Listed in ALL_MODS_PLAN_1.2.4.md for a later verified refactor")]
+    Justification =
+        "Legacy relay code written for readability as one flow; verified by the unit, integration and TestLab tests. " +
+        "Listed in ALL_MODS_PLAN_1.2.4.md for a later verified refactor")]
 [SuppressMessage("Major Code Smell", "S138:Functions should not have too many lines of code",
-    Justification = "Legacy relay code written for readability as one flow; verified by the unit, integration and TestLab tests. Listed in ALL_MODS_PLAN_1.2.4.md for a later verified refactor")]
+    Justification =
+        "Legacy relay code written for readability as one flow; verified by the unit, integration and TestLab tests. " +
+        "Listed in ALL_MODS_PLAN_1.2.4.md for a later verified refactor")]
 internal static partial class ReportTracker
 {
-
     private const float FlushIntervalSeconds = 5f;
     private const int MaxPendingPlayers = 32;
     private const int MaxRememberedBestHits = 64;
@@ -360,7 +367,8 @@ internal static partial class ReportTracker
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportTracker.OnLocalPlayerDeath", Number2, $"ReportTracker.OnLocalPlayerDeath(death={death})");
+            ModLog.Every("ReportTracker.OnLocalPlayerDeath", Number2,
+                $"ReportTracker.OnLocalPlayerDeath(death={death})");
         }
 
         string playerName = death.PlayerName,

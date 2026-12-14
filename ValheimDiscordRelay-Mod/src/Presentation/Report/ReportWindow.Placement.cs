@@ -1,7 +1,7 @@
 // ReportWindow.Placement.cs - Opening: the size is the one the player left the window at (or the compact default), ...
 
-using System.Diagnostics.CodeAnalysis;
 using System;
+using System.Diagnostics.CodeAnalysis;
 using BepInEx.Configuration;
 using KydlCore.Common;
 using UnityEngine;
@@ -12,11 +12,17 @@ using ValheimDiscordRelay.Core;
 namespace ValheimDiscordRelay.Presentation.Report;
 
 [SuppressMessage("Major Code Smell", "S3776:Cognitive Complexity of methods should not be too high",
-    Justification = "Legacy relay code written for readability as one flow; verified by the unit, integration and TestLab tests. Listed in ALL_MODS_PLAN_1.2.4.md for a later verified refactor")]
+    Justification =
+        "Legacy relay code written for readability as one flow; verified by the unit, integration and TestLab tests. " +
+        "Listed in ALL_MODS_PLAN_1.2.4.md for a later verified refactor")]
 [SuppressMessage("Major Code Smell", "S3353:Unchanged local variables should be \"const\"",
-    Justification = "Legacy relay code written for readability as one flow; verified by the unit, integration and TestLab tests. Listed in ALL_MODS_PLAN_1.2.4.md for a later verified refactor")]
+    Justification =
+        "Legacy relay code written for readability as one flow; verified by the unit, integration and TestLab tests. " +
+        "Listed in ALL_MODS_PLAN_1.2.4.md for a later verified refactor")]
 [SuppressMessage("Major Code Smell", "S1541:Methods and properties should not be too complex",
-    Justification = "Legacy relay code written for readability as one flow; verified by the unit, integration and TestLab tests. Listed in ALL_MODS_PLAN_1.2.4.md for a later verified refactor")]
+    Justification =
+        "Legacy relay code written for readability as one flow; verified by the unit, integration and TestLab tests. " +
+        "Listed in ALL_MODS_PLAN_1.2.4.md for a later verified refactor")]
 public sealed partial class ReportWindow
 {
     private const float Number0p01 = 0.01f;
@@ -318,7 +324,8 @@ public sealed partial class ReportWindow
         _rect.height = Mathf.Clamp(_rect.height, minHeight, maxHeight);
 
         // A tab whose content needs more room must not push the bottom (and the buttons) off the screen.
-        if (!_resizing && _lastHeight > 0f && _rect.height > _lastHeight + Number0p5 && _rect.yMax > availableHeight - Number12)
+        if (!_resizing && _lastHeight > 0f && _rect.height > _lastHeight + Number0p5 &&
+            _rect.yMax > availableHeight - Number12)
         {
             _rect.y = Mathf.Max(0f, availableHeight - Number122 - _rect.height);
         }
@@ -339,7 +346,8 @@ public sealed partial class ReportWindow
             float clamp = Mathf.Clamp(Screen.height / 1080f, 0.85f, 2f);
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ReportWindow.GetScale:203", Number2, $"ReportWindow.GetScale: returns {clamp} (line 203)");
+                ModLog.Every("ReportWindow.GetScale:203", Number2,
+                    $"ReportWindow.GetScale: returns {clamp} (line 203)");
             }
 
             return clamp;
@@ -349,7 +357,8 @@ public sealed partial class ReportWindow
             float getScale = Mathf.Clamp(configured, 0.7f, 2f);
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ReportWindow.GetScale:205", Number2, $"ReportWindow.GetScale: returns {getScale} (line 205)");
+                ModLog.Every("ReportWindow.GetScale:205", Number2,
+                    $"ReportWindow.GetScale: returns {getScale} (line 205)");
             }
 
             return getScale;

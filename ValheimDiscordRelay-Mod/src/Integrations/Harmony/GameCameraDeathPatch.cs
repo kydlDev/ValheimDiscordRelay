@@ -13,7 +13,10 @@ namespace ValheimDiscordRelay.Integrations.Harmony;
 /// </summary>
 [HarmonyPatch(typeof(GameCamera), "UpdateCamera")]
 [SuppressMessage("Major Code Smell", "S1144:Unused private types or members should be removed",
-    Justification = "Shape fixed by the game, Harmony or the bundled ConfigSync library (hooks found by reflection, fields assigned at Bind, network and Uri handling kept as written); changing it risks the network handshake. Listed in ALL_MODS_PLAN_1.2.4.md")]
+    Justification =
+        "Shape fixed by the game, Harmony or the bundled ConfigSync library (hooks found by reflection, fields " +
+        "assigned at Bind, network and Uri handling kept as written); changing it risks the network handshake. " +
+        "Listed in ALL_MODS_PLAN_1.2.4.md")]
 internal static class GameCameraDeathPatch
 {
     private const double Number2 = 2d;
@@ -22,7 +25,8 @@ internal static class GameCameraDeathPatch
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("GameCameraDeathPatch.Postfix", Number2, $"GameCameraDeathPatch.Postfix(__instance={__instance})");
+            ModLog.Every("GameCameraDeathPatch.Postfix", Number2,
+                $"GameCameraDeathPatch.Postfix(__instance={__instance})");
         }
 
         DeathCamera.Apply(__instance);

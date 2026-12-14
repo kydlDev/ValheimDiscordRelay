@@ -125,7 +125,8 @@ internal static class FrameTiming
     {
         if (RuleLog.IsOn())
         {
-            RuleLog.Every("FrameTiming.ClampDurationMs", Number2, $"FrameTiming.ClampDurationMs(durationMs={durationMs})");
+            RuleLog.Every("FrameTiming.ClampDurationMs", Number2,
+                $"FrameTiming.ClampDurationMs(durationMs={durationMs})");
         }
 
         {

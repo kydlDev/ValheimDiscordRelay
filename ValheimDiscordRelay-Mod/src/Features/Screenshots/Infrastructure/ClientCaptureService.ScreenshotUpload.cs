@@ -1,7 +1,7 @@
 // ClientCaptureService.ScreenshotUpload.cs - Client Capture Service
 
-using System.Diagnostics.CodeAnalysis;
 using System;
+using System.Diagnostics.CodeAnalysis;
 using System.Threading;
 using KydlCore.Common;
 using UnityEngine;
@@ -11,18 +11,28 @@ using Object = UnityEngine.Object;
 namespace ValheimDiscordRelay.Shared.Capture;
 
 [SuppressMessage("Major Code Smell", "S6566:Use \"DateTimeOffset\" instead of \"DateTime\"",
-    Justification = "Wall-clock time of the running game and the report schedule; a time-provider abstraction changes no behavior and is listed in ALL_MODS_PLAN_1.2.4.md for a later refactor")]
+    Justification =
+        "Wall-clock time of the running game and the report schedule; a time-provider abstraction changes no " +
+        "behavior and is listed in ALL_MODS_PLAN_1.2.4.md for a later refactor")]
 [SuppressMessage("Major Code Smell", "S6563:Use UTC when recording DateTime instants",
-    Justification = "Wall-clock time of the running game and the report schedule; a time-provider abstraction changes no behavior and is listed in ALL_MODS_PLAN_1.2.4.md for a later refactor")]
+    Justification =
+        "Wall-clock time of the running game and the report schedule; a time-provider abstraction changes no " +
+        "behavior and is listed in ALL_MODS_PLAN_1.2.4.md for a later refactor")]
 [SuppressMessage("Major Code Smell", "S6354:Use a testable date/time provider",
-    Justification = "Wall-clock time of the running game and the report schedule; a time-provider abstraction changes no behavior and is listed in ALL_MODS_PLAN_1.2.4.md for a later refactor")]
+    Justification =
+        "Wall-clock time of the running game and the report schedule; a time-provider abstraction changes no " +
+        "behavior and is listed in ALL_MODS_PLAN_1.2.4.md for a later refactor")]
 [SuppressMessage("Major Code Smell", "S4055:Literals should not be passed as localized parameters",
-    Justification = "Log and diagnostic text for the mod log, not player-facing text: everything the player reads goes through KydlCore Loc (checked by the text-check gate)")]
+    Justification =
+        "Log and diagnostic text for the mod log, not player-facing text: everything the player reads goes through " +
+        "KydlCore Loc (checked by the text-check gate)")]
 [SuppressMessage("Major Code Smell", "S3994",
-    Justification = "Shape fixed by the game, Harmony or the bundled ConfigSync library (hooks found by reflection, fields assigned at Bind, network and Uri handling kept as written); changing it risks the network handshake. Listed in ALL_MODS_PLAN_1.2.4.md")]
+    Justification =
+        "Shape fixed by the game, Harmony or the bundled ConfigSync library (hooks found by reflection, fields " +
+        "assigned at Bind, network and Uri handling kept as written); changing it risks the network handshake. " +
+        "Listed in ALL_MODS_PLAN_1.2.4.md")]
 internal sealed partial class ClientCaptureService
 {
-
     // ---------------------------------------------------------------------------------------------------------
     // Encoding and upload
     // ---------------------------------------------------------------------------------------------------------

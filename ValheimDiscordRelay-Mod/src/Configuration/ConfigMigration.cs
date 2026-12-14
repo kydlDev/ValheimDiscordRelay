@@ -1,7 +1,7 @@
 // ConfigMigration.cs - Reads values from the settings of older versions (split out of ModSettings, release ...
 
-using System.Diagnostics.CodeAnalysis;
 using System.Collections;
+using System.Diagnostics.CodeAnalysis;
 using System.Reflection;
 using BepInEx.Configuration;
 using KydlCore.Common;
@@ -10,8 +10,12 @@ using ValheimDiscordRelay.Core;
 namespace ValheimDiscordRelay.Configuration;
 
 /// <summary>Reads values from the settings of older versions (split out of ModSettings, release gate G04).</summary>
-[SuppressMessage("Major Code Smell", "S3011:Reflection should not be used to increase accessibility of classes, methods, or fields",
-    Justification = "Shape fixed by the game, Harmony or the bundled ConfigSync library (hooks found by reflection, fields assigned at Bind, network and Uri handling kept as written); changing it risks the network handshake. Listed in ALL_MODS_PLAN_1.2.4.md")]
+[SuppressMessage("Major Code Smell",
+    "S3011:Reflection should not be used to increase accessibility of classes, methods, or fields",
+    Justification =
+        "Shape fixed by the game, Harmony or the bundled ConfigSync library (hooks found by reflection, fields " +
+        "assigned at Bind, network and Uri handling kept as written); changing it risks the network handshake. " +
+        "Listed in ALL_MODS_PLAN_1.2.4.md")]
 internal static class ConfigMigration
 {
     private const int Number2 = 2;

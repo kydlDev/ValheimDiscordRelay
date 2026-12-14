@@ -1,8 +1,8 @@
 // AdminSettingsChannel.cs - Tag of an entry that only the server uses (a private webhook URL, a server ...
 
-using System.Diagnostics.CodeAnalysis;
 using System;
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 using BepInEx.Configuration;
 using KydlCore.Common;
 using ValheimDiscordRelay.Configuration;
@@ -94,12 +94,15 @@ internal static class AdminOnly
 ///     game -> server).
 /// </summary>
 [SuppressMessage("Major Code Smell", "S3776:Cognitive Complexity of methods should not be too high",
-    Justification = "Legacy relay code written for readability as one flow; verified by the unit, integration and TestLab tests. Listed in ALL_MODS_PLAN_1.2.4.md for a later verified refactor")]
+    Justification =
+        "Legacy relay code written for readability as one flow; verified by the unit, integration and TestLab tests. " +
+        "Listed in ALL_MODS_PLAN_1.2.4.md for a later verified refactor")]
 [SuppressMessage("Major Code Smell", "S1541:Methods and properties should not be too complex",
-    Justification = "Legacy relay code written for readability as one flow; verified by the unit, integration and TestLab tests. Listed in ALL_MODS_PLAN_1.2.4.md for a later verified refactor")]
+    Justification =
+        "Legacy relay code written for readability as one flow; verified by the unit, integration and TestLab tests. " +
+        "Listed in ALL_MODS_PLAN_1.2.4.md for a later verified refactor")]
 internal static partial class AdminSettingsChannel
 {
-
     internal const string GetRpc = "ValheimDiscordRelay.AdminSettingsGet.v1";
     internal const string SetRpc = "ValheimDiscordRelay.AdminSettingsSet.v1";
     internal const string ValuesRpc = "ValheimDiscordRelay.AdminSettingsValues.v1";

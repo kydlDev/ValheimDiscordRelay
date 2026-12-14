@@ -1,8 +1,8 @@
 // ReportSnapshotCodec.Part2.cs - more members of ReportSnapshotCodec (class split: no class over 500 lines)
 
-using System.Diagnostics.CodeAnalysis;
 using System;
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 using KydlCore.Common;
 using ValheimDiscordRelay.Core;
 using ValheimDiscordRelay.Shared;
@@ -10,9 +10,13 @@ using ValheimDiscordRelay.Shared;
 namespace ValheimDiscordRelay.Features.WeeklyReport.Infrastructure;
 
 [SuppressMessage("Major Code Smell", "S6566:Use \"DateTimeOffset\" instead of \"DateTime\"",
-    Justification = "Wall-clock time of the running game and the report schedule; a time-provider abstraction changes no behavior and is listed in ALL_MODS_PLAN_1.2.4.md for a later refactor")]
+    Justification =
+        "Wall-clock time of the running game and the report schedule; a time-provider abstraction changes no " +
+        "behavior and is listed in ALL_MODS_PLAN_1.2.4.md for a later refactor")]
 [SuppressMessage("Major Code Smell", "S6354:Use a testable date/time provider",
-    Justification = "Wall-clock time of the running game and the report schedule; a time-provider abstraction changes no behavior and is listed in ALL_MODS_PLAN_1.2.4.md for a later refactor")]
+    Justification =
+        "Wall-clock time of the running game and the report schedule; a time-provider abstraction changes no " +
+        "behavior and is listed in ALL_MODS_PLAN_1.2.4.md for a later refactor")]
 internal static partial class ReportSnapshotCodec
 {
     private const double Number2 = 2d;
@@ -22,7 +26,8 @@ internal static partial class ReportSnapshotCodec
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportSnapshotCodec.AddAll", Number2, $"ReportSnapshotCodec.AddAll(into={into}, from={from})");
+            ModLog.Every("ReportSnapshotCodec.AddAll", Number2,
+                $"ReportSnapshotCodec.AddAll(into={into}, from={from})");
         }
 
         foreach (KeyValuePair<string, int> entry in from)
@@ -41,7 +46,8 @@ internal static partial class ReportSnapshotCodec
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportSnapshotCodec.CopyTop", Number2, $"ReportSnapshotCodec.CopyTop(from={from}, into={into})");
+            ModLog.Every("ReportSnapshotCodec.CopyTop", Number2,
+                $"ReportSnapshotCodec.CopyTop(from={from}, into={into})");
         }
 
         if (from.Count == 0)

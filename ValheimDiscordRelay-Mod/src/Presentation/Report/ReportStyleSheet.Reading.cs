@@ -1,8 +1,8 @@
 // ReportStyleSheet.Reading.cs - Reads style sheet text and adds its rules after the ones already read (so it wins ...
 
-using System.Diagnostics.CodeAnalysis;
 using System;
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 using System.Text;
 using KydlCore.Common;
 using ValheimDiscordRelay.Core;
@@ -11,14 +11,19 @@ using ValheimDiscordRelay.Shared;
 namespace ValheimDiscordRelay.Presentation.Report;
 
 [SuppressMessage("Major Code Smell", "S4055:Literals should not be passed as localized parameters",
-    Justification = "Log and diagnostic text for the mod log, not player-facing text: everything the player reads goes through KydlCore Loc (checked by the text-check gate)")]
+    Justification =
+        "Log and diagnostic text for the mod log, not player-facing text: everything the player reads goes through " +
+        "KydlCore Loc (checked by the text-check gate)")]
 [SuppressMessage("Major Code Smell", "S3776:Cognitive Complexity of methods should not be too high",
-    Justification = "Legacy relay code written for readability as one flow; verified by the unit, integration and TestLab tests. Listed in ALL_MODS_PLAN_1.2.4.md for a later verified refactor")]
+    Justification =
+        "Legacy relay code written for readability as one flow; verified by the unit, integration and TestLab tests. " +
+        "Listed in ALL_MODS_PLAN_1.2.4.md for a later verified refactor")]
 [SuppressMessage("Major Code Smell", "S1541:Methods and properties should not be too complex",
-    Justification = "Legacy relay code written for readability as one flow; verified by the unit, integration and TestLab tests. Listed in ALL_MODS_PLAN_1.2.4.md for a later verified refactor")]
+    Justification =
+        "Legacy relay code written for readability as one flow; verified by the unit, integration and TestLab tests. " +
+        "Listed in ALL_MODS_PLAN_1.2.4.md for a later verified refactor")]
 internal sealed partial class ReportStyleSheet
 {
-
     // ---------------------------------------------------------------- reading a sheet
 
     /// <summary>
@@ -29,7 +34,8 @@ internal sealed partial class ReportStyleSheet
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportStyleSheet.AddSource", Number2, $"ReportStyleSheet.AddSource(text={text}, source={source})");
+            ModLog.Every("ReportStyleSheet.AddSource", Number2,
+                $"ReportStyleSheet.AddSource(text={text}, source={source})");
         }
 
         if (string.IsNullOrEmpty(text))
@@ -120,7 +126,8 @@ internal sealed partial class ReportStyleSheet
             bool equals = string.Equals(selector.Trim(), ":root", StringComparison.OrdinalIgnoreCase);
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ReportStyleSheet.IsRoot:89", Number2, $"ReportStyleSheet.IsRoot: returns {equals} (line 89)");
+                ModLog.Every("ReportStyleSheet.IsRoot:89", Number2,
+                    $"ReportStyleSheet.IsRoot: returns {equals} (line 89)");
             }
 
             return equals;
@@ -204,7 +211,8 @@ internal sealed partial class ReportStyleSheet
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportStyleSheet.CountLines", Number2, $"ReportStyleSheet.CountLines(text={text}, upTo={upTo})");
+            ModLog.Every("ReportStyleSheet.CountLines", Number2,
+                $"ReportStyleSheet.CountLines(text={text}, upTo={upTo})");
         }
 
         int lines = 0;

@@ -1,4 +1,5 @@
-// ServerNotificationsFeature.cs - Server up / down / restart notifications. Gate: EnableMod and [Server Notifications] ...
+// ServerNotificationsFeature.cs - Server up / down / restart notifications. Gate: EnableMod and [Server Notifications]
+// ...
 
 using KydlCore.Common;
 using KydlCore.Core;

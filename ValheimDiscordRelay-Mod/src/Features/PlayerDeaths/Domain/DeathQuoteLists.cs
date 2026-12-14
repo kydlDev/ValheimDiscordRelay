@@ -1,7 +1,7 @@
 // DeathQuoteLists.cs - Which quote list belongs to which kind of death
 
-using System.Diagnostics.CodeAnalysis;
 using System;
+using System.Diagnostics.CodeAnalysis;
 using ValheimDiscordRelay.Core;
 
 namespace ValheimDiscordRelay.Features.PlayerDeaths.Domain;
@@ -10,11 +10,17 @@ namespace ValheimDiscordRelay.Features.PlayerDeaths.Domain;
 ///     Which quote list belongs to which kind of death.
 /// </summary>
 [SuppressMessage("Major Code Smell", "S3776:Cognitive Complexity of methods should not be too high",
-    Justification = "Legacy relay code written for readability as one flow; verified by the unit, integration and TestLab tests. Listed in ALL_MODS_PLAN_1.2.4.md for a later verified refactor")]
+    Justification =
+        "Legacy relay code written for readability as one flow; verified by the unit, integration and TestLab tests. " +
+        "Listed in ALL_MODS_PLAN_1.2.4.md for a later verified refactor")]
 [SuppressMessage("Major Code Smell", "S1541:Methods and properties should not be too complex",
-    Justification = "Legacy relay code written for readability as one flow; verified by the unit, integration and TestLab tests. Listed in ALL_MODS_PLAN_1.2.4.md for a later verified refactor")]
+    Justification =
+        "Legacy relay code written for readability as one flow; verified by the unit, integration and TestLab tests. " +
+        "Listed in ALL_MODS_PLAN_1.2.4.md for a later verified refactor")]
 [SuppressMessage("Major Code Smell", "S138:Functions should not have too many lines of code",
-    Justification = "Legacy relay code written for readability as one flow; verified by the unit, integration and TestLab tests. Listed in ALL_MODS_PLAN_1.2.4.md for a later verified refactor")]
+    Justification =
+        "Legacy relay code written for readability as one flow; verified by the unit, integration and TestLab tests. " +
+        "Listed in ALL_MODS_PLAN_1.2.4.md for a later verified refactor")]
 internal static class DeathQuoteLists
 {
     private const double Number2 = 2d;
@@ -39,7 +45,8 @@ internal static class DeathQuoteLists
                 QuotePool result = CrushQuotes.Tree;
                 if (RuleLog.IsOn())
                 {
-                    RuleLog.Every("DeathQuoteLists.For:22", Number2, $"DeathQuoteLists.For: returns {result} (line 22)");
+                    RuleLog.Every("DeathQuoteLists.For:22", Number2,
+                        $"DeathQuoteLists.For: returns {result} (line 22)");
                 }
 
                 return result;
@@ -49,7 +56,8 @@ internal static class DeathQuoteLists
                 QuotePool forResult = CrushQuotes.Cart;
                 if (RuleLog.IsOn())
                 {
-                    RuleLog.Every("DeathQuoteLists.For:23", Number2, $"DeathQuoteLists.For: returns {forResult} (line 23)");
+                    RuleLog.Every("DeathQuoteLists.For:23", Number2,
+                        $"DeathQuoteLists.For: returns {forResult} (line 23)");
                 }
 
                 return forResult;
@@ -81,7 +89,8 @@ internal static class DeathQuoteLists
                 QuotePool result2 = CrushQuotes.Stalagmite;
                 if (RuleLog.IsOn())
                 {
-                    RuleLog.Every("DeathQuoteLists.For:26", Number2, $"DeathQuoteLists.For: returns {result2} (line 26)");
+                    RuleLog.Every("DeathQuoteLists.For:26", Number2,
+                        $"DeathQuoteLists.For: returns {result2} (line 26)");
                 }
 
                 return result2;
@@ -91,7 +100,8 @@ internal static class DeathQuoteLists
                 QuotePool result3 = CrushQuotes.DrawBridge;
                 if (RuleLog.IsOn())
                 {
-                    RuleLog.Every("DeathQuoteLists.For:27", Number2, $"DeathQuoteLists.For: returns {result3} (line 27)");
+                    RuleLog.Every("DeathQuoteLists.For:27", Number2,
+                        $"DeathQuoteLists.For: returns {result3} (line 27)");
                 }
 
                 return result3;
@@ -101,7 +111,8 @@ internal static class DeathQuoteLists
                 QuotePool result4 = CrushQuotes.Turret;
                 if (RuleLog.IsOn())
                 {
-                    RuleLog.Every("DeathQuoteLists.For:28", Number2, $"DeathQuoteLists.For: returns {result4} (line 28)");
+                    RuleLog.Every("DeathQuoteLists.For:28", Number2,
+                        $"DeathQuoteLists.For: returns {result4} (line 28)");
                 }
 
                 return result4;
@@ -111,7 +122,8 @@ internal static class DeathQuoteLists
                 QuotePool result5 = CrushQuotes.Catapult;
                 if (RuleLog.IsOn())
                 {
-                    RuleLog.Every("DeathQuoteLists.For:29", Number2, $"DeathQuoteLists.For: returns {result5} (line 29)");
+                    RuleLog.Every("DeathQuoteLists.For:29", Number2,
+                        $"DeathQuoteLists.For: returns {result5} (line 29)");
                 }
 
                 return result5;
@@ -121,7 +133,8 @@ internal static class DeathQuoteLists
                 QuotePool result6 = CrushQuotes.Impact;
                 if (RuleLog.IsOn())
                 {
-                    RuleLog.Every("DeathQuoteLists.For:30", Number2, $"DeathQuoteLists.For: returns {result6} (line 30)");
+                    RuleLog.Every("DeathQuoteLists.For:30", Number2,
+                        $"DeathQuoteLists.For: returns {result6} (line 30)");
                 }
 
                 return result6;
@@ -131,7 +144,8 @@ internal static class DeathQuoteLists
                 QuotePool result7 = WaterQuotes.Swimming;
                 if (RuleLog.IsOn())
                 {
-                    RuleLog.Every("DeathQuoteLists.For:31", Number2, $"DeathQuoteLists.For: returns {result7} (line 31)");
+                    RuleLog.Every("DeathQuoteLists.For:31", Number2,
+                        $"DeathQuoteLists.For: returns {result7} (line 31)");
                 }
 
                 return result7;
@@ -141,7 +155,8 @@ internal static class DeathQuoteLists
                 QuotePool result8 = WaterQuotes.AshlandsSea;
                 if (RuleLog.IsOn())
                 {
-                    RuleLog.Every("DeathQuoteLists.For:32", Number2, $"DeathQuoteLists.For: returns {result8} (line 32)");
+                    RuleLog.Every("DeathQuoteLists.For:32", Number2,
+                        $"DeathQuoteLists.For: returns {result8} (line 32)");
                 }
 
                 return result8;

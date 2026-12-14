@@ -18,9 +18,14 @@ namespace ValheimDiscordRelay.Configuration;
 ///     both are on.
 /// </summary>
 [SuppressMessage("Major Code Smell", "S3358:Ternary operators should not be nested",
-    Justification = "Legacy relay code written for readability as one flow; verified by the unit, integration and TestLab tests. Listed in ALL_MODS_PLAN_1.2.4.md for a later verified refactor")]
+    Justification =
+        "Legacy relay code written for readability as one flow; verified by the unit, integration and TestLab tests. " +
+        "Listed in ALL_MODS_PLAN_1.2.4.md for a later verified refactor")]
 [SuppressMessage("Major Code Smell", "S2223:Non-constant static fields should not be visible",
-    Justification = "Shape fixed by the game, Harmony or the bundled ConfigSync library (hooks found by reflection, fields assigned at Bind, network and Uri handling kept as written); changing it risks the network handshake. Listed in ALL_MODS_PLAN_1.2.4.md")]
+    Justification =
+        "Shape fixed by the game, Harmony or the bundled ConfigSync library (hooks found by reflection, fields " +
+        "assigned at Bind, network and Uri handling kept as written); changing it risks the network handshake. " +
+        "Listed in ALL_MODS_PLAN_1.2.4.md")]
 internal static class ClientConfig
 {
     private const double Number2 = 2d;
@@ -102,7 +107,8 @@ internal static class ClientConfig
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ClientConfig.ScreenshotWebhookFor", Number2, $"ClientConfig.ScreenshotWebhookFor(mode={mode})");
+            ModLog.Every("ClientConfig.ScreenshotWebhookFor", Number2,
+                $"ClientConfig.ScreenshotWebhookFor(mode={mode})");
         }
 
         ConfigEntry<string> own = mode == ScreenshotMode.HudHidden ? ScreenshotHudHiddenWebhookUrl
@@ -142,7 +148,8 @@ internal static class ClientConfig
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ClientConfig.ScreenshotKindActive", Number2, $"ClientConfig.ScreenshotKindActive(mode={mode})");
+            ModLog.Every("ClientConfig.ScreenshotKindActive", Number2,
+                $"ClientConfig.ScreenshotKindActive(mode={mode})");
         }
 
         if (!ScreenshotsActive)

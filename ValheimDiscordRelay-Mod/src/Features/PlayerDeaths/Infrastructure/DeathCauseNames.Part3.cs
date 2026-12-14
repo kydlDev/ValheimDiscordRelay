@@ -14,7 +14,8 @@ internal static partial class DeathCauseNames
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("DeathCauseNames.SanitizePlainText", Number2, $"DeathCauseNames.SanitizePlainText(value={value})");
+            ModLog.Every("DeathCauseNames.SanitizePlainText", Number2,
+                $"DeathCauseNames.SanitizePlainText(value={value})");
         }
 
         if (string.IsNullOrWhiteSpace(value))

@@ -1,4 +1,5 @@
-// ClientCaptureService.CaptureSlots.cs - Hands out the "this capture is finished" callback for the frame capture schedulers
+// ClientCaptureService.CaptureSlots.cs - Hands out the "this capture is finished" callback for the frame capture
+// schedulers
 
 using System;
 using KydlCore.Common;
@@ -12,7 +13,6 @@ namespace ValheimDiscordRelay.Shared.Capture;
 /// </summary>
 internal sealed partial class ClientCaptureService
 {
-
     /// <summary>
     ///     Creates the callback that frees a capture slot. A capture can report back more than once (a frame that was
     ///     delivered and then failed while being stored, for example); only the first call frees the slot, so one

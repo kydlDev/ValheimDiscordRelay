@@ -1,7 +1,7 @@
 // VersionEnforcement.cs - Makes a server refuse players whose copy of this mod is not exactly the server's ...
 
-using System.Diagnostics.CodeAnalysis;
 using System;
+using System.Diagnostics.CodeAnalysis;
 using KydlCore.Common;
 using ValheimDiscordRelay.Bootstrap;
 using ValheimDiscordRelay.Configuration;
@@ -21,7 +21,9 @@ namespace ValheimDiscordRelay.Shared.Server;
 ///     that do not have it.
 /// </summary>
 [SuppressMessage("Major Code Smell", "S4055:Literals should not be passed as localized parameters",
-    Justification = "Log and diagnostic text for the mod log, not player-facing text: everything the player reads goes through KydlCore Loc (checked by the text-check gate)")]
+    Justification =
+        "Log and diagnostic text for the mod log, not player-facing text: everything the player reads goes through " +
+        "KydlCore Loc (checked by the text-check gate)")]
 internal static class VersionEnforcement
 {
     private const double Number2 = 2d;

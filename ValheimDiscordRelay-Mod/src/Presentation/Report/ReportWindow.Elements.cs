@@ -8,7 +8,6 @@ namespace ValheimDiscordRelay.Presentation.Report;
 
 public sealed partial class ReportWindow
 {
-
     // ---------------------------------------------------------------- element helpers
 
     /// <summary>
@@ -103,7 +102,8 @@ public sealed partial class ReportWindow
             Label makeLabel = label;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ReportWindow.MakeLabel:86", Number2, $"ReportWindow.MakeLabel: returns {makeLabel} (line 86)");
+                ModLog.Every("ReportWindow.MakeLabel:86", Number2,
+                    $"ReportWindow.MakeLabel: returns {makeLabel} (line 86)");
             }
 
             return makeLabel;
@@ -135,7 +135,8 @@ public sealed partial class ReportWindow
             VisualElement makeRow = row;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ReportWindow.MakeRow:102", Number2, $"ReportWindow.MakeRow: returns {makeRow} (line 102)");
+                ModLog.Every("ReportWindow.MakeRow:102", Number2,
+                    $"ReportWindow.MakeRow: returns {makeRow} (line 102)");
             }
 
             return makeRow;
@@ -389,7 +390,8 @@ public sealed partial class ReportWindow
             Label rowCell = cell;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ReportWindow.RowCell:240", Number2, $"ReportWindow.RowCell: returns {rowCell} (line 240)");
+                ModLog.Every("ReportWindow.RowCell:240", Number2,
+                    $"ReportWindow.RowCell: returns {rowCell} (line 240)");
             }
 
             return rowCell;

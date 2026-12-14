@@ -21,7 +21,8 @@ internal static class TextLimit
     {
         if (RuleLog.IsOn())
         {
-            RuleLog.Every("TextLimit.WithEllipsis", Number2, $"TextLimit.WithEllipsis(value={value}, maxChars={maxChars})");
+            RuleLog.Every("TextLimit.WithEllipsis", Number2,
+                $"TextLimit.WithEllipsis(value={value}, maxChars={maxChars})");
         }
 
         if (value == null || value.Length <= maxChars)

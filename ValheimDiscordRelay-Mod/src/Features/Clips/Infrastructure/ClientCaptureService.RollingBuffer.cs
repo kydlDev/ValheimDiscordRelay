@@ -1,9 +1,9 @@
 // ClientCaptureService.RollingBuffer.cs - The in-memory rolling pre/post-death frame buffer
 
-using System.Diagnostics.CodeAnalysis;
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 using KydlCore.Common;
 using UnityEngine;
 using ValheimDiscordRelay.Configuration;
@@ -16,10 +16,11 @@ namespace ValheimDiscordRelay.Shared.Capture;
 ///     The in-memory rolling pre/post-death frame buffer.
 /// </summary>
 [SuppressMessage("Major Code Smell", "S4055:Literals should not be passed as localized parameters",
-    Justification = "Log and diagnostic text for the mod log, not player-facing text: everything the player reads goes through KydlCore Loc (checked by the text-check gate)")]
+    Justification =
+        "Log and diagnostic text for the mod log, not player-facing text: everything the player reads goes through " +
+        "KydlCore Loc (checked by the text-check gate)")]
 internal sealed partial class ClientCaptureService
 {
-
     /// <summary>
     ///     How much footage the buffer keeps behind "now" while nothing is being recorded: 4 seconds, the largest
     ///     allowed Pre Duration of the death, boss and clip videos, plus a 0.1 s margin. Nothing older is ever kept, so

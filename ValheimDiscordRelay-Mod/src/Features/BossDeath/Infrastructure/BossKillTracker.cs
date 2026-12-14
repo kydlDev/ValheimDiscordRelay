@@ -1,9 +1,9 @@
 // BossKillTracker.cs - Runs in the game that currently OWNS a boss (Valheim only executes damage and death on ...
 
-using System.Diagnostics.CodeAnalysis;
 using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 using KydlCore.Common;
 using UnityEngine;
 using ValheimDiscordRelay.Bootstrap;
@@ -26,12 +26,15 @@ namespace ValheimDiscordRelay.Features.BossDeath.Infrastructure;
 ///     fallback and is only used when the last attacker cannot or does not answer in time.
 /// </summary>
 [SuppressMessage("Major Code Smell", "S3776:Cognitive Complexity of methods should not be too high",
-    Justification = "Legacy relay code written for readability as one flow; verified by the unit, integration and TestLab tests. Listed in ALL_MODS_PLAN_1.2.4.md for a later verified refactor")]
+    Justification =
+        "Legacy relay code written for readability as one flow; verified by the unit, integration and TestLab tests. " +
+        "Listed in ALL_MODS_PLAN_1.2.4.md for a later verified refactor")]
 [SuppressMessage("Major Code Smell", "S1541:Methods and properties should not be too complex",
-    Justification = "Legacy relay code written for readability as one flow; verified by the unit, integration and TestLab tests. Listed in ALL_MODS_PLAN_1.2.4.md for a later verified refactor")]
+    Justification =
+        "Legacy relay code written for readability as one flow; verified by the unit, integration and TestLab tests. " +
+        "Listed in ALL_MODS_PLAN_1.2.4.md for a later verified refactor")]
 internal static partial class BossKillTracker
 {
-
     private const float FlushIntervalSeconds = 1f;
     private const int MaxHandledRemembered = 32;
 
@@ -343,7 +346,8 @@ internal static partial class BossKillTracker
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("HitState.ReleaseDeath", Number2, $"HitState.ReleaseDeath(key={key}, remoteOwner={remoteOwner})");
+            ModLog.Every("HitState.ReleaseDeath", Number2,
+                $"HitState.ReleaseDeath(key={key}, remoteOwner={remoteOwner})");
         }
 
         if (string.IsNullOrEmpty(key))

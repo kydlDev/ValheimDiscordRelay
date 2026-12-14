@@ -1,8 +1,9 @@
-// ReportEmbedBuilder.Tables.cs - Adds a table to the tab as one field (more when it does not fit in one; the header is ...
+// ReportEmbedBuilder.Tables.cs - Adds a table to the tab as one field (more when it does not fit in one; the header is
+// ...
 
-using System.Diagnostics.CodeAnalysis;
 using System;
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using System.Text;
 using KydlCore.Common;
@@ -12,9 +13,13 @@ using ValheimDiscordRelay.Shared;
 namespace ValheimDiscordRelay.Features.WeeklyReport.Infrastructure;
 
 [SuppressMessage("Major Code Smell", "S3776:Cognitive Complexity of methods should not be too high",
-    Justification = "Legacy relay code written for readability as one flow; verified by the unit, integration and TestLab tests. Listed in ALL_MODS_PLAN_1.2.4.md for a later verified refactor")]
+    Justification =
+        "Legacy relay code written for readability as one flow; verified by the unit, integration and TestLab tests. " +
+        "Listed in ALL_MODS_PLAN_1.2.4.md for a later verified refactor")]
 [SuppressMessage("Major Code Smell", "S1541:Methods and properties should not be too complex",
-    Justification = "Legacy relay code written for readability as one flow; verified by the unit, integration and TestLab tests. Listed in ALL_MODS_PLAN_1.2.4.md for a later verified refactor")]
+    Justification =
+        "Legacy relay code written for readability as one flow; verified by the unit, integration and TestLab tests. " +
+        "Listed in ALL_MODS_PLAN_1.2.4.md for a later verified refactor")]
 internal static partial class ReportEmbedBuilder
 {
     private const int Number8 = 8;
@@ -100,7 +105,8 @@ internal static partial class ReportEmbedBuilder
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportEmbedBuilder.HeaderCells", Number2, $"ReportEmbedBuilder.HeaderCells(columns={columns})");
+            ModLog.Every("ReportEmbedBuilder.HeaderCells", Number2,
+                $"ReportEmbedBuilder.HeaderCells(columns={columns})");
         }
 
         string[] cells = new string[columns.Length];
@@ -184,7 +190,8 @@ internal static partial class ReportEmbedBuilder
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportEmbedBuilder.WrapCell", Number2, $"ReportEmbedBuilder.WrapCell(text={text}, width={width})");
+            ModLog.Every("ReportEmbedBuilder.WrapCell", Number2,
+                $"ReportEmbedBuilder.WrapCell(text={text}, width={width})");
         }
 
         var lines = new List<string>();
@@ -431,7 +438,8 @@ internal static partial class ReportEmbedBuilder
             string esc = DiscordFormatting.JsonEscape(value);
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ReportEmbedBuilder.Esc:244", Number2, $"ReportEmbedBuilder.Esc: returns {esc} (line 244)");
+                ModLog.Every("ReportEmbedBuilder.Esc:244", Number2,
+                    $"ReportEmbedBuilder.Esc: returns {esc} (line 244)");
             }
 
             return esc;

@@ -1,7 +1,7 @@
 // ReportStats.Persistence.cs - Caller must hold Sync. Returns false if there is no usable file
 
-using System.Diagnostics.CodeAnalysis;
 using System;
+using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using System.IO;
 using System.Text;
@@ -12,19 +12,34 @@ using ValheimDiscordRelay.Shared;
 namespace ValheimDiscordRelay.Features.WeeklyReport.Infrastructure;
 
 [SuppressMessage("Major Code Smell", "S6566:Use \"DateTimeOffset\" instead of \"DateTime\"",
-    Justification = "Wall-clock time of the running game and the report schedule; a time-provider abstraction changes no behavior and is listed in ALL_MODS_PLAN_1.2.4.md for a later refactor")]
+    Justification =
+        "Wall-clock time of the running game and the report schedule; a time-provider abstraction changes no " +
+        "behavior and is listed in ALL_MODS_PLAN_1.2.4.md for a later refactor")]
 [SuppressMessage("Major Code Smell", "S6354:Use a testable date/time provider",
-    Justification = "Wall-clock time of the running game and the report schedule; a time-provider abstraction changes no behavior and is listed in ALL_MODS_PLAN_1.2.4.md for a later refactor")]
+    Justification =
+        "Wall-clock time of the running game and the report schedule; a time-provider abstraction changes no " +
+        "behavior and is listed in ALL_MODS_PLAN_1.2.4.md for a later refactor")]
 [SuppressMessage("Major Code Smell", "S3776:Cognitive Complexity of methods should not be too high",
-    Justification = "Legacy relay code written for readability as one flow; verified by the unit, integration and TestLab tests. Listed in ALL_MODS_PLAN_1.2.4.md for a later verified refactor")]
+    Justification =
+        "Legacy relay code written for readability as one flow; verified by the unit, integration and TestLab tests. " +
+        "Listed in ALL_MODS_PLAN_1.2.4.md for a later verified refactor")]
 [SuppressMessage("Major Code Smell", "S1541:Methods and properties should not be too complex",
-    Justification = "Legacy relay code written for readability as one flow; verified by the unit, integration and TestLab tests. Listed in ALL_MODS_PLAN_1.2.4.md for a later verified refactor")]
+    Justification =
+        "Legacy relay code written for readability as one flow; verified by the unit, integration and TestLab tests. " +
+        "Listed in ALL_MODS_PLAN_1.2.4.md for a later verified refactor")]
 [SuppressMessage("Major Code Smell", "S138:Functions should not have too many lines of code",
-    Justification = "Legacy relay code written for readability as one flow; verified by the unit, integration and TestLab tests. Listed in ALL_MODS_PLAN_1.2.4.md for a later verified refactor")]
-[SuppressMessage("Major Code Smell", "S134:Control flow statements \"if\", \"for\", \"while\", \"switch\" and \"try\" should not be nested too deeply",
-    Justification = "Legacy relay code written for readability as one flow; verified by the unit, integration and TestLab tests. Listed in ALL_MODS_PLAN_1.2.4.md for a later verified refactor")]
+    Justification =
+        "Legacy relay code written for readability as one flow; verified by the unit, integration and TestLab tests. " +
+        "Listed in ALL_MODS_PLAN_1.2.4.md for a later verified refactor")]
+[SuppressMessage("Major Code Smell",
+    "S134:Control flow statements \"if\", \"for\", \"while\", \"switch\" and \"try\" should not be nested too deeply",
+    Justification =
+        "Legacy relay code written for readability as one flow; verified by the unit, integration and TestLab tests. " +
+        "Listed in ALL_MODS_PLAN_1.2.4.md for a later verified refactor")]
 [SuppressMessage("Major Code Smell", "S1067:Expressions should not be too complex",
-    Justification = "Legacy relay code written for readability as one flow; verified by the unit, integration and TestLab tests. Listed in ALL_MODS_PLAN_1.2.4.md for a later verified refactor")]
+    Justification =
+        "Legacy relay code written for readability as one flow; verified by the unit, integration and TestLab tests. " +
+        "Listed in ALL_MODS_PLAN_1.2.4.md for a later verified refactor")]
 internal static partial class ReportStats
 {
     private const int Number2Int = 2;
@@ -206,7 +221,8 @@ internal static partial class ReportStats
                     string mobName = Uri.UnescapeDataString(parts[2]);
                     double hitDamage;
                     if (playerName != null &&
-                        double.TryParse(parts[Number3], NumberStyles.Float, CultureInfo.InvariantCulture, out hitDamage) &&
+                        double.TryParse(parts[Number3], NumberStyles.Float, CultureInfo.InvariantCulture,
+                            out hitDamage) &&
                         hitDamage > 0.0 && !double.IsNaN(hitDamage) && !double.IsInfinity(hitDamage))
                     {
                         ReportPlayer player = GetOrAddLocked(playerName);
@@ -230,7 +246,8 @@ internal static partial class ReportStats
                     string type = NormalizeName(Uri.UnescapeDataString(parts[4])) ?? string.Empty;
                     double hitDamage;
                     if (playerName != null &&
-                        double.TryParse(parts[Number3], NumberStyles.Float, CultureInfo.InvariantCulture, out hitDamage) &&
+                        double.TryParse(parts[Number3], NumberStyles.Float, CultureInfo.InvariantCulture,
+                            out hitDamage) &&
                         hitDamage > 0.0 && !double.IsNaN(hitDamage) && !double.IsInfinity(hitDamage))
                     {
                         ReportPlayer player = GetOrAddLocked(playerName);
@@ -304,7 +321,8 @@ internal static partial class ReportStats
 
                         int playerKills;
                         double hit;
-                        int.TryParse(parts[Number5], NumberStyles.Integer, CultureInfo.InvariantCulture, out playerKills);
+                        int.TryParse(parts[Number5], NumberStyles.Integer, CultureInfo.InvariantCulture,
+                            out playerKills);
                         double.TryParse(parts[Number6], NumberStyles.Float, CultureInfo.InvariantCulture, out hit);
 
                         kill.PlayerKills = Math.Max(0, Math.Min(playerKills, MaxMobKillsPerEntry));
@@ -325,7 +343,8 @@ internal static partial class ReportStats
                         int playerKills;
                         double hit;
                         DateTime updated;
-                        int.TryParse(parts[Number2Int], NumberStyles.Integer, CultureInfo.InvariantCulture, out playerKills);
+                        int.TryParse(parts[Number2Int], NumberStyles.Integer, CultureInfo.InvariantCulture,
+                            out playerKills);
                         double.TryParse(parts[Number3], NumberStyles.Float, CultureInfo.InvariantCulture, out hit);
                         if (!TryParseUtc(parts[Number6], out updated))
                         {

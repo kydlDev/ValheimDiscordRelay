@@ -1,7 +1,7 @@
 // ReportWindowPatches.cs - Registers the snapshot reply handler once the game (and with it the routed-RPC object ...
 
-using System.Diagnostics.CodeAnalysis;
 using System;
+using System.Diagnostics.CodeAnalysis;
 using HarmonyLib;
 using KydlCore.Common;
 using UnityEngine;
@@ -21,9 +21,14 @@ namespace ValheimDiscordRelay.Integrations.Harmony;
 /// </summary>
 [HarmonyPatch(typeof(Game), "Start")]
 [SuppressMessage("Major Code Smell", "S4055:Literals should not be passed as localized parameters",
-    Justification = "Log and diagnostic text for the mod log, not player-facing text: everything the player reads goes through KydlCore Loc (checked by the text-check gate)")]
+    Justification =
+        "Log and diagnostic text for the mod log, not player-facing text: everything the player reads goes through " +
+        "KydlCore Loc (checked by the text-check gate)")]
 [SuppressMessage("Major Code Smell", "S1144:Unused private types or members should be removed",
-    Justification = "Shape fixed by the game, Harmony or the bundled ConfigSync library (hooks found by reflection, fields assigned at Bind, network and Uri handling kept as written); changing it risks the network handshake. Listed in ALL_MODS_PLAN_1.2.4.md")]
+    Justification =
+        "Shape fixed by the game, Harmony or the bundled ConfigSync library (hooks found by reflection, fields " +
+        "assigned at Bind, network and Uri handling kept as written); changing it risks the network handshake. " +
+        "Listed in ALL_MODS_PLAN_1.2.4.md")]
 internal static class ReportWindowRpcRegistrationPatch
 {
     private const double Number26 = 2d;
@@ -57,7 +62,10 @@ internal static class ReportWindowRpcRegistrationPatch
 /// </summary>
 [HarmonyPatch(typeof(PlayerController), "TakeInput")]
 [SuppressMessage("Major Code Smell", "S1144:Unused private types or members should be removed",
-    Justification = "Shape fixed by the game, Harmony or the bundled ConfigSync library (hooks found by reflection, fields assigned at Bind, network and Uri handling kept as written); changing it risks the network handshake. Listed in ALL_MODS_PLAN_1.2.4.md")]
+    Justification =
+        "Shape fixed by the game, Harmony or the bundled ConfigSync library (hooks found by reflection, fields " +
+        "assigned at Bind, network and Uri handling kept as written); changing it risks the network handshake. " +
+        "Listed in ALL_MODS_PLAN_1.2.4.md")]
 internal static class ReportWindowBlockControllerPatch
 {
     private const double Number25 = 2d;
@@ -82,7 +90,10 @@ internal static class ReportWindowBlockControllerPatch
 /// </summary>
 [HarmonyPatch(typeof(Player), "TakeInput")]
 [SuppressMessage("Major Code Smell", "S1144:Unused private types or members should be removed",
-    Justification = "Shape fixed by the game, Harmony or the bundled ConfigSync library (hooks found by reflection, fields assigned at Bind, network and Uri handling kept as written); changing it risks the network handshake. Listed in ALL_MODS_PLAN_1.2.4.md")]
+    Justification =
+        "Shape fixed by the game, Harmony or the bundled ConfigSync library (hooks found by reflection, fields " +
+        "assigned at Bind, network and Uri handling kept as written); changing it risks the network handshake. " +
+        "Listed in ALL_MODS_PLAN_1.2.4.md")]
 internal static class ReportWindowBlockPlayerPatch
 {
     private const double Number24 = 2d;
@@ -107,7 +118,10 @@ internal static class ReportWindowBlockPlayerPatch
 /// </summary>
 [HarmonyPatch(typeof(GameCamera), "UpdateMouseCapture")]
 [SuppressMessage("Major Code Smell", "S1144:Unused private types or members should be removed",
-    Justification = "Shape fixed by the game, Harmony or the bundled ConfigSync library (hooks found by reflection, fields assigned at Bind, network and Uri handling kept as written); changing it risks the network handshake. Listed in ALL_MODS_PLAN_1.2.4.md")]
+    Justification =
+        "Shape fixed by the game, Harmony or the bundled ConfigSync library (hooks found by reflection, fields " +
+        "assigned at Bind, network and Uri handling kept as written); changing it risks the network handshake. " +
+        "Listed in ALL_MODS_PLAN_1.2.4.md")]
 internal static class ReportWindowCursorPatch
 {
     private const double Number23 = 2d;
@@ -145,7 +159,10 @@ internal static class ReportWindowCursorPatch
 /// </summary>
 [HarmonyPatch(typeof(Menu), "Update")]
 [SuppressMessage("Major Code Smell", "S1144:Unused private types or members should be removed",
-    Justification = "Shape fixed by the game, Harmony or the bundled ConfigSync library (hooks found by reflection, fields assigned at Bind, network and Uri handling kept as written); changing it risks the network handshake. Listed in ALL_MODS_PLAN_1.2.4.md")]
+    Justification =
+        "Shape fixed by the game, Harmony or the bundled ConfigSync library (hooks found by reflection, fields " +
+        "assigned at Bind, network and Uri handling kept as written); changing it risks the network handshake. " +
+        "Listed in ALL_MODS_PLAN_1.2.4.md")]
 internal static class ReportWindowEscapePatch
 {
     private const double Number22 = 2d;
@@ -196,7 +213,10 @@ internal static class ReportWindowEscapePatch
 /// </summary>
 [HarmonyPatch(typeof(ZInput), "GetMouseScrollWheel")]
 [SuppressMessage("Major Code Smell", "S1144:Unused private types or members should be removed",
-    Justification = "Shape fixed by the game, Harmony or the bundled ConfigSync library (hooks found by reflection, fields assigned at Bind, network and Uri handling kept as written); changing it risks the network handshake. Listed in ALL_MODS_PLAN_1.2.4.md")]
+    Justification =
+        "Shape fixed by the game, Harmony or the bundled ConfigSync library (hooks found by reflection, fields " +
+        "assigned at Bind, network and Uri handling kept as written); changing it risks the network handshake. " +
+        "Listed in ALL_MODS_PLAN_1.2.4.md")]
 internal static class ReportWindowScrollPatch
 {
     private const double Number2 = 2d;

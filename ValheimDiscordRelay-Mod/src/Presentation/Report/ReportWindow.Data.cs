@@ -1,8 +1,8 @@
 // ReportWindow.Data.cs - Who is online and who this player is, so rows can be coloured. Names are matched the ...
 
-using System.Diagnostics.CodeAnalysis;
 using System;
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 using KydlCore.Common;
 using UnityEngine;
 using ValheimDiscordRelay.Core;
@@ -11,17 +11,30 @@ using ValheimDiscordRelay.Features.WeeklyReport.Infrastructure;
 namespace ValheimDiscordRelay.Presentation.Report;
 
 [SuppressMessage("Major Code Smell", "S6566:Use \"DateTimeOffset\" instead of \"DateTime\"",
-    Justification = "Wall-clock time of the running game and the report schedule; a time-provider abstraction changes no behavior and is listed in ALL_MODS_PLAN_1.2.4.md for a later refactor")]
+    Justification =
+        "Wall-clock time of the running game and the report schedule; a time-provider abstraction changes no " +
+        "behavior and is listed in ALL_MODS_PLAN_1.2.4.md for a later refactor")]
 [SuppressMessage("Major Code Smell", "S6354:Use a testable date/time provider",
-    Justification = "Wall-clock time of the running game and the report schedule; a time-provider abstraction changes no behavior and is listed in ALL_MODS_PLAN_1.2.4.md for a later refactor")]
+    Justification =
+        "Wall-clock time of the running game and the report schedule; a time-provider abstraction changes no " +
+        "behavior and is listed in ALL_MODS_PLAN_1.2.4.md for a later refactor")]
 [SuppressMessage("Major Code Smell", "S3776:Cognitive Complexity of methods should not be too high",
-    Justification = "Legacy relay code written for readability as one flow; verified by the unit, integration and TestLab tests. Listed in ALL_MODS_PLAN_1.2.4.md for a later verified refactor")]
+    Justification =
+        "Legacy relay code written for readability as one flow; verified by the unit, integration and TestLab tests. " +
+        "Listed in ALL_MODS_PLAN_1.2.4.md for a later verified refactor")]
 [SuppressMessage("Major Code Smell", "S1541:Methods and properties should not be too complex",
-    Justification = "Legacy relay code written for readability as one flow; verified by the unit, integration and TestLab tests. Listed in ALL_MODS_PLAN_1.2.4.md for a later verified refactor")]
+    Justification =
+        "Legacy relay code written for readability as one flow; verified by the unit, integration and TestLab tests. " +
+        "Listed in ALL_MODS_PLAN_1.2.4.md for a later verified refactor")]
 [SuppressMessage("Major Code Smell", "S138:Functions should not have too many lines of code",
-    Justification = "Legacy relay code written for readability as one flow; verified by the unit, integration and TestLab tests. Listed in ALL_MODS_PLAN_1.2.4.md for a later verified refactor")]
-[SuppressMessage("Major Code Smell", "S134:Control flow statements \"if\", \"for\", \"while\", \"switch\" and \"try\" should not be nested too deeply",
-    Justification = "Legacy relay code written for readability as one flow; verified by the unit, integration and TestLab tests. Listed in ALL_MODS_PLAN_1.2.4.md for a later verified refactor")]
+    Justification =
+        "Legacy relay code written for readability as one flow; verified by the unit, integration and TestLab tests. " +
+        "Listed in ALL_MODS_PLAN_1.2.4.md for a later verified refactor")]
+[SuppressMessage("Major Code Smell",
+    "S134:Control flow statements \"if\", \"for\", \"while\", \"switch\" and \"try\" should not be nested too deeply",
+    Justification =
+        "Legacy relay code written for readability as one flow; verified by the unit, integration and TestLab tests. " +
+        "Listed in ALL_MODS_PLAN_1.2.4.md for a later verified refactor")]
 public sealed partial class ReportWindow
 {
     private const double Number2 = 2d;
@@ -311,7 +324,8 @@ public sealed partial class ReportWindow
             string sortMark = string.Empty;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ReportWindow.SortMark:195", Number2, $"ReportWindow.SortMark: returns {sortMark} (line 195)");
+                ModLog.Every("ReportWindow.SortMark:195", Number2,
+                    $"ReportWindow.SortMark: returns {sortMark} (line 195)");
             }
 
             return sortMark;
@@ -406,7 +420,8 @@ public sealed partial class ReportWindow
             string max = Math.Max(1, span.Minutes).ToString(Inv) + "m";
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ReportWindow.FormatSpan:244", Number2, $"ReportWindow.FormatSpan: returns {max} (line 244)");
+                ModLog.Every("ReportWindow.FormatSpan:244", Number2,
+                    $"ReportWindow.FormatSpan: returns {max} (line 244)");
             }
 
             return max;
@@ -436,7 +451,8 @@ public sealed partial class ReportWindow
             string truncate = text;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ReportWindow.Truncate:254", Number2, $"ReportWindow.Truncate: returns {truncate} (line 254)");
+                ModLog.Every("ReportWindow.Truncate:254", Number2,
+                    $"ReportWindow.Truncate: returns {truncate} (line 254)");
             }
 
             return truncate;

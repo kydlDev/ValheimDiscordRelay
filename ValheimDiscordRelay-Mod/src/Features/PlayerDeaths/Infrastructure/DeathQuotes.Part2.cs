@@ -7,9 +7,13 @@ using ValheimDiscordRelay.Core;
 namespace ValheimDiscordRelay.Features.PlayerDeaths.Infrastructure;
 
 [SuppressMessage("Major Code Smell", "S3776:Cognitive Complexity of methods should not be too high",
-    Justification = "Legacy relay code written for readability as one flow; verified by the unit, integration and TestLab tests. Listed in ALL_MODS_PLAN_1.2.4.md for a later verified refactor")]
+    Justification =
+        "Legacy relay code written for readability as one flow; verified by the unit, integration and TestLab tests. " +
+        "Listed in ALL_MODS_PLAN_1.2.4.md for a later verified refactor")]
 [SuppressMessage("Major Code Smell", "S1541:Methods and properties should not be too complex",
-    Justification = "Legacy relay code written for readability as one flow; verified by the unit, integration and TestLab tests. Listed in ALL_MODS_PLAN_1.2.4.md for a later verified refactor")]
+    Justification =
+        "Legacy relay code written for readability as one flow; verified by the unit, integration and TestLab tests. " +
+        "Listed in ALL_MODS_PLAN_1.2.4.md for a later verified refactor")]
 internal static partial class DeathQuotes
 {
     private const double Number2 = 2d;
@@ -47,7 +51,8 @@ internal static partial class DeathQuotes
                     string fillResult = Level(attacker, discord);
                     if (RuleLog.IsOn())
                     {
-                        ModLog.Every("DeathQuotes.Fill:327", Number2, $"DeathQuotes.Fill: returns {fillResult} (line 327)");
+                        ModLog.Every("DeathQuotes.Fill:327", Number2,
+                            $"DeathQuotes.Fill: returns {fillResult} (line 327)");
                     }
 
                     return fillResult;
@@ -57,7 +62,8 @@ internal static partial class DeathQuotes
                     string fillValue = discord ? "\u2B50" : "star";
                     if (RuleLog.IsOn())
                     {
-                        ModLog.Every("DeathQuotes.Fill:329", Number2, $"DeathQuotes.Fill: returns {fillValue} (line 329)");
+                        ModLog.Every("DeathQuotes.Fill:329", Number2,
+                            $"DeathQuotes.Fill: returns {fillValue} (line 329)");
                     }
 
                     return fillValue;
@@ -191,7 +197,8 @@ internal static partial class DeathQuotes
         int stars = attacker.StarCount;
         if (RuleLog.IsOn())
         {
-            ModLog.Every("DeathQuotes.Level:372", Number2, $"DeathQuotes.Level: returns the star text for {stars} star(s)");
+            ModLog.Every("DeathQuotes.Level:372", Number2,
+                $"DeathQuotes.Level: returns the star text for {stars} star(s)");
         }
 
         return " (" + stars + (stars == 1 ? " star)" : " stars)");

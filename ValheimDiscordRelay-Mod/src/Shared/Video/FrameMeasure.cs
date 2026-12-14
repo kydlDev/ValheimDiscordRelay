@@ -8,7 +8,10 @@ using ValheimDiscordRelay.Core;
 namespace ValheimDiscordRelay.Shared.Video;
 
 [SuppressMessage("Major Code Smell", "S3898:Value types should implement \"IEquatable<T>\"",
-    Justification = "Shape fixed by the game, Harmony or the bundled ConfigSync library (hooks found by reflection, fields assigned at Bind, network and Uri handling kept as written); changing it risks the network handshake. Listed in ALL_MODS_PLAN_1.2.4.md")]
+    Justification =
+        "Shape fixed by the game, Harmony or the bundled ConfigSync library (hooks found by reflection, fields " +
+        "assigned at Bind, network and Uri handling kept as written); changing it risks the network handshake. " +
+        "Listed in ALL_MODS_PLAN_1.2.4.md")]
 internal static class FrameMeasure
 {
     private const double Number22 = 2d;
@@ -136,7 +139,8 @@ internal static class FrameMeasure
                 string toString = "max=" + Max + ", mean=" + Mean.ToString("0.00", CultureInfo.InvariantCulture);
                 if (RuleLog.IsOn())
                 {
-                    RuleLog.Every("FrameStats.ToString:32", Number2, $"FrameStats.ToString: returns {toString} (line 32)");
+                    RuleLog.Every("FrameStats.ToString:32", Number2,
+                        $"FrameStats.ToString: returns {toString} (line 32)");
                 }
 
                 return toString;

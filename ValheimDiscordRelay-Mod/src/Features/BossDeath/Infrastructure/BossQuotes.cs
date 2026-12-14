@@ -225,7 +225,8 @@ internal static class BossQuotes
                     string fillResult = player;
                     if (RuleLog.IsOn())
                     {
-                        RuleLog.Every("BossQuotes.Fill:139", Number2, $"BossQuotes.Fill: returns {fillResult} (line 139)");
+                        RuleLog.Every("BossQuotes.Fill:139", Number2,
+                            $"BossQuotes.Fill: returns {fillResult} (line 139)");
                     }
 
                     return fillResult;
@@ -235,7 +236,8 @@ internal static class BossQuotes
                     string fillValue = damage;
                     if (RuleLog.IsOn())
                     {
-                        RuleLog.Every("BossQuotes.Fill:140", Number2, $"BossQuotes.Fill: returns {fillValue} (line 140)");
+                        RuleLog.Every("BossQuotes.Fill:140", Number2,
+                            $"BossQuotes.Fill: returns {fillValue} (line 140)");
                     }
 
                     return fillValue;
