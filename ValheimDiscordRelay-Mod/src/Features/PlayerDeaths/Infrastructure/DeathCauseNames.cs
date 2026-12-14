@@ -26,7 +26,7 @@ internal static partial class DeathCauseNames
         {
             case HitData.HitType.Tree:
             {
-                DeathQuoteKind quoteKindOf = DeathQuoteKind.Tree;
+                const DeathQuoteKind quoteKindOf = DeathQuoteKind.Tree;
                 if (RuleLog.IsOn())
                 {
                     ModLog.Every("DeathCauseNames.QuoteKindOf:405", Number2,
@@ -37,7 +37,7 @@ internal static partial class DeathCauseNames
             }
             case HitData.HitType.Cart:
             {
-                DeathQuoteKind quoteKindOfResult = DeathQuoteKind.Cart;
+                const DeathQuoteKind quoteKindOfResult = DeathQuoteKind.Cart;
                 if (RuleLog.IsOn())
                 {
                     ModLog.Every("DeathCauseNames.QuoteKindOf:406", Number2,
@@ -48,7 +48,7 @@ internal static partial class DeathCauseNames
             }
             case HitData.HitType.Boat:
             {
-                DeathQuoteKind quoteKindOfValue = DeathQuoteKind.Boat;
+                const DeathQuoteKind quoteKindOfValue = DeathQuoteKind.Boat;
                 if (RuleLog.IsOn())
                 {
                     ModLog.Every("DeathCauseNames.QuoteKindOf:407", Number2,
@@ -59,7 +59,7 @@ internal static partial class DeathCauseNames
             }
             case HitData.HitType.Structural:
             {
-                DeathQuoteKind quoteKindOf2 = DeathQuoteKind.Structure;
+                const DeathQuoteKind quoteKindOf2 = DeathQuoteKind.Structure;
                 if (RuleLog.IsOn())
                 {
                     ModLog.Every("DeathCauseNames.QuoteKindOf:408", Number2,
@@ -70,7 +70,7 @@ internal static partial class DeathCauseNames
             }
             case HitData.HitType.Stalagtite:
             {
-                DeathQuoteKind quoteKindOf3 = DeathQuoteKind.Stalagmite;
+                const DeathQuoteKind quoteKindOf3 = DeathQuoteKind.Stalagmite;
                 if (RuleLog.IsOn())
                 {
                     ModLog.Every("DeathCauseNames.QuoteKindOf:409", Number2,
@@ -81,7 +81,7 @@ internal static partial class DeathCauseNames
             }
             case HitData.HitType.DrawBridge:
             {
-                DeathQuoteKind quoteKindOf4 = DeathQuoteKind.DrawBridge;
+                const DeathQuoteKind quoteKindOf4 = DeathQuoteKind.DrawBridge;
                 if (RuleLog.IsOn())
                 {
                     ModLog.Every("DeathCauseNames.QuoteKindOf:410", Number2,
@@ -92,7 +92,7 @@ internal static partial class DeathCauseNames
             }
             case HitData.HitType.Turret:
             {
-                DeathQuoteKind quoteKindOf5 = DeathQuoteKind.Turret;
+                const DeathQuoteKind quoteKindOf5 = DeathQuoteKind.Turret;
                 if (RuleLog.IsOn())
                 {
                     ModLog.Every("DeathCauseNames.QuoteKindOf:411", Number2,
@@ -103,7 +103,7 @@ internal static partial class DeathCauseNames
             }
             case HitData.HitType.Catapult:
             {
-                DeathQuoteKind quoteKindOf6 = DeathQuoteKind.Catapult;
+                const DeathQuoteKind quoteKindOf6 = DeathQuoteKind.Catapult;
                 if (RuleLog.IsOn())
                 {
                     ModLog.Every("DeathCauseNames.QuoteKindOf:412", Number2,
@@ -114,7 +114,7 @@ internal static partial class DeathCauseNames
             }
             case HitData.HitType.Impact:
             {
-                DeathQuoteKind quoteKindOf7 = DeathQuoteKind.Impact;
+                const DeathQuoteKind quoteKindOf7 = DeathQuoteKind.Impact;
                 if (RuleLog.IsOn())
                 {
                     ModLog.Every("DeathCauseNames.QuoteKindOf:413", Number2,
@@ -126,7 +126,7 @@ internal static partial class DeathCauseNames
             case HitData.HitType.Drowning:
             case HitData.HitType.Water:
             {
-                DeathQuoteKind quoteKindOf8 = DeathQuoteKind.Swimming;
+                const DeathQuoteKind quoteKindOf8 = DeathQuoteKind.Swimming;
                 if (RuleLog.IsOn())
                 {
                     ModLog.Every("DeathCauseNames.QuoteKindOf:416", Number2,
@@ -137,7 +137,7 @@ internal static partial class DeathCauseNames
             }
             case HitData.HitType.AshlandsOcean:
             {
-                DeathQuoteKind quoteKindOf9 = DeathQuoteKind.AshlandsSea;
+                const DeathQuoteKind quoteKindOf9 = DeathQuoteKind.AshlandsSea;
                 if (RuleLog.IsOn())
                 {
                     ModLog.Every("DeathCauseNames.QuoteKindOf:417", Number2,

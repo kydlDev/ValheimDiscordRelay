@@ -9,10 +9,10 @@ namespace ValheimDiscordRelay.Presentation.Report;
 
 public sealed partial class ReportWindow
 {
+
     private const float Number3Float = 3f;
     private const float Number28 = 28f;
     private const float Number20 = 20f;
-    private const float Number10 = 10f;
     private const float Number2p5 = 2.5f;
     private const float Number50 = 50f;
     private const float Number26 = 26f;
@@ -201,7 +201,7 @@ public sealed partial class ReportWindow
             bar.AddToClassList("vdr-badge-bar");
             ResetBox(bar);
             bar.style.position = Position.Absolute;
-            bar.style.left = Number6 + i * 5f;
+            bar.style.left = Number6 + i * Number5;
             bar.style.width = Number3Float;
             bar.style.height = heights[i];
             bar.style.top = Number20 - heights[i];

@@ -10,6 +10,10 @@ namespace ValheimDiscordRelay.Presentation.Report;
 
 public sealed partial class ReportWindow
 {
+    private const float Number122 = 12f;
+    private const float Number9 = 9f;
+    private const float Number10 = 10f;
+
     private const float Number4 = 4f;
     private const float Number6 = 6f;
     private const float Number5 = 5f;
@@ -220,9 +224,9 @@ public sealed partial class ReportWindow
             grip.style.bottom = 0f;
             grip.style.width = ResizeGrip;
             grip.style.height = ResizeGrip;
-            grip.Add(MakeMark(Number5, 10f, 6f, 1f));
-            grip.Add(MakeMark(9f, Number6, 1f, 6f));
-            grip.Add(MakeMark(Number4, 12f, 7f, 1f));
+            grip.Add(MakeMark(Number5, Number10, 6f, 1f));
+            grip.Add(MakeMark(Number9, Number6, 1f, 6f));
+            grip.Add(MakeMark(Number4, Number122, 7f, 1f));
         }
         else if (kind == GripBottomEdge)
         {

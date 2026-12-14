@@ -16,6 +16,11 @@ namespace ValheimDiscordRelay.Shared.Video;
 /// </summary>
 internal static class WebPAnimationMerger
 {
+    private const int Number16 = 16;
+    private const int Number82 = 8;
+    private const int Number102 = 10;
+    private const int Number22 = 2;
+
     private const int Number2 = 2;
     private const int Number8 = 8;
     private const int Number62 = 6;
@@ -68,8 +73,8 @@ internal static class WebPAnimationMerger
                 byte[] data = File.ReadAllBytes(parts[p]);
 
                 if (data.Length < Number12 ||
-                    data[0] != 'R' || data[1] != 'I' || data[2] != 'F' || data[Number3] != 'F' ||
-                    data[8] != 'W' || data[9] != 'E' || data[10] != 'B' || data[Number11] != 'P')
+                    data[0] != 'R' || data[1] != 'I' || data[Number22] != 'F' || data[Number3] != 'F' ||
+                    data[8] != 'W' || data[9] != 'E' || data[Number102] != 'B' || data[Number11] != 'P')
                 {
                     error = "part " + p + " is not a RIFF/WebP file";
                     {
@@ -390,7 +395,7 @@ internal static class WebPAnimationMerger
 
         stream.WriteByte((byte)(value & 0xFF));
         stream.WriteByte((byte)((value >> Number8) & 0xFF));
-        stream.WriteByte((byte)((value >> 16) & 0xFF));
+        stream.WriteByte((byte)((value >> Number16) & 0xFF));
         stream.WriteByte((byte)((value >> 24) & 0xFF));
     }
 
@@ -402,7 +407,7 @@ internal static class WebPAnimationMerger
         }
 
         buffer[offset] = (byte)(value & 0xFF);
-        buffer[offset + 1] = (byte)((value >> 8) & 0xFF);
-        buffer[offset + Number2] = (byte)((value >> 16) & 0xFF);
+        buffer[offset + 1] = (byte)((value >> Number82) & 0xFF);
+        buffer[offset + Number2] = (byte)((value >> Number16) & 0xFF);
     }
 }

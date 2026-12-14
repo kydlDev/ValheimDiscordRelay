@@ -50,7 +50,7 @@ internal static partial class WebPTool
                 _toolDirectory = root;
 
                 Assembly assembly = typeof(WebPTool).Assembly;
-                string prefix = "ValheimDiscordRelay.EmbeddedWebP.";
+                const string prefix = "ValheimDiscordRelay.EmbeddedWebP.";
                 string[] resources = assembly.GetManifestResourceNames();
 
                 RelayDiagnostics.Info(

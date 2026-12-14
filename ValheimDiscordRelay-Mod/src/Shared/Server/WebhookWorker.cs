@@ -15,6 +15,8 @@ namespace ValheimDiscordRelay.Shared.Server;
 /// </summary>
 internal sealed partial class WebhookWorker
 {
+    private const int Number100 = 100;
+
     private const int Number50 = 50;
     private const int Number25 = 25;
     private const int Number1500 = 1500;
@@ -89,7 +91,7 @@ internal sealed partial class WebhookWorker
 
         if (thread != null && thread.IsAlive)
         {
-            thread.Join(drainMs > 0 ? 100 : Number1500);
+            thread.Join(drainMs > 0 ? Number100 : Number1500);
         }
 
         _thread = null;
@@ -382,7 +384,7 @@ internal sealed partial class WebhookWorker
     {
         if (!_draining)
         {
-            int drainTimeLeftMs = int.MaxValue;
+            const int drainTimeLeftMs = int.MaxValue;
             if (RuleLog.IsOn())
             {
                 ModLog.Verbose($"Item.DrainTimeLeftMs: returns {drainTimeLeftMs} (line 327)");

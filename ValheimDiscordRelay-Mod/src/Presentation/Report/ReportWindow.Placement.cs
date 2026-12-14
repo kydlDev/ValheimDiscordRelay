@@ -15,7 +15,6 @@ public sealed partial class ReportWindow
 {
     private const float Number0p01 = 0.01f;
     private const float Number44 = 44f;
-    private const float Number122 = 12f;
 
     // ---------------------------------------------------------------- window placement
 
@@ -257,7 +256,7 @@ public sealed partial class ReportWindow
     {
         if (_data == null)
         {
-            float requiredHeight = EmptyBodyTop + EmptyBodyHeight + FooterHeight + 4f + 2f * Frame;
+            const float requiredHeight = EmptyBodyTop + EmptyBodyHeight + FooterHeight + 4f + 2f * Frame;
             if (RuleLog.IsOn())
             {
                 ModLog.Every("ReportWindow.RequiredHeight:153", Number2,

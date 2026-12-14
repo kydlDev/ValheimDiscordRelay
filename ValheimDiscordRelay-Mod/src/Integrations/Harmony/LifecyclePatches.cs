@@ -63,7 +63,7 @@ internal static class GameShutdownPatch
             ModLog.Verbose($"GameShutdownPatch.TargetMethods: scanning {typeof(Game).FullName} for Shutdown");
         }
 
-        BindingFlags flags = BindingFlags.Instance | BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic;
+        const BindingFlags flags = BindingFlags.Instance | BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic;
         foreach (MethodBase method in typeof(Game).GetMethods(flags))
         {
             if (method.Name == "Shutdown")
@@ -121,7 +121,7 @@ internal static class GameLogoutPatch
             ModLog.Verbose($"GameLogoutPatch.TargetMethods: scanning {typeof(Game).FullName} for Logout");
         }
 
-        BindingFlags flags = BindingFlags.Instance | BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic;
+        const BindingFlags flags = BindingFlags.Instance | BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic;
         foreach (MethodBase method in typeof(Game).GetMethods(flags))
         {
             if (method.Name == "Logout")
@@ -197,7 +197,7 @@ internal static class ZNetShutdownPatch
                 $"ShutdownWithoutSave");
         }
 
-        BindingFlags flags = BindingFlags.Instance | BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic;
+        const BindingFlags flags = BindingFlags.Instance | BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic;
         foreach (MethodBase method in typeof(ZNet).GetMethods(flags))
         {
             if (method.Name == "Shutdown" || method.Name == "ShutdownWithoutSave")

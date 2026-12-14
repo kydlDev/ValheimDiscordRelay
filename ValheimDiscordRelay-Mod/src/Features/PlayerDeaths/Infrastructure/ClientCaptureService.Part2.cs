@@ -15,8 +15,6 @@ internal sealed partial class ClientCaptureService
 {
     private const int Number2Int = 2;
 
-    private const int Number4 = 4;
-
     private static string DescribeForTests(DeathMessage message)
     {
         if (RuleLog.IsOn())

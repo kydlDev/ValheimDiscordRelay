@@ -120,7 +120,7 @@ internal static class WebPFrameFiles
 
         if (value == null)
         {
-            string quoteArgument = "\"\"";
+            const string quoteArgument = "\"\"";
             if (RuleLog.IsOn())
             {
                 RuleLog.Verbose($"WebPFrameFiles.QuoteArgument: returns {quoteArgument} (line 73)");

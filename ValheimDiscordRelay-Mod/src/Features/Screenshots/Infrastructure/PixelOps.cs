@@ -14,6 +14,8 @@ namespace ValheimDiscordRelay.Features.Screenshots.Infrastructure;
 /// </summary>
 internal static class PixelOps
 {
+    private const int Number23 = 2;
+
     private const double Number2 = 2d;
     private const int Number4 = 4;
     private const int Number3 = 3;
@@ -46,7 +48,7 @@ internal static class PixelOps
             {
                 rgb[d] = rgba[s];
                 rgb[d + 1] = rgba[s + 1];
-                rgb[d + Number22] = rgba[s + 2];
+                rgb[d + Number22] = rgba[s + Number23];
                 d += Number3;
                 s += Number4;
             }

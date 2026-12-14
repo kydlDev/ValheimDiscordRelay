@@ -21,6 +21,10 @@ namespace ValheimDiscordRelay.Shared.Capture;
 /// </summary>
 internal sealed partial class ClientCaptureService
 {
+    private const int Number200 = 200;
+    private const int Number599 = 599;
+    private const double Number1000 = 1000.0;
+
     private const int Number300 = 300;
     private const int Number3000 = 3000;
     private const int Number500 = 500;
@@ -144,7 +148,7 @@ internal sealed partial class ClientCaptureService
             using (var response = (HttpWebResponse)request.GetResponse())
             {
                 int status = (int)response.StatusCode;
-                if (status < 200 || status >= Number300)
+                if (status < Number200 || status >= Number300)
                 {
                     throw new InvalidOperationException("Discord webhook returned HTTP " + status + ".");
                 }
@@ -257,10 +261,10 @@ internal sealed partial class ClientCaptureService
                             double.TryParse(retryAfter, NumberStyles.Float,
                                 CultureInfo.InvariantCulture, out seconds))
                         {
-                            delayMs = Math.Max(Number500, Math.Min(15000, (int)(seconds * 1000.0)));
+                            delayMs = Math.Max(Number500, Math.Min(15000, (int)(seconds * Number1000)));
                         }
                     }
-                    else if (status >= Number500 && status <= 599)
+                    else if (status >= Number500 && status <= Number599)
                     {
                         retry = true;
                         delayMs = Number3000;
@@ -364,7 +368,7 @@ internal sealed partial class ClientCaptureService
         using (var response = (HttpWebResponse)request.GetResponse())
         {
             int status = (int)response.StatusCode;
-            if (status < 200 || status >= Number300)
+            if (status < Number200 || status >= Number300)
             {
                 throw new InvalidOperationException("Discord webhook returned HTTP " + status + ".");
             }

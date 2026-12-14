@@ -404,6 +404,9 @@ internal static partial class ReportEmbedBuilder
 
     private sealed class EmbedField
     {
+        private const int Number1024 = 1024;
+        private const int Number249 = 249;
+
         private const int Number1023 = 1023;
         private const int Number250 = 250;
         private const double Number22 = 2d;
@@ -421,9 +424,9 @@ internal static partial class ReportEmbedBuilder
             }
 
             name = name.Replace('\r', ' ').Replace('\n', ' ');
-            Name = name.Length > Number250 ? name.Substring(0, 249) + "…" : name;
+            Name = name.Length > Number250 ? name.Substring(0, Number249) + "…" : name;
             // Safety net: Discord rejects the whole message when one value is over 1024 characters.
-            Value = value != null && value.Length > 1024 ? value.Substring(0, Number1023) + "…" : value ?? string.Empty;
+            Value = value != null && value.Length > Number1024 ? value.Substring(0, Number1023) + "…" : value ?? string.Empty;
             Inline = inline;
         }
     }

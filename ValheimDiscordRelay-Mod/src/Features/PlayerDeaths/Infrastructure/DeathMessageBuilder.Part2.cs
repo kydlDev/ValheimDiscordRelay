@@ -73,7 +73,7 @@ internal static partial class DeathMessageBuilder
 
         _lastHitFieldSearched = true;
 
-        BindingFlags flags =
+        const BindingFlags flags =
             BindingFlags.Instance |
             BindingFlags.NonPublic |
             BindingFlags.Public |

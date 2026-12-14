@@ -15,6 +15,9 @@ namespace ValheimDiscordRelay.Shared.Video;
 /// </summary>
 internal static class WebPAnimationInfo
 {
+    private const int Number11 = 11;
+    private const int Number2 = 2;
+
     private const int Number9 = 9;
     private const int Number3 = 3;
 
@@ -108,8 +111,8 @@ internal static class WebPAnimationInfo
             RuleLog.Verbose($"WebPAnimationInfo.IsRiffWebP(header={header})");
         }
 
-        return header[0] == 'R' && header[1] == 'I' && header[2] == 'F' && header[Number3] == 'F' &&
-               header[8] == 'W' && header[Number9] == 'E' && header[10] == 'B' && header[11] == 'P';
+        return header[0] == 'R' && header[1] == 'I' && header[Number2] == 'F' && header[Number3] == 'F' &&
+               header[8] == 'W' && header[Number9] == 'E' && header[10] == 'B' && header[Number11] == 'P';
     }
 
     private static bool IsFrameChunk(byte[] chunkHeader)

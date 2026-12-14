@@ -32,7 +32,7 @@ internal static class GameSessionShutdownPatch
                 $"GameSessionShutdownPatch.TargetMethods: scanning {typeof(Game).FullName} for Logout / Shutdown");
         }
 
-        BindingFlags flags =
+        const BindingFlags flags =
             BindingFlags.Instance |
             BindingFlags.Static |
             BindingFlags.Public |

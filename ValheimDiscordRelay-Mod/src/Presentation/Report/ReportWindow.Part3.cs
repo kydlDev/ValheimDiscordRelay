@@ -44,7 +44,7 @@ public sealed partial class ReportWindow
         }
 
         {
-            string statusText = BadReplyText;
+            const string statusText = BadReplyText;
             if (RuleLog.IsOn())
             {
                 ModLog.Every("ReportWindow.StatusText:256", Number2,

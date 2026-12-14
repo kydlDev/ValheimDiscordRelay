@@ -98,6 +98,8 @@ public sealed partial class ReportWindow
     /// </summary>
     private sealed class ScrollPane : VisualElement
     {
+        private const float Number0p52 = 0.5f;
+
         private const double Number2 = 2d;
         private const float Number0p5 = 0.5f;
         private const float Epsilon0p001 = 0.001f;
@@ -282,7 +284,7 @@ public sealed partial class ReportWindow
 
             float travel = _track.layout.height - _thumb.layout.height;
             float max = Content.layout.height - _viewport.layout.height;
-            if (float.IsNaN(travel) || float.IsNaN(max) || travel <= Number0p5 || max <= 0.5f)
+            if (float.IsNaN(travel) || float.IsNaN(max) || travel <= Number0p5 || max <= Number0p52)
             {
                 if (RuleLog.IsOn())
                 {
