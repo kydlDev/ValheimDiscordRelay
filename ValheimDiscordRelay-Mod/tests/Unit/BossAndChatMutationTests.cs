@@ -36,7 +36,7 @@ public class BossAndChatMutationTests
     public void Reset_GivesEverySenderAFullBurstAgain()
     {
         ChatRateLimiter.Reset();
-        var now = new DateTime(2026, 11, 16, 12, 0, 0, DateTimeKind.Utc);
+        var now = new DateTimeOffset(2026, 11, 16, 12, 0, 0, TimeSpan.Zero);
         for (int i = 0; i < 10; i++)
         {
             Assert.That(ChatRateLimiter.Allow(1, "a", now, s => { }), Is.True, "line " + i);
@@ -53,7 +53,7 @@ public class BossAndChatMutationTests
     public void Allow_WhenTheTableIsFull_ForgetsEveryBucketOnTheNextNewSender()
     {
         ChatRateLimiter.Reset();
-        var now = new DateTime(2026, 11, 16, 12, 0, 0, DateTimeKind.Utc);
+        var now = new DateTimeOffset(2026, 11, 16, 12, 0, 0, TimeSpan.Zero);
         for (int i = 0; i < 10; i++)
         {
             ChatRateLimiter.Allow(1, "flooder", now, s => { });

@@ -91,7 +91,7 @@ internal static class ReportEmbedText
     }
 
     /// <summary>A Discord timestamp: every reader sees it in their own time zone.</summary>
-    internal static string FormatWhen(DateTime timeUtc)
+    internal static string FormatWhen(DateTimeOffset timeUtc)
     {
         if (RuleLog.IsOn())
         {

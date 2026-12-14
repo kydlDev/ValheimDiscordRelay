@@ -123,8 +123,8 @@ internal static class ServerIdentity
                 File.Delete(ServerRelay._restartMarkerPath);
             }
 
-            DateTime shutdownUtc;
-            if (!DateTime.TryParse(
+            DateTimeOffset shutdownUtc;
+            if (!DateTimeOffset.TryParse(
                     text == null ? null : text.Trim(),
                     CultureInfo.InvariantCulture,
                     DateTimeStyles.AssumeUniversal |
@@ -144,7 +144,7 @@ internal static class ServerIdentity
                 }
             }
 
-            double downSeconds = (DateTime.UtcNow - shutdownUtc).TotalSeconds;
+            double downSeconds = (WallClock.UtcNow - shutdownUtc).TotalSeconds;
             int windowSeconds = ServerConfig.ServerRestartWindowSeconds.Value;
             bool isRestart = downSeconds >= 0 && downSeconds <= windowSeconds;
 
@@ -197,7 +197,7 @@ internal static class ServerIdentity
         {
             if (!string.IsNullOrWhiteSpace(ServerRelay._restartMarkerPath))
             {
-                File.WriteAllText(ServerRelay._restartMarkerPath, DateTime.UtcNow.ToString("O"));
+                File.WriteAllText(ServerRelay._restartMarkerPath, WallClock.UtcNow.ToString("O"));
             }
         }
         catch (Exception ex)

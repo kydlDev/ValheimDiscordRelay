@@ -347,7 +347,7 @@ public sealed partial class ReportWindow
 
         _subtitleText = server + "   |   " + range;
 
-        TimeSpan left = data.NextDueUtc - DateTime.UtcNow;
+        TimeSpan left = data.NextDueUtc - WallClock.UtcNow;
         if (left <= TimeSpan.Zero)
         {
             _nextReportText = "Next report: any moment now";

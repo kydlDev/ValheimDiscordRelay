@@ -97,8 +97,8 @@ internal static partial class ReportEmbedBuilder
                 $"Column.BuildDescription(snapshot={snapshot}, serverName={serverName})");
         }
 
-        DateTime from = snapshot.StartUtc.ToLocalTime();
-        DateTime to = snapshot.EndUtc.ToLocalTime();
+        DateTimeOffset from = snapshot.StartUtc.ToLocalTime();
+        DateTimeOffset to = snapshot.EndUtc.ToLocalTime();
 
         string range = from.ToString("d MMM", CultureInfo.InvariantCulture) + " – " +
                        to.ToString("d MMM yyyy", CultureInfo.InvariantCulture);

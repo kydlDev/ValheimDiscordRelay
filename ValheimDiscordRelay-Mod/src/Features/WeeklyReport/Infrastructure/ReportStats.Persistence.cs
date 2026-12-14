@@ -71,8 +71,8 @@ internal static partial class ReportStats
             }
 
             bool haveStart = false;
-            DateTime start = DateTime.UtcNow;
-            DateTime reported = DateTime.MinValue;
+            DateTimeOffset start = WallClock.UtcNow;
+            DateTimeOffset reported = DateTimeOffset.MinValue;
 
             Players.Clear();
             BossKills.Clear();
@@ -95,7 +95,7 @@ internal static partial class ReportStats
                 {
                     if (!TryParseUtc(parts[1], out reported))
                     {
-                        reported = DateTime.MinValue;
+                        reported = DateTimeOffset.MinValue;
                     }
                 }
                 else if (parts[0] == "player" && parts.Length >= 6)
@@ -271,10 +271,10 @@ internal static partial class ReportStats
                 }
                 else if (parts[0] == "boss" && parts.Length >= 4 && BossKills.Count < MaxBossKills)
                 {
-                    DateTime when;
+                    DateTimeOffset when;
                     if (!TryParseUtc(parts[Number3], out when))
                     {
-                        when = DateTime.UtcNow;
+                        when = WallClock.UtcNow;
                     }
 
                     var kill = new ReportBossKill
@@ -313,13 +313,13 @@ internal static partial class ReportStats
                     {
                         int playerKills;
                         double hit;
-                        DateTime updated;
+                        DateTimeOffset updated;
                         int.TryParse(parts[Number2Int], NumberStyles.Integer, CultureInfo.InvariantCulture,
                             out playerKills);
                         double.TryParse(parts[Number3], NumberStyles.Float, CultureInfo.InvariantCulture, out hit);
                         if (!TryParseUtc(parts[Number6], out updated))
                         {
-                            updated = DateTime.UtcNow;
+                            updated = WallClock.UtcNow;
                         }
 
                         BossFights[instanceKey] = new BossFight

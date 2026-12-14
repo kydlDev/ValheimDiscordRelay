@@ -394,7 +394,7 @@ public sealed partial class ReportWindow
 
         _data = data;
         _message = null;
-        _updatedText = Loc.T("vdr_updated", DateTime.Now.ToString("HH:mm:ss", Inv));
+        _updatedText = Loc.T("vdr_updated", WallClock.Now.ToString("HH:mm:ss", Inv));
 
         _tileJoined = data.JoinedTotal.ToString("N0", Inv);
         _tileKills = data.KillsTotal.ToString("N0", Inv);

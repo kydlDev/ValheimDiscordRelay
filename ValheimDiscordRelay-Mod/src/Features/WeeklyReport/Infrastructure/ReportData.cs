@@ -92,7 +92,7 @@ internal sealed class ReportBossKill
     /// </summary>
     internal int PlayerKills;
 
-    internal DateTime TimeUtc;
+    internal DateTimeOffset TimeUtc;
 }
 
 /// <summary>
@@ -107,8 +107,8 @@ internal sealed class ReportSnapshot
     internal readonly Dictionary<string, int> DeathsByMob = new(StringComparer.OrdinalIgnoreCase);
     internal readonly Dictionary<string, int> MobKillsByType = new(StringComparer.OrdinalIgnoreCase);
     internal readonly List<ReportPlayer> Players = new();
-    internal DateTime EndUtc;
-    internal DateTime StartUtc;
+    internal DateTimeOffset EndUtc;
+    internal DateTimeOffset StartUtc;
 
     /// <summary>Number of different players that joined during the period.</summary>
     internal int JoinedCount

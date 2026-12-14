@@ -122,7 +122,7 @@ internal sealed partial class ClientCaptureService
         string stagingDirectory = Path.Combine(
             _encodingRootDirectory,
             "DeathEncoding",
-            directoryPrefix + DateTime.UtcNow.ToString("yyyyMMdd-HHmmssfff"));
+            directoryPrefix + WallClock.UtcNow.ToString("yyyyMMdd-HHmmssfff"));
 
         try
         {
@@ -231,7 +231,7 @@ internal sealed partial class ClientCaptureService
         // move the file out of the staging folder), and the path is handed to the encoder on its command line. The name
         // Discord shows for the attachment is built from the player's name separately, with the unusable characters
         // replaced.
-        string stamp = DateTime.UtcNow.ToString("HHmmss");
+        string stamp = WallClock.UtcNow.ToString("HHmmss");
         string attachmentName = ClientTextUtils.SafeFileNamePart(player, "player", 40) + "-death-" + stamp + ".webp";
         string output = null;
 

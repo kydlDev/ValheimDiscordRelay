@@ -169,7 +169,7 @@ internal sealed partial class ClientCaptureService
                 Environment.NewLine +
                 "strategy=" + strategy + Environment.NewLine +
                 "graphics=" + CurrentGraphicsSignature() + Environment.NewLine +
-                "saved=" + DateTime.UtcNow.ToString("o", CultureInfo.InvariantCulture) + Environment.NewLine;
+                "saved=" + WallClock.UtcNow.ToString("o", CultureInfo.InvariantCulture) + Environment.NewLine;
 
             File.WriteAllText(ScreenshotStrategyFilePath, text);
         }

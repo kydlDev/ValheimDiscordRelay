@@ -21,7 +21,7 @@ internal static class ReportSchedule
     ///     The first moment after <paramref name="periodStartUtc" /> that is the configured weekday at the configured
     ///     time (server local time), as UTC.
     /// </summary>
-    internal static DateTime NextDueUtc(DateTime periodStartUtc)
+    internal static DateTimeOffset NextDueUtc(DateTimeOffset periodStartUtc)
     {
         if (RuleLog.IsOn())
         {
@@ -31,20 +31,20 @@ internal static class ReportSchedule
 
         TimeSpan timeOfDay = ReportConfig.GetReportTime();
         DayOfWeek day = ReportConfig.ReportDay.Value;
-        DateTime startLocal = periodStartUtc.ToLocalTime();
+        DateTimeOffset startLocal = periodStartUtc.ToLocalTime();
 
         for (int offset = 0; offset <= Number14; offset++)
         {
-            DateTime date = startLocal.Date.AddDays(offset);
+            DateTimeOffset date = startLocal.Date.AddDays(offset);
             if (date.DayOfWeek != day)
             {
                 continue;
             }
 
-            DateTime candidate = date + timeOfDay;
+            DateTimeOffset candidate = date + timeOfDay;
             if (candidate > startLocal)
             {
-                DateTime toUniversalTime = candidate.ToUniversalTime();
+                DateTimeOffset toUniversalTime = candidate.ToUniversalTime();
                 if (RuleLog.IsOn())
                 {
                     ModLog.Every("DeliveryBatch.NextDueUtc:204", Number2,
@@ -56,7 +56,7 @@ internal static class ReportSchedule
         }
 
         {
-            DateTime addDays = periodStartUtc.AddDays(7);
+            DateTimeOffset addDays = periodStartUtc.AddDays(7);
             if (RuleLog.IsOn())
             {
                 ModLog.Every("DeliveryBatch.NextDueUtc:207", Number2,

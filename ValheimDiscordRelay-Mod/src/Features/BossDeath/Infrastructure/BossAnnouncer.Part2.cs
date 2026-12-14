@@ -350,7 +350,7 @@ internal static partial class BossAnnouncer
             var sb = new StringBuilder(256);
             sb.Append(AnnouncedFileHeader).Append('\n');
 
-            foreach (KeyValuePair<string, DateTime> entry in Announced.Entries)
+            foreach (KeyValuePair<string, DateTimeOffset> entry in Announced.Entries)
             {
                 sb.Append(Uri.EscapeDataString(entry.Key)).Append('\t')
                     .Append(RememberedKeys.FormatTime(entry.Value)).Append('\n');
@@ -388,7 +388,7 @@ internal static partial class BossAnnouncer
             return;
         }
 
-        DateTime cutoff = DateTime.UtcNow - StaleFightAge;
+        DateTimeOffset cutoff = WallClock.UtcNow - StaleFightAge;
         List<string> stale = null;
 
         foreach (KeyValuePair<string, Fight> pair in Fights)

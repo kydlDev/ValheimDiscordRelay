@@ -20,7 +20,7 @@ public class ChatRateLimiterTests
         _warnings.Clear();
     }
 
-    private static readonly DateTime T0 = new(2026, 11, 4, 12, 0, 0, DateTimeKind.Utc);
+    private static readonly DateTimeOffset T0 = new(2026, 11, 4, 12, 0, 0, TimeSpan.Zero);
     private readonly List<string> _warnings = new();
 
     private bool Allow(long sender, double seconds, string name = "Dave")

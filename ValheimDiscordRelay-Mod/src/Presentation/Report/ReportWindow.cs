@@ -260,7 +260,7 @@ public sealed partial class ReportWindow : MonoBehaviour
     private int _sortColumn = ColKills;
     private bool _sortDesc = true;
     private Label _statusLabel;
-    private DateTime _styleStamp = DateTime.MinValue;
+    private DateTimeOffset _styleStamp = DateTimeOffset.MinValue;
 
     private ReportStyleSheet _styles;
     private Label _subtitleLabel;

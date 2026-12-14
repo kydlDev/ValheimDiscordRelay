@@ -30,7 +30,7 @@ internal static class ReportRpc
 
     private const int MaxRememberedPeers = 128;
 
-    private static readonly Dictionary<long, DateTime> LastSnapshotRequestUtc = new();
+    private static readonly Dictionary<long, DateTimeOffset> LastSnapshotRequestUtc = new();
 
     internal static void Register(ZRoutedRpc rpc)
     {
@@ -191,9 +191,9 @@ internal static class ReportRpc
             ModLog.Verbose($"ReportRpc.AllowSnapshotRequest(sender={sender})");
         }
 
-        DateTime now = DateTime.UtcNow;
+        DateTimeOffset now = WallClock.UtcNow;
 
-        DateTime last;
+        DateTimeOffset last;
         if (LastSnapshotRequestUtc.TryGetValue(sender, out last) &&
             (now - last).TotalSeconds < MinSnapshotIntervalSeconds)
         {

@@ -51,7 +51,7 @@ internal static class ChatRateLimiter
         }
 
         {
-            bool allow = Allow(sender, playerName, DateTime.UtcNow, RelayDiagnostics.Warning);
+            bool allow = Allow(sender, playerName, WallClock.UtcNow, RelayDiagnostics.Warning);
             if (RuleLog.IsOn())
             {
                 RuleLog.Verbose($"ChatBucket.Allow: returns {allow} (line 44)");
@@ -62,7 +62,7 @@ internal static class ChatRateLimiter
     }
 
     /// <summary>The same with the clock and the warning sink passed in (unit tests).</summary>
-    internal static bool Allow(long sender, string playerName, DateTime now, Action<string> warn)
+    internal static bool Allow(long sender, string playerName, DateTimeOffset now, Action<string> warn)
     {
         if (RuleLog.IsOn())
         {
@@ -125,8 +125,8 @@ internal static class ChatRateLimiter
 
     private sealed class ChatBucket
     {
-        internal DateTime LastUtc = DateTime.UtcNow;
-        internal DateTime LastWarnUtc = DateTime.MinValue;
+        internal DateTimeOffset LastUtc = WallClock.UtcNow;
+        internal DateTimeOffset LastWarnUtc = DateTimeOffset.MinValue;
         internal double Tokens = ChatBurst;
     }
 }

@@ -72,7 +72,7 @@ public class ReportDeathCauseTests
         _snapshotAfterLoad = ModAssembly.Call(Stats, "Snapshot");
 
         // snapshot -> wire -> window data
-        object data = ModAssembly.Call(Codec, "FromSnapshot", _snapshotAfterLoad, "Test", DateTime.UtcNow.AddDays(1));
+        object data = ModAssembly.Call(Codec, "FromSnapshot", _snapshotAfterLoad, "Test", DateTimeOffset.UtcNow.AddDays(1));
         Type zPackage = GameType("ZPackage");
         object pkg = Activator.CreateInstance(zPackage);
         ModAssembly.Call(Codec, "Write", pkg, data);

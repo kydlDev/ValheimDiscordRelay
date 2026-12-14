@@ -27,7 +27,7 @@ public sealed partial class ReportWindow
         }
 
         var sheet = new ReportStyleSheet();
-        _styleStamp = DateTime.MinValue;
+        _styleStamp = DateTimeOffset.MinValue;
 
         // Look for Valheim's fonts again (the style sheet may ask for them by name).
         ReportFonts.Reset();
@@ -108,7 +108,7 @@ public sealed partial class ReportWindow
                 return;
             }
 
-            DateTime stamp = File.Exists(path) ? File.GetLastWriteTimeUtc(path) : DateTime.MinValue;
+            DateTimeOffset stamp = File.Exists(path) ? File.GetLastWriteTimeUtc(path) : DateTimeOffset.MinValue;
             if (stamp == _styleStamp)
             {
                 if (RuleLog.IsOn())

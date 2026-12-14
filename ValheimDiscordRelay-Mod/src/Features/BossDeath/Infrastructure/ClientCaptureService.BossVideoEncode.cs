@@ -52,7 +52,7 @@ internal sealed partial class ClientCaptureService
             outputDirectory = _encodingRootDirectory;
         }
 
-        string output = Path.Combine(outputDirectory, "boss-death-" + DateTime.UtcNow.ToString("HHmmss") + ".webp");
+        string output = Path.Combine(outputDirectory, "boss-death-" + WallClock.UtcNow.ToString("HHmmss") + ".webp");
 
         // Recorded for a boss owner: it may take its own video back (cancel) if this game was too slow to answer.
         bool cancelled = false;

@@ -80,8 +80,8 @@ internal static class ReportConfig
     {
         string text = ReportTime == null || ReportTime.Value == null ? string.Empty : ReportTime.Value.Trim();
 
-        DateTime parsed;
-        if (DateTime.TryParseExact(text, "H:mm", CultureInfo.InvariantCulture, DateTimeStyles.None, out parsed))
+        DateTimeOffset parsed;
+        if (DateTimeOffset.TryParseExact(text, "H:mm", CultureInfo.InvariantCulture, DateTimeStyles.None, out parsed))
         {
             TimeSpan getReportTime = parsed.TimeOfDay;
             if (RuleLog.IsOn())

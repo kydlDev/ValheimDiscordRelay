@@ -28,7 +28,7 @@ internal sealed class RememberedKeys
     private readonly int _capacity;
     private readonly HashSet<string> _keys = new(StringComparer.Ordinal);
     private readonly TimeSpan _maxAge;
-    private readonly Queue<KeyValuePair<string, DateTime>> _order = new();
+    private readonly Queue<KeyValuePair<string, DateTimeOffset>> _order = new();
 
     /// <param name="capacity">How many keys to keep; the oldest is forgotten first.</param>
     /// <param name="maxAge">Keys older than this are not loaded back from disk.</param>
@@ -44,7 +44,7 @@ internal sealed class RememberedKeys
     }
 
     /// <summary>The keys in memory, oldest first, each with the UTC time it was added.</summary>
-    internal IEnumerable<KeyValuePair<string, DateTime>> Entries => _order;
+    internal IEnumerable<KeyValuePair<string, DateTimeOffset>> Entries => _order;
 
     internal bool Contains(string key)
     {
@@ -77,7 +77,7 @@ internal sealed class RememberedKeys
         }
 
         {
-            bool add = Add(key, DateTime.UtcNow);
+            bool add = Add(key, WallClock.UtcNow);
             if (RuleLog.IsOn())
             {
                 ModLog.Every("RememberedKeys.Add:56", Number2, $"RememberedKeys.Add: returns {add} (line 56)");
@@ -87,7 +87,7 @@ internal sealed class RememberedKeys
         }
     }
 
-    private bool Add(string key, DateTime whenUtc)
+    private bool Add(string key, DateTimeOffset whenUtc)
     {
         if (RuleLog.IsOn())
         {
@@ -105,7 +105,7 @@ internal sealed class RememberedKeys
             return false;
         }
 
-        _order.Enqueue(new KeyValuePair<string, DateTime>(key, whenUtc));
+        _order.Enqueue(new KeyValuePair<string, DateTimeOffset>(key, whenUtc));
         while (_order.Count > _capacity)
         {
             _keys.Remove(_order.Dequeue().Key);
@@ -161,8 +161,8 @@ internal sealed class RememberedKeys
             return false;
         }
 
-        DateTime when;
-        if (!DateTime.TryParse(
+        DateTimeOffset when;
+        if (!DateTimeOffset.TryParse(
                 timeText == null ? null : timeText.Trim(),
                 CultureInfo.InvariantCulture,
                 DateTimeStyles.AssumeUniversal | DateTimeStyles.AdjustToUniversal,
@@ -179,7 +179,7 @@ internal sealed class RememberedKeys
             }
         }
 
-        DateTime now = DateTime.UtcNow;
+        DateTimeOffset now = WallClock.UtcNow;
         if (when > now)
         {
             when = now; // the clock went back: count the entry as added now
@@ -208,7 +208,7 @@ internal sealed class RememberedKeys
     }
 
     /// <summary>The text written to disk for a time, read back by <see cref="TryLoad" />.</summary>
-    internal static string FormatTime(DateTime whenUtc)
+    internal static string FormatTime(DateTimeOffset whenUtc)
     {
         if (RuleLog.IsOn())
         {

@@ -55,7 +55,7 @@ internal sealed class ReportWindowData
     internal readonly List<ReportPlayer> Players = new();
     internal int BossTotal;
     internal int DeathsTotal;
-    internal DateTime EndUtc;
+    internal DateTimeOffset EndUtc;
 
     /// <summary>
     ///     True when the numbers per boss (players it killed, highest hit it received) and each player's bosses killed
@@ -88,10 +88,10 @@ internal sealed class ReportWindowData
 
     internal int JoinedTotal;
     internal int KillsTotal;
-    internal DateTime NextDueUtc;
+    internal DateTimeOffset NextDueUtc;
     internal string ServerName = string.Empty;
 
-    internal DateTime StartUtc;
+    internal DateTimeOffset StartUtc;
     internal int Status;
     internal double TopDamage;
 

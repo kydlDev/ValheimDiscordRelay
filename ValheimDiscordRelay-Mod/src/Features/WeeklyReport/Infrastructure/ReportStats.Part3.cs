@@ -136,7 +136,7 @@ internal static partial class ReportStats
             }
 
             // Oldest first, so loading them in file order keeps the newest ones if there are more than the limit.
-            foreach (KeyValuePair<string, DateTime> seen in SeenBossKeys.Entries)
+            foreach (KeyValuePair<string, DateTimeOffset> seen in SeenBossKeys.Entries)
             {
                 sb.Append("bosskey\t")
                     .Append(Uri.EscapeDataString(seen.Key)).Append('\t')
@@ -161,14 +161,14 @@ internal static partial class ReportStats
         }
     }
 
-    private static bool TryParseUtc(string text, out DateTime value)
+    private static bool TryParseUtc(string text, out DateTimeOffset value)
     {
         if (RuleLog.IsOn())
         {
             ModLog.Verbose($"ReportStats.TryParseUtc(text={text})");
         }
 
-        return DateTime.TryParse(
+        return DateTimeOffset.TryParse(
             text == null ? null : text.Trim(),
             CultureInfo.InvariantCulture,
             DateTimeStyles.AssumeUniversal | DateTimeStyles.AdjustToUniversal,

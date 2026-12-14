@@ -130,7 +130,7 @@ internal static partial class ReportScheduler
         _delivering = true;
         _deliveryAttempts++;
 
-        DateTime periodStartUtc = snapshot.StartUtc;
+        DateTimeOffset periodStartUtc = snapshot.StartUtc;
         var batch = new DeliveryBatch { Remaining = toSend };
         bool queuedAny = false;
 
@@ -173,7 +173,7 @@ internal static partial class ReportScheduler
                 // Not even queued (the webhook worker is not running): keep the statistics and look again in a while.
                 _delivering = false;
                 _deliveryAttempts--;
-                _nextAttemptUtc = DateTime.UtcNow + TimeSpan.FromMinutes(5);
+                _nextAttemptUtc = WallClock.UtcNow + TimeSpan.FromMinutes(5);
                 {
                     if (RuleLog.IsOn())
                     {
@@ -195,7 +195,7 @@ internal static partial class ReportScheduler
     ///     counts as delivered only if Discord accepted every message.
     /// </summary>
     private static void OnPartComplete(DeliveryBatch batch, bool[] delivered, int index, bool accepted, int deliveryId,
-        DateTime periodStartUtc)
+        DateTimeOffset periodStartUtc)
     {
         if (RuleLog.IsOn())
         {

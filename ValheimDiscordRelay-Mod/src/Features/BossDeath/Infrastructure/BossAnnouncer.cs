@@ -367,7 +367,7 @@ internal static partial class BossAnnouncer
             }
 
             fight.Prefab = prefab;
-            fight.LastUpdateUtc = DateTime.UtcNow;
+            fight.LastUpdateUtc = WallClock.UtcNow;
 
             float existing;
             if (fight.Damage.TryGetValue(player, out existing))
@@ -392,7 +392,7 @@ internal static partial class BossAnnouncer
     private sealed class Fight
     {
         internal readonly Dictionary<string, float> Damage = new(StringComparer.Ordinal);
-        internal DateTime LastUpdateUtc;
+        internal DateTimeOffset LastUpdateUtc;
         internal string Prefab;
     }
 }

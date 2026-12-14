@@ -78,20 +78,20 @@ internal static partial class ReportStats
     /// <summary>Boss fights in progress, by BossCatalog.InstanceKey. Saved with the rest of the statistics.</summary>
     private static readonly Dictionary<string, BossFight> BossFights = new(StringComparer.Ordinal);
 
-    private static DateTime _periodStartUtc = DateTime.UtcNow;
+    private static DateTimeOffset _periodStartUtc = WallClock.UtcNow;
 
     /// <summary>
-    ///     The period start of the report Discord has accepted (DateTime.MinValue: none). Saved at once when Discord
+    ///     The period start of the report Discord has accepted (DateTimeOffset.MinValue: none). Saved at once when Discord
     ///     answers, so a server that stops between Discord's answer and the start of the new period does not post the
     ///     same week again after the restart (see MarkReportDelivered and Initialize).
     /// </summary>
-    private static DateTime _deliveredPeriodStartUtc = DateTime.MinValue;
+    private static DateTimeOffset _deliveredPeriodStartUtc = DateTimeOffset.MinValue;
 
     private static bool _dirty;
     private static string _path;
 
     /// <summary>When the current report period began.</summary>
-    internal static DateTime PeriodStartUtc
+    internal static DateTimeOffset PeriodStartUtc
     {
         get
         {
@@ -151,7 +151,7 @@ internal static partial class ReportStats
             }
             else
             {
-                _periodStartUtc = DateTime.UtcNow;
+                _periodStartUtc = WallClock.UtcNow;
                 _dirty = true;
                 SaveLocked();
                 RelayDiagnostics.Info("[Report] Started a new statistics period.");
@@ -182,7 +182,7 @@ internal static partial class ReportStats
     ///     reset later, on the main thread, and a server that stops in between would otherwise send the same report
     ///     again. Ignored when that period is no longer the current one.
     /// </summary>
-    internal static void MarkReportDelivered(DateTime periodStartUtc)
+    internal static void MarkReportDelivered(DateTimeOffset periodStartUtc)
     {
         if (RuleLog.IsOn())
         {
@@ -222,7 +222,7 @@ internal static partial class ReportStats
             var snapshot = new ReportSnapshot
             {
                 StartUtc = _periodStartUtc,
-                EndUtc = DateTime.UtcNow
+                EndUtc = WallClock.UtcNow
             };
 
             // Bosses killed per player: the boss kills where that player landed the killing blow (names are
@@ -362,8 +362,8 @@ internal static partial class ReportStats
 
         // BossFights is kept on purpose: a boss that was fought but not killed this week is still the same boss next
         // week, and the players it killed count for the kill (like SeenBossKeys, which also survives a period change).
-        _periodStartUtc = DateTime.UtcNow;
-        _deliveredPeriodStartUtc = DateTime.MinValue;
+        _periodStartUtc = WallClock.UtcNow;
+        _deliveredPeriodStartUtc = DateTimeOffset.MinValue;
 
         if (onlineNames != null)
         {
@@ -409,7 +409,7 @@ internal static partial class ReportStats
         internal double HighestHit;
         internal string HighestHitBy = string.Empty;
         internal string HighestHitWeapon = string.Empty;
-        internal DateTime LastUpdateUtc = DateTime.UtcNow;
+        internal DateTimeOffset LastUpdateUtc = WallClock.UtcNow;
         internal int PlayerKills;
     }
 }

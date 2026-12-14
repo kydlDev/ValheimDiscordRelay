@@ -52,7 +52,7 @@ internal static partial class ReportScheduler
     private static volatile int _deliveryId;
     private static volatile int _deliveryResult;
     private static int _deliveryAttempts;
-    private static DateTime _nextAttemptUtc = DateTime.MinValue;
+    private static DateTimeOffset _nextAttemptUtc = DateTimeOffset.MinValue;
 
     // The report is several Discord messages (one per tab, see ReportEmbedBuilder). They are kept between attempts, so
     // a retry after a partial failure only sends the messages Discord has not accepted yet, and nothing is posted
@@ -60,7 +60,7 @@ internal static partial class ReportScheduler
     private static readonly object PartsSync = new();
     private static List<string> _parts;
     private static bool[] _partDelivered;
-    private static DateTime _partsPeriodStartUtc = DateTime.MinValue;
+    private static DateTimeOffset _partsPeriodStartUtc = DateTimeOffset.MinValue;
 
     // ---------------------------------------------------------------- lifecycle
 
@@ -241,7 +241,7 @@ internal static partial class ReportScheduler
                 }
             }
 
-            DateTime nowUtc = DateTime.UtcNow;
+            DateTimeOffset nowUtc = WallClock.UtcNow;
             if (nowUtc >= ReportSchedule.NextDueUtc(ReportStats.PeriodStartUtc) && nowUtc >= _nextAttemptUtc)
             {
                 Send(false);
@@ -264,7 +264,7 @@ internal static partial class ReportScheduler
     ///     Runs on the webhook thread: only records the answer for the report that is waiting (an answer for a report
     ///     that has since been forgotten is ignored).
     /// </summary>
-    private static void OnDeliveryComplete(int deliveryId, bool delivered, DateTime periodStartUtc)
+    private static void OnDeliveryComplete(int deliveryId, bool delivered, DateTimeOffset periodStartUtc)
     {
         if (RuleLog.IsOn())
         {
@@ -312,7 +312,7 @@ internal static partial class ReportScheduler
         {
             _parts = null;
             _partDelivered = null;
-            _partsPeriodStartUtc = DateTime.MinValue;
+            _partsPeriodStartUtc = DateTimeOffset.MinValue;
         }
     }
 
@@ -329,7 +329,7 @@ internal static partial class ReportScheduler
         _deliveryResult = DeliveryWaiting;
         _delivering = false;
         _deliveryAttempts = 0;
-        _nextAttemptUtc = DateTime.MinValue;
+        _nextAttemptUtc = DateTimeOffset.MinValue;
     }
 
     /// <summary>
@@ -357,7 +357,7 @@ internal static partial class ReportScheduler
         {
             ForgetParts();
             _deliveryAttempts = 0;
-            _nextAttemptUtc = DateTime.MinValue;
+            _nextAttemptUtc = DateTimeOffset.MinValue;
             RelayDiagnostics.Info("[Report] Weekly report delivered to Discord; starting a new statistics period.");
             ReportStats.RestartPeriod(PlayerNotifications.Infrastructure.PlayerNotifications.GetOnlineNames());
             {
@@ -379,7 +379,7 @@ internal static partial class ReportScheduler
                                    " attempts; this period's statistics are discarded and a new period has started. " +
                                    "Check [Weekly Report] Server - Webhook URL.");
             _deliveryAttempts = 0;
-            _nextAttemptUtc = DateTime.MinValue;
+            _nextAttemptUtc = DateTimeOffset.MinValue;
             ReportStats.RestartPeriod(PlayerNotifications.Infrastructure.PlayerNotifications.GetOnlineNames());
             {
                 if (RuleLog.IsOn())
@@ -394,7 +394,7 @@ internal static partial class ReportScheduler
             }
         }
 
-        _nextAttemptUtc = DateTime.UtcNow + DeliveryRetryDelay;
+        _nextAttemptUtc = WallClock.UtcNow + DeliveryRetryDelay;
         RelayDiagnostics.Warning("[Report] The weekly report was not delivered (attempt " + _deliveryAttempts + " of " +
                                  MaxDeliveryAttempts + "). The statistics are kept; trying again in " +
                                  (int)DeliveryRetryDelay.TotalMinutes + " minutes.");

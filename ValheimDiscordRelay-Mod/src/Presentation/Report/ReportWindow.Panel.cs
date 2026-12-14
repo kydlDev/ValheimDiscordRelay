@@ -346,7 +346,7 @@ public sealed partial class ReportWindow
         _toggleKeyLabel = null;
         _scroll = null;
         _styles = null;
-        _styleStamp = DateTime.MinValue;
+        _styleStamp = DateTimeOffset.MinValue;
         _builtTab = -1;
         _appliedScale = -1f;
         Array.Clear(_tabStyledActive, 0, _tabStyledActive.Length);

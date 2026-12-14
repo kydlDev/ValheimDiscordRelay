@@ -120,16 +120,16 @@ internal static partial class ReportSnapshotCodec
         }
     }
 
-    private static DateTime TicksToUtc(long ticks)
+    private static DateTimeOffset TicksToUtc(long ticks)
     {
         if (RuleLog.IsOn())
         {
             ModLog.Every("ReportSnapshotCodec.TicksToUtc", Number2, $"ReportSnapshotCodec.TicksToUtc(ticks={ticks})");
         }
 
-        if (ticks < DateTime.MinValue.Ticks || ticks > DateTime.MaxValue.Ticks)
+        if (ticks < DateTimeOffset.MinValue.Ticks || ticks > DateTimeOffset.MaxValue.Ticks)
         {
-            DateTime ticksToUtc = DateTime.UtcNow;
+            DateTimeOffset ticksToUtc = WallClock.UtcNow;
             if (RuleLog.IsOn())
             {
                 ModLog.Every("ReportSnapshotCodec.TicksToUtc:357", Number2,
@@ -140,7 +140,7 @@ internal static partial class ReportSnapshotCodec
         }
 
         {
-            var ticksToUtcResult = new DateTime(ticks, DateTimeKind.Utc);
+            var ticksToUtcResult = new DateTimeOffset(ticks, TimeSpan.Zero);
             if (RuleLog.IsOn())
             {
                 ModLog.Every("ReportSnapshotCodec.TicksToUtc:359", Number2,

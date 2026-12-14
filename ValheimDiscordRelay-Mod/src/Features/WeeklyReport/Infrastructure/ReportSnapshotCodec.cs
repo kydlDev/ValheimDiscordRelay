@@ -103,7 +103,7 @@ internal static partial class ReportSnapshotCodec
     ///     Turns a frozen copy of the statistics into window data: only players who took part, most kills first,
     ///     capped.
     /// </summary>
-    internal static ReportWindowData FromSnapshot(ReportSnapshot snapshot, string serverName, DateTime nextDueUtc)
+    internal static ReportWindowData FromSnapshot(ReportSnapshot snapshot, string serverName, DateTimeOffset nextDueUtc)
     {
         if (RuleLog.IsOn())
         {

@@ -11,7 +11,7 @@ namespace ValheimDiscordRelay.Benchmarks;
 public class RelayBenchmarks
 {
     private static readonly Action<string> _noWarn = s => { };
-    private DateTime _now;
+    private DateTimeOffset _now;
     private RecentPicker _picker;
     private Random _random;
     private CaptureScheduler _scheduler;
@@ -26,7 +26,7 @@ public class RelayBenchmarks
         _picker = new RecentPicker();
         _random = new Random(5);
         _scheduler = new CaptureScheduler();
-        _now = new DateTime(2026, 11, 16, 12, 0, 0, DateTimeKind.Utc);
+        _now = new DateTimeOffset(2026, 11, 16, 12, 0, 0, TimeSpan.Zero);
         _times = new float[90];
         for (int i = 0; i < _times.Length; i++)
         {

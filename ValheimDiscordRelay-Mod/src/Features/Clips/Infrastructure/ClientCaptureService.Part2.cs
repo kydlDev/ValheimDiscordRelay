@@ -52,7 +52,7 @@ internal sealed partial class ClientCaptureService
                 outputDirectory = _encodingRootDirectory;
             }
 
-            output = Path.Combine(outputDirectory, "clip-" + DateTime.UtcNow.ToString("HHmmss") + ".webp");
+            output = Path.Combine(outputDirectory, "clip-" + WallClock.UtcNow.ToString("HHmmss") + ".webp");
 
             if (QuitRequested)
             {
