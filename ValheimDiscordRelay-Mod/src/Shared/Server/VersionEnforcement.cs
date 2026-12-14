@@ -20,10 +20,6 @@ namespace ValheimDiscordRelay.Shared.Server;
 ///     game that connects to somebody else's server is never strict, so a player who has the mod can still join servers
 ///     that do not have it.
 /// </summary>
-[SuppressMessage("Major Code Smell", "S4055:Literals should not be passed as localized parameters",
-    Justification =
-        "Log and diagnostic text for the mod log, not player-facing text: everything the player reads goes through " +
-        "KydlCore Loc (checked by the text-check gate)")]
 internal static class VersionEnforcement
 {
     private const double Number2 = 2d;

@@ -93,11 +93,6 @@ internal static class TestPaths
 ///     production code is not changed for tests). Game assemblies are only loaded when a test touches a type that needs
 ///     them.
 /// </summary>
-[SuppressMessage("Major Code Smell", "S3885:\"Assembly.Load\" should be used",
-    Justification =
-        "Shape fixed by the game, Harmony or the bundled ConfigSync library (hooks found by reflection, fields " +
-        "assigned at Bind, network and Uri handling kept as written); changing it risks the network handshake. " +
-        "Listed in ALL_MODS_PLAN_1.2.4.md")]
 internal static class ModAssembly
 {
     private const BindingFlags All = BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static |

@@ -15,10 +15,6 @@ namespace ValheimDiscordRelay.Shared.Capture;
 ///     numbers come from the pure <see cref="FrameTiming" />; this part reads the frames' capture times and writes the
 ///     log.
 /// </summary>
-[SuppressMessage("Major Code Smell", "S109",
-    Justification =
-        "Legacy relay code written for readability as one flow; verified by the unit, integration and TestLab tests. " +
-        "Listed in ALL_MODS_PLAN_1.2.4.md for a later verified refactor")]
 internal sealed partial class ClientCaptureService
 {
     private const int Number22 = 2;

@@ -20,10 +20,6 @@ namespace ValheimDiscordRelay.Presentation.Hub;
 ///     category; now it is one tab). One button per kind of screenshot. A button closes the hub, waits for it to
 ///     disappear and then takes the screenshot exactly like its key does.
 /// </summary>
-[SuppressMessage("Major Code Smell", "S4055:Literals should not be passed as localized parameters",
-    Justification =
-        "Log and diagnostic text for the mod log, not player-facing text: everything the player reads goes through " +
-        "KydlCore Loc (checked by the text-check gate)")]
 internal static class ScreenshotHubPage
 {
     private const double Number2 = 2d;

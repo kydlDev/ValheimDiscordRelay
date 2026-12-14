@@ -28,20 +28,6 @@ internal enum ScreenshotMode
 ///     Hides the HUD (and optionally the local player's character) for the length of one screenshot and puts everything
 ///     back exactly as it was. Safe to call <see cref="Restore" /> at any time, any number of times.
 /// </summary>
-[SuppressMessage("Major Code Smell", "S4055:Literals should not be passed as localized parameters",
-    Justification =
-        "Log and diagnostic text for the mod log, not player-facing text: everything the player reads goes through " +
-        "KydlCore Loc (checked by the text-check gate)")]
-[SuppressMessage("Major Code Smell",
-    "S3011:Reflection should not be used to increase accessibility of classes, methods, or fields",
-    Justification =
-        "Shape fixed by the game, Harmony or the bundled ConfigSync library (hooks found by reflection, fields " +
-        "assigned at Bind, network and Uri handling kept as written); changing it risks the network handshake. " +
-        "Listed in ALL_MODS_PLAN_1.2.4.md")]
-[SuppressMessage("Major Code Smell", "S1541:Methods and properties should not be too complex",
-    Justification =
-        "Legacy relay code written for readability as one flow; verified by the unit, integration and TestLab tests. " +
-        "Listed in ALL_MODS_PLAN_1.2.4.md for a later verified refactor")]
 internal sealed class ScreenshotSceneHider
 {
     private const double Number2 = 2d;

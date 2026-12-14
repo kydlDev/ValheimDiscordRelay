@@ -10,10 +10,6 @@ namespace ValheimDiscordRelay.Shared.Capture;
 /// <summary>
 ///     Synchronously latches session teardown so death detection cannot race Player destruction.
 /// </summary>
-[SuppressMessage("Major Code Smell", "S4055:Literals should not be passed as localized parameters",
-    Justification =
-        "Log and diagnostic text for the mod log, not player-facing text: everything the player reads goes through " +
-        "KydlCore Loc (checked by the text-check gate)")]
 internal static class SessionLifecycle
 {
     private const double Number2 = 2d;

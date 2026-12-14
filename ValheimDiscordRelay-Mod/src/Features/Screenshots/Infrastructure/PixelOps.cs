@@ -12,10 +12,6 @@ namespace ValheimDiscordRelay.Features.Screenshots.Infrastructure;
 /// <summary>
 ///     Pixel and texture helpers of the screenshot capture (split out of ScreenCapturePipeline, release gate G04).
 /// </summary>
-[SuppressMessage("Major Code Smell", "S109",
-    Justification =
-        "Legacy relay code written for readability as one flow; verified by the unit, integration and TestLab tests. " +
-        "Listed in ALL_MODS_PLAN_1.2.4.md for a later verified refactor")]
 internal static class PixelOps
 {
     private const double Number2 = 2d;

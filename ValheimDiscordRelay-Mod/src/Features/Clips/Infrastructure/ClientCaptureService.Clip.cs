@@ -27,14 +27,6 @@ namespace ValheimDiscordRelay.Shared.Capture;
 ///     <see cref="RollingBufferWanted" />), so clips work with death videos switched off. One clip at a time: a key
 ///     press while the previous clip is still being recorded or sent is ignored.
 /// </summary>
-[SuppressMessage("Major Code Smell", "S4055:Literals should not be passed as localized parameters",
-    Justification =
-        "Log and diagnostic text for the mod log, not player-facing text: everything the player reads goes through " +
-        "KydlCore Loc (checked by the text-check gate)")]
-[SuppressMessage("Major Code Smell", "S1541:Methods and properties should not be too complex",
-    Justification =
-        "Legacy relay code written for readability as one flow; verified by the unit, integration and TestLab tests. " +
-        "Listed in ALL_MODS_PLAN_1.2.4.md for a later verified refactor")]
 internal sealed partial class ClientCaptureService
 {
     private const int ClipMaxUploadBytes = 20 * 1024 * 1024;

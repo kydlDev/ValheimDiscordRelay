@@ -12,11 +12,6 @@ namespace ValheimDiscordRelay.Integrations.Harmony;
 ///     Runs the death camera right after Valheim has positioned the camera for the frame.
 /// </summary>
 [HarmonyPatch(typeof(GameCamera), "UpdateCamera")]
-[SuppressMessage("Major Code Smell", "S1144:Unused private types or members should be removed",
-    Justification =
-        "Shape fixed by the game, Harmony or the bundled ConfigSync library (hooks found by reflection, fields " +
-        "assigned at Bind, network and Uri handling kept as written); changing it risks the network handshake. " +
-        "Listed in ALL_MODS_PLAN_1.2.4.md")]
 internal static class GameCameraDeathPatch
 {
     private const double Number2 = 2d;

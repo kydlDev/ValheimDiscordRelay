@@ -15,10 +15,6 @@ namespace ValheimDiscordRelay.Shared.Capture;
 /// <summary>
 ///     The in-memory rolling pre/post-death frame buffer.
 /// </summary>
-[SuppressMessage("Major Code Smell", "S4055:Literals should not be passed as localized parameters",
-    Justification =
-        "Log and diagnostic text for the mod log, not player-facing text: everything the player reads goes through " +
-        "KydlCore Loc (checked by the text-check gate)")]
 internal sealed partial class ClientCaptureService
 {
     /// <summary>

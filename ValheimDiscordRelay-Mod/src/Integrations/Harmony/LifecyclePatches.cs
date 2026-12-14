@@ -15,15 +15,6 @@ using ValheimDiscordRelay.Shared.Server;
 namespace ValheimDiscordRelay.Integrations.Harmony;
 
 [HarmonyPatch(typeof(Game), "Start")]
-[SuppressMessage("Major Code Smell", "S4055:Literals should not be passed as localized parameters",
-    Justification =
-        "Log and diagnostic text for the mod log, not player-facing text: everything the player reads goes through " +
-        "KydlCore Loc (checked by the text-check gate)")]
-[SuppressMessage("Major Code Smell", "S1144:Unused private types or members should be removed",
-    Justification =
-        "Shape fixed by the game, Harmony or the bundled ConfigSync library (hooks found by reflection, fields " +
-        "assigned at Bind, network and Uri handling kept as written); changing it risks the network handshake. " +
-        "Listed in ALL_MODS_PLAN_1.2.4.md")]
 internal static class GameStartPatch
 {
     private const double Number25 = 2d;
@@ -61,25 +52,6 @@ internal static class GameStartPatch
 }
 
 [HarmonyPatch]
-[SuppressMessage("Major Code Smell", "S4055:Literals should not be passed as localized parameters",
-    Justification =
-        "Log and diagnostic text for the mod log, not player-facing text: everything the player reads goes through " +
-        "KydlCore Loc (checked by the text-check gate)")]
-[SuppressMessage("Major Code Smell", "S3353:Unchanged local variables should be \"const\"",
-    Justification =
-        "Legacy relay code written for readability as one flow; verified by the unit, integration and TestLab tests. " +
-        "Listed in ALL_MODS_PLAN_1.2.4.md for a later verified refactor")]
-[SuppressMessage("Major Code Smell",
-    "S3011:Reflection should not be used to increase accessibility of classes, methods, or fields",
-    Justification =
-        "Shape fixed by the game, Harmony or the bundled ConfigSync library (hooks found by reflection, fields " +
-        "assigned at Bind, network and Uri handling kept as written); changing it risks the network handshake. " +
-        "Listed in ALL_MODS_PLAN_1.2.4.md")]
-[SuppressMessage("Major Code Smell", "S1144:Unused private types or members should be removed",
-    Justification =
-        "Shape fixed by the game, Harmony or the bundled ConfigSync library (hooks found by reflection, fields " +
-        "assigned at Bind, network and Uri handling kept as written); changing it risks the network handshake. " +
-        "Listed in ALL_MODS_PLAN_1.2.4.md")]
 internal static class GameShutdownPatch
 {
     private const double Number24 = 2d;
@@ -138,25 +110,6 @@ internal static class GameShutdownPatch
 ///     are disconnected as part of it, which must not be announced as each of them leaving.
 /// </summary>
 [HarmonyPatch]
-[SuppressMessage("Major Code Smell", "S4055:Literals should not be passed as localized parameters",
-    Justification =
-        "Log and diagnostic text for the mod log, not player-facing text: everything the player reads goes through " +
-        "KydlCore Loc (checked by the text-check gate)")]
-[SuppressMessage("Major Code Smell", "S3353:Unchanged local variables should be \"const\"",
-    Justification =
-        "Legacy relay code written for readability as one flow; verified by the unit, integration and TestLab tests. " +
-        "Listed in ALL_MODS_PLAN_1.2.4.md for a later verified refactor")]
-[SuppressMessage("Major Code Smell",
-    "S3011:Reflection should not be used to increase accessibility of classes, methods, or fields",
-    Justification =
-        "Shape fixed by the game, Harmony or the bundled ConfigSync library (hooks found by reflection, fields " +
-        "assigned at Bind, network and Uri handling kept as written); changing it risks the network handshake. " +
-        "Listed in ALL_MODS_PLAN_1.2.4.md")]
-[SuppressMessage("Major Code Smell", "S1144:Unused private types or members should be removed",
-    Justification =
-        "Shape fixed by the game, Harmony or the bundled ConfigSync library (hooks found by reflection, fields " +
-        "assigned at Bind, network and Uri handling kept as written); changing it risks the network handshake. " +
-        "Listed in ALL_MODS_PLAN_1.2.4.md")]
 internal static class GameLogoutPatch
 {
     private const double Number23 = 2d;
@@ -211,11 +164,6 @@ internal static class GameLogoutPatch
 ///     produces the "had to leave us" message on both dedicated servers and worlds hosted from Valheim's own menu.
 /// </summary>
 [HarmonyPatch(typeof(ZNet), nameof(ZNet.Disconnect), typeof(ZNetPeer))]
-[SuppressMessage("Major Code Smell", "S1144:Unused private types or members should be removed",
-    Justification =
-        "Shape fixed by the game, Harmony or the bundled ConfigSync library (hooks found by reflection, fields " +
-        "assigned at Bind, network and Uri handling kept as written); changing it risks the network handshake. " +
-        "Listed in ALL_MODS_PLAN_1.2.4.md")]
 internal static class ZNetDisconnectPatch
 {
     private const double Number22 = 2d;
@@ -236,25 +184,6 @@ internal static class ZNetDisconnectPatch
 ///     connected player is dropped as part of it, which must not be announced as each of them leaving.
 /// </summary>
 [HarmonyPatch]
-[SuppressMessage("Major Code Smell", "S4055:Literals should not be passed as localized parameters",
-    Justification =
-        "Log and diagnostic text for the mod log, not player-facing text: everything the player reads goes through " +
-        "KydlCore Loc (checked by the text-check gate)")]
-[SuppressMessage("Major Code Smell", "S3353:Unchanged local variables should be \"const\"",
-    Justification =
-        "Legacy relay code written for readability as one flow; verified by the unit, integration and TestLab tests. " +
-        "Listed in ALL_MODS_PLAN_1.2.4.md for a later verified refactor")]
-[SuppressMessage("Major Code Smell",
-    "S3011:Reflection should not be used to increase accessibility of classes, methods, or fields",
-    Justification =
-        "Shape fixed by the game, Harmony or the bundled ConfigSync library (hooks found by reflection, fields " +
-        "assigned at Bind, network and Uri handling kept as written); changing it risks the network handshake. " +
-        "Listed in ALL_MODS_PLAN_1.2.4.md")]
-[SuppressMessage("Major Code Smell", "S1144:Unused private types or members should be removed",
-    Justification =
-        "Shape fixed by the game, Harmony or the bundled ConfigSync library (hooks found by reflection, fields " +
-        "assigned at Bind, network and Uri handling kept as written); changing it risks the network handshake. " +
-        "Listed in ALL_MODS_PLAN_1.2.4.md")]
 internal static class ZNetShutdownPatch
 {
     private const double Number2 = 2d;

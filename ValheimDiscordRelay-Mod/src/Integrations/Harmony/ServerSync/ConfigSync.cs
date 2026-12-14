@@ -39,11 +39,6 @@ using ValheimDiscordRelay.Core;
 namespace ValheimDiscordRelay.Integrations.Harmony.ServerSync;
 
 [PublicAPI]
-[SuppressMessage("Major Code Smell", "S2357:Fields should be private",
-    Justification =
-        "Shape fixed by the game, Harmony or the bundled ConfigSync library (hooks found by reflection, fields " +
-        "assigned at Bind, network and Uri handling kept as written); changing it risks the network handshake. " +
-        "Listed in ALL_MODS_PLAN_1.2.4.md")]
 public abstract class OwnConfigEntryBase
 {
     public object? LocalBaseValue;
@@ -53,11 +48,6 @@ public abstract class OwnConfigEntryBase
 }
 
 [PublicAPI]
-[SuppressMessage("Major Code Smell", "S2357:Fields should be private",
-    Justification =
-        "Shape fixed by the game, Harmony or the bundled ConfigSync library (hooks found by reflection, fields " +
-        "assigned at Bind, network and Uri handling kept as written); changing it risks the network handshake. " +
-        "Listed in ALL_MODS_PLAN_1.2.4.md")]
 public class SyncedConfigEntry<T> : OwnConfigEntryBase
 {
     public readonly ConfigEntry<T> SourceConfig;
@@ -98,26 +88,6 @@ public class SyncedConfigEntry<T> : OwnConfigEntryBase
     }
 }
 
-[SuppressMessage("Major Code Smell", "S3908:Generic event handlers should be used",
-    Justification =
-        "Shape fixed by the game, Harmony or the bundled ConfigSync library (hooks found by reflection, fields " +
-        "assigned at Bind, network and Uri handling kept as written); changing it risks the network handshake. " +
-        "Listed in ALL_MODS_PLAN_1.2.4.md")]
-[SuppressMessage("Major Code Smell", "S3906:Event Handlers should have the correct signature",
-    Justification =
-        "Shape fixed by the game, Harmony or the bundled ConfigSync library (hooks found by reflection, fields " +
-        "assigned at Bind, network and Uri handling kept as written); changing it risks the network handshake. " +
-        "Listed in ALL_MODS_PLAN_1.2.4.md")]
-[SuppressMessage("Major Code Smell", "S3366",
-    Justification =
-        "Shape fixed by the game, Harmony or the bundled ConfigSync library (hooks found by reflection, fields " +
-        "assigned at Bind, network and Uri handling kept as written); changing it risks the network handshake. " +
-        "Listed in ALL_MODS_PLAN_1.2.4.md")]
-[SuppressMessage("Major Code Smell", "S2357:Fields should be private",
-    Justification =
-        "Shape fixed by the game, Harmony or the bundled ConfigSync library (hooks found by reflection, fields " +
-        "assigned at Bind, network and Uri handling kept as written); changing it risks the network handshake. " +
-        "Listed in ALL_MODS_PLAN_1.2.4.md")]
 public abstract class CustomSyncedValueBase
 {
     public readonly string Identifier;
@@ -161,10 +131,6 @@ public abstract class CustomSyncedValueBase
 }
 
 [PublicAPI]
-[SuppressMessage("Major Code Smell", "S2360:Optional parameters should not be used",
-    Justification =
-        "Legacy relay code written for readability as one flow; verified by the unit, integration and TestLab tests. " +
-        "Listed in ALL_MODS_PLAN_1.2.4.md for a later verified refactor")]
 public sealed class CustomSyncedValue<T> : CustomSyncedValueBase
 {
     public CustomSyncedValue(ConfigSync configSync, string identifier, T value = default!, int priority = 0) : base(
@@ -204,66 +170,12 @@ public sealed class CustomSyncedValue<T> : CustomSyncedValueBase
     }
 }
 
-[SuppressMessage("Major Code Smell", "S3059:Members should not have conflicting accessibility",
-    Justification =
-        "Shape fixed by the game, Harmony or the bundled ConfigSync library (hooks found by reflection, fields " +
-        "assigned at Bind, network and Uri handling kept as written); changing it risks the network handshake. " +
-        "Listed in ALL_MODS_PLAN_1.2.4.md")]
 internal class ConfigurationManagerAttributes
 {
     [UsedImplicitly] public bool? ReadOnly = false;
 }
 
 [PublicAPI]
-[SuppressMessage("Major Code Smell", "S3908:Generic event handlers should be used",
-    Justification =
-        "Shape fixed by the game, Harmony or the bundled ConfigSync library (hooks found by reflection, fields " +
-        "assigned at Bind, network and Uri handling kept as written); changing it risks the network handshake. " +
-        "Listed in ALL_MODS_PLAN_1.2.4.md")]
-[SuppressMessage("Major Code Smell", "S3906:Event Handlers should have the correct signature",
-    Justification =
-        "Shape fixed by the game, Harmony or the bundled ConfigSync library (hooks found by reflection, fields " +
-        "assigned at Bind, network and Uri handling kept as written); changing it risks the network handshake. " +
-        "Listed in ALL_MODS_PLAN_1.2.4.md")]
-[SuppressMessage("Major Code Smell", "S3776:Cognitive Complexity of methods should not be too high",
-    Justification =
-        "Legacy relay code written for readability as one flow; verified by the unit, integration and TestLab tests. " +
-        "Listed in ALL_MODS_PLAN_1.2.4.md for a later verified refactor")]
-[SuppressMessage("Major Code Smell", "S3366",
-    Justification =
-        "Shape fixed by the game, Harmony or the bundled ConfigSync library (hooks found by reflection, fields " +
-        "assigned at Bind, network and Uri handling kept as written); changing it risks the network handshake. " +
-        "Listed in ALL_MODS_PLAN_1.2.4.md")]
-[SuppressMessage("Major Code Smell",
-    "S3218:Inner class members should not shadow outer class \"static\" or type members",
-    Justification =
-        "Shape fixed by the game, Harmony or the bundled ConfigSync library (hooks found by reflection, fields " +
-        "assigned at Bind, network and Uri handling kept as written); changing it risks the network handshake. " +
-        "Listed in ALL_MODS_PLAN_1.2.4.md")]
-[SuppressMessage("Major Code Smell", "S2357:Fields should be private",
-    Justification =
-        "Shape fixed by the game, Harmony or the bundled ConfigSync library (hooks found by reflection, fields " +
-        "assigned at Bind, network and Uri handling kept as written); changing it risks the network handshake. " +
-        "Listed in ALL_MODS_PLAN_1.2.4.md")]
-[SuppressMessage("Major Code Smell", "S2223:Non-constant static fields should not be visible",
-    Justification =
-        "Shape fixed by the game, Harmony or the bundled ConfigSync library (hooks found by reflection, fields " +
-        "assigned at Bind, network and Uri handling kept as written); changing it risks the network handshake. " +
-        "Listed in ALL_MODS_PLAN_1.2.4.md")]
-[SuppressMessage("Major Code Smell", "S2190",
-    Justification =
-        "Shape fixed by the game, Harmony or the bundled ConfigSync library (hooks found by reflection, fields " +
-        "assigned at Bind, network and Uri handling kept as written); changing it risks the network handshake. " +
-        "Listed in ALL_MODS_PLAN_1.2.4.md")]
-[SuppressMessage("Major Code Smell", "S1541:Methods and properties should not be too complex",
-    Justification =
-        "Legacy relay code written for readability as one flow; verified by the unit, integration and TestLab tests. " +
-        "Listed in ALL_MODS_PLAN_1.2.4.md for a later verified refactor")]
-[SuppressMessage("Major Code Smell", "S1118",
-    Justification =
-        "Shape fixed by the game, Harmony or the bundled ConfigSync library (hooks found by reflection, fields " +
-        "assigned at Bind, network and Uri handling kept as written); changing it risks the network handshake. " +
-        "Listed in ALL_MODS_PLAN_1.2.4.md")]
 public partial class ConfigSync
 {
     private const byte PARTIAL_CONFIGS = 1;

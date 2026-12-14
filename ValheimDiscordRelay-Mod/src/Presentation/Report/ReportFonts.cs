@@ -17,15 +17,6 @@ namespace ValheimDiscordRelay.Presentation.Report;
 ///     body-bold AveriaSerifLibre-Bold A font that cannot be found is simply not applied (the style sheet then leaves
 ///     the element on the window's own font), so a game update that renames a font costs the look, never the window.
 /// </summary>
-[SuppressMessage("Major Code Smell", "S3776:Cognitive Complexity of methods should not be too high",
-    Justification =
-        "Legacy relay code written for readability as one flow; verified by the unit, integration and TestLab tests. " +
-        "Listed in ALL_MODS_PLAN_1.2.4.md for a later verified refactor")]
-[SuppressMessage("Major Code Smell",
-    "S134:Control flow statements \"if\", \"for\", \"while\", \"switch\" and \"try\" should not be nested too deeply",
-    Justification =
-        "Legacy relay code written for readability as one flow; verified by the unit, integration and TestLab tests. " +
-        "Listed in ALL_MODS_PLAN_1.2.4.md for a later verified refactor")]
 internal static class ReportFonts
 {
     private const double Number2 = 2d;

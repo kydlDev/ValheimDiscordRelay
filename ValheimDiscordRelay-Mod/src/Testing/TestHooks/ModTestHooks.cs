@@ -29,22 +29,6 @@ namespace ValheimDiscordRelay.Testing.TestHooks;
 ///     method with [TestHook("name")]; DrakesTestLab finds it by the attribute's NAME (the mod does not reference
 ///     DrakesTestLab). Hook names carry the mod id.
 /// </summary>
-[SuppressMessage("Major Code Smell", "S3358:Ternary operators should not be nested",
-    Justification =
-        "Legacy relay code written for readability as one flow; verified by the unit, integration and TestLab tests. " +
-        "Listed in ALL_MODS_PLAN_1.2.4.md for a later verified refactor")]
-[SuppressMessage("Major Code Smell", "S2971",
-    Justification =
-        "Legacy relay code written for readability as one flow; verified by the unit, integration and TestLab tests. " +
-        "Listed in ALL_MODS_PLAN_1.2.4.md for a later verified refactor")]
-[SuppressMessage("Major Code Smell", "S1541:Methods and properties should not be too complex",
-    Justification =
-        "Legacy relay code written for readability as one flow; verified by the unit, integration and TestLab tests. " +
-        "Listed in ALL_MODS_PLAN_1.2.4.md for a later verified refactor")]
-[SuppressMessage("Major Code Smell", "S1200:Classes should not be coupled to too many other classes",
-    Justification =
-        "Legacy relay code written for readability as one flow; verified by the unit, integration and TestLab tests. " +
-        "Listed in ALL_MODS_PLAN_1.2.4.md for a later verified refactor")]
 internal static class ModTestHooks
 {
     private const int Number15000 = 15000;
