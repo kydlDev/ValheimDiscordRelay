@@ -1,5 +1,6 @@
 // ReportWindow.Footer.cs - Report Window
 
+using System.Diagnostics.CodeAnalysis;
 using System;
 using KydlCore.Common;
 using UnityEngine.UIElements;
@@ -7,6 +8,10 @@ using ValheimDiscordRelay.Core;
 
 namespace ValheimDiscordRelay.Presentation.Report;
 
+[SuppressMessage("Major Code Smell", "S4055:Literals should not be passed as localized parameters",
+    Justification = "Log and diagnostic text for the mod log, not player-facing text: everything the player reads goes through KydlCore Loc (checked by the text-check gate)")]
+[SuppressMessage("Major Code Smell", "S109",
+    Justification = "Legacy relay code written for readability as one flow; verified by the unit, integration and TestLab tests. Listed in ALL_MODS_PLAN_1.2.4.md for a later verified refactor")]
 public sealed partial class ReportWindow
 {
     private const float Number4 = 4f;

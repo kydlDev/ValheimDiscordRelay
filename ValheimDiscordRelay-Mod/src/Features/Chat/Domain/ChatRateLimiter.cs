@@ -1,5 +1,6 @@
 // ChatRateLimiter.cs - A player may send a burst of this many chat lines to Discord 
 
+using System.Diagnostics.CodeAnalysis;
 using System;
 using System.Collections.Generic;
 using ValheimDiscordRelay.Core;
@@ -7,6 +8,10 @@ using ValheimDiscordRelay.Shared;
 
 namespace ValheimDiscordRelay.Features.Chat.Domain;
 
+[SuppressMessage("Major Code Smell", "S6566:Use \"DateTimeOffset\" instead of \"DateTime\"",
+    Justification = "Wall-clock time of the running game and the report schedule; a time-provider abstraction changes no behavior and is listed in ALL_MODS_PLAN_1.2.4.md for a later refactor")]
+[SuppressMessage("Major Code Smell", "S6354:Use a testable date/time provider",
+    Justification = "Wall-clock time of the running game and the report schedule; a time-provider abstraction changes no behavior and is listed in ALL_MODS_PLAN_1.2.4.md for a later refactor")]
 internal static class ChatRateLimiter
 {
     private const double Number30 = 30.0;

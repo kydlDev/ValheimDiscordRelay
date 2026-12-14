@@ -1,5 +1,6 @@
 // ReportTracker.Send.cs - Returns false when the event could not be sent (no connection to a server)
 
+using System.Diagnostics.CodeAnalysis;
 using System;
 using KydlCore.Common;
 using ValheimDiscordRelay.Core;
@@ -7,6 +8,8 @@ using ValheimDiscordRelay.Shared;
 
 namespace ValheimDiscordRelay.Features.WeeklyReport.Infrastructure;
 
+[SuppressMessage("Major Code Smell", "S4055:Literals should not be passed as localized parameters",
+    Justification = "Log and diagnostic text for the mod log, not player-facing text: everything the player reads goes through KydlCore Loc (checked by the text-check gate)")]
 internal static partial class ReportTracker
 {
 

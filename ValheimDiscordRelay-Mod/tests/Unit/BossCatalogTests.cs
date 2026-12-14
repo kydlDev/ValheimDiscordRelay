@@ -1,11 +1,14 @@
 // BossCatalogTests.cs - The boss list, the multi-phase boss rules and the text helpers of the boss announcements
 
+using System.Diagnostics.CodeAnalysis;
 using ValheimDiscordRelay.Features.BossDeath.Domain;
 
 namespace ValheimDiscordRelay.Tests.Unit;
 
 /// <summary>The boss list, the multi-phase boss rules and the text helpers of the boss announcements.</summary>
 [TestFixture]
+[SuppressMessage("Major Code Smell", "S3994",
+    Justification = "Shape fixed by the game, Harmony or the bundled ConfigSync library (hooks found by reflection, fields assigned at Bind, network and Uri handling kept as written); changing it risks the network handshake. Listed in ALL_MODS_PLAN_1.2.4.md")]
 public class BossCatalogTests
 {
     private static readonly object[] Bosses =

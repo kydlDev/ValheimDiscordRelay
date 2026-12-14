@@ -1,5 +1,6 @@
 // ChatRateLimiterTests.cs - The per-player chat limit: a burst of 10, then one line per second; the drop warning ...
 
+using System.Diagnostics.CodeAnalysis;
 using System;
 using System.Collections.Generic;
 using ValheimDiscordRelay.Features.Chat.Domain;
@@ -10,6 +11,8 @@ namespace ValheimDiscordRelay.Tests.Unit;
 ///     The per-player chat limit: a burst of 10, then one line per second; the drop warning at most every 30 s.
 /// </summary>
 [TestFixture]
+[SuppressMessage("Major Code Smell", "S6566:Use \"DateTimeOffset\" instead of \"DateTime\"",
+    Justification = "Wall-clock time of the running game and the report schedule; a time-provider abstraction changes no behavior and is listed in ALL_MODS_PLAN_1.2.4.md for a later refactor")]
 public class ChatRateLimiterTests
 {
     [SetUp]

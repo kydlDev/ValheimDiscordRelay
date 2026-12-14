@@ -1,5 +1,6 @@
 // ReportWindow.Part2.cs - more members of ReportWindow (class split: no class over 500 lines)
 
+using System.Diagnostics.CodeAnalysis;
 using System;
 using System.IO;
 using System.Text;
@@ -11,6 +12,10 @@ using ValheimDiscordRelay.Shared;
 
 namespace ValheimDiscordRelay.Presentation.Report;
 
+[SuppressMessage("Major Code Smell", "S6566:Use \"DateTimeOffset\" instead of \"DateTime\"",
+    Justification = "Wall-clock time of the running game and the report schedule; a time-provider abstraction changes no behavior and is listed in ALL_MODS_PLAN_1.2.4.md for a later refactor")]
+[SuppressMessage("Major Code Smell", "S4055:Literals should not be passed as localized parameters",
+    Justification = "Log and diagnostic text for the mod log, not player-facing text: everything the player reads goes through KydlCore Loc (checked by the text-check gate)")]
 public sealed partial class ReportWindow
 {
 

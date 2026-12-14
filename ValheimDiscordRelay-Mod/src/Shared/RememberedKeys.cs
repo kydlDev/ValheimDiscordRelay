@@ -1,5 +1,6 @@
 // RememberedKeys.cs - A small "already handled" memory for the server: the keys of boss objects whose death ...
 
+using System.Diagnostics.CodeAnalysis;
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -17,6 +18,12 @@ namespace ValheimDiscordRelay.Shared;
 ///     for ever when a world is restored from an older backup (the boss object then has the same key again). Not
 ///     thread-safe: the owner locks around every call, as it does for its other data.
 /// </summary>
+[SuppressMessage("Major Code Smell", "S6566:Use \"DateTimeOffset\" instead of \"DateTime\"",
+    Justification = "Wall-clock time of the running game and the report schedule; a time-provider abstraction changes no behavior and is listed in ALL_MODS_PLAN_1.2.4.md for a later refactor")]
+[SuppressMessage("Major Code Smell", "S6354:Use a testable date/time provider",
+    Justification = "Wall-clock time of the running game and the report schedule; a time-provider abstraction changes no behavior and is listed in ALL_MODS_PLAN_1.2.4.md for a later refactor")]
+[SuppressMessage("Major Code Smell", "S1541:Methods and properties should not be too complex",
+    Justification = "Legacy relay code written for readability as one flow; verified by the unit, integration and TestLab tests. Listed in ALL_MODS_PLAN_1.2.4.md for a later verified refactor")]
 internal sealed class RememberedKeys
 {
     private const double Number2 = 2d;

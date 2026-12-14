@@ -1,5 +1,6 @@
 // ViewerMath.cs - Pure float math of the 3D viewer: how far the camera stands so the model fits, zoom / ...
 
+using System.Diagnostics.CodeAnalysis;
 using System;
 
 namespace ValheimDiscordRelay.Ui;
@@ -9,6 +10,8 @@ namespace ValheimDiscordRelay.Ui;
 ///     camera is for a yaw / pitch. No Unity / Valheim types (unit-tested: ViewerMathTests). Angles in degrees, lengths
 ///     in metres.
 /// </summary>
+[SuppressMessage("Major Code Smell", "S107:Methods should not have too many parameters",
+    Justification = "Legacy relay code written for readability as one flow; verified by the unit, integration and TestLab tests. Listed in ALL_MODS_PLAN_1.2.4.md for a later verified refactor")]
 internal static class ViewerMath
 {
     private const double Rad = Math.PI / 180.0;

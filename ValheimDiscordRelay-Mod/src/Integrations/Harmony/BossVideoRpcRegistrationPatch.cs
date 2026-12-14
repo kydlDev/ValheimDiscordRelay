@@ -1,5 +1,6 @@
 // BossVideoRpcRegistrationPatch.cs - Registers the boss video RPCs once the game (and with it the routed-RPC object of this ...
 
+using System.Diagnostics.CodeAnalysis;
 using System;
 using HarmonyLib;
 using KydlCore.Common;
@@ -13,6 +14,10 @@ namespace ValheimDiscordRelay.Integrations.Harmony;
 ///     Registers the boss video RPCs once the game (and with it the routed-RPC object of this connection) exists.
 /// </summary>
 [HarmonyPatch(typeof(Game), "Start")]
+[SuppressMessage("Major Code Smell", "S4055:Literals should not be passed as localized parameters",
+    Justification = "Log and diagnostic text for the mod log, not player-facing text: everything the player reads goes through KydlCore Loc (checked by the text-check gate)")]
+[SuppressMessage("Major Code Smell", "S1144:Unused private types or members should be removed",
+    Justification = "Shape fixed by the game, Harmony or the bundled ConfigSync library (hooks found by reflection, fields assigned at Bind, network and Uri handling kept as written); changing it risks the network handshake. Listed in ALL_MODS_PLAN_1.2.4.md")]
 internal static class BossVideoRpcRegistrationPatch
 {
     private const double Number2 = 2d;

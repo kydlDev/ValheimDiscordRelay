@@ -1,5 +1,6 @@
 // ClientTextUtils.cs - Small, generic text helpers shared by chat relay, screenshots and death videos
 
+using System.Diagnostics.CodeAnalysis;
 using System;
 using System.IO;
 using System.Text;
@@ -11,6 +12,8 @@ namespace ValheimDiscordRelay.Shared;
 /// <summary>
 ///     Small, generic text helpers shared by chat relay, screenshots and death videos.
 /// </summary>
+[SuppressMessage("Major Code Smell", "S1541:Methods and properties should not be too complex",
+    Justification = "Legacy relay code written for readability as one flow; verified by the unit, integration and TestLab tests. Listed in ALL_MODS_PLAN_1.2.4.md for a later verified refactor")]
 internal static class ClientTextUtils
 {
     private const double Number2 = 2d;

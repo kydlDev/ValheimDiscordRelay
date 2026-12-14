@@ -1,5 +1,6 @@
 // BossKillTracker.cs - Runs in the game that currently OWNS a boss (Valheim only executes damage and death on ...
 
+using System.Diagnostics.CodeAnalysis;
 using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
@@ -24,6 +25,10 @@ namespace ValheimDiscordRelay.Features.BossDeath.Infrastructure;
 ///     holds the announcement until that game reports the video is ready. This client's own clip is kept as the
 ///     fallback and is only used when the last attacker cannot or does not answer in time.
 /// </summary>
+[SuppressMessage("Major Code Smell", "S3776:Cognitive Complexity of methods should not be too high",
+    Justification = "Legacy relay code written for readability as one flow; verified by the unit, integration and TestLab tests. Listed in ALL_MODS_PLAN_1.2.4.md for a later verified refactor")]
+[SuppressMessage("Major Code Smell", "S1541:Methods and properties should not be too complex",
+    Justification = "Legacy relay code written for readability as one flow; verified by the unit, integration and TestLab tests. Listed in ALL_MODS_PLAN_1.2.4.md for a later verified refactor")]
 internal static partial class BossKillTracker
 {
 

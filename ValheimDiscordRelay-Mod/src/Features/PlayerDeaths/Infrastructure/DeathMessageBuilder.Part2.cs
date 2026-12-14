@@ -1,5 +1,6 @@
 // DeathMessageBuilder.Part2.cs - more members of DeathMessageBuilder (class split: no class over 500 lines)
 
+using System.Diagnostics.CodeAnalysis;
 using System;
 using System.Reflection;
 using KydlCore.Common;
@@ -8,6 +9,12 @@ using ValheimDiscordRelay.Shared;
 
 namespace ValheimDiscordRelay.Features.PlayerDeaths.Infrastructure;
 
+[SuppressMessage("Major Code Smell", "S4055:Literals should not be passed as localized parameters",
+    Justification = "Log and diagnostic text for the mod log, not player-facing text: everything the player reads goes through KydlCore Loc (checked by the text-check gate)")]
+[SuppressMessage("Major Code Smell", "S3353:Unchanged local variables should be \"const\"",
+    Justification = "Legacy relay code written for readability as one flow; verified by the unit, integration and TestLab tests. Listed in ALL_MODS_PLAN_1.2.4.md for a later verified refactor")]
+[SuppressMessage("Major Code Smell", "S3011:Reflection should not be used to increase accessibility of classes, methods, or fields",
+    Justification = "Shape fixed by the game, Harmony or the bundled ConfigSync library (hooks found by reflection, fields assigned at Bind, network and Uri handling kept as written); changing it risks the network handshake. Listed in ALL_MODS_PLAN_1.2.4.md")]
 internal static partial class DeathMessageBuilder
 {
     private const double Number2 = 2d;

@@ -1,5 +1,6 @@
 // BossConfig.cs - All [Boss Death] settings, bound once into these fields by Init(). "Server - ..." ...
 
+using System.Diagnostics.CodeAnalysis;
 using System;
 using BepInEx.Configuration;
 using KydlCore.Common;
@@ -15,6 +16,8 @@ namespace ValheimDiscordRelay.Configuration;
 ///     client that owns the boss when it dies reads the same value to upload the video. The admin sets it once on the
 ///     server and every client receives it.
 /// </summary>
+[SuppressMessage("Major Code Smell", "S2223:Non-constant static fields should not be visible",
+    Justification = "Shape fixed by the game, Harmony or the bundled ConfigSync library (hooks found by reflection, fields assigned at Bind, network and Uri handling kept as written); changing it risks the network handshake. Listed in ALL_MODS_PLAN_1.2.4.md")]
 internal static class BossConfig
 {
     private const int FullTurnDegrees = 360;

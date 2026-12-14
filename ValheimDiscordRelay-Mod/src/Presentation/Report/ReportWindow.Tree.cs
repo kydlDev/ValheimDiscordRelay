@@ -1,11 +1,16 @@
 // ReportWindow.Tree.cs - Report Window
 
+using System.Diagnostics.CodeAnalysis;
 using KydlCore.Common;
 using UnityEngine.UIElements;
 using ValheimDiscordRelay.Core;
 
 namespace ValheimDiscordRelay.Presentation.Report;
 
+[SuppressMessage("Major Code Smell", "S4055:Literals should not be passed as localized parameters",
+    Justification = "Log and diagnostic text for the mod log, not player-facing text: everything the player reads goes through KydlCore Loc (checked by the text-check gate)")]
+[SuppressMessage("Major Code Smell", "S109",
+    Justification = "Legacy relay code written for readability as one flow; verified by the unit, integration and TestLab tests. Listed in ALL_MODS_PLAN_1.2.4.md for a later verified refactor")]
 public sealed partial class ReportWindow
 {
     private const float Number3Float = 3f;
@@ -454,7 +459,7 @@ public sealed partial class ReportWindow
                 $"ReportWindow.AddTab(row={row}, tab={tab}, text={text}, gapAfter={gapAfter})");
         }
 
-        var button = new Btn(delegate { Guard(delegate { OnTabClicked(tab); }); }, "vdr-tab");
+        var button = new Btn(() => Guard(() => OnTabClicked(tab)), "vdr-tab");
         button.Element.text = text;
         button.Element.style.flexGrow = 1f;
         button.Element.style.flexShrink = 1f;

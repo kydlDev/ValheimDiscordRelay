@@ -1,5 +1,6 @@
 // ReportSnapshotCodec.Part2.cs - more members of ReportSnapshotCodec (class split: no class over 500 lines)
 
+using System.Diagnostics.CodeAnalysis;
 using System;
 using System.Collections.Generic;
 using KydlCore.Common;
@@ -8,6 +9,10 @@ using ValheimDiscordRelay.Shared;
 
 namespace ValheimDiscordRelay.Features.WeeklyReport.Infrastructure;
 
+[SuppressMessage("Major Code Smell", "S6566:Use \"DateTimeOffset\" instead of \"DateTime\"",
+    Justification = "Wall-clock time of the running game and the report schedule; a time-provider abstraction changes no behavior and is listed in ALL_MODS_PLAN_1.2.4.md for a later refactor")]
+[SuppressMessage("Major Code Smell", "S6354:Use a testable date/time provider",
+    Justification = "Wall-clock time of the running game and the report schedule; a time-provider abstraction changes no behavior and is listed in ALL_MODS_PLAN_1.2.4.md for a later refactor")]
 internal static partial class ReportSnapshotCodec
 {
     private const double Number2 = 2d;

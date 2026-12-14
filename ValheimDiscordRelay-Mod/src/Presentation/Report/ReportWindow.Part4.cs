@@ -102,7 +102,7 @@ public sealed partial class ReportWindow
                 $"ReportWindow.MakeSortHeader(text={text}, column={column}, right={right}, width={width})");
         }
 
-        var button = new Btn(delegate { Guard(delegate { OnSortClicked(column); }); }, "vdr-sort-btn");
+        var button = new Btn(() => Guard(() => OnSortClicked(column)), "vdr-sort-btn");
         button.Element.text = text;
 
         if (right)

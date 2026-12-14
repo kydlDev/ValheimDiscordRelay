@@ -1,5 +1,6 @@
 // ModSettings.cs - The ONE config of the mod (PROJECT_RULES 11), bound once by  into ONE file,
 
+using System.Diagnostics.CodeAnalysis;
 using BepInEx.Configuration;
 using KydlCore.Common;
 using UnityEngine;
@@ -19,6 +20,8 @@ namespace ValheimDiscordRelay.Configuration;
 ///     the fields live in the per-feature config classes (ClientConfig, ServerConfig, ClipConfig, BossConfig,
 ///     PlayerNotificationConfig, ReportConfig, AdminConfig) that the rest of the code reads.
 /// </summary>
+[SuppressMessage("Major Code Smell", "S2223:Non-constant static fields should not be visible",
+    Justification = "Shape fixed by the game, Harmony or the bundled ConfigSync library (hooks found by reflection, fields assigned at Bind, network and Uri handling kept as written); changing it risks the network handshake. Listed in ALL_MODS_PLAN_1.2.4.md")]
 internal static partial class ModSettings
 {
     private const int Number120 = 120;

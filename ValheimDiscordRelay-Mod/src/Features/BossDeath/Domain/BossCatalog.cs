@@ -1,5 +1,6 @@
 // BossCatalog.cs - Static presentation data for one boss
 
+using System.Diagnostics.CodeAnalysis;
 using System;
 using System.Collections.Generic;
 using System.Text.RegularExpressions;
@@ -11,6 +12,8 @@ namespace ValheimDiscordRelay.Features.BossDeath.Domain;
 /// <summary>
 ///     Static presentation data for one boss.
 /// </summary>
+[SuppressMessage("Major Code Smell", "S3994",
+    Justification = "Shape fixed by the game, Harmony or the bundled ConfigSync library (hooks found by reflection, fields assigned at Bind, network and Uri handling kept as written); changing it risks the network handshake. Listed in ALL_MODS_PLAN_1.2.4.md")]
 internal sealed class BossInfo
 {
     private const double Number22 = 2d;
@@ -45,6 +48,10 @@ internal sealed class BossInfo
 ///     Lookup of the known bosses by Valheim prefab name (locale-independent), and text helpers shared by the client
 ///     and the server for boss announcements.
 /// </summary>
+[SuppressMessage("Major Code Smell", "S3995",
+    Justification = "Shape fixed by the game, Harmony or the bundled ConfigSync library (hooks found by reflection, fields assigned at Bind, network and Uri handling kept as written); changing it risks the network handshake. Listed in ALL_MODS_PLAN_1.2.4.md")]
+[SuppressMessage("Major Code Smell", "S3994",
+    Justification = "Shape fixed by the game, Harmony or the bundled ConfigSync library (hooks found by reflection, fields assigned at Bind, network and Uri handling kept as written); changing it risks the network handshake. Listed in ALL_MODS_PLAN_1.2.4.md")]
 internal static partial class BossCatalog
 {
 

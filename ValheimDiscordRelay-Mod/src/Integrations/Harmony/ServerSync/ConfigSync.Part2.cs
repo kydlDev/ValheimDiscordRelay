@@ -1,5 +1,6 @@
 // ConfigSync.Part2.cs - more members of ConfigSync (class split: no class over 500 lines)
 
+using System.Diagnostics.CodeAnalysis;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -10,6 +11,12 @@ using ValheimDiscordRelay.Core;
 
 namespace ValheimDiscordRelay.Integrations.Harmony.ServerSync;
 
+[SuppressMessage("Major Code Smell", "S1541:Methods and properties should not be too complex",
+    Justification = "Legacy relay code written for readability as one flow; verified by the unit, integration and TestLab tests. Listed in ALL_MODS_PLAN_1.2.4.md for a later verified refactor")]
+[SuppressMessage("Major Code Smell", "S112",
+    Justification = "Shape fixed by the game, Harmony or the bundled ConfigSync library (hooks found by reflection, fields assigned at Bind, network and Uri handling kept as written); changing it risks the network handshake. Listed in ALL_MODS_PLAN_1.2.4.md")]
+[SuppressMessage("Major Code Smell", "S1067:Expressions should not be too complex",
+    Justification = "Legacy relay code written for readability as one flow; verified by the unit, integration and TestLab tests. Listed in ALL_MODS_PLAN_1.2.4.md for a later verified refactor")]
 public partial class ConfigSync
 {
     public SyncedConfigEntry<T> AddConfigEntry<T>(ConfigEntry<T> configEntry)

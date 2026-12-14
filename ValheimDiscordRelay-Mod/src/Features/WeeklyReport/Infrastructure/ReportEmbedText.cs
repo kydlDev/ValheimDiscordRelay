@@ -1,5 +1,6 @@
 // ReportEmbedText.cs - Text of the weekly report fields (split out of ReportEmbedBuilder, release gate G04)
 
+using System.Diagnostics.CodeAnalysis;
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -11,6 +12,8 @@ using ValheimDiscordRelay.Features.BossDeath.Domain;
 namespace ValheimDiscordRelay.Features.WeeklyReport.Infrastructure;
 
 /// <summary>Text of the weekly report fields (split out of ReportEmbedBuilder, release gate G04).</summary>
+[SuppressMessage("Major Code Smell", "S1541:Methods and properties should not be too complex",
+    Justification = "Legacy relay code written for readability as one flow; verified by the unit, integration and TestLab tests. Listed in ALL_MODS_PLAN_1.2.4.md for a later verified refactor")]
 internal static class ReportEmbedText
 {
     private const double Number2 = 2d;

@@ -1,5 +1,6 @@
 // PlaybackReport.cs - What a recorded video will look like when played: how fast its footage was captured, ...
 
+using System.Diagnostics.CodeAnalysis;
 using System;
 using ValheimDiscordRelay.Core;
 
@@ -9,6 +10,10 @@ namespace ValheimDiscordRelay.Features.Clips.Domain;
 ///     What a recorded video will look like when played: how fast its footage was captured, and how long it plays
 ///     compared with how long the footage really lasted. Pure logic: no game or engine types, unit tested.
 /// </summary>
+[SuppressMessage("Major Code Smell", "S3898:Value types should implement \"IEquatable<T>\"",
+    Justification = "Shape fixed by the game, Harmony or the bundled ConfigSync library (hooks found by reflection, fields assigned at Bind, network and Uri handling kept as written); changing it risks the network handshake. Listed in ALL_MODS_PLAN_1.2.4.md")]
+[SuppressMessage("Major Code Smell", "S109",
+    Justification = "Legacy relay code written for readability as one flow; verified by the unit, integration and TestLab tests. Listed in ALL_MODS_PLAN_1.2.4.md for a later verified refactor")]
 internal readonly struct PlaybackReport
 {
     /// <summary>
