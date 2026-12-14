@@ -24,16 +24,14 @@ internal static class SyncedConfig
     // Registered through KydlCore's KyNetwork (the ServerSync inside KydlCore; the version rule below is this mod's own).
     // ClientOnly: ModRequired stays false, so a player who HAS this mod can join a server that does not have it. The
     // server decides instead, with RequireExactVersion (switched on by Server.VersionEnforcement when this game is a
-    // server and [Admin] Server - Require Same Version is on). MinimumRequiredVersion is intentionally left unset (the
-    // check is "exactly this version" and only when the admin asks for it), so the equal-versions default of
-    // KyNetwork is cleared here.
+    // server and [Admin] Server - Require Same Version is on). The equal-versions rule of
+    // KyNetwork stays on: when both sides have the mod, the versions must be the same (never switchable).
     internal static readonly ConfigSync Sync = CreateSync();
 
     private static ConfigSync CreateSync()
     {
         ConfigSync sync = KyNetwork.Register(SyncName, "Valheim Discord Relay", ValheimDiscordRelayPlugin.ModVersion,
             KyNetworkLevel.ClientOnly);
-        sync.MinimumRequiredVersion = null;
         sync.RequireExactVersion = false;
         ModLog.Verbose(
             $"SyncedConfig.CreateSync: returns {sync.Name} {sync.CurrentVersion} (required on every player: " +

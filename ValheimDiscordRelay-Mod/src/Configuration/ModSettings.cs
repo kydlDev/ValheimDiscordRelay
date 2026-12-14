@@ -76,9 +76,9 @@ internal static partial class ModSettings
             "have the server save it).");
         AdminConfig.RequireSameVersion = AdminOnly.Bind("General", "Server - Require Same Version", true,
             new ConfigDescription(
-                "When true, the server refuses every player who does not run exactly the same version of this mod as " +
-                "the server: " +
-                "players without the mod, with an older version and with a newer version. They see Valheim's " +
+                "A player with another version of this mod than the server is ALWAYS refused (this cannot be switched " +
+                "off). " +
+                "When true, the server also refuses players without the mod. They see Valheim's " +
                 "\"Incompatible version\" message; " +
                 "the server log says who was refused and why. Applies to a dedicated server and to a world hosted " +
                 "from the game's menu. " +

@@ -103,7 +103,7 @@ The mod uses ServerSync for the shared settings and a small admin-only channel f
 | `Enable Server Notifications` | `true` | Admin only. Enable the feature. |
 | `Enable Player Notifications` | `true` | Synced. On: the mod posts its own join / leave messages and Valheim's "I have arrived!" shout is not relayed. Off: nothing is posted here, and the arrival shout is relayed as a normal shout. |
 | `Enable Weekly Report` | `true` | Synced. Collect the statistics and post the report. Turning it off also stops games from collecting. |
-| `Server - Require Same Version` | `true` | Server only. The server refuses players who do not have exactly the server's version of this mod, including players without it. See [Version check](#version-check). |
+| `Server - Require Same Version` | `true` | Server only. A player whose version of this mod differs from the server's is always refused (not switchable); with `true` the server also refuses players without the mod. See [Version check](#version-check). |
 | `Server - Log Successful Sends` | `false` | Synced. Log every successful Discord delivery (the server logs its own, each player's game logs its own uploads). |
 
 ### `[Chat]`
