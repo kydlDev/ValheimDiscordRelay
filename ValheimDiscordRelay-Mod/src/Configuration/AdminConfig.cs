@@ -17,7 +17,7 @@ internal static class AdminConfig
 {
     internal const string Section = "Admin";
 
-    internal static ConfigEntry<bool> LockConfiguration;
-    internal static ConfigEntry<bool> RequireSameVersion;
-    internal static ConfigEntry<bool> LogSuccessfulSends;
+    internal static ConfigEntry<bool> LockConfiguration { get; set; }
+    internal static ConfigEntry<bool> RequireSameVersion { get; set; }
+    internal static ConfigEntry<bool> LogSuccessfulSends { get; set; }
 }

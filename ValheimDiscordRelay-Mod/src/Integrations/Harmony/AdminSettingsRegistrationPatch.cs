@@ -12,7 +12,7 @@ namespace ValheimDiscordRelay.Integrations.Harmony;
 [HarmonyPatch(typeof(Game), "Start")]
 internal static class AdminSettingsRegistrationPatch
 {
-    private static void Postfix()
+    internal static void Postfix()
     {
         try
         {

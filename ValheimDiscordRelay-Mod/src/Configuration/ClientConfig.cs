@@ -32,47 +32,49 @@ internal static class ClientConfig
     internal const string PlayerDeathsSection = "Player Deaths";
 
     // [Chat]
-    internal static ConfigEntry<bool> ChatEnabled;
+    internal static ConfigEntry<bool> ChatEnabled { get; set; }
 
-    internal static ConfigEntry<int> ChatMaxMessageLength;
+    internal static ConfigEntry<int> ChatMaxMessageLength { get; set; }
 
     // [Screenshots]
-    internal static ConfigEntry<bool> ScreenshotServerEnabled;
-    internal static ConfigEntry<string> ScreenshotWebhookUrl;
-    internal static ConfigEntry<bool> ScreenshotEnabled;
-    internal static ConfigEntry<KeyboardShortcut> ScreenshotKey;
-    internal static ConfigEntry<KeyboardShortcut> ScreenshotHudHiddenKey;
-    internal static ConfigEntry<KeyboardShortcut> ScreenshotHudPlayerHiddenKey;
+    internal static ConfigEntry<bool> ScreenshotServerEnabled { get; set; }
+    internal static ConfigEntry<string> ScreenshotWebhookUrl { get; set; }
+    internal static ConfigEntry<bool> ScreenshotEnabled { get; set; }
+    internal static ConfigEntry<KeyboardShortcut> ScreenshotKey { get; set; }
+    internal static ConfigEntry<KeyboardShortcut> ScreenshotHudHiddenKey { get; set; }
+    internal static ConfigEntry<KeyboardShortcut> ScreenshotHudPlayerHiddenKey { get; set; }
 
     /// Gamepad combos (KydlCore D-177) for the three screenshot kinds.
-    internal static KyPadCombo ScreenshotPad, ScreenshotHudPad, ScreenshotBarePad;
+    internal static KyPadCombo ScreenshotPad { get; set; }
+    internal static KyPadCombo ScreenshotHudPad { get; set; }
+    internal static KyPadCombo ScreenshotBarePad { get; set; }
 
-    internal static ConfigEntry<bool> IncludeScreenshotPlayerName;
+    internal static ConfigEntry<bool> IncludeScreenshotPlayerName { get; set; }
 
     /// <summary>Webhook of the screenshots without HUD; empty = the global screenshot webhook is used.</summary>
-    internal static ConfigEntry<string> ScreenshotHudHiddenWebhookUrl;
+    internal static ConfigEntry<string> ScreenshotHudHiddenWebhookUrl { get; set; }
 
     /// <summary>
     ///     Webhook of the screenshots without HUD and player; empty = the global screenshot webhook is used.
     /// </summary>
-    internal static ConfigEntry<string> ScreenshotHudPlayerHiddenWebhookUrl;
+    internal static ConfigEntry<string> ScreenshotHudPlayerHiddenWebhookUrl { get; set; }
 
-    internal static ConfigEntry<bool> ScreenshotNormalEnabled;
-    internal static ConfigEntry<bool> ScreenshotHudHiddenEnabled;
-    internal static ConfigEntry<bool> ScreenshotHudPlayerHiddenEnabled;
+    internal static ConfigEntry<bool> ScreenshotNormalEnabled { get; set; }
+    internal static ConfigEntry<bool> ScreenshotHudHiddenEnabled { get; set; }
+    internal static ConfigEntry<bool> ScreenshotHudPlayerHiddenEnabled { get; set; }
 
     // [Player Deaths]
-    internal static ConfigEntry<bool> DeathServerEnabled;
-    internal static ConfigEntry<string> DeathVideoWebhookUrl;
-    internal static ConfigEntry<bool> DeathEnabled;
-    internal static ConfigEntry<bool> DeathVideoEnabled;
-    internal static ConfigEntry<int> DeathVideoFps;
-    internal static ConfigEntry<string> DeathVideoResolution;
-    internal static ConfigEntry<int> DeathVideoPreDuration;
-    internal static ConfigEntry<int> DeathVideoPostDuration;
-    internal static ConfigEntry<bool> DeathCameraEnabled;
-    internal static ConfigEntry<float> DeathCameraHeight;
-    internal static ConfigEntry<bool> DeathCameraLookAtKiller;
+    internal static ConfigEntry<bool> DeathServerEnabled { get; set; }
+    internal static ConfigEntry<string> DeathVideoWebhookUrl { get; set; }
+    internal static ConfigEntry<bool> DeathEnabled { get; set; }
+    internal static ConfigEntry<bool> DeathVideoEnabled { get; set; }
+    internal static ConfigEntry<int> DeathVideoFps { get; set; }
+    internal static ConfigEntry<string> DeathVideoResolution { get; set; }
+    internal static ConfigEntry<int> DeathVideoPreDuration { get; set; }
+    internal static ConfigEntry<int> DeathVideoPostDuration { get; set; }
+    internal static ConfigEntry<bool> DeathCameraEnabled { get; set; }
+    internal static ConfigEntry<float> DeathCameraHeight { get; set; }
+    internal static ConfigEntry<bool> DeathCameraLookAtKiller { get; set; }
 
     /// <summary>The player's chat goes to the server: the mod is on and [Chat] Client - Enabled is on.</summary>
     internal static bool ChatOn => ModSettings.On && ChatEnabled.Value;

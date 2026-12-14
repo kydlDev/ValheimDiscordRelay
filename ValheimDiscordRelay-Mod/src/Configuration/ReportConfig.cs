@@ -42,22 +42,22 @@ internal static class ReportConfig
     /// <summary>Name shown as the sender of the report.</summary>
     internal const string WebhookName = "Weekly report";
 
-    internal static ConfigEntry<bool> Enabled;
-    internal static ConfigEntry<bool> ClientEnabled;
-    internal static ConfigEntry<string> WebhookUrl;
-    internal static ConfigEntry<DayOfWeek> ReportDay;
-    internal static ConfigEntry<string> ReportTime;
-    internal static ConfigEntry<bool> SendTestReport;
-    internal static ConfigEntry<bool> WindowEnabled;
-    internal static ConfigEntry<KeyboardShortcut> WindowKey;
+    internal static ConfigEntry<bool> Enabled { get; set; }
+    internal static ConfigEntry<bool> ClientEnabled { get; set; }
+    internal static ConfigEntry<string> WebhookUrl { get; set; }
+    internal static ConfigEntry<DayOfWeek> ReportDay { get; set; }
+    internal static ConfigEntry<string> ReportTime { get; set; }
+    internal static ConfigEntry<bool> SendTestReport { get; set; }
+    internal static ConfigEntry<bool> WindowEnabled { get; set; }
+    internal static ConfigEntry<KeyboardShortcut> WindowKey { get; set; }
 
     /// Gamepad combo (KydlCore D-177) that opens and closes the report window.
-    internal static KyPadCombo WindowPad;
+    internal static KyPadCombo WindowPad { get; set; }
 
-    internal static ConfigEntry<float> WindowScale;
-    internal static ConfigEntry<ReportWindowStyle> WindowStyle;
-    internal static ConfigEntry<float> WindowWidth;
-    internal static ConfigEntry<float> WindowHeight;
+    internal static ConfigEntry<float> WindowScale { get; set; }
+    internal static ConfigEntry<ReportWindowStyle> WindowStyle { get; set; }
+    internal static ConfigEntry<float> WindowWidth { get; set; }
+    internal static ConfigEntry<float> WindowHeight { get; set; }
 
     private static string _lastBadTimeWarned;
 

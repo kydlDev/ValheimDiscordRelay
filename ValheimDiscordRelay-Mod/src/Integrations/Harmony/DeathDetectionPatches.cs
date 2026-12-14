@@ -24,7 +24,7 @@ internal static class GameSessionShutdownPatch
 {
     private const double Number24 = 2d;
 
-    private static IEnumerable<MethodBase> TargetMethods()
+    internal static IEnumerable<MethodBase> TargetMethods()
     {
         if (RuleLog.IsOn())
         {
@@ -50,7 +50,7 @@ internal static class GameSessionShutdownPatch
         }
     }
 
-    private static void Prefix(MethodBase __originalMethod)
+    internal static void Prefix(MethodBase __originalMethod)
     {
         if (RuleLog.IsOn())
         {
@@ -116,7 +116,7 @@ internal static class PlayerDeathStatePatch
 {
     private const double Number23 = 2d;
 
-    private static void Postfix(Character __instance)
+    internal static void Postfix(Character __instance)
     {
         if (RuleLog.IsOn())
         {
@@ -160,7 +160,7 @@ internal static class PlayerOnDeathPatch
 {
     private const double Number22 = 2d;
 
-    private static void Prefix(Player __instance)
+    internal static void Prefix(Player __instance)
     {
         if (RuleLog.IsOn())
         {
@@ -199,7 +199,7 @@ internal static class PlayerDamagePatch
 {
     private const double Number2 = 2d;
 
-    private static void Postfix(Character __instance, HitData hit)
+    internal static void Postfix(Character __instance, HitData hit)
     {
         if (RuleLog.IsOn())
         {

@@ -26,10 +26,10 @@ internal static class PlayerNotificationConfig
     /// <summary>Name shown as the sender of every join/leave message.</summary>
     internal const string WebhookName = "Player notifications";
 
-    internal static ConfigEntry<bool> Enabled;
-    internal static ConfigEntry<string> WebhookUrl;
-    internal static ConfigEntry<string> ArrivalAvatarUrl;
-    internal static ConfigEntry<string> LeaveAvatarUrl;
+    internal static ConfigEntry<bool> Enabled { get; set; }
+    internal static ConfigEntry<string> WebhookUrl { get; set; }
+    internal static ConfigEntry<string> ArrivalAvatarUrl { get; set; }
+    internal static ConfigEntry<string> LeaveAvatarUrl { get; set; }
 
     private static string _lastBadAvatarWarned;
 

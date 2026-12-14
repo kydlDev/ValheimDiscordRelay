@@ -25,7 +25,7 @@ internal static class InGameTests
     private const int Number60 = 60;
 
     /// The one plugin of the mod is loaded by BepInEx (in the game and on a dedicated server alike).
-    private static string Startup_PluginLoaded()
+    internal static string Startup_PluginLoaded()
     {
         return Chainloader.PluginInfos.ContainsKey(ValheimDiscordRelayPlugin.ModGuid)
             ? "PASS: loaded " + ValheimDiscordRelayPlugin.ModGuid + " " + ValheimDiscordRelayPlugin.ModVersion
@@ -33,7 +33,7 @@ internal static class InGameTests
     }
 
     /// The mod has ONE config file and it is bound (the KY hub shows its entries on the Settings tab).
-    private static string Startup_OneConfigFileWithEntries()
+    internal static string Startup_OneConfigFileWithEntries()
     {
         var info = new PluginInfoLookup();
         if (info.Plugin == null)
@@ -49,7 +49,7 @@ internal static class InGameTests
     }
 
     /// The config rule (PROJECT_RULES 11): [General] EnableMod and [DebugLog] Enable exist, the mod is on.
-    private static string Startup_ConfigRules()
+    internal static string Startup_ConfigRules()
     {
         if (ModSettings.EnableMod == null || ModSettings.DebugLog == null)
         {
@@ -62,7 +62,7 @@ internal static class InGameTests
     }
 
     /// KydlCore (hard dependency) is loaded: it owns the KY hub (F6) with this mod's Settings tab.
-    private static string Startup_CoreLoaded()
+    internal static string Startup_CoreLoaded()
     {
         bool loaded = Chainloader.PluginInfos.ContainsKey(Plugin.ModGuid);
         return loaded
@@ -72,7 +72,7 @@ internal static class InGameTests
 
     /// Every "Server - " entry is either synced to the players (ServerSync tag) or admin-only (never sent to players);
     /// no "Client - " entry is admin-only.
-    private static string Startup_ServerEntriesProtected()
+    internal static string Startup_ServerEntriesProtected()
     {
         var info = new PluginInfoLookup();
         if (info.Plugin == null)
@@ -126,7 +126,7 @@ internal static class InGameTests
     }
 
     /// The local player exists once a world is loaded.
-    private static string World_PlayerPresent()
+    internal static string World_PlayerPresent()
     {
         Player p = Player.m_localPlayer;
         return p != null

@@ -163,12 +163,18 @@ internal static class ModAssembly
     public static object GetStatic(string typeName, string field)
     {
         FieldInfo f = Type(typeName).GetField(field, All);
-        if (f == null)
+        if (f != null)
+        {
+            return f.GetValue(null);
+        }
+
+        PropertyInfo p = Type(typeName).GetProperty(field, All);
+        if (p == null)
         {
             throw new MissingFieldException(typeName, field);
         }
 
-        return f.GetValue(null);
+        return p.GetValue(null);
     }
 
     public static object GetStaticProperty(string typeName, string property)
@@ -192,12 +198,19 @@ internal static class ModAssembly
     public static void SetStatic(string typeName, string field, object value)
     {
         FieldInfo f = Type(typeName).GetField(field, All);
-        if (f == null)
+        if (f != null)
+        {
+            f.SetValue(null, value);
+            return;
+        }
+
+        PropertyInfo p = Type(typeName).GetProperty(field, All);
+        if (p == null)
         {
             throw new MissingFieldException(typeName, field);
         }
 
-        f.SetValue(null, value);
+        p.SetValue(null, value);
     }
 
     public static object Call(string typeName, string method, params object[] args)

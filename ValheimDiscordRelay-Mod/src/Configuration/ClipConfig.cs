@@ -31,19 +31,19 @@ internal static class ClipConfig
     internal const string FallbackSenderName = "Valheim Clips";
 
     // Server - * (synced)
-    internal static ConfigEntry<bool> ServerEnabled;
-    internal static ConfigEntry<string> WebhookUrl;
+    internal static ConfigEntry<bool> ServerEnabled { get; set; }
+    internal static ConfigEntry<string> WebhookUrl { get; set; }
 
     // Client - * (per player)
-    internal static ConfigEntry<bool> ClientEnabled;
-    internal static ConfigEntry<KeyboardShortcut> Key;
+    internal static ConfigEntry<bool> ClientEnabled { get; set; }
+    internal static ConfigEntry<KeyboardShortcut> Key { get; set; }
 
     /// Gamepad combo (KydlCore D-177) for the clip hotkey.
-    internal static KyPadCombo Pad;
+    internal static KyPadCombo Pad { get; set; }
 
-    internal static ConfigEntry<bool> IncludePlayerName;
-    internal static ConfigEntry<int> PreDuration;
-    internal static ConfigEntry<int> PostDuration;
+    internal static ConfigEntry<bool> IncludePlayerName { get; set; }
+    internal static ConfigEntry<int> PreDuration { get; set; }
+    internal static ConfigEntry<int> PostDuration { get; set; }
 
     /// <summary>
     ///     True when clips are on for this player (admin and player switches both on) and a hotkey is set.

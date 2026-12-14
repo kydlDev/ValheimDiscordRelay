@@ -19,7 +19,7 @@ internal static class BossDamagePatch
 {
     private const double Number22 = 2d;
 
-    private static void Prefix(Character __instance, HitData hit)
+    internal static void Prefix(Character __instance, HitData hit)
     {
         if (RuleLog.IsOn())
         {
@@ -42,7 +42,7 @@ internal static class BossDamagePatch
         }
     }
 
-    private static void Postfix(Character __instance)
+    internal static void Postfix(Character __instance)
     {
         if (RuleLog.IsOn())
         {
@@ -73,7 +73,7 @@ internal static class BossOnDeathPatch
 {
     private const double Number2 = 2d;
 
-    private static void Prefix(Character __instance)
+    internal static void Prefix(Character __instance)
     {
         if (RuleLog.IsOn())
         {

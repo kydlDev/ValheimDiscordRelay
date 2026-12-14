@@ -32,10 +32,10 @@ internal static partial class ModSettings
     private const int Number1800 = 1800;
 
     /// <summary>The config file of the plugin (every entry below is bound into it).</summary>
-    internal static ConfigFile File;
+    internal static ConfigFile File { get; set; }
 
-    internal static ConfigEntry<bool> EnableMod;
-    internal static ConfigEntry<bool> DebugLog;
+    internal static ConfigEntry<bool> EnableMod { get; set; }
+    internal static ConfigEntry<bool> DebugLog { get; set; }
 
     private static bool _bound;
 

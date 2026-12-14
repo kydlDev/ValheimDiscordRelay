@@ -181,7 +181,7 @@ public partial class ConfigSync
     private const byte PARTIAL_CONFIGS = 1;
     private const byte FRAGMENTED_CONFIG = 2;
     private const byte COMPRESSED_CONFIG = 4;
-    public static bool ProcessingServerUpdate;
+    public static bool ProcessingServerUpdate { get; set; }
 
     private static readonly HashSet<ConfigSync> configSyncs = new();
 
@@ -278,7 +278,7 @@ public partial class ConfigSync
     {
         private const double Number26 = 2d;
 
-        public static ZRpc? currentRpc;
+        public static ZRpc? currentRpc { get; set; }
 
         [HarmonyPrefix]
         private static void Prefix(ZRpc __instance)

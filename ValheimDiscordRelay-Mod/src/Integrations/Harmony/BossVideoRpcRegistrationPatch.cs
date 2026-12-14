@@ -19,7 +19,7 @@ internal static class BossVideoRpcRegistrationPatch
 {
     private const double Number2 = 2d;
 
-    private static void Postfix()
+    internal static void Postfix()
     {
         if (RuleLog.IsOn())
         {

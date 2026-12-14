@@ -50,8 +50,8 @@ public sealed class ValheimDiscordRelayPlugin : BaseUnityPlugin
     /// </summary>
     public const string BuildTag = "kydlcore-1";
 
-    internal static ClientCaptureService CaptureService;
-    internal static bool SuppressChatRelay;
+    internal static ClientCaptureService CaptureService { get; set; }
+    internal static bool SuppressChatRelay { get; set; }
 
     private Harmony _harmony;
     private ModInstaller _installer;

@@ -24,7 +24,7 @@ internal static class ReportWindowRpcRegistrationPatch
 {
     private const double Number26 = 2d;
 
-    private static void Postfix()
+    internal static void Postfix()
     {
         if (RuleLog.IsOn())
         {
@@ -56,7 +56,7 @@ internal static class ReportWindowBlockControllerPatch
 {
     private const double Number25 = 2d;
 
-    private static void Postfix(ref bool __result)
+    internal static void Postfix(ref bool __result)
     {
         if (RuleLog.IsOn())
         {
@@ -79,7 +79,7 @@ internal static class ReportWindowBlockPlayerPatch
 {
     private const double Number24 = 2d;
 
-    private static void Postfix(ref bool __result)
+    internal static void Postfix(ref bool __result)
     {
         if (RuleLog.IsOn())
         {
@@ -102,7 +102,7 @@ internal static class ReportWindowCursorPatch
 {
     private const double Number23 = 2d;
 
-    private static bool Prefix()
+    internal static bool Prefix()
     {
         if (!ReportWindow.IsOpen)
         {
@@ -138,7 +138,7 @@ internal static class ReportWindowEscapePatch
 {
     private const double Number22 = 2d;
 
-    private static bool Prefix()
+    internal static bool Prefix()
     {
         if (!ReportWindow.IsOpen)
         {
@@ -187,7 +187,7 @@ internal static class ReportWindowScrollPatch
 {
     private const double Number2 = 2d;
 
-    private static void Postfix(ref float __result)
+    internal static void Postfix(ref float __result)
     {
         if (RuleLog.IsOn())
         {

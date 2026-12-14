@@ -33,7 +33,7 @@ internal static partial class ServerRelay
     private static ZRoutedRpc _registeredRpc;
     private static WebhookWorker _worker;
     private static bool _serverActive;
-    internal static string _restartMarkerPath;
+    internal static string _restartMarkerPath { get; set; }
 
     /// <summary>
     ///     True once the webhook worker is running, i.e. messages can be queued.

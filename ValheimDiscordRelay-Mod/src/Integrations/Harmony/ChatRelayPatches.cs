@@ -95,7 +95,7 @@ internal static class ChatSendTextPatch
     /// </summary>
     /// <param name="type">The chat message's talker type.</param>
     /// <param name="text">The chat message text.</param>
-    private static void Prefix(Talker.Type type, string text)
+    internal static void Prefix(Talker.Type type, string text)
     {
         if (RuleLog.IsOn())
         {

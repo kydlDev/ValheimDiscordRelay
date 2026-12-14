@@ -34,21 +34,21 @@ internal static class BossConfig
     /// <summary>Video Source value: the player who landed the last hit records the video.</summary>
     internal const string VideoSourceLastAttacker = "Last Attacker";
 
-    internal static ConfigEntry<bool> Enabled;
-    internal static ConfigEntry<bool> ClientEnabled;
+    internal static ConfigEntry<bool> Enabled { get; set; }
+    internal static ConfigEntry<bool> ClientEnabled { get; set; }
 
     /// <summary>Say the boss death in the in-game chat (needs no webhook).</summary>
-    internal static ConfigEntry<bool> GameChatEnabled;
+    internal static ConfigEntry<bool> GameChatEnabled { get; set; }
 
-    internal static ConfigEntry<string> WebhookUrl;
-    internal static ConfigEntry<string> WebhookUsername;
-    internal static ConfigEntry<string> VideoSource;
+    internal static ConfigEntry<string> WebhookUrl { get; set; }
+    internal static ConfigEntry<string> WebhookUsername { get; set; }
+    internal static ConfigEntry<string> VideoSource { get; set; }
 
-    internal static ConfigEntry<bool> VideoEnabled;
-    internal static ConfigEntry<int> VideoFps;
-    internal static ConfigEntry<string> VideoResolution;
-    internal static ConfigEntry<int> VideoPreDuration;
-    internal static ConfigEntry<int> VideoPostDuration;
+    internal static ConfigEntry<bool> VideoEnabled { get; set; }
+    internal static ConfigEntry<int> VideoFps { get; set; }
+    internal static ConfigEntry<string> VideoResolution { get; set; }
+    internal static ConfigEntry<int> VideoPreDuration { get; set; }
+    internal static ConfigEntry<int> VideoPostDuration { get; set; }
 
     /// <summary>Boss announcements are on: the mod is on and [Boss Death] Enable is on.</summary>
     internal static bool On => ModSettings.On && Enabled != null && Enabled.Value;

@@ -16,7 +16,7 @@ internal static class GameCameraDeathPatch
 {
     private const double Number2 = 2d;
 
-    private static void Postfix(GameCamera __instance)
+    internal static void Postfix(GameCamera __instance)
     {
         if (RuleLog.IsOn())
         {

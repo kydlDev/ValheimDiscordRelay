@@ -28,26 +28,26 @@ internal static class ServerConfig
     internal const string ServerNotificationsWebhookName = "Server notifications";
 
     // [Chat]
-    internal static ConfigEntry<bool> Enabled;
-    internal static ConfigEntry<string> WebhookUrl;
-    internal static ConfigEntry<string> NormalWebhookUrl;
-    internal static ConfigEntry<string> ShoutWebhookUrl;
-    internal static ConfigEntry<int> MaxMessageLength;
-    internal static ConfigEntry<NameDisplayMode> NameDisplay;
-    internal static ConfigEntry<string> ShoutAnsi;
-    internal static ConfigEntry<string> NormalAnsi;
-    internal static ConfigEntry<int> QueueLimit;
-    internal static ConfigEntry<int> SendIntervalMs;
+    internal static ConfigEntry<bool> Enabled { get; set; }
+    internal static ConfigEntry<string> WebhookUrl { get; set; }
+    internal static ConfigEntry<string> NormalWebhookUrl { get; set; }
+    internal static ConfigEntry<string> ShoutWebhookUrl { get; set; }
+    internal static ConfigEntry<int> MaxMessageLength { get; set; }
+    internal static ConfigEntry<NameDisplayMode> NameDisplay { get; set; }
+    internal static ConfigEntry<string> ShoutAnsi { get; set; }
+    internal static ConfigEntry<string> NormalAnsi { get; set; }
+    internal static ConfigEntry<int> QueueLimit { get; set; }
+    internal static ConfigEntry<int> SendIntervalMs { get; set; }
 
     // [Server Notifications]
-    internal static ConfigEntry<bool> ServerNotificationsEnabled;
+    internal static ConfigEntry<bool> ServerNotificationsEnabled { get; set; }
 
-    internal static ConfigEntry<string> ServerNotificationsWebhookUrl;
-    internal static ConfigEntry<bool> UseDiscordWebhookName;
-    internal static ConfigEntry<bool> ServerUpNotification;
-    internal static ConfigEntry<bool> ServerDownNotification;
-    internal static ConfigEntry<bool> ServerRestartNotification;
-    internal static ConfigEntry<int> ServerRestartWindowSeconds;
+    internal static ConfigEntry<string> ServerNotificationsWebhookUrl { get; set; }
+    internal static ConfigEntry<bool> UseDiscordWebhookName { get; set; }
+    internal static ConfigEntry<bool> ServerUpNotification { get; set; }
+    internal static ConfigEntry<bool> ServerDownNotification { get; set; }
+    internal static ConfigEntry<bool> ServerRestartNotification { get; set; }
+    internal static ConfigEntry<int> ServerRestartWindowSeconds { get; set; }
 
     /// <summary>The chat relay is on: the mod is on and [Chat] Enable is on.</summary>
     internal static bool ChatOn => ModSettings.On && Enabled.Value;

@@ -19,7 +19,7 @@ internal static class GameStartPatch
 {
     private const double Number25 = 2d;
 
-    private static void Postfix()
+    internal static void Postfix()
     {
         try
         {
@@ -56,7 +56,7 @@ internal static class GameShutdownPatch
 {
     private const double Number24 = 2d;
 
-    private static IEnumerable<MethodBase> TargetMethods()
+    internal static IEnumerable<MethodBase> TargetMethods()
     {
         if (RuleLog.IsOn())
         {
@@ -73,7 +73,7 @@ internal static class GameShutdownPatch
         }
     }
 
-    private static void Prefix()
+    internal static void Prefix()
     {
         if (RuleLog.IsOn())
         {
@@ -114,7 +114,7 @@ internal static class GameLogoutPatch
 {
     private const double Number23 = 2d;
 
-    private static IEnumerable<MethodBase> TargetMethods()
+    internal static IEnumerable<MethodBase> TargetMethods()
     {
         if (RuleLog.IsOn())
         {
@@ -131,7 +131,7 @@ internal static class GameLogoutPatch
         }
     }
 
-    private static void Prefix()
+    internal static void Prefix()
     {
         if (RuleLog.IsOn())
         {
@@ -168,7 +168,7 @@ internal static class ZNetDisconnectPatch
 {
     private const double Number22 = 2d;
 
-    private static void Prefix(ZNetPeer peer)
+    internal static void Prefix(ZNetPeer peer)
     {
         if (RuleLog.IsOn())
         {
@@ -188,7 +188,7 @@ internal static class ZNetShutdownPatch
 {
     private const double Number2 = 2d;
 
-    private static IEnumerable<MethodBase> TargetMethods()
+    internal static IEnumerable<MethodBase> TargetMethods()
     {
         if (RuleLog.IsOn())
         {
@@ -207,7 +207,7 @@ internal static class ZNetShutdownPatch
         }
     }
 
-    private static void Prefix()
+    internal static void Prefix()
     {
         if (RuleLog.IsOn())
         {
