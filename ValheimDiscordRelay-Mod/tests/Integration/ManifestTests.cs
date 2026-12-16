@@ -110,8 +110,8 @@ public class ManifestTests
         }
     }
 
-    /// The KydlCore version asked for by the plugin attribute: [BepInDependency(KydlCore.Bootstrap.Plugin.ModGuid,
-    /// "x.y.z")] (or the GUID text).
+    /// The KydlCore version asked for by the plugin attribute: [BepInDependency("com.kydldev.KydlCore",
+    /// "x.y.z")] (the literal GUID: KydlCore's Plugin.ModGuid is internal since 1.3.0).
     private static string PluginCoreDependencyVersion()
     {
         Match m = Regex.Match(File.ReadAllText(Path.Combine(TestPaths.Src, "Bootstrap", "Plugin.cs")),
@@ -126,7 +126,7 @@ public class ManifestTests
     {
         string attribute = PluginCoreDependencyVersion();
         Assert.That(attribute, Is.Not.Null,
-            "Plugin.cs needs [BepInDependency(KydlCore.Bootstrap.Plugin.ModGuid, \"x.y.z\")] (hard dependency with a " +
+            "Plugin.cs needs [BepInDependency(\"com.kydldev.KydlCore\", \"x.y.z\")] (hard dependency with a " +
             "minimum version, every KydlDev mod requires KydlCore)");
         string dep = Dependencies().FirstOrDefault(d => d.StartsWith("KydlDev-KydlCore-", StringComparison.Ordinal));
         Assert.That(dep, Is.Not.Null, "manifest.json dependencies need KydlDev-KydlCore-x.y.z");

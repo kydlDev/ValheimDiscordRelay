@@ -7,7 +7,6 @@ using System.Text;
 using BepInEx;
 using BepInEx.Bootstrap;
 using BepInEx.Configuration;
-using KydlCore.Bootstrap;
 using ValheimDiscordRelay.Bootstrap;
 using ValheimDiscordRelay.Configuration;
 using ValheimDiscordRelay.Shared.Server;
@@ -23,6 +22,9 @@ namespace ValheimDiscordRelay.Testing;
 internal static class InGameTests
 {
     private const int Number60 = 60;
+
+    /// KydlCore's plugin GUID as text: its Plugin.ModGuid is internal since KydlCore 1.3.0.
+    private const string CoreGuid = "com.kydldev.KydlCore";
 
     /// The one plugin of the mod is loaded by BepInEx (in the game and on a dedicated server alike).
     internal static string Startup_PluginLoaded()
@@ -64,10 +66,10 @@ internal static class InGameTests
     /// KydlCore (hard dependency) is loaded: it owns the KY hub (F6) with this mod's Settings tab.
     internal static string Startup_CoreLoaded()
     {
-        bool loaded = Chainloader.PluginInfos.ContainsKey(Plugin.ModGuid);
+        bool loaded = Chainloader.PluginInfos.ContainsKey(CoreGuid);
         return loaded
-            ? "PASS: " + Plugin.ModGuid + " is loaded"
-            : "FAIL: " + Plugin.ModGuid + " is not loaded (this mod requires it)";
+            ? "PASS: " + CoreGuid + " is loaded"
+            : "FAIL: " + CoreGuid + " is not loaded (this mod requires it)";
     }
 
     /// Every "Server - " entry is either synced to the players (ServerSync tag) or admin-only (never sent to players);

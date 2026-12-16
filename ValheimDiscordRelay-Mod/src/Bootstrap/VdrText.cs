@@ -6,7 +6,7 @@ namespace ValheimDiscordRelay;
 
 /// <summary>
 ///     The player-facing English text of ValheimDiscordRelay (hub page, in-game weekly report window, messages). Keys
-///     start with vdr_; registered with KydlCore.Common.Loc in Plugin.Awake. KydlCore 1.2.4 writes them to
+///     start with vdr_; registered with KydlCore.Common.Loc in Plugin.Awake. KydlCore 1.3.0 writes them to
 ///     config/ValheimDiscordRelay/translation/English.json, where players add other languages.
 /// </summary>
 internal static class VdrText

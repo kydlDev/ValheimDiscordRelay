@@ -30,7 +30,7 @@ namespace ValheimDiscordRelay.Bootstrap;
 ///     both.
 /// </summary>
 [BepInPlugin(ModGuid, ModName, ModVersion)]
-[BepInDependency(Plugin.ModGuid, "1.2.4")]
+[BepInDependency("com.kydldev.KydlCore", "1.3.0")]
 // Network check: KydlCore's ServerSync, registered in Configuration/SyncedConfig.cs; the exact-version rule is switched
 // by Shared/Server/VersionEnforcement ([Admin] Server - Require Same Version).
 public sealed class ValheimDiscordRelayPlugin : BaseUnityPlugin
@@ -60,8 +60,9 @@ public sealed class ValheimDiscordRelayPlugin : BaseUnityPlugin
     {
         ModLog.Init(Logger, ModName, () => ModSettings.Verbose);
         ModSettings.Bind(Config);
+        KyConfigText.Register(Config);
         Loc.Register(VdrText
-            .En); // translation table: config/ValheimDiscordRelay/translation/English.json (KydlCore 1.2.4)
+            .En); // translation table: config/ValheimDiscordRelay/translation/English.json (KydlCore 1.3.0)
 
         ReportScheduler.Initialize();
         ServerRelay.Initialize();

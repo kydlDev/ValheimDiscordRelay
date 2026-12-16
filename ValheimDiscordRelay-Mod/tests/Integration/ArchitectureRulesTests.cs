@@ -119,7 +119,7 @@ public class ArchitectureRulesTests
         {
             Assert.That(proj, Does.Not.Contain("KydlUseCore"),
                 "the shared code lives in KydlCore.dll; the old build switch is gone");
-            Assert.That(plugin, Does.Match(@"\[BepInDependency\((KydlCore\.Bootstrap\.)?Plugin\.ModGuid"));
+            Assert.That(plugin, Does.Contain("[BepInDependency(\"com.kydldev.KydlCore\""));
             // The network check is KydlCore's ServerSync (KyNetwork.Register, level ClientOnly: a player with the mod
             // still joins servers without it); the server decides with [Admin] Server - Require Same Version, which
             // switches RequireExactVersion on the registered sync. No second version check, no bundled copy.
