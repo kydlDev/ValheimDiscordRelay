@@ -218,7 +218,8 @@ internal sealed partial class WebhookWorker
 
             // HTTP 400 on a chat line: Discord refuses sender names that contain "discord" or "clyde". Resend once
             // under a neutral name with the player name in the text, instead of losing the message.
-            string fallbackName, fallbackContent;
+            string fallbackName;
+            string fallbackContent;
             if (status == Number400 && item.PayloadJson == null && !item.NameFallbackUsed &&
                 DiscordNameFallback.TryBuild(item.Username, item.Content, out fallbackName, out fallbackContent))
             {

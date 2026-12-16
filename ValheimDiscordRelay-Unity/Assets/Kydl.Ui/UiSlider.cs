@@ -15,12 +15,18 @@ public sealed class UiSlider
 {
     /// <summary>The slider element to add to a parent.</summary>
     public readonly VisualElement Root;
-    readonly VisualElement _hit, _fill, _handle, _marks;
+    readonly VisualElement _hit;
+    readonly VisualElement _fill;
+    readonly VisualElement _handle;
+    readonly VisualElement _marks;
     readonly TextField _input;
     readonly string _format;
     readonly Action<float> _changed;
-    float _min, _max, _value;
-    bool _editing, _enabled = true;
+    float _min;
+    float _max;
+    float _value;
+    bool _editing;
+    bool _enabled = true;
 
     /// <summary>The current value.</summary>
     public float Value { get { return _value; } }

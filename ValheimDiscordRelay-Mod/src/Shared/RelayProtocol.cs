@@ -1,8 +1,9 @@
 // RelayProtocol.cs - Relay Protocol
 
-using System;
 using System.Diagnostics.CodeAnalysis;
+using System.Globalization;
 using System.Text;
+using System;
 using KydlCore.Common;
 using ValheimDiscordRelay.Core;
 
@@ -175,7 +176,7 @@ internal static class DiscordFormatting
                 default:
                     if (c < 0x20)
                     {
-                        sb.Append("\\u").Append(((int)c).ToString("x4"));
+                        sb.Append("\\u").Append(((int)c).ToString("x4", CultureInfo.InvariantCulture));
                     }
                     else
                     {

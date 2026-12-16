@@ -197,7 +197,7 @@ internal static class ServerIdentity
         {
             if (!string.IsNullOrWhiteSpace(ServerRelay._restartMarkerPath))
             {
-                File.WriteAllText(ServerRelay._restartMarkerPath, WallClock.UtcNow.ToString("O"));
+                File.WriteAllText(ServerRelay._restartMarkerPath, WallClock.UtcNow.ToString("O", CultureInfo.InvariantCulture));
             }
         }
         catch (Exception ex)

@@ -179,7 +179,8 @@ internal sealed partial class ScreenCapturePipeline : IDisposable
                 }
             }
 
-            int fitWidth, fitHeight;
+            int fitWidth;
+            int fitHeight;
             PixelOps.ComputeAspectFit(fullWidth, fullHeight, targetWidth, targetHeight, out fitWidth, out fitHeight);
 
             EnsureFitTexture(fitWidth, fitHeight);

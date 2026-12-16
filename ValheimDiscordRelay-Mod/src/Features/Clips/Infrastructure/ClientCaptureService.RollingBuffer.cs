@@ -39,7 +39,8 @@ internal sealed partial class ClientCaptureService
         Action release = CreateSlotRelease(_rollingScheduler);
         yield return new WaitForEndOfFrame();
 
-        int width, height;
+        int width;
+        int height;
         ClientConfig.TryGetDeathResolution(out width, out height);
 
         float capturedAt = Time.unscaledTime;

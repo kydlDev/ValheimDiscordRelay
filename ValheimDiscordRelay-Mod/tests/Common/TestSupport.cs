@@ -147,7 +147,7 @@ internal static class ModAssembly
     public static Type Type(string fullName)
     {
         Type t = Load().GetType(fullName, false);
-        if (t == null && fullName.StartsWith("KydlCore."))
+        if (t == null && fullName.StartsWith("KydlCore.", StringComparison.Ordinal))
         {
             t = CoreAsm().GetType(fullName, false); // shared code lives in KydlCore.dll, not in the mod DLL
         }

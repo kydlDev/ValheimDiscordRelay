@@ -46,7 +46,7 @@ public class ReturnNameRulesTests
             .Where(Directory.Exists)
             .SelectMany(d => Directory.GetFiles(d, "*.cs", SearchOption.AllDirectories))
             .Where(f => !Regex.IsMatch(f.Replace('\\', '/'), "/(bin|obj|_quality|\\.nuget|TestResults)/"))
-            .Where(f => !f.EndsWith("ReturnNameRulesTests.cs"));
+            .Where(f => !f.EndsWith("ReturnNameRulesTests.cs", StringComparison.Ordinal));
     }
 
     private static string CodeOnly(string text)

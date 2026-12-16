@@ -21,7 +21,8 @@ public static class UiControls
     public static Button Button(string text, Action onClick, bool primary = false)
     {
         var b = new Button(UiLog.Wrap(() => { UiLog.Verbose($"Ui: button '{text}' pressed"); onClick?.Invoke(); })) { text = text };
-        Color bg = primary ? UiKit.GoldDim : UiKit.PanelLight, hot = primary ? UiKit.Gold : UiKit.PanelHover;
+        Color bg = primary ? UiKit.GoldDim : UiKit.PanelLight;
+        Color hot = primary ? UiKit.Gold : UiKit.PanelHover;
         b.style.backgroundColor = bg;
         b.style.color = primary ? UiKit.OnDark : UiKit.Text;
         b.style.fontSize = UiKit.ButtonSize;
@@ -29,7 +30,8 @@ public static class UiControls
         b.style.flexShrink = 0;
         b.style.marginLeft = 3; b.style.marginRight = 3; b.style.marginTop = 3; b.style.marginBottom = 3;
         UiKit.Fade(b, "background-color");
-        bool hovered = false, pressed = false;
+        bool hovered = false;
+        bool pressed = false;
         Action show = () =>
         {
             b.style.backgroundColor = pressed ? Color.Lerp(hot, Color.black, PressDim) : hovered ? hot : bg;
@@ -37,7 +39,7 @@ public static class UiControls
         };
         b.RegisterCallback<PointerEnterEvent>(e => { hovered = true; show(); });
         b.RegisterCallback<PointerLeaveEvent>(e => { hovered = false; pressed = false; show(); });
-        b.RegisterCallback<PointerDownEvent>(e => { pressed = true; show(); UiLog.Verbose($"Ui: button '{text}' down, dimmed {(PressDim * 100f).ToString("0")}% for at least {PressFeedbackMs} ms"); });
+        b.RegisterCallback<PointerDownEvent>(e => { pressed = true; show(); UiLog.Verbose($"Ui: button '{text}' down, dimmed {(PressDim * 100f).ToString("0", CultureInfo.InvariantCulture)}% for at least {PressFeedbackMs} ms"); });
         b.RegisterCallback<PointerUpEvent>(e => b.schedule.Execute(() => { pressed = false; show(); }).StartingIn(PressFeedbackMs));
         { var returnedAt43 = b; if (UiLog.On) UiLog.Verbose($"UiControls.Button: returns {UiLog.Shown(returnedAt43)} (line 43)"); return returnedAt43; }
     }
@@ -238,7 +240,8 @@ public static class UiControls
     }
 
     // --- drop-down --------------------------------------------------------------------------------------------------------
-    const float ItemHeight = 40f, ListMax = 400f;
+    const float ItemHeight = 40f;
+    const float ListMax = 400f;
 
     /// A field that opens a scrolling list of `options` under it. `label` turns an option into its shown text.
     public static Button Dropdown(IList<string> options, string current, Func<string, string> label, Action<string> chosen)
@@ -356,7 +359,7 @@ public static class UiControls
         field = TextField($"#{ColorUtility.ToHtmlStringRGB(c)}", 7, v =>
         {
             Color p;
-            if (v.TrimStart('#').Length != 6 || !ColorUtility.TryParseHtmlString(v.StartsWith("#") ? v : $"#{v}", out p)) { if (UiLog.On) UiLog.Verbose("UiControls.ColorPicker: returns (line 360)"); return; }
+            if (v.TrimStart('#').Length != 6 || !ColorUtility.TryParseHtmlString(v.StartsWith("#", StringComparison.Ordinal) ? v : $"#{v}", out p)) { if (UiLog.On) UiLog.Verbose("UiControls.ColorPicker: returns (line 360)"); return; }
             if (ColorUtility.ToHtmlStringRGB(p) == ColorUtility.ToHtmlStringRGB(c)) { UiLog.Verbose($"Ui: colour hex {v} = current colour, sliders kept"); return; }
             c = p; RebuildSliders(); Apply(true);
             UiLog.Verbose($"Ui: colour typed {v}, sliders set");

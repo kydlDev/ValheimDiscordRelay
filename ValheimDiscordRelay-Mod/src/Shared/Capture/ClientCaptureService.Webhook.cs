@@ -21,6 +21,8 @@ namespace ValheimDiscordRelay.Shared.Capture;
 /// </summary>
 internal sealed partial class ClientCaptureService
 {
+    private const int Number15000 = 15000;
+
     private const int Number200 = 200;
     private const int Number599 = 599;
     private const double Number1000 = 1000.0;
@@ -89,7 +91,7 @@ internal sealed partial class ClientCaptureService
             throw new InvalidOperationException("Webhook URL is empty.");
         }
 
-        string boundary = "----ValheimDiscordRelay" + Guid.NewGuid().ToString("N");
+        string boundary = "----ValheimDiscordRelay" + Guid.NewGuid().ToString("N", CultureInfo.InvariantCulture);
         string avatarJson = string.IsNullOrWhiteSpace(avatarUrl)
             ? string.Empty
             : ",\"avatar_url\":\"" + DiscordFormatting.JsonEscape(avatarUrl) + "\"";
@@ -261,7 +263,7 @@ internal sealed partial class ClientCaptureService
                             double.TryParse(retryAfter, NumberStyles.Float,
                                 CultureInfo.InvariantCulture, out seconds))
                         {
-                            delayMs = Math.Max(Number500, Math.Min(15000, (int)(seconds * Number1000)));
+                            delayMs = Math.Max(Number500, Math.Min(Number15000, (int)(seconds * Number1000)));
                         }
                     }
                     else if (status >= Number500 && status <= Number599)

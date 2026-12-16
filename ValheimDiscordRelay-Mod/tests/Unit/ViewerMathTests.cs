@@ -256,7 +256,9 @@ public class ViewerMathTests
     [Test]
     public void ClampLength_KeepsTheDirection_AndReportsShortening()
     {
-        float x = 3f, y = 4f, z = 0f;
+        float x = 3f;
+        float y = 4f;
+        float z = 0f;
         using (Assert.EnterMultipleScope())
         {
             Assert.That(ViewerMath.ClampLength(ref x, ref y, ref z, 1f), Is.True);
@@ -264,9 +266,13 @@ public class ViewerMathTests
             Assert.That(y, Is.EqualTo(0.8f).Within(Eps));
         }
 
-        float a = 0.1f, b = 0.1f, c = 0f;
+        float a = 0.1f;
+        float b = 0.1f;
+        float c = 0f;
         Assert.That(ViewerMath.ClampLength(ref a, ref b, ref c, 1f), Is.False, "inside the limit nothing changes");
-        float n = float.NaN, m = 1f, o = 1f;
+        float n = float.NaN;
+        float m = 1f;
+        float o = 1f;
         using (Assert.EnterMultipleScope())
         {
             Assert.That(ViewerMath.ClampLength(ref n, ref m, ref o, 1f), Is.True);

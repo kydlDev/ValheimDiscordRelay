@@ -1,11 +1,12 @@
 // ClientCaptureService.Part2.cs - more members of ClientCaptureService (class split: no class over 500 lines)
 
-using System;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
+using System.Globalization;
 using System.IO;
 using System.Net;
 using System.Threading;
+using System;
 using KydlCore.Common;
 using ValheimDiscordRelay.Configuration;
 using ValheimDiscordRelay.Core;
@@ -52,7 +53,7 @@ internal sealed partial class ClientCaptureService
                 outputDirectory = _encodingRootDirectory;
             }
 
-            output = Path.Combine(outputDirectory, "clip-" + WallClock.UtcNow.ToString("HHmmss") + ".webp");
+            output = Path.Combine(outputDirectory, "clip-" + WallClock.UtcNow.ToString("HHmmss", CultureInfo.InvariantCulture) + ".webp");
 
             if (QuitRequested)
             {

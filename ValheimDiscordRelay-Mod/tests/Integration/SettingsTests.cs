@@ -116,7 +116,7 @@ public class SettingsTests
                     "] Enable: the switch of a category lives in [General] as 'Enable <Category>' (PROJECT_RULES 11)");
             }
 
-            if (section == "General" && key.StartsWith("Enable ") && key != "Enable Mod")
+            if (section == "General" && key.StartsWith("Enable ", StringComparison.Ordinal) && key != "Enable Mod")
             {
                 Assert.That(Regex.IsMatch(key, @"^Enable [A-Z]"), Is.True,
                     "[General] " + key + ": the category name after 'Enable ' starts with a capital letter");

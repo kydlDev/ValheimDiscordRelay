@@ -1,7 +1,8 @@
 // DeathCamera.cs - A short cinematic camera move for the seconds after the local player dies, so the ...
 
-using System;
 using System.Diagnostics.CodeAnalysis;
+using System.Globalization;
+using System;
 using KydlCore.Common;
 using UnityEngine;
 using ValheimDiscordRelay.Configuration;
@@ -133,7 +134,7 @@ internal static class DeathCamera
             _active = true;
 
             RelayDiagnostics.Debug(
-                "[DeathCamera] Started. Rise=" + _rise + " m over " + _duration.ToString("0.0") + " s, killer=" +
+                "[DeathCamera] Started. Rise=" + _rise + " m over " + _duration.ToString("0.0", CultureInfo.InvariantCulture) + " s, killer=" +
                 (_killer == null ? "none" : "'" + _killer.Name + "'") + ".");
         }
         catch (Exception ex)

@@ -331,7 +331,8 @@ internal static partial class WebPTool
             RuleLog.Verbose($"EncodeSettings.BuildArguments(frames={frames}, output={output}, settings={settings})");
         }
 
-        int quality = settings.Quality, method = settings.Method;
+        int quality = settings.Quality;
+        int method = settings.Method;
         var args = new StringBuilder();
         args.Append("-loop 1 -min_size ");
 

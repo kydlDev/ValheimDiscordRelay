@@ -103,7 +103,8 @@ public class LoggingRulesTests
                 continue;
             }
 
-            int depth = 0, j = i + 1;
+            int depth = 0;
+            int j = i + 1;
             for (; j < lines.Length; j++)
             {
                 string code = Code(lines[j]);
@@ -141,7 +142,9 @@ public class LoggingRulesTests
         var found = new List<LogStatement>();
         foreach (Match m in LogCall.Matches(text))
         {
-            int i = m.Index + m.Length, depth = 1, argStart = i;
+            int i = m.Index + m.Length;
+            int depth = 1;
+            int argStart = i;
             bool inString = false;
             var args = new List<string>();
             for (; i < text.Length && depth > 0; i++)
@@ -198,12 +201,12 @@ public class LoggingRulesTests
     /// </summary>
     private static bool HasValue(string message)
     {
-        if (!message.StartsWith("\"") && !message.StartsWith("$\"") && !message.StartsWith("@\""))
+        if (!message.StartsWith("\"", StringComparison.Ordinal) && !message.StartsWith("$\"", StringComparison.Ordinal) && !message.StartsWith("@\"", StringComparison.Ordinal))
         {
             return message.Length > 0;
         }
 
-        if (message.StartsWith("$\""))
+        if (message.StartsWith("$\"", StringComparison.Ordinal))
         {
             return message.Contains("{");
         }
@@ -328,7 +331,8 @@ public class LoggingRulesTests
                 }
 
                 string variable = c.Groups[2].Value;
-                int depth = 0, end = i;
+                int depth = 0;
+                int end = i;
                 bool opened = false;
                 for (int j = i; j < lines.Length; j++)
                 {

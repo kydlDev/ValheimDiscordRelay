@@ -1,3 +1,4 @@
+using System.Globalization;
 using System;
 using UnityEngine;
 using UnityEngine.UIElements;
@@ -17,11 +18,15 @@ public sealed class UiColorPicker
     /// <summary>The colour editor element to add to a parent.</summary>
     public readonly VisualElement Root;
     readonly VisualElement _preview;
-    readonly UiSlider _r, _g, _b, _bright;
+    readonly UiSlider _r;
+    readonly UiSlider _g;
+    readonly UiSlider _b;
+    readonly UiSlider _bright;
     readonly TextField _hex;
     readonly Action<string> _changed;
     Color _c;
-    float _h, _s;               // kept separately: at brightness 0 the colour alone has no hue / saturation
+    float _h;
+    float _s; // kept separately: at brightness 0 the colour alone has no hue / saturation
 
     /// <summary>The colour as "#RRGGBB".</summary>
     public string Hex { get { return $"#{ColorUtility.ToHtmlStringRGB(_c)}"; } }
@@ -77,7 +82,7 @@ public sealed class UiColorPicker
         float v = Mathf.Clamp01(percent / 100f);
         var c = Color.HSVToRGB(_h, _s, v); c.a = 1f;
         _c = c;
-        UiLog.Verbose($"UiColorPicker: brightness {percent.ToString("0")}% -> {Hex}");
+        UiLog.Verbose($"UiColorPicker: brightness {percent.ToString("0", CultureInfo.InvariantCulture)}% -> {Hex}");
         Show(false, true);
         _changed?.Invoke(Hex);
     }
@@ -95,7 +100,7 @@ public sealed class UiColorPicker
     void OnHexTyped(string text)
     {
         Color p;
-        if (text == null || text.TrimStart('#').Length != 6 || !ColorUtility.TryParseHtmlString(text.StartsWith("#") ? text : $"#{text}", out p)) { if (UiLog.On) UiLog.Verbose("UiColorPicker.OnHexTyped: returns (line 99)"); return; }
+        if (text == null || text.TrimStart('#').Length != 6 || !ColorUtility.TryParseHtmlString(text.StartsWith("#", StringComparison.Ordinal) ? text : $"#{text}", out p)) { if (UiLog.On) UiLog.Verbose("UiColorPicker.OnHexTyped: returns (line 99)"); return; }
         if (ColorUtility.ToHtmlStringRGB(p) == ColorUtility.ToHtmlStringRGB(_c)) { if (UiLog.On) UiLog.Verbose("UiColorPicker.OnHexTyped: returns (line 100)"); return; }
         UiLog.Verbose($"UiColorPicker: hex typed {text}");
         SetColor(p, false, true);

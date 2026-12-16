@@ -308,7 +308,9 @@ internal sealed partial class ReportStyleSheet
                 return false;
             }
 
-            float r, g, b;
+            float r;
+            float g;
+            float b;
             float a = 1f;
 
             if (!TryParseNumber(parts[0], out r) || !TryParseNumber(parts[1], out g) ||

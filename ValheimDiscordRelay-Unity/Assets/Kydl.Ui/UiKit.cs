@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Globalization;
 using UnityEngine;
 using UnityEngine.TextCore.Text;
 using UnityEngine.UIElements;
@@ -20,36 +21,48 @@ public static class UiKit
 {
     // palette (from FollowPlayer's Theme; dim text a little brighter: the user found grey notes hard to read)
     /// <summary>Window / panel background (Panel) and the lighter row and button background (PanelLight).</summary>
-    public static readonly Color Panel = new(0.075f, 0.058f, 0.043f, 0.96f), PanelLight = new(0.125f, 0.098f, 0.072f, 0.96f);
+    public static readonly Color Panel = new(0.075f, 0.058f, 0.043f, 0.96f);
+    public static readonly Color PanelLight = new(0.125f, 0.098f, 0.072f, 0.96f);
     /// <summary>Hovered row or button background (PanelHover) and the brown line colour of frames and separators (Border).</summary>
-    public static readonly Color PanelHover = new(0.190f, 0.145f, 0.098f, 0.96f), Border = new(0.45f, 0.33f, 0.17f, 0.95f);
+    public static readonly Color PanelHover = new(0.190f, 0.145f, 0.098f, 0.96f);
+    public static readonly Color Border = new(0.45f, 0.33f, 0.17f, 0.95f);
     /// <summary>The gold accent (values, active parts) and its darker form (primary button, thumbs). KydlCore build: #DAA520 (D-030 / D-032), the others keep the old orange-gold.</summary>
-    public static readonly Color Gold = new(218 / 255f, 165 / 255f, 32 / 255f, 1f), GoldDim = new(157 / 255f, 119 / 255f, 23 / 255f, 1f);
+    public static readonly Color Gold = new(218 / 255f, 165 / 255f, 32 / 255f, 1f);
+    public static readonly Color GoldDim = new(157 / 255f, 119 / 255f, 23 / 255f, 1f);
     /// <summary>Normal text and the dimmer text of notes and hints.</summary>
-    public static readonly Color Text = new(0.92f, 0.87f, 0.77f, 1f), TextDim = new(0.70f, 0.64f, 0.55f, 1f);
+    public static readonly Color Text = new(0.92f, 0.87f, 0.77f, 1f);
+    public static readonly Color TextDim = new(0.70f, 0.64f, 0.55f, 1f);
     /// <summary>The very dark background of input fields and slider tracks (Track) and dark text on gold (OnDark).</summary>
-    public static readonly Color Track = new(0.03f, 0.025f, 0.02f, 1f), OnDark = new(0.10f, 0.07f, 0.03f, 1f);
+    public static readonly Color Track = new(0.03f, 0.025f, 0.02f, 1f);
+    public static readonly Color OnDark = new(0.10f, 0.07f, 0.03f, 1f);
     /// <summary>Colour of the NAMES (tabs, mods, settings, section titles) and of the VALUES (numbers, switches, fields) - D-032: a clear split between names and values with few colours. KydlCore build: setting names #FCF5ED (D-048), values = Gold (#DAA520); the others keep Text / Gold as before.</summary>
-    public static readonly Color NameColor = new(252 / 255f, 245 / 255f, 237 / 255f, 1f), ValueColor = Gold;
+    public static readonly Color NameColor = new(252 / 255f, 245 / 255f, 237 / 255f, 1f);
+    public static readonly Color ValueColor = Gold;
     /// <summary>Colour of mod names (the window title, later the hub's mod tabs) and of settings-tab names; also the thin border of a hovered button. KydlCore build: red #DB2121 (D-048); the others keep Gold.</summary>
     public static readonly Color TabColor = new(219 / 255f, 33 / 255f, 33 / 255f, 1f);
 
     // sizes (FollowPlayer: 12 - 26; user: "a bit bigger")
     internal const int TitleSize = 34;
     /// <summary>Text sizes in px at the 1080p reference: section titles, normal text, button text, small text and notes.</summary>
-    public const int SectionSize = 24, FontSize = 22, ButtonSize = 21, SmallSize = 18;
+    public const int SectionSize = 24;
+    public const int FontSize = 22;
+    public const int ButtonSize = 21;
+    public const int SmallSize = 18;
     /// <summary>Text size of the NAMES (setting and switch names). KydlCore build: a little bigger than normal text instead of bold (D-043); the others = FontSize.</summary>
     public const int NameSize = FontSize + 2;
 
     // window height and top edge in % of the screen (the window is centred up and down); KydlCore build: 80% high (D-048), the others 70%
-    const float WindowHeight = 80f, WindowTop = 10f;
+    const float WindowHeight = 80f;
+    const float WindowTop = 10f;
 
     /// Who owns this panel (the mod's name: GameObject name and log lines). Set it before the first window (Plugin.Awake); default = the DLL name.
     public static string Owner = typeof(UiKit).Assembly.GetName().Name;
 
     static UIDocument _doc;
-    static Font _bodyFont, _titleFont;
-    static FontAsset _bodyAsset, _titleAsset;
+    static Font _bodyFont;
+    static Font _titleFont;
+    static FontAsset _bodyAsset;
+    static FontAsset _titleAsset;
 
     /// The panel's settings (the Unity preview renders the panel into a texture through them).
     public static PanelSettings Settings { get; private set; }
@@ -112,7 +125,9 @@ public static class UiKit
 
     static string LoadFonts()
     {
-        Font emoji = null, norse = null, any = null;
+        Font emoji = null;
+        Font norse = null;
+        Font any = null;
         _bodyFont = null;
         foreach (var f in Resources.FindObjectsOfTypeAll<Font>())
         {
@@ -213,7 +228,8 @@ public static class UiKit
     // colour or a font (every mod has a test for that), so a change of the look here reaches every mod without rebuilding it.
 
     /// <summary>The colour of a good / a bad value (enough of something / not enough).</summary>
-    public static readonly Color Good = new(0.62f, 0.92f, 0.50f, 1f), Bad = new(1f, 0.50f, 0.45f, 1f);
+    public static readonly Color Good = new(0.62f, 0.92f, 0.50f, 1f);
+    public static readonly Color Bad = new(1f, 0.50f, 0.45f, 1f);
 
     /// <summary>The text size of a role, in px at the 1080p reference.</summary>
     public static int SizeOf(TextRole role)
@@ -319,7 +335,7 @@ public static class UiKit
         w.style.width = 760; w.style.maxWidth = Length.Percent(60);
         w.style.height = Length.Percent(WindowHeight);
         w.style.right = Length.Percent(5); w.style.left = StyleKeyword.Auto; w.style.top = Length.Percent(WindowTop);
-        UiLog.Verbose($"UiKit: window '{title}' opened 5% from the right edge, {WindowTop.ToString("0")}% from the top, {WindowHeight.ToString("0")}% of the screen high");
+        UiLog.Verbose($"UiKit: window '{title}' opened 5% from the right edge, {WindowTop.ToString("0", CultureInfo.InvariantCulture)}% from the top, {WindowHeight.ToString("0", CultureInfo.InvariantCulture)}% of the screen high");
         w.style.backgroundColor = Panel;
         Radius(w, 8);
         Borders(w, 2, Border);
@@ -354,7 +370,8 @@ public static class UiKit
     static void Drag(VisualElement handle, VisualElement target)
     {
         bool dragging = false;
-        Vector2 start = Vector2.zero, origin = Vector2.zero;
+        Vector2 start = Vector2.zero;
+        Vector2 origin = Vector2.zero;
         handle.RegisterCallback<PointerDownEvent>(e =>
         {
             if (e.button != 0 || e.target is Button) { if (UiLog.On) UiLog.Verbose("UiKit.Drag: returns (line 360)"); return; }
@@ -367,7 +384,8 @@ public static class UiKit
             if (!dragging) { if (UiLog.On) UiLog.Verbose("UiKit.Drag: returns (line 367)"); return; }
             var p = origin + (Vector2)e.position - start;
             var parent = target.parent;
-            float maxX = parent != null ? parent.resolvedStyle.width - 80f : 2000f, maxY = parent != null ? parent.resolvedStyle.height - 40f : 2000f;
+            float maxX = parent != null ? parent.resolvedStyle.width - 80f : 2000f;
+            float maxY = parent != null ? parent.resolvedStyle.height - 40f : 2000f;
             target.style.left = Mathf.Clamp(p.x, -target.resolvedStyle.width + 80f, maxX);
             target.style.top = Mathf.Clamp(p.y, 0f, maxY);
         });
@@ -376,7 +394,7 @@ public static class UiKit
             if (!dragging) { if (UiLog.On) UiLog.Verbose("UiKit.Drag: returns (line 376)"); return; }
             dragging = false;
             handle.ReleasePointer(e.pointerId);
-            UiLog.Verbose($"UiKit: window moved to {target.resolvedStyle.left.ToString("0")}, {target.resolvedStyle.top.ToString("0")}");
+            UiLog.Verbose($"UiKit: window moved to {target.resolvedStyle.left.ToString("0", CultureInfo.InvariantCulture)}, {target.resolvedStyle.top.ToString("0", CultureInfo.InvariantCulture)}");
         });
     }
 }

@@ -1,12 +1,13 @@
 // ClientCaptureService.DeathVideo.cs - Turns the staged frames from a death into a WebP upload, with a text-only
 // fallback
 
-using System;
-using System.Collections;
 using System.Collections.Generic;
+using System.Collections;
 using System.Diagnostics.CodeAnalysis;
+using System.Globalization;
 using System.IO;
 using System.Threading;
+using System;
 using KydlCore.Common;
 using UnityEngine;
 using ValheimDiscordRelay.Configuration;
@@ -124,7 +125,7 @@ internal sealed partial class ClientCaptureService
         string stagingDirectory = Path.Combine(
             _encodingRootDirectory,
             "DeathEncoding",
-            directoryPrefix + WallClock.UtcNow.ToString("yyyyMMdd-HHmmssfff"));
+            directoryPrefix + WallClock.UtcNow.ToString("yyyyMMdd-HHmmssfff", CultureInfo.InvariantCulture));
 
         try
         {
@@ -140,7 +141,7 @@ internal sealed partial class ClientCaptureService
 
                 string destination = Path.Combine(
                     stagingDirectory,
-                    "frame-" + i.ToString("D5") + ".jpg");
+                    "frame-" + i.ToString("D5", CultureInfo.InvariantCulture) + ".jpg");
 
                 try
                 {
@@ -233,7 +234,7 @@ internal sealed partial class ClientCaptureService
         // move the file out of the staging folder), and the path is handed to the encoder on its command line. The name
         // Discord shows for the attachment is built from the player's name separately, with the unusable characters
         // replaced.
-        string stamp = WallClock.UtcNow.ToString("HHmmss");
+        string stamp = WallClock.UtcNow.ToString("HHmmss", CultureInfo.InvariantCulture);
         string attachmentName = ClientTextUtils.SafeFileNamePart(player, "player", 40) + "-death-" + stamp + ".webp";
         string output = null;
 

@@ -171,7 +171,8 @@ namespace ValheimDiscordRelay.Ui
             {
                 var r = frame.contentRect;
                 float scale = PixelsPerPoint();
-                int w = Mathf.RoundToInt(r.width * scale), h = Mathf.RoundToInt(r.height * scale);
+                int w = Mathf.RoundToInt(r.width * scale);
+                int h = Mathf.RoundToInt(r.height * scale);
                 if (w < 16 || h < 16) { UiLog.Verbose("ModelViewportView: frame " + r.width + "x" + r.height + " UI " +
                     "px is too small (hidden tab?), no texture"); return; }
                 UiLog.Verbose("ModelViewportView: " +

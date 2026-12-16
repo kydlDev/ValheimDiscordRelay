@@ -31,6 +31,8 @@ namespace ValheimDiscordRelay.Testing.TestHooks;
 /// </summary>
 internal static class ModTestHooks
 {
+    private const int Number2 = 2;
+
     private const int Number15000 = 15000;
     private const int Number1500 = 1500;
     private const double Number0p75 = 0.75d;
@@ -142,7 +144,7 @@ internal static class ModTestHooks
             case 1:
                 entry = ClientConfig.ScreenshotHudHiddenEnabled;
                 break;
-            case 2:
+            case Number2:
                 entry = ClientConfig.ScreenshotHudPlayerHiddenEnabled;
                 break;
             default:

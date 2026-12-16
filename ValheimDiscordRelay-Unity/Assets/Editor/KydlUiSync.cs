@@ -6,6 +6,7 @@
 //  * Copies only files that differ, never deletes anything else in the project. Change the kit in KydlCore
 //  (KydlCore-Mod\src\Shared\Ui), never in Assets/Kydl.Ui.
 using System.IO;
+using System;
 using UnityEditor;
 using UnityEngine;
 
@@ -44,7 +45,7 @@ namespace ValheimDiscordRelay.EditorTools
             foreach (string file in Directory.GetFiles(source, "*", SearchOption.AllDirectories))
             {
                 string rel = file.Substring(source.Length).TrimStart('\\', '/');
-                if (rel.EndsWith(".meta") || rel.EndsWith(".md")) continue;
+                if (rel.EndsWith(".meta", StringComparison.Ordinal) || rel.EndsWith(".md", StringComparison.Ordinal)) continue;
                 string dst = Path.Combine(target, rel);
                 if (File.Exists(dst) && Same(file, dst)) continue;
                 Directory.CreateDirectory(Path.GetDirectoryName(dst));
@@ -70,7 +71,8 @@ namespace ValheimDiscordRelay.EditorTools
             var fa = new FileInfo(a);
             var fb = new FileInfo(b);
             if (fa.Length != fb.Length) return false;
-            byte[] ba = File.ReadAllBytes(a), bb = File.ReadAllBytes(b);
+            byte[] ba = File.ReadAllBytes(a);
+            byte[] bb = File.ReadAllBytes(b);
             for (int i = 0; i < ba.Length; i++) if (ba[i] != bb[i]) return false;
             return ba.Length == bb.Length;
         }

@@ -1,9 +1,10 @@
 // ClientCaptureService.BossVideoEncode.cs - Client Capture Service
 
-using System;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
+using System.Globalization;
 using System.IO;
+using System;
 using KydlCore.Common;
 using ValheimDiscordRelay.Core;
 using ValheimDiscordRelay.Features.BossDeath.Infrastructure;
@@ -22,7 +23,10 @@ internal sealed partial class ClientCaptureService
                 $"ClientCaptureService.ProcessBossVideo(job={job})");
         }
 
-        string bossName = job.BossName, webhookUrl = job.WebhookUrl, username = job.Username, avatarUrl = job.AvatarUrl;
+        string bossName = job.BossName;
+        string webhookUrl = job.WebhookUrl;
+        string username = job.Username;
+        string avatarUrl = job.AvatarUrl;
         string announceKey = job.AnnounceKey;
         long remoteOwner = job.RemoteOwner;
         List<StagedFrame> frames = job.Frames;
@@ -52,7 +56,7 @@ internal sealed partial class ClientCaptureService
             outputDirectory = _encodingRootDirectory;
         }
 
-        string output = Path.Combine(outputDirectory, "boss-death-" + WallClock.UtcNow.ToString("HHmmss") + ".webp");
+        string output = Path.Combine(outputDirectory, "boss-death-" + WallClock.UtcNow.ToString("HHmmss", CultureInfo.InvariantCulture) + ".webp");
 
         // Recorded for a boss owner: it may take its own video back (cancel) if this game was too slow to answer.
         bool cancelled = false;

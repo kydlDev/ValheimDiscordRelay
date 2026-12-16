@@ -129,7 +129,8 @@ public class TunableTests
                          select new[] { v, a, b, set };
         Props.Check(Prop.ForAll(gen.ToArbitrary(), x =>
         {
-            int lo = Math.Min(x[1], x[2]), hi = Math.Max(x[1], x[2]);
+            int lo = Math.Min(x[1], x[2]);
+            int hi = Math.Max(x[1], x[2]);
             Tun t = Ranged(x[0], x[1], x[2]);
             bool createdInside = t.Value >= lo && t.Value <= hi;
             t.Value = x[3];

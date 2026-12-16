@@ -1,9 +1,11 @@
 // InGameTests.cs - In-game tests run by the user's Kydl.GameProbe (dev tool, never a dependency: it finds ...
 
 using System.Diagnostics.CodeAnalysis;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Text;
+using System;
 using BepInEx;
 using BepInEx.Bootstrap;
 using BepInEx.Configuration;
@@ -44,7 +46,7 @@ internal static class InGameTests
         }
 
         var keys = info.Plugin.Config.Keys.ToList();
-        bool file = info.Plugin.Config.ConfigFilePath.EndsWith(ValheimDiscordRelayPlugin.ModGuid + ".cfg");
+        bool file = info.Plugin.Config.ConfigFilePath.EndsWith(ValheimDiscordRelayPlugin.ModGuid + ".cfg", StringComparison.Ordinal);
         return file && keys.Count >= Number60 && ModSettings.EnableMod != null
             ? "PASS: " + keys.Count + " entries in " + Path.GetFileName(info.Plugin.Config.ConfigFilePath)
             : "FAIL: " + keys.Count + " entries (want >= 60) in " + info.Plugin.Config.ConfigFilePath;
@@ -82,7 +84,9 @@ internal static class InGameTests
             return "FAIL: plugin not found";
         }
 
-        int server = 0, adminOnly = 0, synced = 0;
+        int server = 0;
+        int adminOnly = 0;
+        int synced = 0;
         var bad = new StringBuilder();
         foreach (ConfigDefinition def in info.Plugin.Config.Keys)
         {
@@ -91,7 +95,7 @@ internal static class InGameTests
             // ServerSync's own tag has a "ReadOnly" member (the one the KY hub reads to lock the entry for non-admins)
             bool isSynced = entry.Description.Tags.Any(t =>
                 t != null && (t.GetType().GetField("ReadOnly") != null || t.GetType().GetProperty("ReadOnly") != null));
-            if (def.Key.StartsWith("Server - "))
+            if (def.Key.StartsWith("Server - ", StringComparison.Ordinal))
             {
                 server++;
                 if (isAdminOnly)
@@ -107,7 +111,7 @@ internal static class InGameTests
                     bad.Append(def.Section).Append('/').Append(def.Key).Append(" (neither synced nor admin-only); ");
                 }
             }
-            else if (def.Key.StartsWith("Client - ") && isAdminOnly)
+            else if (def.Key.StartsWith("Client - ", StringComparison.Ordinal) && isAdminOnly)
             {
                 bad.Append(def.Section).Append('/').Append(def.Key).Append(" (a client entry is admin-only); ");
             }
@@ -132,7 +136,7 @@ internal static class InGameTests
     {
         Player p = Player.m_localPlayer;
         return p != null
-            ? "PASS: " + p.GetPlayerName() + " at " + p.transform.position.ToString("F1")
+            ? "PASS: " + p.GetPlayerName() + " at " + p.transform.position.ToString("F1", CultureInfo.InvariantCulture)
             : "FAIL: no local player 5 s after the world loaded";
     }
 

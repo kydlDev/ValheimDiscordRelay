@@ -205,7 +205,8 @@ internal sealed partial class ClientCaptureService
             _bossPipeline = new ScreenCapturePipeline();
         }
 
-        int width, height;
+        int width;
+        int height;
         BossConfig.GetVideoResolution(out width, out height);
 
         float capturedAt = Time.unscaledTime;

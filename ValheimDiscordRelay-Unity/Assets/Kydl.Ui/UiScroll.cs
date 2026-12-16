@@ -1,3 +1,4 @@
+using System.Globalization;
 using UnityEngine;
 using UnityEngine.UIElements;
 
@@ -11,13 +12,17 @@ namespace KydlCore.Ui;
 /// </summary>
 public sealed class UiScroll
 {
-    const float BarWidth = 8f, WheelStep = 60f, MinThumb = 28f;
+    const float BarWidth = 8f;
+    const float WheelStep = 60f;
+    const float MinThumb = 28f;
 
     /// <summary>The scroll area's root: add this to the parent element.</summary>
     public readonly VisualElement Root;
     /// <summary>The scrolled content: add the items that should scroll here.</summary>
     public readonly VisualElement Content;
-    readonly VisualElement _viewport, _bar, _thumb;
+    readonly VisualElement _viewport;
+    readonly VisualElement _bar;
+    readonly VisualElement _thumb;
     readonly string _name;
     float _offset;
 
@@ -88,7 +93,8 @@ public sealed class UiScroll
 
     void Drag()
     {
-        bool dragging = false; float startY = 0f, startOffset = 0f;
+        bool dragging = false; float startY = 0f;
+        bool startOffset = 0f;
         _thumb.RegisterCallback<PointerDownEvent>(e =>
         {
             if (e.button != 0) { if (UiLog.On) UiLog.Verbose("UiScroll.Drag: returns (line 95)"); return; }
@@ -105,7 +111,7 @@ public sealed class UiScroll
         {
             if (!dragging) { if (UiLog.On) UiLog.Verbose("UiScroll.Drag: returns (line 107)"); return; }
             dragging = false; _thumb.ReleasePointer(e.pointerId);
-            UiLog.Verbose($"UiScroll '{_name}': dragged to {_offset.ToString("0")} of {Max.ToString("0")}");
+            UiLog.Verbose($"UiScroll '{_name}': dragged to {_offset.ToString("0", CultureInfo.InvariantCulture)} of {Max.ToString("0", CultureInfo.InvariantCulture)}");
         });
         // a click on the track pages up / down
         _bar.RegisterCallback<PointerDownEvent>(e =>

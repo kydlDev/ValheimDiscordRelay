@@ -25,7 +25,8 @@ internal static class ConfigOrder
 {
     private const double Number2 = 2d;
 
-    internal const int FirstOrder = 1000, LastOrder = -1000;
+    internal const int FirstOrder = 1000;
+    internal const int LastOrder = -1000;
 
     internal static ConfigDescription First(string description)
     {

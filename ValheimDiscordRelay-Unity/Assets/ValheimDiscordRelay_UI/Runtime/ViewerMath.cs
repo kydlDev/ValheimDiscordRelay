@@ -130,7 +130,8 @@ internal static class ViewerMath
     /// camera).
     internal static void Orbit(float yawDeg, float pitchDeg, float distance, out float x, out float y, out float z)
     {
-        double yaw = yawDeg * Rad, pitch = pitchDeg * Rad;
+        double yaw = yawDeg * Rad;
+        double pitch = pitchDeg * Rad;
         double flat = distance * Math.Cos(pitch);
         x = (float)(-flat * Math.Sin(yaw));
         y = (float)(distance * Math.Sin(pitch));
@@ -143,8 +144,12 @@ internal static class ViewerMath
     internal static void CameraAxes(float yawDeg, float pitchDeg, out float rx, out float ry, out float rz,
         out float ux, out float uy, out float uz)
     {
-        double yaw = yawDeg * Rad, pitch = pitchDeg * Rad;
-        double sy = Math.Sin(yaw), cy = Math.Cos(yaw), sp = Math.Sin(pitch), cp = Math.Cos(pitch);
+        double yaw = yawDeg * Rad;
+        double pitch = pitchDeg * Rad;
+        double sy = Math.Sin(yaw);
+        double cy = Math.Cos(yaw);
+        double sp = Math.Sin(pitch);
+        double cp = Math.Cos(pitch);
         rx = (float)cy;
         ry = 0f;
         rz = (float)-sy;

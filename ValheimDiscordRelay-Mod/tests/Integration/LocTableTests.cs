@@ -72,7 +72,7 @@ public class LocTableTests
     public void Code_EveryTableKey_IsUsed()
     {
         string all = string.Join("\n", Directory.GetFiles(TestPaths.Src, "*.cs", SearchOption.AllDirectories)
-            .Where(f => !f.EndsWith("VdrText.cs")).Select(File.ReadAllText));
+            .Where(f => !f.EndsWith("VdrText.cs", StringComparison.Ordinal)).Select(File.ReadAllText));
         var unused = English.Keys.Where(k => all.IndexOf("\"" + k + "\"", StringComparison.Ordinal) < 0).ToList();
 
         Assert.That(unused, Is.Empty, "keys in the table that no code uses");

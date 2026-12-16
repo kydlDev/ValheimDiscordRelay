@@ -30,14 +30,19 @@ namespace ValheimDiscordRelay.Ui
         readonly Action<string> _log;
         readonly int _layer;
         readonly string _rigName;
-        GameObject _root, _pivot, _model;
+        GameObject _root;
+        GameObject _pivot;
+        GameObject _model;
         Camera _camera;
         // switched on only while the viewer camera renders (F-1 / F-2, D-077)
         readonly System.Collections.Generic.List<Light> _lights = new System.Collections.Generic.List<Light>();
         RenderTexture _texture;
         string _modelId;
-        float _halfWidth, _halfHeight, _radius;
-        float _lastLog = -100f, _lastLightLog = -100f;
+        float _halfWidth;
+        float _halfHeight;
+        float _radius;
+        float _lastLog = -100f;
+        float _lastLightLog = -100f;
         int _renders;
 
         public Texture Texture { get { return _texture; } }
@@ -154,7 +159,8 @@ namespace ValheimDiscordRelay.Ui
         // makes the copy inert too).
         int Prepare(GameObject model)
         {
-            int renderers = 0, colliders = 0;
+            int renderers = 0;
+            int colliders = 0;
             foreach (var t in model.GetComponentsInChildren<Transform>(true)) t.gameObject.layer = _layer;
             foreach (var r in model.GetComponentsInChildren<Renderer>(true))
             {
@@ -183,7 +189,8 @@ namespace ValheimDiscordRelay.Ui
         public bool Resize(int widthPx, int heightPx)
         {
             if (_root == null) { Log("ModelViewerRig: Resize after Dispose - ignored"); return false; }
-            int w = Mathf.Clamp(widthPx, 16, 4096), h = Mathf.Clamp(heightPx, 16, 4096);
+            int w = Mathf.Clamp(widthPx, 16, 4096);
+            int h = Mathf.Clamp(heightPx, 16, 4096);
             if (_texture != null && _texture.width == w && _texture.height == h) return true;
             if (_texture != null)
             {
@@ -210,7 +217,9 @@ namespace ValheimDiscordRelay.Ui
             // stands `fit` metres away
             float viewHeight = 2f * fit * Mathf.Tan(FieldOfView * 0.5f * Mathf.Deg2Rad);
             Vector3 pan = new Vector3(panX, panY, panZ) * viewHeight;
-            float x, y, z;
+            float x;
+            float y;
+            float z;
             ViewerMath.Orbit(yawDeg, pitchDeg, distance, out x, out y, out z);
             // the point the camera looks at (the model's centre when not panned)
             Vector3 target = _pivot.transform.position + pan;

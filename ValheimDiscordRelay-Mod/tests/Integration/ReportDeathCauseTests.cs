@@ -1,11 +1,12 @@
 // ReportDeathCauseTests.cs - Port of the legacy offline harness (T-011): the weekly report's death-cause tracking, ...
 
-using System;
-using System.Collections;
 using System.Collections.Generic;
+using System.Collections;
 using System.Diagnostics.CodeAnalysis;
+using System.Globalization;
 using System.IO;
 using System.Reflection;
+using System;
 using BepInEx;
 using BepInEx.Configuration;
 
@@ -23,7 +24,7 @@ public class ReportDeathCauseTests
     [OneTimeSetUp]
     public void Run()
     {
-        _dir = Path.Combine(Path.GetTempPath(), "vdrtest" + Guid.NewGuid().ToString("N"));
+        _dir = Path.Combine(Path.GetTempPath(), "vdrtest" + Guid.NewGuid().ToString("N", CultureInfo.InvariantCulture));
         Directory.CreateDirectory(_dir);
 
         foreach (MethodInfo m in typeof(Paths).GetMethods(BindingFlags.Static | BindingFlags.Public |

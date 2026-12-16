@@ -2,6 +2,7 @@
 
 using System.IO;
 using System.Linq;
+using System;
 
 namespace ValheimDiscordRelay.Tests.Integration;
 
@@ -49,7 +50,7 @@ public class FaqRulesTests
             string name = f.Substring(FaqDir.Length + 1);
             Assert.That(lines.Length, Is.GreaterThanOrEqualTo(2),
                 name + ": a question on the first line and an answer below it");
-            Assert.That(lines[0].TrimStart('#', ' ').EndsWith("?"), Is.True,
+            Assert.That(lines[0].TrimStart('#', ' ').EndsWith("?", StringComparison.Ordinal), Is.True,
                 name + ": the first line is the question (ends with '?'), got '" + lines[0] + "'");
         }
     }

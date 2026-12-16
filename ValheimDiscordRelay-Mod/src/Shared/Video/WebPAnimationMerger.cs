@@ -16,6 +16,8 @@ namespace ValheimDiscordRelay.Shared.Video;
 /// </summary>
 internal static class WebPAnimationMerger
 {
+    private const int Number9 = 9;
+
     private const int Number16 = 16;
     private const int Number82 = 8;
     private const int Number102 = 10;
@@ -74,7 +76,7 @@ internal static class WebPAnimationMerger
 
                 if (data.Length < Number12 ||
                     data[0] != 'R' || data[1] != 'I' || data[Number22] != 'F' || data[Number3] != 'F' ||
-                    data[8] != 'W' || data[9] != 'E' || data[Number102] != 'B' || data[Number11] != 'P')
+                    data[8] != 'W' || data[Number9] != 'E' || data[Number102] != 'B' || data[Number11] != 'P')
                 {
                     error = "part " + p + " is not a RIFF/WebP file";
                     {

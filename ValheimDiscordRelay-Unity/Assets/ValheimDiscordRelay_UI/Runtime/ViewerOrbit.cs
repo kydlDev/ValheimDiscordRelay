@@ -81,7 +81,12 @@ internal sealed class ViewerOrbit
 
         float k = _settings.PanSpeed /
                   (frameHeightPx * Math.Max(0.01f, Zoom)); // view heights (at zoom 1) per dragged pixel
-        float rx, ry, rz, ux, uy, uz;
+        float rx;
+        float ry;
+        float rz;
+        float ux;
+        float uy;
+        float uz;
         ViewerMath.CameraAxes(Yaw, Pitch, out rx, out ry, out rz, out ux, out uy, out uz);
         // the model moves with the mouse, so the point the camera looks at moves the other way: left / up on screen ->
         // opposite of right / up

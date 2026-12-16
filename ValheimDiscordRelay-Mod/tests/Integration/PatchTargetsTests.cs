@@ -308,7 +308,7 @@ public class PatchTargetsTests
                 continue;
             }
 
-            if (n.StartsWith("___"))
+            if (n.StartsWith("___", StringComparison.Ordinal))
             {
                 if (!HasField(original.DeclaringType, n.Substring(3)))
                 {
@@ -319,7 +319,7 @@ public class PatchTargetsTests
                 continue;
             }
 
-            if (n.StartsWith("__") && int.TryParse(n.Substring(2), out int index))
+            if (n.StartsWith("__", StringComparison.Ordinal) && int.TryParse(n.Substring(2), out int index))
             {
                 if (index >= original.Parameters.Count)
                 {
