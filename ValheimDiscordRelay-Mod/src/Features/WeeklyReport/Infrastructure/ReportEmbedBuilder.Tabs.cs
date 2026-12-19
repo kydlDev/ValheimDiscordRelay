@@ -15,12 +15,6 @@ internal static partial class ReportEmbedBuilder
 
     private static TabContent BuildMobsKilledTab(ReportSnapshot snapshot)
     {
-        if (RuleLog.IsOn())
-        {
-            ModLog.Every("ReportEmbedBuilder.BuildMobsKilledTab", Number2,
-                $"ReportEmbedBuilder.BuildMobsKilledTab(snapshot={snapshot})");
-        }
-
         var tab = new TabContent
         {
             Name = "Mobs killed",
@@ -32,19 +26,32 @@ internal static partial class ReportEmbedBuilder
         if (serverTop.Count == 0)
         {
             tab.Note = "No mobs have been killed yet.";
-            {
-                TabContent buildMobsKilledTab = tab;
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("ReportEmbedBuilder.BuildMobsKilledTab:28", Number2,
-                        $"ReportEmbedBuilder.BuildMobsKilledTab: returns {buildMobsKilledTab} (line 28)");
-                }
+        }
+        else
+        {
+            AddMobsKilledServerTable(tab, snapshot, serverTop);
 
-                return buildMobsKilledTab;
-            }
+            // One table per player who killed something: most kills first.
+            List<ReportPlayer> players =
+                PlayersWhere(snapshot, p => ReportEmbedText.TopFive(p.MobKillsByType).Count > 0);
+            AddPlayerTables(tab, players, AddMobsKilledPlayerTable);
         }
 
-        // Server table: the highest hit of every mob is the best of all players, and By who names that player.
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ReportEmbedBuilder.BuildMobsKilledTab", Number2,
+                $"ReportEmbedBuilder.BuildMobsKilledTab: returns {tab} (line 28) - inputs (snapshot={snapshot})");
+        }
+
+        return tab;
+    }
+
+    /// <summary>
+    ///     Server table: the highest hit of every mob is the best of all players, and By who names that player.
+    /// </summary>
+    private static void AddMobsKilledServerTable(TabContent tab, ReportSnapshot snapshot,
+        List<KeyValuePair<string, int>> serverTop)
+    {
         var serverCells = new List<string[]>();
         var mobNames = new List<string>();
         var whoNames = new List<string>();
@@ -71,54 +78,86 @@ internal static partial class ReportEmbedBuilder
         };
         AddTable(tab, "Top 5 most mobs killed on the server", serverColumns, serverCells);
 
-        // One table per player who killed something: most kills first.
-        int shown = 0;
-        int omitted = 0;
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ReportEmbedBuilder.AddMobsKilledServerTable", Number2,
+                $"ReportEmbedBuilder.AddMobsKilledServerTable: rows={serverCells.Count}");
+        }
+    }
+
+    private static void AddMobsKilledPlayerTable(TabContent tab, ReportPlayer player)
+    {
+        var cells = new List<string[]>();
+        var names = new List<string>();
+        foreach (KeyValuePair<string, int> mob in ReportEmbedText.TopFive(player.MobKillsByType))
+        {
+            double hit;
+            bool has = player.MobBestHits.TryGetValue(mob.Key, out hit) && hit > 0.0;
+            names.Add(mob.Key);
+            cells.Add(new[] { mob.Key, Number(mob.Value), has ? Number(Math.Round(hit)) : "-" });
+        }
+
+        Column[] columns =
+        {
+            new("Name of mob", FitWidth(MinNameWidth, MaxNameWidth, names), false),
+            new("Amount", AmountWidth, true),
+            new("Highest hit received", HitWidth, true)
+        };
+        AddTable(tab, "Top 5 most mobs killed by " + BossCatalog.EscapeDiscordMarkdown(player.Name), columns, cells);
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ReportEmbedBuilder.AddMobsKilledPlayerTable", Number2,
+                $"ReportEmbedBuilder.AddMobsKilledPlayerTable: player={player.Name}, rows={cells.Count}");
+        }
+    }
+
+    /// <summary>The players that pass the filter, in the snapshot's order.</summary>
+    private static List<ReportPlayer> PlayersWhere(ReportSnapshot snapshot, Func<ReportPlayer, bool> keep)
+    {
+        var players = new List<ReportPlayer>();
         foreach (ReportPlayer player in snapshot.Players)
         {
-            List<KeyValuePair<string, int>> top = ReportEmbedText.TopFive(player.MobKillsByType);
-            if (top.Count == 0)
+            if (keep(player))
             {
-                continue;
+                players.Add(player);
             }
+        }
 
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ReportEmbedBuilder.PlayersWhere", Number2,
+                $"ReportEmbedBuilder.PlayersWhere: returns {players.Count} players (line 120)");
+        }
+
+        return players;
+    }
+
+    /// <summary>One table per player, up to the limit of the tab; the rest are only counted in a note.</summary>
+    private static void AddPlayerTables(TabContent tab, List<ReportPlayer> players,
+        Action<TabContent, ReportPlayer> addTable)
+    {
+        int shown = 0;
+        int omitted = 0;
+        foreach (ReportPlayer player in players)
+        {
             if (shown >= MaxPlayerTablesPerTab)
             {
                 omitted++;
-                continue;
             }
-
-            var cells = new List<string[]>();
-            var names = new List<string>();
-            foreach (KeyValuePair<string, int> mob in top)
+            else
             {
-                double hit;
-                bool has = player.MobBestHits.TryGetValue(mob.Key, out hit) && hit > 0.0;
-                names.Add(mob.Key);
-                cells.Add(new[] { mob.Key, Number(mob.Value), has ? Number(Math.Round(hit)) : "-" });
+                addTable(tab, player);
+                shown++;
             }
-
-            Column[] columns =
-            {
-                new("Name of mob", FitWidth(MinNameWidth, MaxNameWidth, names), false),
-                new("Amount", AmountWidth, true),
-                new("Highest hit received", HitWidth, true)
-            };
-            AddTable(tab, "Top 5 most mobs killed by " + BossCatalog.EscapeDiscordMarkdown(player.Name), columns,
-                cells);
-            shown++;
         }
 
         AddOmittedNote(tab, omitted);
-        {
-            TabContent buildMobsKilledTabResult = tab;
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("ReportEmbedBuilder.BuildMobsKilledTab:91", Number2,
-                    $"ReportEmbedBuilder.BuildMobsKilledTab: returns {buildMobsKilledTabResult} (line 91)");
-            }
 
-            return buildMobsKilledTabResult;
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ReportEmbedBuilder.AddPlayerTables", Number2,
+                $"ReportEmbedBuilder.AddPlayerTables: shown={shown}, omitted={omitted}");
         }
     }
 
@@ -128,12 +167,6 @@ internal static partial class ReportEmbedBuilder
     /// </summary>
     private static bool BestMobHit(ReportSnapshot snapshot, string mob, out double damage, out string by)
     {
-        if (RuleLog.IsOn())
-        {
-            ModLog.Every("ReportEmbedBuilder.BestMobHit", Number2,
-                $"ReportEmbedBuilder.BestMobHit(snapshot={snapshot}, mob={mob})");
-        }
-
         damage = 0.0;
         by = string.Empty;
         bool found = false;
@@ -141,12 +174,9 @@ internal static partial class ReportEmbedBuilder
         foreach (ReportPlayer player in snapshot.Players)
         {
             double hit;
-            if (!player.MobBestHits.TryGetValue(mob, out hit) || hit <= 0.0)
-            {
-                continue;
-            }
+            bool landed = player.MobBestHits.TryGetValue(mob, out hit) && hit > 0.0;
 
-            if (!found || hit > damage)
+            if (landed && (!found || hit > damage))
             {
                 found = true;
                 damage = hit;
@@ -154,28 +184,19 @@ internal static partial class ReportEmbedBuilder
             }
         }
 
+        if (RuleLog.IsOn())
         {
-            bool bestMobHit = found;
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("ReportEmbedBuilder.BestMobHit:116", Number2,
-                    $"ReportEmbedBuilder.BestMobHit: returns {bestMobHit} (line 116)");
-            }
-
-            return bestMobHit;
+            ModLog.Every("ReportEmbedBuilder.BestMobHit", Number2,
+                $"ReportEmbedBuilder.BestMobHit: returns {found} (line 116) - mob={mob}, damage={damage}, by={by}");
         }
+
+        return found;
     }
 
     // ---------------------------------------------------------------- tab 4: Killer mobs
 
     private static TabContent BuildKillerMobsTab(ReportSnapshot snapshot)
     {
-        if (RuleLog.IsOn())
-        {
-            ModLog.Every("ReportEmbedBuilder.BuildKillerMobsTab", Number2,
-                $"ReportEmbedBuilder.BuildKillerMobsTab(snapshot={snapshot})");
-        }
-
         var tab = new TabContent
         {
             Name = "Killer mobs",
@@ -187,18 +208,29 @@ internal static partial class ReportEmbedBuilder
         if (serverTop.Count == 0)
         {
             tab.Note = "No player has been killed by a mob yet.";
-            {
-                TabContent buildKillerMobsTab = tab;
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("ReportEmbedBuilder.BuildKillerMobsTab:135", Number2,
-                        $"ReportEmbedBuilder.BuildKillerMobsTab: returns {buildKillerMobsTab} (line 135)");
-                }
+        }
+        else
+        {
+            AddKillerMobsServerTable(tab, snapshot, serverTop);
 
-                return buildKillerMobsTab;
-            }
+            // One table per player who died to a mob: the players who died most first.
+            List<ReportPlayer> players = PlayersWhere(snapshot, p => p.DeathsByMob.Count > 0);
+            SortByDeaths(players);
+            AddPlayerTables(tab, players, AddKillerMobsPlayerTable);
         }
 
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ReportEmbedBuilder.BuildKillerMobsTab", Number2,
+                $"ReportEmbedBuilder.BuildKillerMobsTab: returns {tab} (line 195) - inputs (snapshot={snapshot})");
+        }
+
+        return tab;
+    }
+
+    private static void AddKillerMobsServerTable(TabContent tab, ReportSnapshot snapshot,
+        List<KeyValuePair<string, int>> serverTop)
+    {
         var serverCells = new List<string[]>();
         var mobNames = new List<string>();
         var whoNames = new List<string>();
@@ -219,55 +251,34 @@ internal static partial class ReportEmbedBuilder
         };
         AddTable(tab, "Top 5 mobs that killed players on the server", serverColumns, serverCells);
 
-        // One table per player who died to a mob: the players who died most first.
-        var players = new List<ReportPlayer>();
-        foreach (ReportPlayer player in snapshot.Players)
+        if (RuleLog.IsOn())
         {
-            if (player.DeathsByMob.Count > 0)
-            {
-                players.Add(player);
-            }
+            ModLog.Every("ReportEmbedBuilder.AddKillerMobsServerTable", Number2,
+                $"ReportEmbedBuilder.AddKillerMobsServerTable: rows={serverCells.Count}");
+        }
+    }
+
+    private static void AddKillerMobsPlayerTable(TabContent tab, ReportPlayer player)
+    {
+        var cells = new List<string[]>();
+        var names = new List<string>();
+        foreach (KeyValuePair<string, int> mob in ReportEmbedText.TopFive(player.DeathsByMob))
+        {
+            names.Add(mob.Key);
+            cells.Add(new[] { mob.Key, Number(mob.Value) });
         }
 
-        SortByDeaths(players);
-
-        int shown = 0;
-        int omitted = 0;
-        foreach (ReportPlayer player in players)
+        Column[] columns =
         {
-            if (shown >= MaxPlayerTablesPerTab)
-            {
-                omitted++;
-                continue;
-            }
+            new("Name of mob", FitWidth(MinNameWidth, MaxNameWidth, names), false),
+            new("Amount", AmountWidth, true)
+        };
+        AddTable(tab, "Top 5 mobs that killed " + BossCatalog.EscapeDiscordMarkdown(player.Name), columns, cells);
 
-            var cells = new List<string[]>();
-            var names = new List<string>();
-            foreach (KeyValuePair<string, int> mob in ReportEmbedText.TopFive(player.DeathsByMob))
-            {
-                names.Add(mob.Key);
-                cells.Add(new[] { mob.Key, Number(mob.Value) });
-            }
-
-            Column[] columns =
-            {
-                new("Name of mob", FitWidth(MinNameWidth, MaxNameWidth, names), false),
-                new("Amount", AmountWidth, true)
-            };
-            AddTable(tab, "Top 5 mobs that killed " + BossCatalog.EscapeDiscordMarkdown(player.Name), columns, cells);
-            shown++;
-        }
-
-        AddOmittedNote(tab, omitted);
+        if (RuleLog.IsOn())
         {
-            TabContent buildKillerMobsTabResult = tab;
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("ReportEmbedBuilder.BuildKillerMobsTab:195", Number2,
-                    $"ReportEmbedBuilder.BuildKillerMobsTab: returns {buildKillerMobsTabResult} (line 195)");
-            }
-
-            return buildKillerMobsTabResult;
+            ModLog.Every("ReportEmbedBuilder.AddKillerMobsPlayerTable", Number2,
+                $"ReportEmbedBuilder.AddKillerMobsPlayerTable: player={player.Name}, rows={cells.Count}");
         }
     }
 
@@ -275,12 +286,6 @@ internal static partial class ReportEmbedBuilder
 
     private static TabContent BuildDeathCausesTab(ReportSnapshot snapshot)
     {
-        if (RuleLog.IsOn())
-        {
-            ModLog.Every("ReportEmbedBuilder.BuildDeathCausesTab", Number2,
-                $"ReportEmbedBuilder.BuildDeathCausesTab(snapshot={snapshot})");
-        }
-
         var tab = new TabContent
         {
             Name = "Death causes",
@@ -292,43 +297,37 @@ internal static partial class ReportEmbedBuilder
         if (serverTop.Count == 0)
         {
             tab.Note = "No player has died yet.";
-            {
-                TabContent buildDeathCausesTab = tab;
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("ReportEmbedBuilder.BuildDeathCausesTab:214", Number2,
-                        $"ReportEmbedBuilder.BuildDeathCausesTab: returns {buildDeathCausesTab} (line 214)");
-                }
+        }
+        else
+        {
+            AddDeathCausesServerTable(tab, snapshot, serverTop);
 
-                return buildDeathCausesTab;
-            }
+            List<ReportPlayer> players = PlayersWhere(snapshot, p => p.DeathCauses.Count > 0);
+            SortByDeaths(players);
+            AddPlayerTables(tab, players, AddDeathCausesPlayerTable);
         }
 
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ReportEmbedBuilder.BuildDeathCausesTab", Number2,
+                $"ReportEmbedBuilder.BuildDeathCausesTab: returns {tab} (line 296) - inputs (snapshot={snapshot})");
+        }
+
+        return tab;
+    }
+
+    private static void AddDeathCausesServerTable(TabContent tab, ReportSnapshot snapshot,
+        List<KeyValuePair<string, int>> serverTop)
+    {
         var serverCells = new List<string[]>();
         var causeNames = new List<string>();
         var hitTexts = new List<string>();
         var whoNames = new List<string>();
         foreach (KeyValuePair<string, int> cause in serverTop)
         {
-            // The biggest finishing hit of this cause over every player, and who died of it most often.
-            ReportDeathHit best = null;
-            foreach (ReportPlayer player in snapshot.Players)
-            {
-                ReportDeathHit finishing;
-                if (!player.DeathCauseHits.TryGetValue(cause.Key, out finishing) || finishing.Damage <= 0.0)
-                {
-                    continue;
-                }
-
-                if (best == null || finishing.Damage > best.Damage)
-                {
-                    best = finishing;
-                }
-            }
-
             string who =
                 ReportSnapshotCodec.MostDeathsBy(snapshot.Players, cause.Key, ReportSnapshotCodec.DeathCausesOf);
-            string hit = FormatFinishingHit(best);
+            string hit = FormatFinishingHit(BiggestFinishingHit(snapshot, cause.Key));
 
             causeNames.Add(cause.Key);
             hitTexts.Add(hit);
@@ -345,62 +344,66 @@ internal static partial class ReportEmbedBuilder
         };
         AddTable(tab, "Most common death causes on the server", serverColumns, serverCells);
 
-        var players = new List<ReportPlayer>();
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ReportEmbedBuilder.AddDeathCausesServerTable", Number2,
+                $"ReportEmbedBuilder.AddDeathCausesServerTable: rows={serverCells.Count}");
+        }
+    }
+
+    /// <summary>The biggest finishing hit of this cause over every player, or null when none was recorded.</summary>
+    private static ReportDeathHit BiggestFinishingHit(ReportSnapshot snapshot, string cause)
+    {
+        ReportDeathHit best = null;
         foreach (ReportPlayer player in snapshot.Players)
         {
-            if (player.DeathCauses.Count > 0)
+            ReportDeathHit finishing;
+            bool recorded = player.DeathCauseHits.TryGetValue(cause, out finishing) && finishing.Damage > 0.0;
+
+            if (recorded && (best == null || finishing.Damage > best.Damage))
             {
-                players.Add(player);
+                best = finishing;
             }
         }
 
-        SortByDeaths(players);
-
-        int shown = 0;
-        int omitted = 0;
-        foreach (ReportPlayer player in players)
+        if (RuleLog.IsOn())
         {
-            if (shown >= MaxPlayerTablesPerTab)
-            {
-                omitted++;
-                continue;
-            }
-
-            var cells = new List<string[]>();
-            var names = new List<string>();
-            var hits = new List<string>();
-            foreach (KeyValuePair<string, int> cause in ReportEmbedText.TopFive(player.DeathCauses))
-            {
-                ReportDeathHit finishing;
-                player.DeathCauseHits.TryGetValue(cause.Key, out finishing);
-                string hit = FormatFinishingHit(finishing);
-
-                names.Add(cause.Key);
-                hits.Add(hit);
-                cells.Add(new[] { cause.Key, hit, Number(cause.Value) });
-            }
-
-            Column[] columns =
-            {
-                new("Cause name", FitWidth(10, 20, names), false),
-                new("Finishing hit/damage", FitWidth(10, 14, hits), true),
-                new("Amount", AmountWidth, true)
-            };
-            AddTable(tab, "Most common death causes by player " + BossCatalog.EscapeDiscordMarkdown(player.Name),
-                columns, cells);
-            shown++;
+            ModLog.Every("ReportEmbedBuilder.BiggestFinishingHit", Number2,
+                $"ReportEmbedBuilder.BiggestFinishingHit: returns {best} (line 330) - inputs (cause={cause})");
         }
 
-        AddOmittedNote(tab, omitted);
-        {
-            TabContent buildDeathCausesTabResult = tab;
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("ReportEmbedBuilder.BuildDeathCausesTab:296", Number2,
-                    $"ReportEmbedBuilder.BuildDeathCausesTab: returns {buildDeathCausesTabResult} (line 296)");
-            }
+        return best;
+    }
 
-            return buildDeathCausesTabResult;
+    private static void AddDeathCausesPlayerTable(TabContent tab, ReportPlayer player)
+    {
+        var cells = new List<string[]>();
+        var names = new List<string>();
+        var hits = new List<string>();
+        foreach (KeyValuePair<string, int> cause in ReportEmbedText.TopFive(player.DeathCauses))
+        {
+            ReportDeathHit finishing;
+            player.DeathCauseHits.TryGetValue(cause.Key, out finishing);
+            string hit = FormatFinishingHit(finishing);
+
+            names.Add(cause.Key);
+            hits.Add(hit);
+            cells.Add(new[] { cause.Key, hit, Number(cause.Value) });
+        }
+
+        Column[] columns =
+        {
+            new("Cause name", FitWidth(10, 20, names), false),
+            new("Finishing hit/damage", FitWidth(10, 14, hits), true),
+            new("Amount", AmountWidth, true)
+        };
+        AddTable(tab, "Most common death causes by player " + BossCatalog.EscapeDiscordMarkdown(player.Name),
+            columns, cells);
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ReportEmbedBuilder.AddDeathCausesPlayerTable", Number2,
+                $"ReportEmbedBuilder.AddDeathCausesPlayerTable: player={player.Name}, rows={cells.Count}");
         }
     }
 

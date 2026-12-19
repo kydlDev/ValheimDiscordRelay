@@ -54,8 +54,8 @@ internal static partial class ServerRelay
             ServerConfig.MaxMessageLength.Value);
 
         string webhookUrl = message.Type == Talker.Type.Shout
-            ? GetWebhookUrl(ServerConfig.ShoutWebhookUrl.Value)
-            : GetWebhookUrl(ServerConfig.NormalWebhookUrl.Value);
+            ? GetWebhook(ServerConfig.ShoutWebhookUrl.Value)
+            : GetWebhook(ServerConfig.NormalWebhookUrl.Value);
 
         if (_worker != null && _serverActive)
         {
@@ -79,33 +79,27 @@ internal static partial class ServerRelay
                 $"ServerRelay.NotifyServerLifecycle(eventName={eventName})");
         }
 
-        if (!ServerConfig.ServerNotificationsOn || _worker == null || !_serverActive)
+        string url = ServerConfig.ServerNotificationsOn && _worker != null && _serverActive
+            ? ServerConfig.ServerNotificationsWebhookUrl.Value
+            : null;
+
+        if (!string.IsNullOrWhiteSpace(url))
         {
-            if (RuleLog.IsOn())
+            // The server name is always bold (markdown characters inside the name are escaped so they cannot break
+            // the bold).
+            string boldName = ServerIdentity.BoldServerName(ServerIdentity.GetServerDisplayName());
+            string message = LifecycleMessage(eventName, boldName);
+
+            if (message != null)
             {
-                ModLog.Every("ServerRelay.NotifyServerLifecycle:288", Number2,
-                    $"ServerRelay.NotifyServerLifecycle: returns (line 288) - inputs (eventName={eventName})");
+                QueueLifecycle(url, message, eventName);
             }
-
-            return;
         }
+    }
 
-        string url = ServerConfig.ServerNotificationsWebhookUrl.Value;
-        if (string.IsNullOrWhiteSpace(url))
-        {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("ServerRelay.NotifyServerLifecycle:292", Number2,
-                    $"ServerRelay.NotifyServerLifecycle: returns (line 292) - inputs (eventName={eventName})");
-            }
-
-            return;
-        }
-
-        // The server name is always bold (markdown characters inside the name are escaped so they cannot break the
-        // bold).
-        string boldName = ServerIdentity.BoldServerName(ServerIdentity.GetServerDisplayName());
-
+    /// <summary>The notice for the event, or null when that notification is turned off.</summary>
+    private static string LifecycleMessage(string eventName, string boldName)
+    {
         bool enabled;
         string message;
         if (eventName == "restart")
@@ -124,17 +118,19 @@ internal static partial class ServerRelay
             message = "Server " + boldName + " is up.";
         }
 
-        if (!enabled)
-        {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("ServerRelay.NotifyServerLifecycle:316", Number2,
-                    $"ServerRelay.NotifyServerLifecycle: returns (line 316) - inputs (eventName={eventName})");
-            }
+        string notice = enabled ? message : null;
 
-            return;
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ServerRelay.LifecycleMessage", Number2,
+                $"ServerRelay.LifecycleMessage: returns {notice} (line 127) - eventName={eventName}");
         }
 
+        return notice;
+    }
+
+    private static void QueueLifecycle(string url, string message, string eventName)
+    {
         // null username = Discord uses the name set on the webhook itself.
         string username = ServerConfig.UseDiscordWebhookName.Value
             ? null
@@ -145,92 +141,70 @@ internal static partial class ServerRelay
             DiscordFormatting.BuildWebhookJson(username, message),
             "server notification (" + eventName + ")");
 
-        if (eventName == "down")
+        if (eventName == "down" && !_worker.WaitUntilIdle(ShutdownFlushTimeoutMs))
         {
-            if (!_worker.WaitUntilIdle(ShutdownFlushTimeoutMs))
-            {
-                RelayDiagnostics.Warning("Discord did not take all queued messages within " + ShutdownFlushTimeoutMs +
-                                         " ms of the shutdown notice; they are retried while the plugin shuts down.");
-            }
+            RelayDiagnostics.Warning("Discord did not take all queued messages within " + ShutdownFlushTimeoutMs +
+                                     " ms of the shutdown notice; they are retried while the plugin shuts down.");
+        }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ServerRelay.QueueLifecycle", Number2,
+                $"ServerRelay.QueueLifecycle: eventName={eventName}, message={message}");
         }
     }
 
     internal static string GetPlatformId(ZNetPeer peer)
     {
-        if (RuleLog.IsOn())
-        {
-            ModLog.Every("ServerRelay.GetPlatformId", Number2, $"ServerRelay.GetPlatformId(peer={peer})");
-        }
+        string platformId = null;
 
         try
         {
-            if (peer != null && peer.m_socket != null)
+            string hostName = peer != null && peer.m_socket != null ? peer.m_socket.GetHostName() : null;
+            if (!string.IsNullOrWhiteSpace(hostName))
             {
-                string hostName = peer.m_socket.GetHostName();
-                if (!string.IsNullOrWhiteSpace(hostName))
-                {
-                    string trim = hostName.Trim();
-                    if (RuleLog.IsOn())
-                    {
-                        ModLog.Every("ServerRelay.GetPlatformId:446", Number2,
-                            $"ServerRelay.GetPlatformId: returns {trim} (line 446)");
-                    }
-
-                    return trim;
-                }
+                platformId = hostName.Trim();
             }
         }
         catch (Exception caught)
         {
             if (RuleLog.IsOn())
             {
-                RuleLog.Verbose($"ServerRelay.451: caught {caught.GetType().FullName}: {caught.Message}");
+                RuleLog.Verbose($"ServerRelay.183: caught {caught.GetType().FullName}: {caught.Message}");
             }
         }
 
+        if (platformId == null)
         {
-            string getPlatformId = peer != null ? peer.m_uid.ToString() : "unknown";
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("ServerRelay.GetPlatformId:453", Number2,
-                    $"ServerRelay.GetPlatformId: returns {getPlatformId} (line 453)");
-            }
-
-            return getPlatformId;
+            platformId = peer != null ? peer.m_uid.ToString() : "unknown";
         }
-    }
 
-    private static string GetWebhookUrl(string specificWebhook)
-    {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ServerRelay.GetWebhookUrl", Number2,
-                $"ServerRelay.GetWebhookUrl(specificWebhook={specificWebhook})");
+            ModLog.Every("ServerRelay.GetPlatformId", Number2,
+                $"ServerRelay.GetPlatformId: returns {platformId} (line 192) - peer={peer}");
         }
 
+        return platformId;
+    }
+
+    private static string GetWebhook(string specificWebhook)
+    {
+        string webhook;
         if (!string.IsNullOrWhiteSpace(specificWebhook))
         {
-            string getWebhookUrl = specificWebhook.Trim();
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("ServerRelay.GetWebhookUrl:460", Number2,
-                    $"ServerRelay.GetWebhookUrl: returns {getWebhookUrl} (line 460)");
-            }
-
-            return getWebhookUrl;
+            webhook = specificWebhook.Trim();
         }
-
+        else
         {
-            string getWebhookUrlResult = ServerConfig.WebhookUrl.Value != null
-                ? ServerConfig.WebhookUrl.Value.Trim()
-                : string.Empty;
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("ServerRelay.GetWebhookUrl:462", Number2,
-                    $"ServerRelay.GetWebhookUrl: returns {getWebhookUrlResult} (line 462)");
-            }
-
-            return getWebhookUrlResult;
+            webhook = ServerConfig.WebhookUrl.Value != null ? ServerConfig.WebhookUrl.Value.Trim() : string.Empty;
         }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ServerRelay.GetWebhook", Number2, $"ServerRelay.GetWebhook: returns {webhook} (line 213)");
+        }
+
+        return webhook;
     }
 }

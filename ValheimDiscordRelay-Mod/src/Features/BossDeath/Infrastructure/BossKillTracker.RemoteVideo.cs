@@ -130,22 +130,19 @@ internal static partial class BossKillTracker
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Verbose($"BossKillTracker.OnRemoteReply(sender={sender}, key={key}, status={status})");
+            ModLog.Every("BossKillTracker.OnRemoteReply", Number2,
+                $"BossKillTracker.OnRemoteReply(sender={sender}, key={key}, status={status})");
         }
 
         RemoteRequest request;
-        if (!Remote.TryGetValue(key, out request) || request.Target != sender)
+        if (Remote.TryGetValue(key, out request) && request.Target == sender)
         {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Verbose(
-                    $"BossKillTracker.OnRemoteReply: returns (line 59) - inputs (sender={sender}, key={key}, " +
-                    $"status={status})");
-            }
-
-            return;
+            ApplyRemoteStatus(request, key, status);
         }
+    }
 
+    private static void ApplyRemoteStatus(RemoteRequest request, string key, int status)
+    {
         if (status == BossVideoRpc.StatusAccepted)
         {
             if (request.State == RemoteState.Pending)
@@ -156,30 +153,44 @@ internal static partial class BossKillTracker
         }
         else if (status == BossVideoRpc.StatusDeclined)
         {
-            if (request.State == RemoteState.Pending)
-            {
-                request.State = RemoteState.Declined;
-                RelayDiagnostics.Info("'" + request.TargetName +
-                                      "' (last attacker) cannot record the boss video; using the boss owner's video.");
-
-                // With no clip of our own to wait for, there is nothing left to hold the announcement for.
-                if (!request.OwnVideo)
-                {
-                    SendDeferredDeath(key);
-                }
-            }
+            DeclineRemote(request, key);
         }
-        else if (status == BossVideoRpc.StatusReady)
+        else if (status == BossVideoRpc.StatusReady && request.State != RemoteState.Declined)
         {
-            if (request.State != RemoteState.Declined)
-            {
-                request.State = RemoteState.Accepted;
-                SendDeferredDeath(key);
-            }
+            request.State = RemoteState.Accepted;
+            SendDeferredDeath(key);
         }
         else
         {
             // nothing else to do for this case
+        }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("BossKillTracker.ApplyRemoteStatus", Number2,
+                $"BossKillTracker.ApplyRemoteStatus: key={key}, status={status}, state={request.State}");
+        }
+    }
+
+    private static void DeclineRemote(RemoteRequest request, string key)
+    {
+        if (request.State == RemoteState.Pending)
+        {
+            request.State = RemoteState.Declined;
+            RelayDiagnostics.Info("'" + request.TargetName +
+                                  "' (last attacker) cannot record the boss video; using the boss owner's video.");
+
+            // With no clip of our own to wait for, there is nothing left to hold the announcement for.
+            if (!request.OwnVideo)
+            {
+                SendDeferredDeath(key);
+            }
+        }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("BossKillTracker.DeclineRemote", Number2,
+                $"BossKillTracker.DeclineRemote: key={key}, state={request.State}, ownVideo={request.OwnVideo}");
         }
     }
 
@@ -248,19 +259,26 @@ internal static partial class BossKillTracker
                 $"BossKillTracker.NoteLastAttacker(key={key}, name={name}, hit={hit})");
         }
 
-        if (!BossConfig.UseLastAttackerVideo || hit == null)
+        long uid = BossConfig.UseLastAttackerVideo && hit != null ? AttackerUid(hit) : 0;
+
+        if (uid != 0)
         {
-            if (RuleLog.IsOn())
+            float now = Time.unscaledTime;
+
+            if (LastAttackers.Count >= MaxTrackedAttackers)
             {
-                ModLog.Every("BossKillTracker.NoteLastAttacker:128", Number2,
-                    $"BossKillTracker.NoteLastAttacker: returns (line 128) - inputs (key={key}, name={name}, " +
-                    $"hit={hit})");
+                PruneLastAttackers(now);
             }
 
-            return;
+            LastAttackers[key] = new LastAttackerInfo { Name = name, Uid = uid, Time = now };
         }
+    }
 
-        long uid;
+    /// <summary>The user id of whoever dealt the hit, 0 when it cannot be read.</summary>
+    private static long AttackerUid(HitData hit)
+    {
+        long uid = 0;
+
         try
         {
             uid = hit.m_attacker.UserID;
@@ -269,124 +287,74 @@ internal static partial class BossKillTracker
         {
             if (RuleLog.IsOn())
             {
-                RuleLog.Verbose(
-                    $"BossKillTracker.RemoteVideo.132: caught {caught.GetType().FullName}: {caught.Message}");
-            }
-
-            {
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("BossKillTracker.NoteLastAttacker:132", Number2,
-                        $"BossKillTracker.NoteLastAttacker: returns (line 132) - inputs (key={key}, name={name}, " +
-                        $"hit={hit})");
-                }
-
-                return;
+                RuleLog.Verbose($"BossKillTracker.268: caught {caught.GetType().FullName}: {caught.Message}");
             }
         }
 
-        if (uid == 0)
+        if (RuleLog.IsOn())
         {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("BossKillTracker.NoteLastAttacker:135", Number2,
-                    $"BossKillTracker.NoteLastAttacker: returns (line 135) - inputs (key={key}, name={name}, " +
-                    $"hit={hit})");
-            }
-
-            return;
+            ModLog.Every("BossKillTracker.AttackerUid", Number2,
+                $"BossKillTracker.AttackerUid: returns {uid} (line 266)");
         }
 
-        float now = Time.unscaledTime;
+        return uid;
+    }
+
+    /// <summary>Forgets the attackers not seen for a while, and everybody when that was not enough.</summary>
+    private static void PruneLastAttackers(float now)
+    {
+        var stale = new List<string>();
+        foreach (KeyValuePair<string, LastAttackerInfo> pair in LastAttackers)
+        {
+            if (now - pair.Value.Time > Number600)
+            {
+                stale.Add(pair.Key);
+            }
+        }
+
+        foreach (string staleKey in stale)
+        {
+            LastAttackers.Remove(staleKey);
+        }
 
         if (LastAttackers.Count >= MaxTrackedAttackers)
         {
-            var stale = new List<string>();
-            foreach (KeyValuePair<string, LastAttackerInfo> pair in LastAttackers)
-            {
-                if (now - pair.Value.Time > Number600)
-                {
-                    stale.Add(pair.Key);
-                }
-            }
-
-            foreach (string staleKey in stale)
-            {
-                LastAttackers.Remove(staleKey);
-            }
-
-            if (LastAttackers.Count >= MaxTrackedAttackers)
-            {
-                LastAttackers.Clear();
-            }
+            LastAttackers.Clear();
         }
 
-        LastAttackers[key] = new LastAttackerInfo { Name = name, Uid = uid, Time = now };
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("BossKillTracker.PruneLastAttackers", Number2,
+                $"BossKillTracker.PruneLastAttackers: stale={stale.Count}, left={LastAttackers.Count}");
+        }
     }
 
     private static bool IsLocalPlayerUid(long uid)
     {
-        if (RuleLog.IsOn())
-        {
-            ModLog.Every("BossKillTracker.IsLocalPlayerUid", Number2, $"BossKillTracker.IsLocalPlayerUid(uid={uid})");
-        }
+        bool isLocalPlayerUid = false;
 
         try
         {
             Player local = Player.m_localPlayer;
-            if (local == null)
-            {
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("BossKillTracker.IsLocalPlayerUid:165", Number2,
-                        $"BossKillTracker.IsLocalPlayerUid: returns false (line 165) - inputs (uid={uid})");
-                }
-
-                return false;
-            }
-
-            ZNetView view = local.GetComponent<ZNetView>();
-            if (view == null || !view.IsValid())
-            {
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("BossKillTracker.IsLocalPlayerUid:169", Number2,
-                        $"BossKillTracker.IsLocalPlayerUid: returns false (line 169) - inputs (uid={uid})");
-                }
-
-                return false;
-            }
-
-            ZDO zdo = view.GetZDO();
-            {
-                bool isLocalPlayerUid = zdo != null && zdo.m_uid.UserID == uid;
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("BossKillTracker.IsLocalPlayerUid:172", Number2,
-                        $"BossKillTracker.IsLocalPlayerUid: returns {isLocalPlayerUid} (line 172)");
-                }
-
-                return isLocalPlayerUid;
-            }
+            ZNetView view = local != null ? local.GetComponent<ZNetView>() : null;
+            ZDO zdo = view != null && view.IsValid() ? view.GetZDO() : null;
+            isLocalPlayerUid = zdo != null && zdo.m_uid.UserID == uid;
         }
         catch (Exception caught)
         {
             if (RuleLog.IsOn())
             {
-                RuleLog.Verbose(
-                    $"BossKillTracker.RemoteVideo.174: caught {caught.GetType().FullName}: {caught.Message}");
-            }
-
-            {
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("BossKillTracker.IsLocalPlayerUid:176", Number2,
-                        $"BossKillTracker.IsLocalPlayerUid: returns false (line 176) - inputs (uid={uid})");
-                }
-
-                return false;
+                RuleLog.Verbose($"BossKillTracker.372: caught {caught.GetType().FullName}: {caught.Message}");
             }
         }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("BossKillTracker.IsLocalPlayerUid", Number2,
+                $"BossKillTracker.IsLocalPlayerUid: returns {isLocalPlayerUid} (line 362) - uid={uid}");
+        }
+
+        return isLocalPlayerUid;
     }
 
     private sealed class LastAttackerInfo

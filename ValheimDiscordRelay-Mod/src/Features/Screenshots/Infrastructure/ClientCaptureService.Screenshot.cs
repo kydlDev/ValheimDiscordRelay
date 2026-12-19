@@ -67,6 +67,23 @@ internal sealed partial class ClientCaptureService
     // screenshot itself
     // ---------------------------------------------------------------------------------------------------------
 
+    /// <summary>What one screenshot request has worked out and gathered so far.</summary>
+    private sealed class ScreenshotRun
+    {
+        internal ScreenshotAttempt Accepted;
+        internal ScreenshotAttempt BlackFallback;
+        internal string Context;
+        internal bool FreshTextures;
+        internal int GoodIndex = -1;
+        internal ScreenshotStrategy GoodStrategy;
+
+        // The last attempt is the buffered-frame fallback, which never encodes a black image; so the last real
+        // capture is the one that keeps its (black) result in case nothing better turns up.
+        internal int LastCaptureIndex;
+        internal ScreenshotStrategy[] Order;
+        internal string PlayerName;
+    }
+
     private IEnumerator CaptureManualScreenshot()
     {
         if (RuleLog.IsOn())
@@ -81,168 +98,44 @@ internal sealed partial class ClientCaptureService
 
         try
         {
-            string webhookUrl = ClientConfig.ScreenshotWebhookFor(_screenshotMode);
-            if (webhookUrl.Length == 0)
+            string webhook = ClientConfig.ScreenshotWebhookFor(_screenshotMode);
+            if (webhook.Length == 0)
             {
                 RelayDiagnostics.Warning("Screenshot (" + _screenshotMode +
                                          ") requested, but no webhook is set for it and [Screenshots] Server - " +
                                          "Webhook URL is empty.");
-                yield break;
-            }
-
-            string playerName = ClientConfig.IncludeScreenshotPlayerName.Value
-                ? ClientTextUtils.GetLocalPlayerName()
-                : "Valheim Player";
-
-            ScreenshotStrategy[] order = BuildScreenshotStrategyOrder();
-
-            // The last attempt is the buffered-frame fallback, which never encodes a black image; so the last real
-            // capture is the one that keeps its (black) result in case nothing better turns up.
-            int lastCaptureIndex = order.Length - 2;
-
-            // Taken now, at the moment of the key press.
-            string context = DescribeScreenshotContext();
-
-            // A freshly created render texture is warmed up with a throwaway capture a frame before the real one.
-            bool freshTextures = order[0] != ScreenshotStrategy.Synchronous &&
-                                 (_screenshotPipeline == null || !_screenshotPipeline.HasLiveTextures);
-
-            if (freshTextures)
-            {
-                yield return new WaitForEndOfFrame();
-
-                if (_screenshotPipeline == null)
-                {
-                    _screenshotPipeline = new ScreenCapturePipeline();
-                }
-
-                _screenshotPipeline.WarmUp();
-            }
-
-            ScreenshotAttempt accepted = null;
-            ScreenshotAttempt blackFallback = null;
-            int goodIndex = -1;
-            ScreenshotStrategy goodStrategy = order[0];
-
-            for (int i = 0; i < order.Length; i++)
-            {
-                ScreenshotStrategy strategy = order[i];
-                bool isLastAttempt = i == order.Length - 1;
-                string attemptLabel = "Screenshot attempt " + (i + 1) + "/" + order.Length + " (" + strategy + ")";
-
-                // Screen capture is only reliable once the frame has finished rendering, so every attempt, including a
-                // retry, starts at the end of a frame.
-                yield return new WaitForEndOfFrame();
-
-                var attempt = new ScreenshotAttempt();
-                StartScreenshotAttempt(strategy, attempt, i == lastCaptureIndex);
-
-                float deadline = Time.unscaledTime + ScreenshotAttemptTimeoutSeconds;
-                while (!attempt.Done && Time.unscaledTime < deadline)
-                {
-                    yield return null;
-                }
-
-                if (!attempt.Done)
-                {
-                    // A late callback must not touch anything.
-                    attempt.Abandoned = true;
-                    RelayDiagnostics.Warning(attemptLabel + " timed out waiting for the GPU readback" +
-                                             (isLastAttempt ? "." : "; retrying."));
-                    continue;
-                }
-
-                if (!attempt.Failed && !attempt.Black && attempt.Image != null)
-                {
-                    accepted = attempt;
-                    goodIndex = i;
-                    goodStrategy = strategy;
-                    break;
-                }
-
-                if (attempt.Image != null)
-                {
-                    blackFallback = attempt;
-                }
-
-                if (attempt.Failed)
-                {
-                    RelayDiagnostics.Warning(attemptLabel + " failed" +
-                                             (string.IsNullOrEmpty(attempt.Note) ? string.Empty : ": " + attempt.Note) +
-                                             (isLastAttempt ? "." : "; retrying."));
-                }
-                else
-                {
-                    RelayDiagnostics.Warning(attemptLabel + " came back black (" + attempt.Stats + ")" +
-                                             (isLastAttempt ? "." : "; retrying."));
-                }
-            }
-
-            // One context line per screenshot, whatever the outcome: whether a player existed, whether the game was
-            // loading or teleporting, and what the capture texture looked like. This is what tells a screen that was
-            // genuinely black (loading screen, menu) apart from a capture that really failed.
-            RelayDiagnostics.Info("Screenshot context: " + context + ", freshTextures=" + freshTextures + ", " +
-                                  (_screenshotPipeline != null
-                                      ? _screenshotPipeline.DescribeTextures()
-                                      : "captureTexture=none") + ".");
-
-            if (accepted != null && goodStrategy == ScreenshotStrategy.BufferedFrame)
-            {
-                RelayDiagnostics.Warning(
-                    "Every full-size capture strategy failed or came back black; sending the newest buffered " +
-                    "death-video frame instead (" +
-                    accepted.Width + "x" + accepted.Height + ", " + accepted.Stats + ").");
-            }
-            else if (accepted != null && goodIndex > 0)
-            {
-                // An earlier strategy gave a black or failed frame and a later one gave a real picture: start with the
-                // working one from now on, including in the next game session.
-                _screenshotStrategy = goodStrategy;
-                SaveScreenshotStrategy(goodStrategy);
-                RelayDiagnostics.Info("Screenshot recovered with the " + goodStrategy + " strategy after " + goodIndex +
-                                      " black/failed attempt(s); it is saved as this PC's first-choice strategy from " +
-                                      "now on.");
             }
             else
             {
-                // nothing else to do for this case
-            }
+                ScreenshotRun run = NewScreenshotRun();
 
-            if (accepted != null)
-            {
-                // One line per screenshot, even when nothing went wrong, so a "my screenshot is black" report can be
-                // checked against what the capture actually measured (real brightness here means the problem is
-                // downstream).
-                RelayDiagnostics.Info("Screenshot captured with the " + goodStrategy + " strategy (attempt " +
-                                      (goodIndex + 1) + "/" +
-                                      order.Length + "): " + accepted.Width + "x" + accepted.Height + ", " +
-                                      accepted.Stats +
-                                      ", " + accepted.Extension.ToUpperInvariant() + " " +
-                                      accepted.Image.Length / Number1024 + " KB.");
-            }
-
-            ScreenshotAttempt toSend = accepted;
-
-            if (toSend == null)
-            {
-                toSend = blackFallback;
-
-                if (toSend != null)
+                // A freshly created render texture is warmed up with a throwaway capture a frame before the real one.
+                if (run.FreshTextures)
                 {
-                    RelayDiagnostics.Warning(
-                        "Every screenshot attempt was black or failed; sending the last frame anyway (the screen may " +
-                        "genuinely be black).");
+                    yield return new WaitForEndOfFrame();
+                    WarmUpScreenshotPipeline();
                 }
-            }
 
-            if (toSend == null)
-            {
-                RelayDiagnostics.Error("Screenshot capture failed: no attempt produced an image.");
-                yield break;
-            }
+                for (int i = 0; i < run.Order.Length && run.Accepted == null; i++)
+                {
+                    // Screen capture is only reliable once the frame has finished rendering, so every attempt,
+                    // including a retry, starts at the end of a frame.
+                    yield return new WaitForEndOfFrame();
 
-            QueueScreenshotUpload(webhookUrl, playerName, toSend.Image, toSend.Extension, toSend.ContentType,
-                toSend.FilenameSuffix + ModeFileSuffix(_screenshotMode));
+                    var attempt = new ScreenshotAttempt();
+                    StartScreenshotAttempt(run.Order[i], attempt, i == run.LastCaptureIndex);
+
+                    float deadline = Time.unscaledTime + ScreenshotAttemptTimeoutSeconds;
+                    while (!attempt.Done && Time.unscaledTime < deadline)
+                    {
+                        yield return null;
+                    }
+
+                    RecordScreenshotAttempt(run, i, attempt);
+                }
+
+                FinishScreenshotRun(webhook, run);
+            }
         }
         finally
         {
@@ -255,6 +148,195 @@ internal sealed partial class ClientCaptureService
                 _screenshotPipeline.ReleaseScratchBuffers();
                 _screenshotIdleReleaseAt = Time.unscaledTime + ScreenshotIdleReleaseSeconds;
             }
+        }
+    }
+
+    /// <summary>Reads everything the screenshot needs at the moment of the key press.</summary>
+    private ScreenshotRun NewScreenshotRun()
+    {
+        var run = new ScreenshotRun();
+        run.PlayerName = ClientConfig.IncludeScreenshotPlayerName.Value
+            ? ClientTextUtils.GetLocalPlayerName()
+            : "Valheim Player";
+        run.Order = BuildScreenshotStrategyOrder();
+        run.GoodStrategy = run.Order[0];
+        run.LastCaptureIndex = run.Order.Length - 2;
+        run.Context = DescribeScreenshotContext();
+        run.FreshTextures = run.Order[0] != ScreenshotStrategy.Synchronous &&
+                            (_screenshotPipeline == null || !_screenshotPipeline.HasLiveTextures);
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ClientCaptureService.NewScreenshotRun", Number2,
+                $"ClientCaptureService.NewScreenshotRun: returns {run.Context} (line 140) - " +
+                $"fresh={run.FreshTextures}, attempts={run.Order.Length}");
+        }
+
+        return run;
+    }
+
+    private void WarmUpScreenshotPipeline()
+    {
+        if (_screenshotPipeline == null)
+        {
+            _screenshotPipeline = new ScreenCapturePipeline();
+        }
+
+        _screenshotPipeline.WarmUp();
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ClientCaptureService.WarmUpScreenshotPipeline", Number2,
+                $"ClientCaptureService.WarmUpScreenshotPipeline: pipeline={_screenshotPipeline}");
+        }
+    }
+
+    /// <summary>Keeps a usable frame, or the best black one, and says why an attempt was not good enough.</summary>
+    private void RecordScreenshotAttempt(ScreenshotRun run, int index, ScreenshotAttempt attempt)
+    {
+        ScreenshotStrategy strategy = run.Order[index];
+        string tail = index == run.Order.Length - 1 ? "." : "; retrying.";
+        string attemptLabel = "Screenshot attempt " + (index + 1) + "/" + run.Order.Length + " (" + strategy + ")";
+
+        if (!attempt.Done)
+        {
+            // A late callback must not touch anything.
+            attempt.Abandoned = true;
+            RelayDiagnostics.Warning(attemptLabel + " timed out waiting for the GPU readback" + tail);
+        }
+        else if (!attempt.Failed && !attempt.Black && attempt.Image != null)
+        {
+            run.Accepted = attempt;
+            run.GoodIndex = index;
+            run.GoodStrategy = strategy;
+        }
+        else
+        {
+            if (attempt.Image != null)
+            {
+                run.BlackFallback = attempt;
+            }
+
+            WarnAboutAttempt(attemptLabel, attempt, tail);
+        }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ClientCaptureService.RecordScreenshotAttempt", Number2,
+                $"ClientCaptureService.RecordScreenshotAttempt: index={index}, strategy={strategy}, " +
+                $"done={attempt.Done}, accepted={run.Accepted != null}");
+        }
+    }
+
+    private static void WarnAboutAttempt(string attemptLabel, ScreenshotAttempt attempt, string tail)
+    {
+        if (attempt.Failed)
+        {
+            RelayDiagnostics.Warning(attemptLabel + " failed" +
+                                     (string.IsNullOrEmpty(attempt.Note) ? string.Empty : ": " + attempt.Note) +
+                                     tail);
+        }
+        else
+        {
+            RelayDiagnostics.Warning(attemptLabel + " came back black (" + attempt.Stats + ")" + tail);
+        }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ClientCaptureService.WarnAboutAttempt", Number2,
+                $"ClientCaptureService.WarnAboutAttempt: label={attemptLabel}, failed={attempt.Failed}");
+        }
+    }
+
+    /// <summary>Logs how the run went and queues the best frame for upload.</summary>
+    private void FinishScreenshotRun(string webhook, ScreenshotRun run)
+    {
+        LogScreenshotOutcome(run);
+
+        ScreenshotAttempt toSend = run.Accepted;
+
+        if (toSend == null)
+        {
+            toSend = run.BlackFallback;
+
+            if (toSend != null)
+            {
+                RelayDiagnostics.Warning(
+                    "Every screenshot attempt was black or failed; sending the last frame anyway (the screen may " +
+                    "genuinely be black).");
+            }
+        }
+
+        if (toSend == null)
+        {
+            RelayDiagnostics.Error("Screenshot capture failed: no attempt produced an image.");
+        }
+        else
+        {
+            QueueScreenshotUpload(webhook, run.PlayerName, toSend.Image, toSend.Extension, toSend.ContentType,
+                toSend.FilenameSuffix + ModeFileSuffix(_screenshotMode));
+        }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ClientCaptureService.FinishScreenshotRun", Number2,
+                $"ClientCaptureService.FinishScreenshotRun: player={run.PlayerName}, sending={toSend != null}");
+        }
+    }
+
+    private void LogScreenshotOutcome(ScreenshotRun run)
+    {
+        ScreenshotAttempt accepted = run.Accepted;
+        ScreenshotStrategy goodStrategy = run.GoodStrategy;
+
+        // One context line per screenshot, whatever the outcome: whether a player existed, whether the game was
+        // loading or teleporting, and what the capture texture looked like. This is what tells a screen that was
+        // genuinely black (loading screen, menu) apart from a capture that really failed.
+        RelayDiagnostics.Info("Screenshot context: " + run.Context + ", freshTextures=" + run.FreshTextures + ", " +
+                              (_screenshotPipeline != null
+                                  ? _screenshotPipeline.DescribeTextures()
+                                  : "captureTexture=none") + ".");
+
+        if (accepted != null && goodStrategy == ScreenshotStrategy.BufferedFrame)
+        {
+            RelayDiagnostics.Warning(
+                "Every full-size capture strategy failed or came back black; sending the newest buffered " +
+                "death-video frame instead (" +
+                accepted.Width + "x" + accepted.Height + ", " + accepted.Stats + ").");
+        }
+        else if (accepted != null && run.GoodIndex > 0)
+        {
+            // An earlier strategy gave a black or failed frame and a later one gave a real picture: start with the
+            // working one from now on, including in the next game session.
+            _screenshotStrategy = goodStrategy;
+            SaveScreenshotStrategy(goodStrategy);
+            RelayDiagnostics.Info("Screenshot recovered with the " + goodStrategy + " strategy after " +
+                                  run.GoodIndex +
+                                  " black/failed attempt(s); it is saved as this PC's first-choice strategy from " +
+                                  "now on.");
+        }
+        else
+        {
+            // nothing else to do for this case
+        }
+
+        if (accepted != null)
+        {
+            // One line per screenshot, even when nothing went wrong, so a "my screenshot is black" report can be
+            // checked against what the capture actually measured (real brightness here means the problem is
+            // downstream).
+            RelayDiagnostics.Info("Screenshot captured with the " + goodStrategy + " strategy (attempt " +
+                                  (run.GoodIndex + 1) + "/" +
+                                  run.Order.Length + "): " + accepted.Width + "x" + accepted.Height + ", " +
+                                  accepted.Stats +
+                                  ", " + accepted.Extension.ToUpperInvariant() + " " +
+                                  accepted.Image.Length / Number1024 + " KB.");
+        }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ClientCaptureService.LogScreenshotOutcome", Number2,
+                $"ClientCaptureService.LogScreenshotOutcome: strategy={goodStrategy}, goodIndex={run.GoodIndex}");
         }
     }
 

@@ -34,19 +34,52 @@ internal static partial class ReportStats
                 $"ReportStats.RecordBossKill(key={key}, bossName={bossName}, killer={killer})");
         }
 
-        if (!Collecting())
+        if (Collecting())
         {
-            if (RuleLog.IsOn())
+            string boss = BossNameForReport(bossName);
+            string killerName = NormalizeName(killer) ?? string.Empty;
+
+            // The same identity the players' games use for this boss when they report its hits and the players it
+            // killed.
+            string instanceKey = BossCatalog.InstanceKeyForName(boss, key) ?? string.Empty;
+            if (instanceKey.Length > ReportProtocol.MaxNameChars)
             {
-                ModLog.Every("ReportStats.RecordBossKill:265", Number2,
-                    $"ReportStats.RecordBossKill: returns (line 265) - inputs (key={key}, bossName={bossName}, " +
-                    $"killer={killer})");
+                instanceKey = string.Empty;
             }
 
-            return;
-        }
+            bool recorded;
+            int playerKills = 0;
+            double hitDamage = 0.0;
 
-        // Known bosses arrive with their English name; any other creature may arrive as a name key or prefab name.
+            lock (Sync)
+            {
+                ReportBossKill row = AddBossKillLocked(key, boss, killerName, instanceKey);
+                recorded = row != null;
+                if (recorded)
+                {
+                    playerKills = row.PlayerKills;
+                    hitDamage = row.HighestHit;
+                }
+            }
+
+            if (recorded)
+            {
+                RelayDiagnostics.Info("[Report] Boss kill recorded: '" + boss + "'" +
+                                      (killerName.Length > 0
+                                          ? " (killing blow by '" + killerName + "')"
+                                          : string.Empty) +
+                                      ", players killed by it: " + playerKills.ToString(CultureInfo.InvariantCulture) +
+                                      ", highest hit received: " +
+                                      Math.Round(hitDamage).ToString(CultureInfo.InvariantCulture) + ".");
+            }
+        }
+    }
+
+    /// <summary>
+    ///     Known bosses arrive with their English name; any other creature may arrive as a name key or prefab name.
+    /// </summary>
+    private static string BossNameForReport(string bossName)
+    {
         string boss = EnglishNames.CreatureToEnglish(BossCatalog.StripTags(bossName), null);
         if (boss.Length == 0)
         {
@@ -58,51 +91,38 @@ internal static partial class ReportStats
             boss = boss.Substring(0, ReportProtocol.MaxNameChars);
         }
 
-        string killerName = NormalizeName(killer) ?? string.Empty;
-
-        // The same identity the players' games use for this boss when they report its hits and the players it killed.
-        string instanceKey = BossCatalog.InstanceKeyForName(boss, key) ?? string.Empty;
-        if (instanceKey.Length > ReportProtocol.MaxNameChars)
+        if (RuleLog.IsOn())
         {
-            instanceKey = string.Empty;
+            ModLog.Every("ReportStats.BossNameForReport", Number2,
+                $"ReportStats.BossNameForReport: returns {boss} (line 59) - bossName={bossName}");
         }
 
-        int playerKills = 0;
-        double hitDamage = 0.0;
+        return boss;
+    }
 
-        lock (Sync)
+    /// <summary>
+    ///     Adds the kill, taking over what was collected about this boss while it was alive. Null when the same kill
+    ///     was counted before or the list is full. Caller must hold Sync.
+    /// </summary>
+    private static ReportBossKill AddBossKillLocked(string key, string boss, string killerName, string instanceKey)
+    {
+        ReportBossKill row = null;
+        bool isNew = true;
+
+        if (!string.IsNullOrEmpty(key))
         {
-            if (!string.IsNullOrEmpty(key))
+            isNew = SeenBossKeys.Add(key);
+
+            // Saved even when the kill list below is full, so the key is still remembered after a restart.
+            if (isNew)
             {
-                if (!SeenBossKeys.Add(key))
-                {
-                    if (RuleLog.IsOn())
-                    {
-                        ModLog.Every("ReportStats.RecordBossKill:289", Number2,
-                            $"ReportStats.RecordBossKill: returns (line 289) - inputs (key={key}, " +
-                            $"bossName={bossName}, killer={killer})");
-                    }
-
-                    return;
-                }
-
-                // Saved even when the kill list below is full, so the key is still remembered after a restart.
                 _dirty = true;
             }
+        }
 
-            if (BossKills.Count >= MaxBossKills)
-            {
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("ReportStats.RecordBossKill:296", Number2,
-                        $"ReportStats.RecordBossKill: returns (line 296) - inputs (key={key}, bossName={bossName}, " +
-                        $"killer={killer})");
-                }
-
-                return;
-            }
-
-            var row = new ReportBossKill
+        if (isNew && BossKills.Count < MaxBossKills)
+        {
+            row = new ReportBossKill
             {
                 Boss = boss,
                 Killer = killerName,
@@ -128,16 +148,16 @@ internal static partial class ReportStats
                 GetOrAddLocked(killerName);
             }
 
-            playerKills = row.PlayerKills;
-            hitDamage = row.HighestHit;
             _dirty = true;
         }
 
-        RelayDiagnostics.Info("[Report] Boss kill recorded: '" + boss + "'" +
-                              (killerName.Length > 0 ? " (killing blow by '" + killerName + "')" : string.Empty) +
-                              ", players killed by it: " + playerKills.ToString(CultureInfo.InvariantCulture) +
-                              ", highest hit received: " +
-                              Math.Round(hitDamage).ToString(CultureInfo.InvariantCulture) + ".");
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ReportStats.AddBossKillLocked", Number2,
+                $"ReportStats.AddBossKillLocked: returns {row} (line 131) - key={key}, boss={boss}");
+        }
+
+        return row;
     }
 
     /// <summary>
@@ -216,60 +236,38 @@ internal static partial class ReportStats
                 $"weapon={weapon})");
         }
 
-        if (!Collecting() || double.IsNaN(damage) || double.IsInfinity(damage) || damage <= 0.0)
-        {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("ReportStats.RecordBossHit:367", Number2,
-                    $"ReportStats.RecordBossHit: returns (line 367) - inputs (instanceKey={instanceKey}, " +
-                    $"playerName={playerName}, damage={damage}, weapon={weapon})");
-            }
+        string key = (instanceKey ?? string.Empty).Trim();
 
-            return;
+        if (Collecting() && !double.IsNaN(damage) && !double.IsInfinity(damage) && damage > 0.0 &&
+            key.Length > 0 && key.Length <= ReportProtocol.MaxNameChars)
+        {
+            double capped = Math.Min(damage, MaxDamagePerEntry);
+            string by = NormalizeName(playerName) ?? string.Empty;
+            string weaponName = NormalizeName(EnglishNames.ToEnglish(weapon)) ?? "Unknown weapon";
+
+            lock (Sync)
+            {
+                StoreBossHitLocked(key, by, capped, weaponName);
+            }
         }
+    }
 
-        instanceKey = (instanceKey ?? string.Empty).Trim();
-        if (instanceKey.Length == 0 || instanceKey.Length > ReportProtocol.MaxNameChars)
+    /// <summary>Keeps the hit when it is the biggest this boss received. Caller must hold Sync.</summary>
+    private static void StoreBossHitLocked(string instanceKey, string by, double damage, string weaponName)
+    {
+        ReportBossKill row = FindRecentBossKillLocked(instanceKey);
+        if (row != null)
         {
-            if (RuleLog.IsOn())
+            if (damage > row.HighestHit)
             {
-                ModLog.Every("ReportStats.RecordBossHit:371", Number2,
-                    $"ReportStats.RecordBossHit: returns (line 371) - inputs (instanceKey={instanceKey}, " +
-                    $"playerName={playerName}, damage={damage}, weapon={weapon})");
+                row.HighestHit = damage;
+                row.HighestHitBy = by;
+                row.HighestHitWeapon = weaponName;
+                _dirty = true;
             }
-
-            return;
         }
-
-        damage = Math.Min(damage, MaxDamagePerEntry);
-        string by = NormalizeName(playerName) ?? string.Empty;
-        string weaponName = NormalizeName(EnglishNames.ToEnglish(weapon)) ?? "Unknown weapon";
-
-        lock (Sync)
+        else
         {
-            ReportBossKill row = FindRecentBossKillLocked(instanceKey);
-            if (row != null)
-            {
-                if (damage > row.HighestHit)
-                {
-                    row.HighestHit = damage;
-                    row.HighestHitBy = by;
-                    row.HighestHitWeapon = weaponName;
-                    _dirty = true;
-                }
-
-                {
-                    if (RuleLog.IsOn())
-                    {
-                        ModLog.Every("ReportStats.RecordBossHit:389", Number2,
-                            $"ReportStats.RecordBossHit: returns (line 389) - inputs (instanceKey={instanceKey}, " +
-                            $"playerName={playerName}, damage={damage}, weapon={weapon})");
-                    }
-
-                    return;
-                }
-            }
-
             BossFight fight = GetOrAddBossFightLocked(instanceKey);
             if (damage > fight.HighestHit)
             {
@@ -279,6 +277,12 @@ internal static partial class ReportStats
             }
 
             _dirty = true;
+        }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ReportStats.StoreBossHitLocked", Number2,
+                $"ReportStats.StoreBossHitLocked: key={instanceKey}, damage={damage}, by={by}");
         }
     }
 
@@ -334,12 +338,6 @@ internal static partial class ReportStats
     /// </summary>
     private static BossFight GetOrAddBossFightLocked(string instanceKey)
     {
-        if (RuleLog.IsOn())
-        {
-            ModLog.Every("ReportStats.GetOrAddBossFightLocked", Number2,
-                $"ReportStats.GetOrAddBossFightLocked(instanceKey={instanceKey})");
-        }
-
         BossFight fight;
         if (!BossFights.TryGetValue(instanceKey, out fight))
         {
@@ -347,21 +345,7 @@ internal static partial class ReportStats
 
             if (BossFights.Count >= MaxBossFights)
             {
-                string oldestKey = null;
-                DateTimeOffset oldest = DateTimeOffset.MaxValue;
-                foreach (KeyValuePair<string, BossFight> entry in BossFights)
-                {
-                    if (entry.Value.LastUpdateUtc < oldest)
-                    {
-                        oldest = entry.Value.LastUpdateUtc;
-                        oldestKey = entry.Key;
-                    }
-                }
-
-                if (oldestKey != null)
-                {
-                    BossFights.Remove(oldestKey);
-                }
+                RemoveOldestBossFightLocked();
             }
 
             fight = new BossFight();
@@ -369,15 +353,38 @@ internal static partial class ReportStats
         }
 
         fight.LastUpdateUtc = WallClock.UtcNow;
-        {
-            BossFight getOrAddBossFightLocked = fight;
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("ReportStats.GetOrAddBossFightLocked:457", Number2,
-                    $"ReportStats.GetOrAddBossFightLocked: returns {getOrAddBossFightLocked} (line 457)");
-            }
 
-            return getOrAddBossFightLocked;
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ReportStats.GetOrAddBossFightLocked", Number2,
+                $"ReportStats.GetOrAddBossFightLocked: returns {fight} (line 373) - instanceKey={instanceKey}");
+        }
+
+        return fight;
+    }
+
+    private static void RemoveOldestBossFightLocked()
+    {
+        string oldestKey = null;
+        DateTimeOffset oldest = DateTimeOffset.MaxValue;
+        foreach (KeyValuePair<string, BossFight> entry in BossFights)
+        {
+            if (entry.Value.LastUpdateUtc < oldest)
+            {
+                oldest = entry.Value.LastUpdateUtc;
+                oldestKey = entry.Key;
+            }
+        }
+
+        if (oldestKey != null)
+        {
+            BossFights.Remove(oldestKey);
+        }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ReportStats.RemoveOldestBossFightLocked", Number2,
+                $"ReportStats.RemoveOldestBossFightLocked: removed={oldestKey}, fights={BossFights.Count}");
         }
     }
 

@@ -1,7 +1,6 @@
 // ReportStyleSheet.Part2.cs - more members of ReportStyleSheet (class split: no class over 500 lines)
 
 using System;
-using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using KydlCore.Common;
 using UnityEngine;
@@ -12,159 +11,24 @@ namespace ValheimDiscordRelay.Presentation.Report;
 
 internal sealed partial class ReportStyleSheet
 {
-    private const float Number2553 = 255f;
-
-    private const float Number2552 = 255f;
-
     private const double Number2 = 2d;
     private const float Number255 = 255f;
     private const float Number100 = 100f;
     private const int Number22 = 2;
+    private const int AlphaIndex = 3;
 
     /// <summary>
     ///     The boxed StyleColor, StyleLength, StyleFloat or StyleEnum for a value, or null when it does not fit.
     /// </summary>
     private static object ParseValue(Type styleType, string value)
     {
-        if (RuleLog.IsOn())
-        {
-            ModLog.Every("ReportStyleSheet.ParseValue", Number2,
-                $"ReportStyleSheet.ParseValue(styleType={styleType}, value={value})");
-        }
-
         value = value.Trim();
         string lower = value.ToLowerInvariant();
+        object parsed = null;
 
         try
         {
-            if (lower == "initial")
-            {
-                object parseValue = Activator.CreateInstance(styleType, StyleKeyword.Initial);
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("ReportStyleSheet.ParseValue:185", Number2,
-                        $"ReportStyleSheet.ParseValue: returns {parseValue} (line 185)");
-                }
-
-                return parseValue;
-            }
-
-            if (styleType == typeof(StyleColor))
-            {
-                Color color;
-                {
-                    object parseValueResult = TryParseColor(value, out color) ? new StyleColor(color) : null;
-                    if (RuleLog.IsOn())
-                    {
-                        ModLog.Every("ReportStyleSheet.ParseValue:190", Number2,
-                            $"ReportStyleSheet.ParseValue: returns {parseValueResult} (line 190)");
-                    }
-
-                    return parseValueResult;
-                }
-            }
-
-            if (styleType == typeof(StyleLength))
-            {
-                if (lower == "auto")
-                {
-                    var parseValueValue = new StyleLength(StyleKeyword.Auto);
-                    if (RuleLog.IsOn())
-                    {
-                        ModLog.Every("ReportStyleSheet.ParseValue:196", Number2,
-                            $"ReportStyleSheet.ParseValue: returns {parseValueValue} (line 196)");
-                    }
-
-                    return parseValueValue;
-                }
-
-                if (lower == "none")
-                {
-                    var parseValue2 = new StyleLength(StyleKeyword.None);
-                    if (RuleLog.IsOn())
-                    {
-                        ModLog.Every("ReportStyleSheet.ParseValue:199", Number2,
-                            $"ReportStyleSheet.ParseValue: returns {parseValue2} (line 199)");
-                    }
-
-                    return parseValue2;
-                }
-
-                Length length;
-                {
-                    object parseValue3 = TryParseLength(lower, out length) ? new StyleLength(length) : null;
-                    if (RuleLog.IsOn())
-                    {
-                        ModLog.Every("ReportStyleSheet.ParseValue:202", Number2,
-                            $"ReportStyleSheet.ParseValue: returns {parseValue3} (line 202)");
-                    }
-
-                    return parseValue3;
-                }
-            }
-
-            if (styleType == typeof(StyleFloat))
-            {
-                // USS writes widths with a unit (border-width: 1px); the bare number (border-width: 1) is accepted too.
-                string digits = lower.EndsWith("px", StringComparison.Ordinal)
-                    ? lower.Substring(0, lower.Length - 2)
-                    : lower;
-
-                float number;
-                {
-                    object parseValue4 = TryParseNumber(digits, out number) ? new StyleFloat(number) : null;
-                    if (RuleLog.IsOn())
-                    {
-                        ModLog.Every("ReportStyleSheet.ParseValue:211", Number2,
-                            $"ReportStyleSheet.ParseValue: returns {parseValue4} (line 211)");
-                    }
-
-                    return parseValue4;
-                }
-            }
-
-            if (styleType == typeof(StyleFontDefinition))
-            {
-                // Only Valheim's own fonts, by keyword (see ReportFonts). A font the game does not have unsets the
-                // property instead, so the element keeps the font it inherits from the window.
-                if (!ReportFonts.IsKeyword(lower))
-                {
-                    if (RuleLog.IsOn())
-                    {
-                        ModLog.Every("ReportStyleSheet.ParseValue:219", Number2,
-                            $"ReportStyleSheet.ParseValue: returns null (line 219) - inputs (styleType={styleType}, " +
-                            $"value={value})");
-                    }
-
-                    return null;
-                }
-
-                Font font = ReportFonts.Get(lower);
-                return font != null
-                    ? (object)new StyleFontDefinition(FontDefinition.FromFont(font))
-                    : new StyleFontDefinition(StyleKeyword.Null);
-            }
-
-            if (styleType.IsGenericType && styleType.GetGenericTypeDefinition() == typeof(StyleEnum<>))
-            {
-                Type enumType = styleType.GetGenericArguments()[0];
-                string key = lower.Replace("-", string.Empty);
-
-                foreach (string enumName in Enum.GetNames(enumType))
-                {
-                    if (string.Equals(enumName, key, StringComparison.OrdinalIgnoreCase))
-                    {
-                        object createInstance = Activator.CreateInstance(styleType, Enum.Parse(enumType, enumName));
-                        if (RuleLog.IsOn())
-                        {
-                            ModLog.Every("ReportStyleSheet.ParseValue:235", Number2,
-                                $"ReportStyleSheet.ParseValue: returns {createInstance} (line 235)");
-                        }
-
-                        return createInstance;
-                    }
-                }
-            }
+            parsed = ParseTyped(styleType, value, lower);
         }
         catch (Exception caught)
         {
@@ -172,19 +36,165 @@ internal sealed partial class ReportStyleSheet
             {
                 RuleLog.Verbose($"ReportStyleSheet.Values.238: caught {caught.GetType().FullName}: {caught.Message}");
             }
+
             // A type this reader cannot build: treated as an unsupported value.
         }
 
+        if (RuleLog.IsOn())
         {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("ReportStyleSheet.ParseValue:244", Number2,
-                    $"ReportStyleSheet.ParseValue: returns null (line 244) - inputs (styleType={styleType}, " +
-                    $"value={value})");
-            }
-
-            return null;
+            ModLog.Every("ReportStyleSheet.ParseValue:244", Number2,
+                $"ReportStyleSheet.ParseValue: returns {parsed} (line 244) - inputs (styleType={styleType}, " +
+                $"value={value})");
         }
+
+        return parsed;
+    }
+
+    private static object ParseTyped(Type styleType, string value, string lower)
+    {
+        object parsed = null;
+        if (lower == "initial")
+        {
+            parsed = Activator.CreateInstance(styleType, StyleKeyword.Initial);
+        }
+        else if (styleType == typeof(StyleColor))
+        {
+            parsed = ParseColorValue(value);
+        }
+        else if (styleType == typeof(StyleLength))
+        {
+            parsed = ParseLengthValue(lower);
+        }
+        else if (styleType == typeof(StyleFloat))
+        {
+            parsed = ParseFloatValue(lower);
+        }
+        else if (styleType == typeof(StyleFontDefinition))
+        {
+            parsed = ParseFontValue(lower);
+        }
+        else if (styleType.IsGenericType && styleType.GetGenericTypeDefinition() == typeof(StyleEnum<>))
+        {
+            parsed = ParseEnumValue(styleType, lower);
+        }
+        else
+        {
+            // nothing else to do for this case
+        }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ReportStyleSheet.ParseTyped", Number2,
+                $"ReportStyleSheet.ParseTyped: returns {parsed} (line 185) - inputs (styleType={styleType}, " +
+                $"lower={lower})");
+        }
+
+        return parsed;
+    }
+
+    private static object ParseColorValue(string value)
+    {
+        Color color;
+        object parsed = TryParseColor(value, out color) ? new StyleColor(color) : null;
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ReportStyleSheet.ParseColorValue", Number2,
+                $"ReportStyleSheet.ParseColorValue: returns {parsed} (line 190) - inputs (value={value})");
+        }
+
+        return parsed;
+    }
+
+    private static object ParseLengthValue(string lower)
+    {
+        object parsed;
+        Length length;
+        if (lower == "auto")
+        {
+            parsed = new StyleLength(StyleKeyword.Auto);
+        }
+        else if (lower == "none")
+        {
+            parsed = new StyleLength(StyleKeyword.None);
+        }
+        else
+        {
+            parsed = TryParseLength(lower, out length) ? new StyleLength(length) : null;
+        }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ReportStyleSheet.ParseLengthValue", Number2,
+                $"ReportStyleSheet.ParseLengthValue: returns {parsed} (line 196) - inputs (lower={lower})");
+        }
+
+        return parsed;
+    }
+
+    private static object ParseFloatValue(string lower)
+    {
+        // USS writes widths with a unit (border-width: 1px); the bare number (border-width: 1) is accepted too.
+        string digits = lower.EndsWith("px", StringComparison.Ordinal)
+            ? lower.Substring(0, lower.Length - 2)
+            : lower;
+
+        float number;
+        object parsed = TryParseNumber(digits, out number) ? new StyleFloat(number) : null;
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ReportStyleSheet.ParseFloatValue", Number2,
+                $"ReportStyleSheet.ParseFloatValue: returns {parsed} (line 211) - inputs (lower={lower})");
+        }
+
+        return parsed;
+    }
+
+    /// <summary>
+    ///     Only Valheim's own fonts, by keyword (see ReportFonts). A font the game does not have unsets the property
+    ///     instead, so the element keeps the font it inherits from the window.
+    /// </summary>
+    private static object ParseFontValue(string lower)
+    {
+        object parsed = null;
+        if (ReportFonts.IsKeyword(lower))
+        {
+            Font font = ReportFonts.Get(lower);
+            parsed = font != null
+                ? (object)new StyleFontDefinition(FontDefinition.FromFont(font))
+                : new StyleFontDefinition(StyleKeyword.Null);
+        }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ReportStyleSheet.ParseFontValue", Number2,
+                $"ReportStyleSheet.ParseFontValue: returns {parsed} (line 219) - inputs (lower={lower})");
+        }
+
+        return parsed;
+    }
+
+    private static object ParseEnumValue(Type styleType, string lower)
+    {
+        Type enumType = styleType.GetGenericArguments()[0];
+        string key = lower.Replace("-", string.Empty);
+        string[] names = Enum.GetNames(enumType);
+        object parsed = null;
+
+        for (int i = 0; parsed == null && i < names.Length; i++)
+        {
+            if (string.Equals(names[i], key, StringComparison.OrdinalIgnoreCase))
+            {
+                parsed = Activator.CreateInstance(styleType, Enum.Parse(enumType, names[i]));
+            }
+        }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ReportStyleSheet.ParseEnumValue", Number2,
+                $"ReportStyleSheet.ParseEnumValue: returns {parsed} (line 235) - inputs (lower={lower})");
+        }
+
+        return parsed;
     }
 
     private static bool TryParseNumber(string text, out float number)
@@ -208,61 +218,37 @@ internal sealed partial class ReportStyleSheet
 
     private static bool TryParseLength(string lower, out Length length)
     {
-        if (RuleLog.IsOn())
-        {
-            ModLog.Every("ReportStyleSheet.TryParseLength", Number2, $"ReportStyleSheet.TryParseLength(lower={lower})");
-        }
-
         length = default;
         float number;
+        bool ok;
 
         if (lower.EndsWith("%", StringComparison.Ordinal))
         {
-            if (!TryParseNumber(lower.Substring(0, lower.Length - 1), out number))
+            ok = TryParseNumber(lower.Substring(0, lower.Length - 1), out number);
+            if (ok)
             {
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("ReportStyleSheet.TryParseLength:262", Number2,
-                        $"ReportStyleSheet.TryParseLength: returns false (line 262) - inputs (lower={lower})");
-                }
-
-                return false;
-            }
-
-            length = new Length(number, LengthUnit.Percent);
-            {
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("ReportStyleSheet.TryParseLength:265", Number2,
-                        $"ReportStyleSheet.TryParseLength: returns true (line 265) - inputs (lower={lower})");
-                }
-
-                return true;
+                length = new Length(number, LengthUnit.Percent);
             }
         }
-
-        string digits = lower.EndsWith("px", StringComparison.Ordinal) ? lower.Substring(0, lower.Length - 2) : lower;
-        if (!TryParseNumber(digits, out number))
+        else
         {
-            if (RuleLog.IsOn())
+            string digits = lower.EndsWith("px", StringComparison.Ordinal)
+                ? lower.Substring(0, lower.Length - 2)
+                : lower;
+            ok = TryParseNumber(digits, out number);
+            if (ok)
             {
-                ModLog.Every("ReportStyleSheet.TryParseLength:270", Number2,
-                    $"ReportStyleSheet.TryParseLength: returns false (line 270) - inputs (lower={lower})");
+                length = new Length(number, LengthUnit.Pixel);
             }
-
-            return false;
         }
 
-        length = new Length(number, LengthUnit.Pixel);
+        if (RuleLog.IsOn())
         {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("ReportStyleSheet.TryParseLength:273", Number2,
-                    $"ReportStyleSheet.TryParseLength: returns true (line 273) - inputs (lower={lower})");
-            }
-
-            return true;
+            ModLog.Every("ReportStyleSheet.TryParseLength:273", Number2,
+                $"ReportStyleSheet.TryParseLength: returns {ok} (line 273) - inputs (lower={lower})");
         }
+
+        return ok;
     }
 
     /// <summary>
@@ -271,104 +257,92 @@ internal sealed partial class ReportStyleSheet
     /// </summary>
     private static bool TryParseColor(string text, out Color color)
     {
+        string lower = text.Trim().ToLowerInvariant();
+        bool ok = lower.StartsWith("rgb", StringComparison.Ordinal)
+            ? TryParseRgb(lower, out color)
+            : ColorUtility.TryParseHtmlString(lower, out color);
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportStyleSheet.TryParseColor", Number2, $"ReportStyleSheet.TryParseColor(text={text})");
+            ModLog.Every("ReportStyleSheet.TryParseColor:318", Number2,
+                $"ReportStyleSheet.TryParseColor: returns {ok} (line 318) - inputs (text={text})");
         }
 
+        return ok;
+    }
+
+    /// <summary>rgb(r, g, b) and rgba(r, g, b, a); the colour stays clear when the text does not fit.</summary>
+    private static bool TryParseRgb(string lower, out Color color)
+    {
         color = Color.clear;
-        string lower = text.Trim().ToLowerInvariant();
+        float r = 0f;
+        float g = 0f;
+        float b = 0f;
+        float a = 1f;
+        string[] parts = RgbParts(lower);
 
-        if (lower.StartsWith("rgb", StringComparison.Ordinal))
+        bool ok = parts.Length > 0 && TryParseNumber(parts[0], out r) && TryParseNumber(parts[1], out g) &&
+                  TryParseNumber(parts[Number22], out b);
+        if (ok && parts.Length == 4)
         {
-            int open = lower.IndexOf('(');
-            int close = lower.LastIndexOf(')');
-            if (open < 0 || close < open)
-            {
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("ReportStyleSheet.TryParseColor:288", Number2,
-                        $"ReportStyleSheet.TryParseColor: returns false (line 288) - inputs (text={text})");
-                }
+            ok = TryParseAlpha(parts[AlphaIndex], out a);
+        }
 
-                return false;
-            }
+        if (ok)
+        {
+            color = new Color(Mathf.Clamp01(r / Number255), Mathf.Clamp01(g / Number255),
+                Mathf.Clamp01(b / Number255), Mathf.Clamp01(a));
+        }
 
-            string[] parts = lower.Substring(open + 1, close - open - 1)
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ReportStyleSheet.TryParseRgb", Number2,
+                $"ReportStyleSheet.TryParseRgb: returns {ok} (line 315) - inputs (lower={lower})");
+        }
+
+        return ok;
+    }
+
+    /// <summary>The 3 or 4 numbers between the brackets; empty when there are no brackets or another count.</summary>
+    private static string[] RgbParts(string lower)
+    {
+        string[] parts = Array.Empty<string>();
+        int open = lower.IndexOf('(');
+        int close = lower.LastIndexOf(')');
+        if (open >= 0 && close >= open)
+        {
+            string[] split = lower.Substring(open + 1, close - open - 1)
                 .Split(new[] { ',', ' ', '/' }, StringSplitOptions.RemoveEmptyEntries);
-
-            if (parts.Length != 3 && parts.Length != 4)
+            if (split.Length == 3 || split.Length == 4)
             {
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("ReportStyleSheet.TryParseColor:294", Number2,
-                        $"ReportStyleSheet.TryParseColor: returns false (line 294) - inputs (text={text})");
-                }
-
-                return false;
-            }
-
-            float r;
-            float g;
-            float b;
-            float a = 1f;
-
-            if (!TryParseNumber(parts[0], out r) || !TryParseNumber(parts[1], out g) ||
-                !TryParseNumber(parts[Number22], out b))
-            {
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("ReportStyleSheet.TryParseColor:300", Number2,
-                        $"ReportStyleSheet.TryParseColor: returns false (line 300) - inputs (text={text})");
-                }
-
-                return false;
-            }
-
-            if (parts.Length == 4)
-            {
-                string alpha = parts[3];
-                bool percent = alpha.EndsWith("%", StringComparison.Ordinal);
-
-                if (!TryParseNumber(percent ? alpha.Substring(0, alpha.Length - 1) : alpha, out a))
-                {
-                    if (RuleLog.IsOn())
-                    {
-                        ModLog.Every("ReportStyleSheet.TryParseColor:308", Number2,
-                            $"ReportStyleSheet.TryParseColor: returns false (line 308) - inputs (text={text})");
-                    }
-
-                    return false;
-                }
-
-                if (percent)
-                {
-                    a /= Number100;
-                }
-            }
-
-            color = new Color(Mathf.Clamp01(r / Number255), Mathf.Clamp01(g / Number2552), Mathf.Clamp01(b / Number2553),
-                Mathf.Clamp01(a));
-            {
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("ReportStyleSheet.TryParseColor:315", Number2,
-                        $"ReportStyleSheet.TryParseColor: returns true (line 315) - inputs (text={text})");
-                }
-
-                return true;
+                parts = split;
             }
         }
 
+        if (RuleLog.IsOn())
         {
-            bool tryParseColor = ColorUtility.TryParseHtmlString(lower, out color);
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("ReportStyleSheet.TryParseColor:318", Number2,
-                    $"ReportStyleSheet.TryParseColor: returns {tryParseColor} (line 318)");
-            }
-
-            return tryParseColor;
+            ModLog.Every("ReportStyleSheet.RgbParts", Number2,
+                $"ReportStyleSheet.RgbParts: returns {parts.Length} parts (line 288) - inputs (lower={lower})");
         }
+
+        return parts;
+    }
+
+    /// <summary>The alpha of rgba(...): a number from 0 to 1, or a percentage.</summary>
+    private static bool TryParseAlpha(string alpha, out float a)
+    {
+        bool percent = alpha.EndsWith("%", StringComparison.Ordinal);
+        bool ok = TryParseNumber(percent ? alpha.Substring(0, alpha.Length - 1) : alpha, out a);
+        if (ok && percent)
+        {
+            a /= Number100;
+        }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ReportStyleSheet.TryParseAlpha", Number2,
+                $"ReportStyleSheet.TryParseAlpha: returns {ok} (line 308) - inputs (alpha={alpha}, a={a})");
+        }
+
+        return ok;
     }
 }

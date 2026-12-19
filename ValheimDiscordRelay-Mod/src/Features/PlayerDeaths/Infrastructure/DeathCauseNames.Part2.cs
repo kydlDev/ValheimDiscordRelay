@@ -1,5 +1,6 @@
 // DeathCauseNames.Part2.cs - more members of DeathCauseNames (class split: no class over 500 lines)
 
+using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
 using KydlCore.Common;
 using ValheimDiscordRelay.Core;
@@ -10,6 +11,48 @@ internal static partial class DeathCauseNames
 {
     private const double Number2 = 2d;
 
+    private static readonly Dictionary<HitData.HitType, string> CauseNames =
+        new Dictionary<HitData.HitType, string>
+        {
+            { HitData.HitType.Drowning, "Drowning" },
+            { HitData.HitType.Burning, "Burning" },
+            { HitData.HitType.Freezing, "Freezing" },
+            { HitData.HitType.Poisoned, "Poison" },
+            { HitData.HitType.Water, "Water damage" },
+            { HitData.HitType.Smoke, "Smoke" },
+            { HitData.HitType.EdgeOfWorld, "Edge of the world" },
+            { HitData.HitType.CinderFire, "Cinder fire" },
+            { HitData.HitType.AshlandsOcean, "Ashlands ocean" },
+            { HitData.HitType.AshlandsLava, "Lava" },
+            { HitData.HitType.Incinerator, "Incinerator" },
+            { HitData.HitType.Fall, "Fall damage" },
+            { HitData.HitType.Self, "Self-inflicted damage" },
+            { HitData.HitType.Tree, "Falling tree" },
+            { HitData.HitType.Cart, "Cart" },
+            { HitData.HitType.Boat, "Boat" },
+            { HitData.HitType.Structural, "Collapsing structure" },
+            { HitData.HitType.Stalagtite, "Falling stalactite" },
+            { HitData.HitType.DrawBridge, "Drawbridge" },
+            { HitData.HitType.Turret, "Turret" },
+            { HitData.HitType.Catapult, "Catapult" },
+            { HitData.HitType.Impact, "Impact damage" }
+        };
+
+    private static readonly Dictionary<HitData.HitType, string> CausePhrases =
+        new Dictionary<HitData.HitType, string>
+        {
+            { HitData.HitType.Burning, "burning" },
+            { HitData.HitType.Freezing, "freezing" },
+            { HitData.HitType.Poisoned, "poisoning" },
+            { HitData.HitType.Smoke, "smoke inhalation" },
+            { HitData.HitType.EdgeOfWorld, "the edge of the world" },
+            { HitData.HitType.CinderFire, "cinder fire" },
+            { HitData.HitType.AshlandsLava, "taking a dip in lava" },
+            { HitData.HitType.Incinerator, "getting incinerated" },
+            { HitData.HitType.Fall, "falling" },
+            { HitData.HitType.Self, "self-inflicted damage" }
+        };
+
     /// <summary>
     ///     The English name the weekly report files an environmental death under, from the type of the killing hit. The
     ///     wording of the death message is never used for this: it holds the player's name and random jokes, so
@@ -18,263 +61,19 @@ internal static partial class DeathCauseNames
     /// </summary>
     internal static string EnvironmentalCauseName(HitData.HitType type)
     {
+        string name;
+        if (!CauseNames.TryGetValue(type, out name))
+        {
+            name = null;
+        }
+
         if (RuleLog.IsOn())
         {
             ModLog.Every("DeathCauseNames.EnvironmentalCauseName", Number2,
-                $"DeathCauseNames.EnvironmentalCauseName(type={type})");
+                $"DeathCauseNames.EnvironmentalCauseName: returns {name} (line 462) - type={type}");
         }
 
-        switch (type)
-        {
-            case HitData.HitType.Drowning:
-            {
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("DeathCauseNames.EnvironmentalCauseName:462", Number2,
-                        $"DeathCauseNames.EnvironmentalCauseName: returns \"Drowning\" (line 462) - inputs " +
-                        $"(type={type})");
-                }
-
-                return "Drowning";
-            }
-            case HitData.HitType.Burning:
-            {
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("DeathCauseNames.EnvironmentalCauseName:463", Number2,
-                        $"DeathCauseNames.EnvironmentalCauseName: returns \"Burning\" (line 463) - inputs " +
-                        $"(type={type})");
-                }
-
-                return "Burning";
-            }
-            case HitData.HitType.Freezing:
-            {
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("DeathCauseNames.EnvironmentalCauseName:464", Number2,
-                        $"DeathCauseNames.EnvironmentalCauseName: returns \"Freezing\" (line 464) - inputs " +
-                        $"(type={type})");
-                }
-
-                return "Freezing";
-            }
-            case HitData.HitType.Poisoned:
-            {
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("DeathCauseNames.EnvironmentalCauseName:465", Number2,
-                        $"DeathCauseNames.EnvironmentalCauseName: returns \"Poison\" (line 465) - inputs " +
-                        $"(type={type})");
-                }
-
-                return "Poison";
-            }
-            case HitData.HitType.Water:
-            {
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("DeathCauseNames.EnvironmentalCauseName:466", Number2,
-                        $"DeathCauseNames.EnvironmentalCauseName: returns \"Water damage\" (line 466) - inputs " +
-                        $"(type={type})");
-                }
-
-                return "Water damage";
-            }
-            case HitData.HitType.Smoke:
-            {
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("DeathCauseNames.EnvironmentalCauseName:467", Number2,
-                        $"DeathCauseNames.EnvironmentalCauseName: returns \"Smoke\" (line 467) - inputs (type={type})");
-                }
-
-                return "Smoke";
-            }
-            case HitData.HitType.EdgeOfWorld:
-            {
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("DeathCauseNames.EnvironmentalCauseName:468", Number2,
-                        $"DeathCauseNames.EnvironmentalCauseName: returns \"Edge of the world\" (line 468) - inputs " +
-                        $"(type={type})");
-                }
-
-                return "Edge of the world";
-            }
-            case HitData.HitType.CinderFire:
-            {
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("DeathCauseNames.EnvironmentalCauseName:469", Number2,
-                        $"DeathCauseNames.EnvironmentalCauseName: returns \"Cinder fire\" (line 469) - inputs " +
-                        $"(type={type})");
-                }
-
-                return "Cinder fire";
-            }
-            case HitData.HitType.AshlandsOcean:
-            {
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("DeathCauseNames.EnvironmentalCauseName:470", Number2,
-                        $"DeathCauseNames.EnvironmentalCauseName: returns \"Ashlands ocean\" (line 470) - inputs " +
-                        $"(type={type})");
-                }
-
-                return "Ashlands ocean";
-            }
-            case HitData.HitType.AshlandsLava:
-            {
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("DeathCauseNames.EnvironmentalCauseName:471", Number2,
-                        $"DeathCauseNames.EnvironmentalCauseName: returns \"Lava\" (line 471) - inputs (type={type})");
-                }
-
-                return "Lava";
-            }
-            case HitData.HitType.Incinerator:
-            {
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("DeathCauseNames.EnvironmentalCauseName:472", Number2,
-                        $"DeathCauseNames.EnvironmentalCauseName: returns \"Incinerator\" (line 472) - inputs " +
-                        $"(type={type})");
-                }
-
-                return "Incinerator";
-            }
-            case HitData.HitType.Fall:
-            {
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("DeathCauseNames.EnvironmentalCauseName:473", Number2,
-                        $"DeathCauseNames.EnvironmentalCauseName: returns \"Fall damage\" (line 473) - inputs " +
-                        $"(type={type})");
-                }
-
-                return "Fall damage";
-            }
-            case HitData.HitType.Self:
-            {
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("DeathCauseNames.EnvironmentalCauseName:474", Number2,
-                        $"DeathCauseNames.EnvironmentalCauseName: returns \"Self-inflicted damage\" (line 474) - " +
-                        $"inputs (type={type})");
-                }
-
-                return "Self-inflicted damage";
-            }
-            case HitData.HitType.Tree:
-            {
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("DeathCauseNames.EnvironmentalCauseName:475", Number2,
-                        $"DeathCauseNames.EnvironmentalCauseName: returns \"Falling tree\" (line 475) - inputs " +
-                        $"(type={type})");
-                }
-
-                return "Falling tree";
-            }
-            case HitData.HitType.Cart:
-            {
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("DeathCauseNames.EnvironmentalCauseName:476", Number2,
-                        $"DeathCauseNames.EnvironmentalCauseName: returns \"Cart\" (line 476) - inputs (type={type})");
-                }
-
-                return "Cart";
-            }
-            case HitData.HitType.Boat:
-            {
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("DeathCauseNames.EnvironmentalCauseName:477", Number2,
-                        $"DeathCauseNames.EnvironmentalCauseName: returns \"Boat\" (line 477) - inputs (type={type})");
-                }
-
-                return "Boat";
-            }
-            case HitData.HitType.Structural:
-            {
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("DeathCauseNames.EnvironmentalCauseName:478", Number2,
-                        $"DeathCauseNames.EnvironmentalCauseName: returns \"Collapsing structure\" (line 478) - " +
-                        $"inputs (type={type})");
-                }
-
-                return "Collapsing structure";
-            }
-            case HitData.HitType.Stalagtite:
-            {
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("DeathCauseNames.EnvironmentalCauseName:479", Number2,
-                        $"DeathCauseNames.EnvironmentalCauseName: returns \"Falling stalactite\" (line 479) - inputs " +
-                        $"(type={type})");
-                }
-
-                return "Falling stalactite";
-            }
-            case HitData.HitType.DrawBridge:
-            {
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("DeathCauseNames.EnvironmentalCauseName:480", Number2,
-                        $"DeathCauseNames.EnvironmentalCauseName: returns \"Drawbridge\" (line 480) - inputs " +
-                        $"(type={type})");
-                }
-
-                return "Drawbridge";
-            }
-            case HitData.HitType.Turret:
-            {
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("DeathCauseNames.EnvironmentalCauseName:481", Number2,
-                        $"DeathCauseNames.EnvironmentalCauseName: returns \"Turret\" (line 481) - inputs " +
-                        $"(type={type})");
-                }
-
-                return "Turret";
-            }
-            case HitData.HitType.Catapult:
-            {
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("DeathCauseNames.EnvironmentalCauseName:482", Number2,
-                        $"DeathCauseNames.EnvironmentalCauseName: returns \"Catapult\" (line 482) - inputs " +
-                        $"(type={type})");
-                }
-
-                return "Catapult";
-            }
-            case HitData.HitType.Impact:
-            {
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("DeathCauseNames.EnvironmentalCauseName:483", Number2,
-                        $"DeathCauseNames.EnvironmentalCauseName: returns \"Impact damage\" (line 483) - inputs " +
-                        $"(type={type})");
-                }
-
-                return "Impact damage";
-            }
-            default:
-            {
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("DeathCauseNames.EnvironmentalCauseName:484", Number2,
-                        $"DeathCauseNames.EnvironmentalCauseName: returns null (line 484) - inputs (type={type})");
-                }
-
-                return null;
-            }
-        }
+        return name;
     }
 
     /// <summary>
@@ -283,128 +82,18 @@ internal static partial class DeathCauseNames
     /// </summary>
     internal static string DescribeCause(HitData.HitType type)
     {
+        string phrase;
+        if (!CausePhrases.TryGetValue(type, out phrase))
+        {
+            phrase = "the elements";
+        }
+
         if (RuleLog.IsOn())
         {
-            ModLog.Every("DeathCauseNames.DescribeCause", Number2, $"DeathCauseNames.DescribeCause(type={type})");
+            ModLog.Every("DeathCauseNames.DescribeCause", Number2,
+                $"DeathCauseNames.DescribeCause: returns {phrase} (line 497) - type={type}");
         }
 
-        switch (type)
-        {
-            case HitData.HitType.Burning:
-            {
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("DeathCauseNames.DescribeCause:497", Number2,
-                        $"DeathCauseNames.DescribeCause: returns \"burning\" (line 497) - inputs (type={type})");
-                }
-
-                return "burning";
-            }
-            case HitData.HitType.Freezing:
-            {
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("DeathCauseNames.DescribeCause:498", Number2,
-                        $"DeathCauseNames.DescribeCause: returns \"freezing\" (line 498) - inputs (type={type})");
-                }
-
-                return "freezing";
-            }
-            case HitData.HitType.Poisoned:
-            {
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("DeathCauseNames.DescribeCause:499", Number2,
-                        $"DeathCauseNames.DescribeCause: returns \"poisoning\" (line 499) - inputs (type={type})");
-                }
-
-                return "poisoning";
-            }
-            case HitData.HitType.Smoke:
-            {
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("DeathCauseNames.DescribeCause:500", Number2,
-                        $"DeathCauseNames.DescribeCause: returns \"smoke inhalation\" (line 500) - inputs " +
-                        $"(type={type})");
-                }
-
-                return "smoke inhalation";
-            }
-            case HitData.HitType.EdgeOfWorld:
-            {
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("DeathCauseNames.DescribeCause:501", Number2,
-                        $"DeathCauseNames.DescribeCause: returns \"the edge of the world\" (line 501) - inputs " +
-                        $"(type={type})");
-                }
-
-                return "the edge of the world";
-            }
-            case HitData.HitType.CinderFire:
-            {
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("DeathCauseNames.DescribeCause:502", Number2,
-                        $"DeathCauseNames.DescribeCause: returns \"cinder fire\" (line 502) - inputs (type={type})");
-                }
-
-                return "cinder fire";
-            }
-            case HitData.HitType.AshlandsLava:
-            {
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("DeathCauseNames.DescribeCause:503", Number2,
-                        $"DeathCauseNames.DescribeCause: returns \"taking a dip in lava\" (line 503) - inputs " +
-                        $"(type={type})");
-                }
-
-                return "taking a dip in lava";
-            }
-            case HitData.HitType.Incinerator:
-            {
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("DeathCauseNames.DescribeCause:504", Number2,
-                        $"DeathCauseNames.DescribeCause: returns \"getting incinerated\" (line 504) - inputs " +
-                        $"(type={type})");
-                }
-
-                return "getting incinerated";
-            }
-            case HitData.HitType.Fall:
-            {
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("DeathCauseNames.DescribeCause:505", Number2,
-                        $"DeathCauseNames.DescribeCause: returns \"falling\" (line 505) - inputs (type={type})");
-                }
-
-                return "falling";
-            }
-            case HitData.HitType.Self:
-            {
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("DeathCauseNames.DescribeCause:506", Number2,
-                        $"DeathCauseNames.DescribeCause: returns \"self-inflicted damage\" (line 506) - inputs " +
-                        $"(type={type})");
-                }
-
-                return "self-inflicted damage";
-            }
-            default:
-            {
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("DeathCauseNames.DescribeCause:507", Number2,
-                        $"DeathCauseNames.DescribeCause: returns \"the elements\" (line 507) - inputs (type={type})");
-                }
-
-                return "the elements";
-            }
-        }
+        return phrase;
     }
 }

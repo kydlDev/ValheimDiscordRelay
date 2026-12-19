@@ -18,66 +18,11 @@ internal static partial class ReportSnapshotCodec
     /// </summary>
     private static bool ReadKillerMobExtension(ZPackage package, ReportWindowData data)
     {
-        if (RuleLog.IsOn())
-        {
-            ModLog.Every("ReportSnapshotCodec.ReadKillerMobExtension", Number2,
-                $"ReportSnapshotCodec.ReadKillerMobExtension(package={package}, data={data})");
-        }
+        bool applied = false;
 
         try
         {
-            if (package.ReadInt() != ReportProtocol.SnapshotKillerMobExtensionVersion)
-            {
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("ReportSnapshotCodec.ReadKillerMobExtension:211", Number2,
-                        $"ReportSnapshotCodec.ReadKillerMobExtension: returns false (line 211) - inputs " +
-                        $"(package={package}, data={data})");
-                }
-
-                return false;
-            }
-
-            int count = package.ReadInt();
-            if (count < 0 || count > MaxReadRankEntries)
-            {
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("ReportSnapshotCodec.ReadKillerMobExtension:215", Number2,
-                        $"ReportSnapshotCodec.ReadKillerMobExtension: returns false (line 215) - inputs " +
-                        $"(package={package}, data={data})");
-                }
-
-                return false;
-            }
-
-            var mostDeaths = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
-            for (int i = 0; i < count; i++)
-            {
-                string mob = RelayProtocol.ReadSafeString(package, ReportProtocol.MaxNameChars);
-                string who = RelayProtocol.ReadSafeString(package, ReportProtocol.MaxMostDeathsChars);
-                if (!string.IsNullOrWhiteSpace(mob) && !string.IsNullOrWhiteSpace(who))
-                {
-                    mostDeaths[mob] = who;
-                }
-            }
-
-            foreach (KeyValuePair<string, string> entry in mostDeaths)
-            {
-                data.MobMostDeaths[entry.Key] = entry.Value;
-            }
-
-            data.HasKillerMobDetails = true;
-            {
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("ReportSnapshotCodec.ReadKillerMobExtension:230", Number2,
-                        $"ReportSnapshotCodec.ReadKillerMobExtension: returns true (line 230) - inputs " +
-                        $"(package={package}, data={data})");
-                }
-
-                return true;
-            }
+            applied = ApplyKillerMobBlock(package, data);
         }
         catch (Exception caught)
         {
@@ -88,16 +33,74 @@ internal static partial class ReportSnapshotCodec
 
             RelayDiagnostics.Debug(
                 "[Report] The report reply has no \"most deaths by whom\" (the server is an older build).");
-            {
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("ReportSnapshotCodec.ReadKillerMobExtension:235", Number2,
-                        $"ReportSnapshotCodec.ReadKillerMobExtension: returns false (line 235) - inputs " +
-                        $"(package={package}, data={data})");
-                }
+        }
 
-                return false;
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ReportSnapshotCodec.ReadKillerMobExtension", Number2,
+                $"ReportSnapshotCodec.ReadKillerMobExtension: returns {applied} (line 235) - inputs " +
+                $"(package={package}, data={data})");
+        }
+
+        return applied;
+    }
+
+    private static bool ApplyKillerMobBlock(ZPackage package, ReportWindowData data)
+    {
+        bool applied = package.ReadInt() == ReportProtocol.SnapshotKillerMobExtensionVersion;
+        int count = applied ? package.ReadInt() : 0;
+        applied = applied && count >= 0 && count <= MaxReadRankEntries;
+
+        if (applied)
+        {
+            CopyInto(data.MobMostDeaths, ReadNamePairs(package, count));
+            data.HasKillerMobDetails = true;
+        }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ReportSnapshotCodec.ApplyKillerMobBlock", Number2,
+                $"ReportSnapshotCodec.ApplyKillerMobBlock: returns {applied} (line 230) - count={count}");
+        }
+
+        return applied;
+    }
+
+    /// <summary>Reads <paramref name="count" /> pairs of a name and its most-named player.</summary>
+    private static Dictionary<string, string> ReadNamePairs(ZPackage package, int count)
+    {
+        var pairs = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+
+        for (int i = 0; i < count; i++)
+        {
+            string name = RelayProtocol.ReadSafeString(package, ReportProtocol.MaxNameChars);
+            string who = RelayProtocol.ReadSafeString(package, ReportProtocol.MaxMostDeathsChars);
+            if (!string.IsNullOrWhiteSpace(name) && !string.IsNullOrWhiteSpace(who))
+            {
+                pairs[name] = who;
             }
+        }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ReportSnapshotCodec.ReadNamePairs", Number2,
+                $"ReportSnapshotCodec.ReadNamePairs: returns {pairs.Count} pairs (line 225) - count={count}");
+        }
+
+        return pairs;
+    }
+
+    private static void CopyInto(Dictionary<string, string> target, Dictionary<string, string> source)
+    {
+        foreach (KeyValuePair<string, string> entry in source)
+        {
+            target[entry.Key] = entry.Value;
+        }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ReportSnapshotCodec.CopyInto", Number2,
+                $"ReportSnapshotCodec.CopyInto: copied {source.Count} entries");
         }
     }
 
@@ -108,80 +111,37 @@ internal static partial class ReportSnapshotCodec
     /// </summary>
     private static void ReadDeathCauseExtension(ZPackage package, ReportWindowData data)
     {
+        try
+        {
+            ApplyDeathCauseBlock(package, data);
+        }
+        catch (Exception caught)
+        {
+            if (RuleLog.IsOn())
+            {
+                RuleLog.Verbose($"ReportSnapshotCodec.Read.293: caught {caught.GetType().FullName}: {caught.Message}");
+            }
+
+            RelayDiagnostics.Debug("[Report] The report reply has no finishing hits (the server is an older build).");
+        }
+
         if (RuleLog.IsOn())
         {
             ModLog.Every("ReportSnapshotCodec.ReadDeathCauseExtension", Number2,
-                $"ReportSnapshotCodec.ReadDeathCauseExtension(package={package}, data={data})");
+                $"ReportSnapshotCodec.ReadDeathCauseExtension: package={package}, data={data}");
         }
+    }
 
-        try
+    private static void ApplyDeathCauseBlock(ZPackage package, ReportWindowData data)
+    {
+        Dictionary<string, ReportDeathHit>[] perPlayer = null;
+        Dictionary<string, ReportDeathHit> combined = null;
+        Dictionary<string, string> mostBy = null;
+        bool complete = package.ReadInt() == ReportProtocol.SnapshotDeathCauseExtensionVersion &&
+                        TryReadDeathCauseBlock(package, data.Players.Count, out perPlayer, out combined, out mostBy);
+
+        if (complete)
         {
-            if (package.ReadInt() != ReportProtocol.SnapshotDeathCauseExtensionVersion)
-            {
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("ReportSnapshotCodec.ReadDeathCauseExtension:249", Number2,
-                        $"ReportSnapshotCodec.ReadDeathCauseExtension: returns (line 249) - inputs " +
-                        $"(package={package}, data={data})");
-                }
-
-                return;
-            }
-
-            var perPlayer = new Dictionary<string, ReportDeathHit>[data.Players.Count];
-            for (int i = 0; i < perPlayer.Length; i++)
-            {
-                perPlayer[i] = ReadDeathHits(package);
-                if (perPlayer[i] == null)
-                {
-                    if (RuleLog.IsOn())
-                    {
-                        ModLog.Every("ReportSnapshotCodec.ReadDeathCauseExtension:256", Number2,
-                            $"ReportSnapshotCodec.ReadDeathCauseExtension: returns (line 256) - inputs " +
-                            $"(package={package}, data={data})");
-                    }
-
-                    return;
-                }
-            }
-
-            Dictionary<string, ReportDeathHit> combined = ReadDeathHits(package);
-            if (combined == null)
-            {
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("ReportSnapshotCodec.ReadDeathCauseExtension:261", Number2,
-                        $"ReportSnapshotCodec.ReadDeathCauseExtension: returns (line 261) - inputs " +
-                        $"(package={package}, data={data})");
-                }
-
-                return;
-            }
-
-            int count = package.ReadInt();
-            if (count < 0 || count > MaxReadRankEntries)
-            {
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("ReportSnapshotCodec.ReadDeathCauseExtension:265", Number2,
-                        $"ReportSnapshotCodec.ReadDeathCauseExtension: returns (line 265) - inputs " +
-                        $"(package={package}, data={data})");
-                }
-
-                return;
-            }
-
-            var mostBy = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
-            for (int i = 0; i < count; i++)
-            {
-                string cause = RelayProtocol.ReadSafeString(package, ReportProtocol.MaxNameChars);
-                string who = RelayProtocol.ReadSafeString(package, ReportProtocol.MaxMostDeathsChars);
-                if (!string.IsNullOrWhiteSpace(cause) && !string.IsNullOrWhiteSpace(who))
-                {
-                    mostBy[cause] = who;
-                }
-            }
-
             for (int i = 0; i < perPlayer.Length; i++)
             {
                 foreach (KeyValuePair<string, ReportDeathHit> hit in perPlayer[i])
@@ -195,47 +155,66 @@ internal static partial class ReportSnapshotCodec
                 data.DeathCauseHits[hit.Key] = hit.Value;
             }
 
-            foreach (KeyValuePair<string, string> entry in mostBy)
-            {
-                data.DeathCauseMostBy[entry.Key] = entry.Value;
-            }
-
+            CopyInto(data.DeathCauseMostBy, mostBy);
             data.HasDeathCauseDetails = true;
         }
-        catch (Exception caught)
-        {
-            if (RuleLog.IsOn())
-            {
-                RuleLog.Verbose($"ReportSnapshotCodec.Read.293: caught {caught.GetType().FullName}: {caught.Message}");
-            }
 
-            RelayDiagnostics.Debug("[Report] The report reply has no finishing hits (the server is an older build).");
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ReportSnapshotCodec.ApplyDeathCauseBlock", Number2,
+                $"ReportSnapshotCodec.ApplyDeathCauseBlock: complete={complete}, players={data.Players.Count}");
         }
     }
 
-    /// <summary>Reads one list of finishing hits; null when its count is not believable.</summary>
-    private static Dictionary<string, ReportDeathHit> ReadDeathHits(ZPackage package)
+    /// <summary>
+    ///     Reads the finishing hits of every player, the combined ones and the "most by" pairs. False when any count
+    ///     in it is not believable (nothing should be applied then).
+    /// </summary>
+    private static bool TryReadDeathCauseBlock(
+        ZPackage package,
+        int players,
+        out Dictionary<string, ReportDeathHit>[] perPlayer,
+        out Dictionary<string, ReportDeathHit> combined,
+        out Dictionary<string, string> mostBy)
     {
+        perPlayer = new Dictionary<string, ReportDeathHit>[players];
+        combined = null;
+        mostBy = null;
+        bool ok = true;
+
+        for (int i = 0; i < perPlayer.Length && ok; i++)
+        {
+            ok = TryReadDeathHits(package, out perPlayer[i]);
+        }
+
+        ok = ok && TryReadDeathHits(package, out combined);
+
+        int count = ok ? package.ReadInt() : 0;
+        ok = ok && count >= 0 && count <= MaxReadRankEntries;
+
+        if (ok)
+        {
+            mostBy = ReadNamePairs(package, count);
+        }
+
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportSnapshotCodec.ReadDeathHits", Number2,
-                $"ReportSnapshotCodec.ReadDeathHits(package={package})");
+            ModLog.Every("ReportSnapshotCodec.TryReadDeathCauseBlock", Number2,
+                $"ReportSnapshotCodec.TryReadDeathCauseBlock: returns {ok} (line 265) - players={players}");
         }
+
+        return ok;
+    }
+
+    /// <summary>Reads one list of finishing hits; false when its count is not believable.</summary>
+    private static bool TryReadDeathHits(ZPackage package, out Dictionary<string, ReportDeathHit> hits)
+    {
+        hits = new Dictionary<string, ReportDeathHit>(StringComparer.OrdinalIgnoreCase);
 
         int count = package.ReadInt();
-        if (count < 0 || count > MaxReadRankEntries)
-        {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("ReportSnapshotCodec.ReadDeathHits:302", Number2,
-                    $"ReportSnapshotCodec.ReadDeathHits: returns null (line 302) - inputs (package={package})");
-            }
+        bool believable = count >= 0 && count <= MaxReadRankEntries;
 
-            return null;
-        }
-
-        var hits = new Dictionary<string, ReportDeathHit>(StringComparer.OrdinalIgnoreCase);
-        for (int i = 0; i < count; i++)
+        for (int i = 0; believable && i < count; i++)
         {
             string cause = RelayProtocol.ReadSafeString(package, ReportProtocol.MaxNameChars);
             double damage = ClampDamage(package.ReadDouble());
@@ -246,15 +225,12 @@ internal static partial class ReportSnapshotCodec
             }
         }
 
+        if (RuleLog.IsOn())
         {
-            Dictionary<string, ReportDeathHit> readDeathHits = hits;
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("ReportSnapshotCodec.ReadDeathHits:314", Number2,
-                    $"ReportSnapshotCodec.ReadDeathHits: returns {readDeathHits} (line 314)");
-            }
-
-            return readDeathHits;
+            ModLog.Every("ReportSnapshotCodec.TryReadDeathHits", Number2,
+                $"ReportSnapshotCodec.TryReadDeathHits: returns {believable} (line 314) - count={count}");
         }
+
+        return believable;
     }
 }

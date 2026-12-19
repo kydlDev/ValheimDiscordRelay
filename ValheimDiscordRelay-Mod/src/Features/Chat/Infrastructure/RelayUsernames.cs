@@ -18,66 +18,44 @@ internal static class RelayUsernames
 
     internal static string BuildDiscordUsername(RelayMessage message)
     {
-        if (RuleLog.IsOn())
-        {
-            ModLog.Every("RelayUsernames.BuildDiscordUsername", Number2,
-                $"RelayUsernames.BuildDiscordUsername(message={message})");
-        }
-
         string name = SanitizeUsername(message.PlayerName);
+        string shown;
 
         switch (ServerConfig.NameDisplay.Value)
         {
-            case NameDisplayMode.NameOnly:
-            {
-                string buildDiscordUsername = LimitUsername(name);
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("RelayUsernames.BuildDiscordUsername:18", Number2,
-                        $"RelayUsernames.BuildDiscordUsername: returns {buildDiscordUsername} (line 18)");
-                }
-
-                return buildDiscordUsername;
-            }
-
             case NameDisplayMode.NameWithIdSuffix:
-            {
-                string id = message.PlatformId ?? "unknown";
-                string suffix = id.Length <= 4 ? id : id.Substring(id.Length - 4);
-                string limitUsername = LimitUsername(name + " [" + suffix + "]");
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("RelayUsernames.BuildDiscordUsername:23", Number2,
-                        $"RelayUsernames.BuildDiscordUsername: returns {limitUsername} (line 23)");
-                }
-
-                return limitUsername;
-            }
-
+                shown = name + " [" + IdSuffix(message.PlatformId ?? "unknown") + "]";
+                break;
             case NameDisplayMode.NameWithNumber:
-            {
-                string buildDiscordUsernameResult = LimitUsername(name + " [" + GetDuplicateNameNumber(message) + "]");
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("RelayUsernames.BuildDiscordUsername:26", Number2,
-                        $"RelayUsernames.BuildDiscordUsername: returns {buildDiscordUsernameResult} (line 26)");
-                }
-
-                return buildDiscordUsernameResult;
-            }
-
+                shown = name + " [" + GetDuplicateNameNumber(message) + "]";
+                break;
             default:
-            {
-                string limitUsernameResult = LimitUsername(name);
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("RelayUsernames.BuildDiscordUsername:29", Number2,
-                        $"RelayUsernames.BuildDiscordUsername: returns {limitUsernameResult} (line 29)");
-                }
-
-                return limitUsernameResult;
-            }
+                shown = name;
+                break;
         }
+
+        string buildDiscordUsername = LimitUsername(shown);
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("RelayUsernames.BuildDiscordUsername", Number2,
+                $"RelayUsernames.BuildDiscordUsername: returns {buildDiscordUsername} (line 33) - message={message}");
+        }
+
+        return buildDiscordUsername;
+    }
+
+    private static string IdSuffix(string id)
+    {
+        string suffix = id.Length <= 4 ? id : id.Substring(id.Length - 4);
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("RelayUsernames.IdSuffix", Number2,
+                $"RelayUsernames.IdSuffix: returns {suffix} (line 46) - id={id}");
+        }
+
+        return suffix;
     }
 
     /// <summary>
@@ -87,123 +65,110 @@ internal static class RelayUsernames
     /// <returns>A 1-based number, stable for the current server session.</returns>
     private static int GetDuplicateNameNumber(RelayMessage message)
     {
-        if (RuleLog.IsOn())
-        {
-            ModLog.Every("RelayUsernames.GetDuplicateNameNumber", Number2,
-                $"RelayUsernames.GetDuplicateNameNumber(message={message})");
-        }
-
-        string targetName = message.PlayerName ?? string.Empty;
+        string ownId = message.PlatformId ?? string.Empty;
         var ids = new List<string>();
 
         try
         {
-            if (ZNet.instance != null)
-            {
-                foreach (ZNetPeer peer in ZNet.instance.GetPeers())
-                {
-                    if (peer == null || peer.m_playerName != targetName)
-                    {
-                        continue;
-                    }
-
-                    string id = ServerRelay.GetPlatformId(peer);
-                    if (!ids.Contains(id))
-                    {
-                        ids.Add(id);
-                    }
-                }
-            }
+            CollectPlatformIds(message.PlayerName ?? string.Empty, ids);
         }
         catch (Exception caught)
         {
             if (RuleLog.IsOn())
             {
-                RuleLog.Verbose($"RelayUsernames.59: caught {caught.GetType().FullName}: {caught.Message}");
+                RuleLog.Verbose($"RelayUsernames.118: caught {caught.GetType().FullName}: {caught.Message}");
             }
         }
 
-        if (!ids.Contains(message.PlatformId ?? string.Empty))
+        if (!ids.Contains(ownId))
         {
-            ids.Add(message.PlatformId ?? string.Empty);
+            ids.Add(ownId);
         }
 
         ids.Sort(StringComparer.Ordinal);
 
-        int index = ids.IndexOf(message.PlatformId ?? string.Empty);
-        {
-            int getDuplicateNameNumber = index >= 0 ? index + 1 : 1;
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("RelayUsernames.GetDuplicateNameNumber:69", Number2,
-                    $"RelayUsernames.GetDuplicateNameNumber: returns {getDuplicateNameNumber} (line 69)");
-            }
+        int index = ids.IndexOf(ownId);
+        int getDuplicateNameNumber = index >= 0 ? index + 1 : 1;
 
-            return getDuplicateNameNumber;
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("RelayUsernames.GetDuplicateNameNumber", Number2,
+                $"RelayUsernames.GetDuplicateNameNumber: returns {getDuplicateNameNumber} (line 135) - " +
+                $"ids={ids.Count}");
+        }
+
+        return getDuplicateNameNumber;
+    }
+
+    /// <summary>Adds the platform id of every connected player with this name that is not in the list yet.</summary>
+    private static void CollectPlatformIds(string targetName, List<string> ids)
+    {
+        if (ZNet.instance != null)
+        {
+            foreach (ZNetPeer peer in ZNet.instance.GetPeers())
+            {
+                if (peer != null && peer.m_playerName == targetName)
+                {
+                    AddOnce(ids, ServerRelay.GetPlatformId(peer));
+                }
+            }
+        }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("RelayUsernames.CollectPlatformIds", Number2,
+                $"RelayUsernames.CollectPlatformIds: targetName={targetName}, ids={ids.Count}");
+        }
+    }
+
+    private static void AddOnce(List<string> ids, string id)
+    {
+        if (!ids.Contains(id))
+        {
+            ids.Add(id);
+        }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("RelayUsernames.AddOnce", Number2, $"RelayUsernames.AddOnce: id={id}, ids={ids.Count}");
         }
     }
 
     internal static string SanitizeUsername(string value)
     {
-        if (RuleLog.IsOn())
-        {
-            ModLog.Every("RelayUsernames.SanitizeUsername", Number2, $"RelayUsernames.SanitizeUsername(value={value})");
-        }
+        string sanitized;
 
         if (string.IsNullOrWhiteSpace(value))
         {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("RelayUsernames.SanitizeUsername:76", Number2,
-                    $"RelayUsernames.SanitizeUsername: returns \"Unknown Player\" (line 76) - inputs (value={value})");
-            }
-
-            return "Unknown Player";
+            sanitized = "Unknown Player";
         }
-
-        string s = value.Replace("\r", " ").Replace("\n", " ");
-        s = s.Replace("@everyone", "@\u200beveryone")
-            .Replace("@here", "@\u200bhere");
+        else
         {
-            string trim = s.Trim();
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("RelayUsernames.SanitizeUsername:81", Number2,
-                    $"RelayUsernames.SanitizeUsername: returns {trim} (line 81)");
-            }
-
-            return trim;
+            string s = value.Replace("\r", " ").Replace("\n", " ");
+            s = s.Replace("@everyone", "@​everyone")
+                .Replace("@here", "@​here");
+            sanitized = s.Trim();
         }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("RelayUsernames.SanitizeUsername", Number2,
+                $"RelayUsernames.SanitizeUsername: returns {sanitized} (line 161) - value={value}");
+        }
+
+        return sanitized;
     }
 
     internal static string LimitUsername(string value)
     {
+        string limited = value.Length <= Number80 ? value : TextLimit.WithEllipsis(value, 80);
+
         if (RuleLog.IsOn())
         {
-            ModLog.Every("RelayUsernames.LimitUsername", Number2, $"RelayUsernames.LimitUsername(value={value})");
+            ModLog.Every("RelayUsernames.LimitUsername", Number2,
+                $"RelayUsernames.LimitUsername: returns {limited} (line 188) - value={value}");
         }
 
-        if (value.Length <= Number80)
-        {
-            string limitUsername = value;
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("RelayUsernames.LimitUsername:88", Number2,
-                    $"RelayUsernames.LimitUsername: returns {limitUsername} (line 88)");
-            }
-
-            return limitUsername;
-        }
-
-        {
-            string limitUsernameResult = TextLimit.WithEllipsis(value, 80);
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("RelayUsernames.LimitUsername:89", Number2,
-                    $"RelayUsernames.LimitUsername: returns {limitUsernameResult} (line 89)");
-            }
-
-            return limitUsernameResult;
-        }
+        return limited;
     }
 }

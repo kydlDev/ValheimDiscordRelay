@@ -83,99 +83,102 @@ internal static partial class BossCatalog
     /// </summary>
     internal static string EscapeDiscordMarkdown(string value)
     {
+        string escaped = string.Empty;
+
+        if (!string.IsNullOrEmpty(value))
+        {
+            var sb = new StringBuilder(value.Length + 8);
+            bool atLineStart = true; // only blanks seen since the start of the text or of the last line
+
+            for (int i = 0; i < value.Length; i++)
+            {
+                char c = value[i];
+
+                if (c == '\n' || c == '\r')
+                {
+                    atLineStart = true;
+                    sb.Append(c);
+                }
+                else if (c == ' ' || c == '\t')
+                {
+                    sb.Append(c);
+                }
+                else
+                {
+                    i = AppendEscaped(sb, value, i, atLineStart);
+                    atLineStart = false;
+                }
+            }
+
+            escaped = sb.ToString();
+        }
+
         if (RuleLog.IsOn())
         {
             RuleLog.Every("BossCatalog.EscapeDiscordMarkdown", Number2,
-                $"BossCatalog.EscapeDiscordMarkdown(value={value})");
+                $"BossCatalog.EscapeDiscordMarkdown: returns {escaped} (line 350) - value={value}");
         }
 
-        if (string.IsNullOrEmpty(value))
-        {
-            string escapeDiscordMarkdown = string.Empty;
-            if (RuleLog.IsOn())
-            {
-                RuleLog.Every("BossCatalog.EscapeDiscordMarkdown:286", Number2,
-                    $"BossCatalog.EscapeDiscordMarkdown: returns {escapeDiscordMarkdown} (line 286)");
-            }
+        return escaped;
+    }
 
-            return escapeDiscordMarkdown;
+    /// <summary>Appends the character at <paramref name="index" /> (or the number it starts) escaped.</summary>
+    /// <returns>The last index used.</returns>
+    private static int AppendEscaped(StringBuilder sb, string value, int index, bool atLineStart)
+    {
+        char c = value[index];
+        int last = index;
+
+        if (atLineStart && (c == '#' || c == '-'))
+        {
+            sb.Append('\\').Append(c);
         }
-
-        var sb = new StringBuilder(value.Length + 8);
-        bool atLineStart = true; // only blanks seen since the start of the text or of the last line
-
-        for (int i = 0; i < value.Length; i++)
+        else
         {
-            char c = value[i];
-
-            if (c == '\n' || c == '\r')
+            int dot = atLineStart ? NumberedListDot(value, index) : -1;
+            if (dot >= 0)
             {
-                atLineStart = true;
-                sb.Append(c);
-                continue;
+                // "12. text": escape the dot so it is not a numbered list.
+                sb.Append(value, index, dot - index).Append("\\.");
+                last = dot;
             }
-
-            if (c == ' ' || c == '\t')
+            else
             {
-                sb.Append(c);
-                continue;
-            }
-
-            if (atLineStart)
-            {
-                atLineStart = false;
-
-                if (c == '#' || c == '-')
+                if ("\\*_~`|>[]".IndexOf(c) >= 0)
                 {
-                    sb.Append('\\').Append(c);
-                    continue;
-                }
-
-                if (c >= '0' && c <= '9')
-                {
-                    // "12. text": escape the dot so it is not a numbered list.
-                    int j = i;
-                    while (j < value.Length && value[j] >= '0' && value[j] <= '9')
-                    {
-                        j++;
-                    }
-
-                    if (j < value.Length && value[j] == '.')
-                    {
-                        sb.Append(value, i, j - i).Append("\\.");
-                        i = j;
-                        continue;
-                    }
-                }
-            }
-
-            switch (c)
-            {
-                case '\\':
-                case '*':
-                case '_':
-                case '~':
-                case '`':
-                case '|':
-                case '>':
-                case '[':
-                case ']':
                     sb.Append('\\');
-                    break;
-            }
+                }
 
-            sb.Append(c);
+                sb.Append(c);
+            }
         }
 
+        if (RuleLog.IsOn())
         {
-            string escapeDiscordMarkdownResult = sb.ToString();
-            if (RuleLog.IsOn())
-            {
-                RuleLog.Every("BossCatalog.EscapeDiscordMarkdown:350", Number2,
-                    $"BossCatalog.EscapeDiscordMarkdown: returns {escapeDiscordMarkdownResult} (line 350)");
-            }
-
-            return escapeDiscordMarkdownResult;
+            RuleLog.Every("BossCatalog.AppendEscaped", Number2,
+                $"BossCatalog.AppendEscaped: returns {last} (line 330) - index={index}, atLineStart={atLineStart}");
         }
+
+        return last;
+    }
+
+    /// <summary>The index of the dot that follows the digits starting at <paramref name="start" />, or -1.</summary>
+    private static int NumberedListDot(string value, int start)
+    {
+        int j = start;
+        while (j < value.Length && value[j] >= '0' && value[j] <= '9')
+        {
+            j++;
+        }
+
+        int dot = j > start && j < value.Length && value[j] == '.' ? j : -1;
+
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Every("BossCatalog.NumberedListDot", Number2,
+                $"BossCatalog.NumberedListDot: returns {dot} (line 345) - start={start}");
+        }
+
+        return dot;
     }
 }

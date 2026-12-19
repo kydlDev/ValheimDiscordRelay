@@ -118,13 +118,6 @@ internal sealed partial class ScreenCapturePipeline : IDisposable
     internal void CaptureAsync(int targetWidth, int targetHeight, Action<byte[], int, int> onComplete, Action onFailure,
         ReadbackStyle style = ReadbackStyle.Rgb24)
     {
-        if (RuleLog.IsOn())
-        {
-            ModLog.Every("ScreenCapturePipeline.CaptureAsync", Number2,
-                $"ScreenCapturePipeline.CaptureAsync(targetWidth={targetWidth}, targetHeight={targetHeight}, " +
-                $"onComplete={onComplete}, onFailure={onFailure}, style={style})");
-        }
-
         // CaptureScreenshotIntoRenderTexture copies the ACTIVE render target when one is set, and Graphics.Blit leaves
         // its destination active. So: capture from the real screen (active = null), and give the previous target back
         // afterwards. Without the restore our 960x402 fit texture stayed active and another mod's capture in the same
@@ -132,85 +125,7 @@ internal sealed partial class ScreenCapturePipeline : IDisposable
         RenderTexture previousActive = RenderTexture.active;
         try
         {
-            bool forceBlit = style == ReadbackStyle.Rgb24ViaBlit;
-            bool nativeRgba = style == ReadbackStyle.NativeRgba32;
-
-            EnsureFullResTexture();
-            RenderTexture.active = null;
-            ScreenCapture.CaptureScreenshotIntoRenderTexture(_fullResTexture);
-
-            int fullWidth = _fullResTexture.width;
-            int fullHeight = _fullResTexture.height;
-
-            bool downscale = targetWidth > 0 && targetHeight > 0 &&
-                             (targetWidth < fullWidth || targetHeight < fullHeight);
-
-            if (!downscale)
-            {
-                if (!forceBlit)
-                {
-                    RequestReadback(_fullResTexture, fullWidth, fullHeight, onComplete, onFailure, nativeRgba);
-                    {
-                        if (RuleLog.IsOn())
-                        {
-                            ModLog.Every("ScreenCapturePipeline.CaptureAsync:123", Number2,
-                                $"ScreenCapturePipeline.CaptureAsync: returns (line 123) - inputs " +
-                                $"(targetWidth={targetWidth}, targetHeight={targetHeight}, " +
-                                $"onComplete={onComplete}, onFailure={onFailure}, style={style})");
-                        }
-
-                        return;
-                    }
-                }
-
-                EnsureFitTexture(fullWidth, fullHeight);
-                Graphics.Blit(_fullResTexture, _fitTexture);
-                RequestReadback(_fitTexture, fullWidth, fullHeight, onComplete, onFailure, nativeRgba);
-                {
-                    if (RuleLog.IsOn())
-                    {
-                        ModLog.Every("ScreenCapturePipeline.CaptureAsync:129", Number2,
-                            $"ScreenCapturePipeline.CaptureAsync: returns (line 129) - inputs " +
-                            $"(targetWidth={targetWidth}, targetHeight={targetHeight}, onComplete={onComplete}, " +
-                            $"onFailure={onFailure}, style={style})");
-                    }
-
-                    return;
-                }
-            }
-
-            int fitWidth;
-            int fitHeight;
-            PixelOps.ComputeAspectFit(fullWidth, fullHeight, targetWidth, targetHeight, out fitWidth, out fitHeight);
-
-            EnsureFitTexture(fitWidth, fitHeight);
-            Graphics.Blit(_fullResTexture, _fitTexture);
-
-            if (fitWidth == targetWidth && fitHeight == targetHeight)
-            {
-                RequestReadback(_fitTexture, fitWidth, fitHeight, onComplete, onFailure, nativeRgba);
-                {
-                    if (RuleLog.IsOn())
-                    {
-                        ModLog.Every("ScreenCapturePipeline.CaptureAsync:141", Number2,
-                            $"ScreenCapturePipeline.CaptureAsync: returns (line 141) - inputs " +
-                            $"(targetWidth={targetWidth}, targetHeight={targetHeight}, onComplete={onComplete}, " +
-                            $"onFailure={onFailure}, style={style})");
-                    }
-
-                    return;
-                }
-            }
-
-            int offsetX = (targetWidth - fitWidth) / 2;
-            int offsetY = (targetHeight - fitHeight) / 2;
-
-            RequestReadback(_fitTexture, fitWidth, fitHeight,
-                (fitBytes, w, h) =>
-                {
-                    onComplete(Letterbox(fitBytes, w, h, targetWidth, targetHeight, offsetX, offsetY), targetWidth,
-                        targetHeight);
-                }, onFailure, nativeRgba);
+            CaptureFromScreen(targetWidth, targetHeight, onComplete, onFailure, style);
         }
         catch (Exception ex)
         {
@@ -225,6 +140,103 @@ internal sealed partial class ScreenCapturePipeline : IDisposable
         finally
         {
             RenderTexture.active = previousActive;
+        }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ScreenCapturePipeline.CaptureAsync", Number2,
+                $"ScreenCapturePipeline.CaptureAsync: targetWidth={targetWidth}, targetHeight={targetHeight}, " +
+                $"style={style}");
+        }
+    }
+
+    private void CaptureFromScreen(int targetWidth, int targetHeight, Action<byte[], int, int> onComplete,
+        Action onFailure, ReadbackStyle style)
+    {
+        bool forceBlit = style == ReadbackStyle.Rgb24ViaBlit;
+        bool nativeRgba = style == ReadbackStyle.NativeRgba32;
+
+        EnsureFullResTexture();
+        RenderTexture.active = null;
+        ScreenCapture.CaptureScreenshotIntoRenderTexture(_fullResTexture);
+
+        int fullWidth = _fullResTexture.width;
+        int fullHeight = _fullResTexture.height;
+
+        bool downscale = targetWidth > 0 && targetHeight > 0 &&
+                         (targetWidth < fullWidth || targetHeight < fullHeight);
+
+        if (downscale)
+        {
+            ReadFittedFrame(fullWidth, fullHeight, targetWidth, targetHeight, onComplete, onFailure, nativeRgba);
+        }
+        else
+        {
+            ReadFullFrame(fullWidth, fullHeight, onComplete, onFailure, forceBlit, nativeRgba);
+        }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ScreenCapturePipeline.CaptureFromScreen", Number2,
+                $"ScreenCapturePipeline.CaptureFromScreen: full={fullWidth}x{fullHeight}, downscale={downscale}");
+        }
+    }
+
+    /// <summary>The frame is not smaller than the screen: read it back as it is, or through the blit texture.</summary>
+    private void ReadFullFrame(int fullWidth, int fullHeight, Action<byte[], int, int> onComplete, Action onFailure,
+        bool forceBlit, bool nativeRgba)
+    {
+        if (forceBlit)
+        {
+            EnsureFitTexture(fullWidth, fullHeight);
+            Graphics.Blit(_fullResTexture, _fitTexture);
+            RequestReadback(_fitTexture, fullWidth, fullHeight, onComplete, onFailure, nativeRgba);
+        }
+        else
+        {
+            RequestReadback(_fullResTexture, fullWidth, fullHeight, onComplete, onFailure, nativeRgba);
+        }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ScreenCapturePipeline.ReadFullFrame", Number2,
+                $"ScreenCapturePipeline.ReadFullFrame: {fullWidth}x{fullHeight}, forceBlit={forceBlit}");
+        }
+    }
+
+    /// <summary>The frame is scaled down to fit the target; when the fit is not exact it is letterboxed.</summary>
+    private void ReadFittedFrame(int fullWidth, int fullHeight, int targetWidth, int targetHeight,
+        Action<byte[], int, int> onComplete, Action onFailure, bool nativeRgba)
+    {
+        int fitWidth;
+        int fitHeight;
+        PixelOps.ComputeAspectFit(fullWidth, fullHeight, targetWidth, targetHeight, out fitWidth, out fitHeight);
+
+        EnsureFitTexture(fitWidth, fitHeight);
+        Graphics.Blit(_fullResTexture, _fitTexture);
+
+        if (fitWidth == targetWidth && fitHeight == targetHeight)
+        {
+            RequestReadback(_fitTexture, fitWidth, fitHeight, onComplete, onFailure, nativeRgba);
+        }
+        else
+        {
+            int offsetX = (targetWidth - fitWidth) / 2;
+            int offsetY = (targetHeight - fitHeight) / 2;
+
+            RequestReadback(_fitTexture, fitWidth, fitHeight,
+                (fitBytes, w, h) =>
+                {
+                    onComplete(Letterbox(fitBytes, w, h, targetWidth, targetHeight, offsetX, offsetY), targetWidth,
+                        targetHeight);
+                }, onFailure, nativeRgba);
+        }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ScreenCapturePipeline.ReadFittedFrame", Number2,
+                $"ScreenCapturePipeline.ReadFittedFrame: fit={fitWidth}x{fitHeight}, " +
+                $"target={targetWidth}x{targetHeight}");
         }
     }
 
@@ -243,91 +255,93 @@ internal sealed partial class ScreenCapturePipeline : IDisposable
     private void RequestReadback(RenderTexture source, int width, int height, Action<byte[], int, int> onComplete,
         Action onFailure, bool nativeRgba = false)
     {
-        if (RuleLog.IsOn())
-        {
-            ModLog.Every("ScreenCapturePipeline.RequestReadback", Number2,
-                $"ScreenCapturePipeline.RequestReadback(source={source}, width={width}, height={height}, " +
-                $"onComplete={onComplete}, onFailure={onFailure}, nativeRgba={nativeRgba})");
-        }
-
         if (_asyncSupported)
         {
             TextureFormat readbackFormat = nativeRgba ? TextureFormat.RGBA32 : TextureFormat.RGB24;
 
-            AsyncGPUReadback.Request(source, 0, readbackFormat, request =>
-            {
-                if (request.hasError)
-                {
-                    RelayDiagnostics.Error("AsyncGPUReadback reported an error during screen capture.");
-                    onFailure?.Invoke();
-                    {
-                        if (RuleLog.IsOn())
-                        {
-                            ModLog.Every("ScreenCapturePipeline.RequestReadback:187", Number2,
-                                $"ScreenCapturePipeline.RequestReadback: returns (line 187) - inputs " +
-                                $"(source={source}, width={width}, height={height}, onComplete={onComplete}, " +
-                                $"onFailure={onFailure}, nativeRgba={nativeRgba})");
-                        }
-
-                        return;
-                    }
-                }
-
-                NativeArray<byte> data = request.GetData<byte>();
-
-                if (nativeRgba)
-                {
-                    if (data.Length != width * height * Number4)
-                    {
-                        RelayDiagnostics.Error("Native RGBA32 readback returned " + data.Length + " bytes, expected " +
-                                               width * height * Number4 + ".");
-                        onFailure?.Invoke();
-                        {
-                            if (RuleLog.IsOn())
-                            {
-                                ModLog.Every("ScreenCapturePipeline.RequestReadback:198", Number2,
-                                    $"ScreenCapturePipeline.RequestReadback: returns (line 198) - inputs " +
-                                    $"(source={source}, width={width}, height={height}, onComplete={onComplete}, " +
-                                    $"onFailure={onFailure}, nativeRgba={nativeRgba})");
-                            }
-
-                            return;
-                        }
-                    }
-
-                    byte[] rgba = PixelOps.GetBuffer(ref _rgbaBuffer, data.Length);
-                    data.CopyTo(rgba);
-
-                    byte[] rgb = PixelOps.GetBuffer(ref _readbackBuffer, width * height * 3);
-                    PixelOps.ConvertRgba32ToRgb24(rgba, width, height, SystemInfo.graphicsUVStartsAtTop, rgb);
-                    onComplete(rgb, width, height);
-                    {
-                        if (RuleLog.IsOn())
-                        {
-                            ModLog.Every("ScreenCapturePipeline.RequestReadback:207", Number2,
-                                $"ScreenCapturePipeline.RequestReadback: returns (line 207) - inputs " +
-                                $"(source={source}, width={width}, height={height}, onComplete={onComplete}, " +
-                                $"onFailure={onFailure}, nativeRgba={nativeRgba})");
-                        }
-
-                        return;
-                    }
-                }
-
-                byte[] managed = PixelOps.GetBuffer(ref _readbackBuffer, data.Length);
-                data.CopyTo(managed);
-
-                if (SystemInfo.graphicsUVStartsAtTop)
-                {
-                    managed = FlipRowsVertically(managed, width, height);
-                }
-
-                onComplete(managed, width, height);
-            });
+            AsyncGPUReadback.Request(source, 0, readbackFormat,
+                request => OnReadbackDone(request, width, height, onComplete, onFailure, nativeRgba));
         }
         else
         {
             PixelOps.ReadSynchronously(source, width, height, onComplete);
+        }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ScreenCapturePipeline.RequestReadback", Number2,
+                $"ScreenCapturePipeline.RequestReadback: source={source}, {width}x{height}, " +
+                $"async={_asyncSupported}, nativeRgba={nativeRgba}");
+        }
+    }
+
+    private void OnReadbackDone(AsyncGPUReadbackRequest request, int width, int height,
+        Action<byte[], int, int> onComplete, Action onFailure, bool nativeRgba)
+    {
+        if (request.hasError)
+        {
+            RelayDiagnostics.Error("AsyncGPUReadback reported an error during screen capture.");
+            onFailure?.Invoke();
+        }
+        else if (nativeRgba)
+        {
+            DeliverNativeRgba(request.GetData<byte>(), width, height, onComplete, onFailure);
+        }
+        else
+        {
+            DeliverRgb(request.GetData<byte>(), width, height, onComplete);
+        }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ScreenCapturePipeline.OnReadbackDone", Number2,
+                $"ScreenCapturePipeline.OnReadbackDone: {width}x{height}, hasError={request.hasError}, " +
+                $"nativeRgba={nativeRgba}");
+        }
+    }
+
+    private void DeliverNativeRgba(NativeArray<byte> data, int width, int height, Action<byte[], int, int> onComplete,
+        Action onFailure)
+    {
+        if (data.Length != width * height * Number4)
+        {
+            RelayDiagnostics.Error("Native RGBA32 readback returned " + data.Length + " bytes, expected " +
+                                   width * height * Number4 + ".");
+            onFailure?.Invoke();
+        }
+        else
+        {
+            byte[] rgba = PixelOps.GetBuffer(ref _rgbaBuffer, data.Length);
+            data.CopyTo(rgba);
+
+            byte[] rgb = PixelOps.GetBuffer(ref _readbackBuffer, width * height * 3);
+            PixelOps.ConvertRgba32ToRgb24(rgba, width, height, SystemInfo.graphicsUVStartsAtTop, rgb);
+            onComplete(rgb, width, height);
+        }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ScreenCapturePipeline.DeliverNativeRgba", Number2,
+                $"ScreenCapturePipeline.DeliverNativeRgba: {width}x{height}, bytes={data.Length}");
+        }
+    }
+
+    private void DeliverRgb(NativeArray<byte> data, int width, int height, Action<byte[], int, int> onComplete)
+    {
+        byte[] managed = PixelOps.GetBuffer(ref _readbackBuffer, data.Length);
+        data.CopyTo(managed);
+
+        if (SystemInfo.graphicsUVStartsAtTop)
+        {
+            managed = FlipRowsVertically(managed, width, height);
+        }
+
+        onComplete(managed, width, height);
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ScreenCapturePipeline.DeliverRgb", Number2,
+                $"ScreenCapturePipeline.DeliverRgb: {width}x{height}, bytes={data.Length}");
         }
     }
 

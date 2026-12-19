@@ -80,142 +80,246 @@ internal static partial class WebPTool
         int quality,
         int method)
     {
-        if (WebPProcessRunner.Cancelled)
+        bool encoded = false;
+
+        if (!WebPProcessRunner.Cancelled && InputIsUsable(frames, output))
         {
-            return false;
-        }
-
-        if (!IsAvailable())
-        {
-            RelayDiagnostics.Error("Cannot encode WebP because the encoder is unavailable. " + GetStatus());
-            return false;
-        }
-
-        if (frames == null || frames.Count == 0)
-        {
-            RelayDiagnostics.Error("Cannot encode WebP because no frames were supplied.");
-            return false;
-        }
-
-        if (string.IsNullOrWhiteSpace(output))
-        {
-            RelayDiagnostics.Error("Cannot encode WebP because the output path is empty.");
-            return false;
-        }
-
-        try
-        {
-            WebPFrameFiles.ValidateFrames(frames);
-
-            string outputDirectory = Path.GetDirectoryName(output);
-            if (string.IsNullOrWhiteSpace(outputDirectory))
-            {
-                outputDirectory = Directory.GetCurrentDirectory();
-            }
-
-            Directory.CreateDirectory(outputDirectory);
-
             try
             {
-                if (File.Exists(output))
-                {
-                    File.Delete(output);
-                }
+                encoded = EncodePrepared(frames, output, quality, method);
             }
             catch (Exception ex)
             {
                 if (RuleLog.IsOn())
                 {
-                    RuleLog.Verbose($"WebPTool.95: caught {ex.GetType().FullName}: {ex.Message}");
+                    RuleLog.Verbose($"WebPTool.164: caught {ex.GetType().FullName}: {ex.Message}");
                 }
 
-                RelayDiagnostics.Error("Could not remove existing WebP output '" + output + "'.", ex);
-                return false;
+                RelayDiagnostics.Error("WebP encoder exception.", ex);
+                SafeDelete(output);
             }
+        }
 
-            int safeQuality = Mathf.Clamp(quality, 0, 100);
-            int safeMethod = Mathf.Clamp(method, 0, 6);
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Verbose($"WebPTool.EncodeAnimation: returns {encoded} (line 170) - output={output}");
+        }
 
+        return encoded;
+    }
+
+    /// <summary>Is there an encoder, at least one frame and an output path? The first missing one is reported.</summary>
+    private static bool InputIsUsable(List<StagedFrame> frames, string output)
+    {
+        string problem = null;
+
+        if (!IsAvailable())
+        {
+            problem = "Cannot encode WebP because the encoder is unavailable. " + GetStatus();
+        }
+        else if (frames == null || frames.Count == 0)
+        {
+            problem = "Cannot encode WebP because no frames were supplied.";
+        }
+        else if (string.IsNullOrWhiteSpace(output))
+        {
+            problem = "Cannot encode WebP because the output path is empty.";
+        }
+        else
+        {
+            // Nothing is missing.
+        }
+
+        if (problem != null)
+        {
+            RelayDiagnostics.Error(problem);
+        }
+
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Verbose($"WebPTool.InputIsUsable: returns {problem == null} (line 90) - problem={problem}");
+        }
+
+        return problem == null;
+    }
+
+    private static bool EncodePrepared(List<StagedFrame> frames, string output, int quality, int method)
+    {
+        bool encoded = false;
+
+        WebPFrameFiles.ValidateFrames(frames);
+
+        string outputDirectory = Path.GetDirectoryName(output);
+        if (string.IsNullOrWhiteSpace(outputDirectory))
+        {
+            outputDirectory = Directory.GetCurrentDirectory();
+        }
+
+        Directory.CreateDirectory(outputDirectory);
+
+        if (RemoveExistingOutput(output))
+        {
             string frameDirectory = Path.GetDirectoryName(frames[0].FilePath);
             if (string.IsNullOrWhiteSpace(frameDirectory))
             {
                 frameDirectory = Directory.GetCurrentDirectory();
             }
 
-            foreach (StagedFrame frame in frames)
+            if (InputsAreConsistent(frames, output, frameDirectory))
             {
-                string directory = Path.GetDirectoryName(frame.FilePath);
-                if (!string.Equals(directory, frameDirectory, StringComparison.OrdinalIgnoreCase))
-                {
-                    RelayDiagnostics.Error(
-                        $"Cannot encode WebP because staged frames are not in one directory. " +
-                        $"Frame='{frame.FilePath}'.");
-                    return false;
-                }
+                var settings = new EncodeSettings(Mathf.Clamp(quality, 0, 100), Mathf.Clamp(method, 0, 6));
+                encoded = EncodeFrames(frames, output, frameDirectory, settings);
             }
+        }
 
-            if (string.IsNullOrWhiteSpace(Path.GetFileName(output)))
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Verbose($"WebPTool.EncodePrepared: returns {encoded} (line 120) - output={output}");
+        }
+
+        return encoded;
+    }
+
+    private static bool RemoveExistingOutput(string output)
+    {
+        bool removed = true;
+
+        try
+        {
+            if (File.Exists(output))
             {
-                RelayDiagnostics.Error("Cannot encode WebP because the output filename is empty.");
-                return false;
+                File.Delete(output);
             }
-
-            // One encoder process per chunk of consecutive frames, never more than WebPProcessRunner.MaxEncoderThreads
-            // at once (that budget is shared by every encode in the game, see EncoderSlots), and never so many that a
-            // chunk gets too short to be worth its own key frame.
-            int chunkCount = Math.Max(1,
-                Math.Min(WebPProcessRunner.MaxEncoderThreads, frames.Count / MinFramesPerChunk));
-
-            RelayDiagnostics.Info(
-                $"WebP encode starting. Executable='{_toolPath}', Frames={frames.Count}, " +
-                $"PlaybackMs={WebPAnimationCheck.TotalDurationMs(frames)}, " +
-                $"Quality={safeQuality}, Method={safeMethod}, Workers={chunkCount} " +
-                $"(thread budget {WebPProcessRunner.MaxEncoderThreads} of {Environment.ProcessorCount} logical " +
-                $"processors), Output='{output}'.");
-
-            if (chunkCount > 1)
-            {
-                bool mergeFailed;
-                if (EncodeInParallel(frames, output, frameDirectory, chunkCount,
-                        new EncodeSettings(safeQuality, safeMethod), out mergeFailed))
-                {
-                    return VerifyOutput(output, frames);
-                }
-
-                if (WebPProcessRunner.Cancelled || !mergeFailed)
-                {
-                    SafeDelete(output);
-                    return false;
-                }
-
-                // Every chunk encoded but they could not be joined: redo it as one piece rather than lose the clip.
-                RelayDiagnostics.Warning(
-                    "Joining the parallel WebP chunks failed; re-encoding the clip in a single piece.");
-                SafeDelete(output);
-            }
-
-            string commandLine = BuildArguments(frames, output, new EncodeSettings(safeQuality, safeMethod));
-            RelayDiagnostics.Info("WebP encoder command: " + commandLine);
-
-            if (!WebPProcessRunner.RunEncoder(_toolPath, commandLine, frameDirectory, output, "single"))
-            {
-                SafeDelete(output);
-                return false;
-            }
-
-            return VerifyOutput(output, frames);
         }
         catch (Exception ex)
         {
             if (RuleLog.IsOn())
             {
-                RuleLog.Verbose($"WebPTool.164: caught {ex.GetType().FullName}: {ex.Message}");
+                RuleLog.Verbose($"WebPTool.95: caught {ex.GetType().FullName}: {ex.Message}");
             }
 
-            RelayDiagnostics.Error("WebP encoder exception.", ex);
-            SafeDelete(output);
-            return false;
+            RelayDiagnostics.Error("Could not remove existing WebP output '" + output + "'.", ex);
+            removed = false;
         }
+
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Verbose($"WebPTool.RemoveExistingOutput: returns {removed} (line 100) - output={output}");
+        }
+
+        return removed;
+    }
+
+    /// <summary>The frames must share one directory (the encoder runs there) and the output needs a name.</summary>
+    private static bool InputsAreConsistent(List<StagedFrame> frames, string output, string frameDirectory)
+    {
+        bool consistent = true;
+
+        foreach (StagedFrame frame in frames)
+        {
+            string directory = Path.GetDirectoryName(frame.FilePath);
+            if (!string.Equals(directory, frameDirectory, StringComparison.OrdinalIgnoreCase))
+            {
+                RelayDiagnostics.Error(
+                    $"Cannot encode WebP because staged frames are not in one directory. " +
+                    $"Frame='{frame.FilePath}'.");
+                consistent = false;
+                break;
+            }
+        }
+
+        if (consistent && string.IsNullOrWhiteSpace(Path.GetFileName(output)))
+        {
+            RelayDiagnostics.Error("Cannot encode WebP because the output filename is empty.");
+            consistent = false;
+        }
+
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Verbose(
+                $"WebPTool.InputsAreConsistent: returns {consistent} (line 125) - frameDirectory={frameDirectory}");
+        }
+
+        return consistent;
+    }
+
+    private static bool EncodeFrames(List<StagedFrame> frames, string output, string frameDirectory,
+        EncodeSettings settings)
+    {
+        bool encoded = false;
+        bool singlePiece = true;
+
+        // One encoder process per chunk of consecutive frames, never more than WebPProcessRunner.MaxEncoderThreads
+        // at once (that budget is shared by every encode in the game, see EncoderSlots), and never so many that a
+        // chunk gets too short to be worth its own key frame.
+        int chunkCount = Math.Max(1,
+            Math.Min(WebPProcessRunner.MaxEncoderThreads, frames.Count / MinFramesPerChunk));
+
+        RelayDiagnostics.Info(
+            $"WebP encode starting. Executable='{_toolPath}', Frames={frames.Count}, " +
+            $"PlaybackMs={WebPAnimationCheck.TotalDurationMs(frames)}, " +
+            $"Quality={settings.Quality}, Method={settings.Method}, Workers={chunkCount} " +
+            $"(thread budget {WebPProcessRunner.MaxEncoderThreads} of {Environment.ProcessorCount} logical " +
+            $"processors), Output='{output}'.");
+
+        if (chunkCount > 1)
+        {
+            bool mergeFailed;
+            if (EncodeInParallel(frames, output, frameDirectory, chunkCount, settings, out mergeFailed))
+            {
+                encoded = VerifyOutput(output, frames);
+                singlePiece = false;
+            }
+            else if (WebPProcessRunner.Cancelled || !mergeFailed)
+            {
+                SafeDelete(output);
+                singlePiece = false;
+            }
+            else
+            {
+                // Every chunk encoded but they could not be joined: redo it as one piece rather than lose the clip.
+                RelayDiagnostics.Warning(
+                    "Joining the parallel WebP chunks failed; re-encoding the clip in a single piece.");
+                SafeDelete(output);
+            }
+        }
+
+        if (singlePiece)
+        {
+            encoded = EncodeSinglePiece(frames, output, frameDirectory, settings);
+        }
+
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Verbose($"WebPTool.EncodeFrames: returns {encoded} (line 160) - chunks={chunkCount}");
+        }
+
+        return encoded;
+    }
+
+    private static bool EncodeSinglePiece(List<StagedFrame> frames, string output, string frameDirectory,
+        EncodeSettings settings)
+    {
+        string commandLine = BuildArguments(frames, output, settings);
+        RelayDiagnostics.Info("WebP encoder command: " + commandLine);
+
+        bool encoded = WebPProcessRunner.RunEncoder(_toolPath, commandLine, frameDirectory, output, "single");
+
+        if (encoded)
+        {
+            encoded = VerifyOutput(output, frames);
+        }
+        else
+        {
+            SafeDelete(output);
+        }
+
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Verbose($"WebPTool.EncodeSinglePiece: returns {encoded} (line 155) - output={output}");
+        }
+
+        return encoded;
     }
 
     /// <summary>
@@ -233,87 +337,34 @@ internal static partial class WebPTool
         out bool mergeFailed)
     {
         mergeFailed = false;
-
-        string outputDirectory = Path.GetDirectoryName(output);
-        string stem = Path.GetFileNameWithoutExtension(output);
-
+        bool joined = false;
         var parts = new List<string>();
-        var threads = new Thread[chunkCount];
-        bool[] results = new bool[chunkCount];
-
-        int perChunk = frames.Count / chunkCount;
-        int remainder = frames.Count % chunkCount;
-        int start = 0;
 
         try
         {
-            for (int i = 0; i < chunkCount; i++)
+            bool[] results = RunChunkEncoders(frames, output, frameDirectory, chunkCount, settings, parts);
+
+            if (!WebPProcessRunner.Cancelled)
             {
-                int count = perChunk + (i < remainder ? 1 : 0);
-                List<StagedFrame> slice = frames.GetRange(start, count);
-                start += count;
+                int failed = Array.IndexOf(results, false);
 
-                string part = Path.Combine(outputDirectory,
-                    stem + ".part" + i.ToString(CultureInfo.InvariantCulture) + ".webp");
-                SafeDelete(part);
-                parts.Add(part);
-
-                string args = BuildArguments(slice, part, settings);
-                string label = "chunk " + (i + 1) + "/" + chunkCount + " (" + count + " frames)";
-                int index = i;
-
-                threads[i] = new Thread(() =>
+                if (failed >= 0)
                 {
-                    try
-                    {
-                        results[index] = WebPProcessRunner.RunEncoder(_toolPath, args, frameDirectory, part, label);
-                    }
-                    catch (Exception ex)
-                    {
-                        if (RuleLog.IsOn())
-                        {
-                            RuleLog.Verbose($"WebPTool.229: caught {ex.GetType().FullName}: {ex.Message}");
-                        }
-
-                        RelayDiagnostics.Error("WebP encoder worker " + label + " failed.", ex);
-                        results[index] = false;
-                    }
-                });
-                threads[i].IsBackground = true;
-                threads[i].Name = "ValheimDiscordRelay.WebP." + i.ToString(CultureInfo.InvariantCulture);
-                threads[i].Start();
-            }
-
-            // Every worker is bounded by the per-process timeout, and returns at once when the game is quitting.
-            for (int i = 0; i < chunkCount; i++)
-            {
-                threads[i].Join();
-            }
-
-            if (WebPProcessRunner.Cancelled)
-            {
-                return false;
-            }
-
-            for (int i = 0; i < chunkCount; i++)
-            {
-                if (!results[i])
-                {
-                    RelayDiagnostics.Error("WebP chunk " + (i + 1) + "/" + chunkCount +
+                    RelayDiagnostics.Error("WebP chunk " + (failed + 1) + "/" + chunkCount +
                                            " failed; the clip was not encoded.");
-                    return false;
+                }
+                else
+                {
+                    string mergeError;
+                    joined = WebPAnimationMerger.TryMerge(parts, output, out mergeError);
+
+                    if (!joined)
+                    {
+                        RelayDiagnostics.Error("Could not join the WebP chunks: " + mergeError);
+                        mergeFailed = true;
+                    }
                 }
             }
-
-            string mergeError;
-            if (!WebPAnimationMerger.TryMerge(parts, output, out mergeError))
-            {
-                RelayDiagnostics.Error("Could not join the WebP chunks: " + mergeError);
-                mergeFailed = true;
-                return false;
-            }
-
-            return true;
         }
         finally
         {
@@ -322,6 +373,94 @@ internal static partial class WebPTool
                 SafeDelete(part);
             }
         }
+
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Verbose($"WebPTool.EncodeInParallel: returns {joined} (line 270) - chunks={chunkCount}");
+        }
+
+        return joined;
+    }
+
+    /// <summary>
+    ///     Starts one encoder thread per chunk of consecutive frames and waits for all of them. Every worker is
+    ///     bounded by the per-process timeout, and returns at once when the game is quitting. The part files that were
+    ///     made are added to <paramref name="parts" />.
+    /// </summary>
+    private static bool[] RunChunkEncoders(List<StagedFrame> frames, string output, string frameDirectory,
+        int chunkCount, EncodeSettings settings, List<string> parts)
+    {
+        string outputDirectory = Path.GetDirectoryName(output);
+        string stem = Path.GetFileNameWithoutExtension(output);
+
+        var threads = new Thread[chunkCount];
+        bool[] results = new bool[chunkCount];
+
+        int perChunk = frames.Count / chunkCount;
+        int remainder = frames.Count % chunkCount;
+        int start = 0;
+
+        for (int i = 0; i < chunkCount; i++)
+        {
+            int count = perChunk + (i < remainder ? 1 : 0);
+            List<StagedFrame> slice = frames.GetRange(start, count);
+            start += count;
+
+            string part = Path.Combine(outputDirectory,
+                stem + ".part" + i.ToString(CultureInfo.InvariantCulture) + ".webp");
+            SafeDelete(part);
+            parts.Add(part);
+
+            string label = "chunk " + (i + 1) + "/" + chunkCount + " (" + count + " frames)";
+            string args = BuildArguments(slice, part, settings);
+            threads[i] = StartChunkThread(args, frameDirectory, part, label, results, i);
+        }
+
+        for (int i = 0; i < chunkCount; i++)
+        {
+            threads[i].Join();
+        }
+
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Verbose($"WebPTool.RunChunkEncoders: returns {results.Length} results (line 250) - " +
+                            $"chunks={chunkCount}");
+        }
+
+        return results;
+    }
+
+    private static Thread StartChunkThread(string args, string frameDirectory, string part, string label,
+        bool[] results, int index)
+    {
+        var thread = new Thread(() =>
+        {
+            try
+            {
+                results[index] = WebPProcessRunner.RunEncoder(_toolPath, args, frameDirectory, part, label);
+            }
+            catch (Exception ex)
+            {
+                if (RuleLog.IsOn())
+                {
+                    RuleLog.Verbose($"WebPTool.229: caught {ex.GetType().FullName}: {ex.Message}");
+                }
+
+                RelayDiagnostics.Error("WebP encoder worker " + label + " failed.", ex);
+                results[index] = false;
+            }
+        });
+
+        thread.IsBackground = true;
+        thread.Name = "ValheimDiscordRelay.WebP." + index.ToString(CultureInfo.InvariantCulture);
+        thread.Start();
+
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Verbose($"WebPTool.StartChunkThread: returns {thread.Name} (line 235) - label={label}");
+        }
+
+        return thread;
     }
 
     private static string BuildArguments(List<StagedFrame> frames, string output, EncodeSettings settings)
@@ -424,7 +563,7 @@ internal static partial class WebPTool
     /// <summary>
     ///     The img2webp quality and effort method of one encode (the frame durations come with the frames).
     /// </summary>
-    private readonly struct EncodeSettings
+    private sealed class EncodeSettings
     {
         internal EncodeSettings(int quality, int method)
         {

@@ -46,99 +46,7 @@ internal sealed partial class ClientCaptureService
     {
         try
         {
-            string path = ScreenshotStrategyFilePath;
-            if (!File.Exists(path))
-            {
-                RelayDiagnostics.Info("Screenshot capture: no saved strategy for this PC yet; starting with the " +
-                                      _screenshotStrategy + " strategy.");
-                {
-                    if (RuleLog.IsOn())
-                    {
-                        ModLog.Verbose(
-                            $"ClientCaptureService.LoadSavedScreenshotStrategy: returns (line 47) - when " +
-                            $"!File.Exists(path): path={path}");
-                    }
-
-                    return;
-                }
-            }
-
-            string strategyText = null;
-            string graphics = null;
-
-            foreach (string line in File.ReadAllLines(path))
-            {
-                if (line.StartsWith("#", StringComparison.Ordinal))
-                {
-                    continue;
-                }
-
-                int separator = line.IndexOf('=');
-                if (separator <= 0)
-                {
-                    continue;
-                }
-
-                string key = line.Substring(0, separator).Trim();
-                string value = line.Substring(separator + 1).Trim();
-
-                if (key.Equals("strategy", StringComparison.OrdinalIgnoreCase))
-                {
-                    strategyText = value;
-                }
-                else if (key.Equals("graphics", StringComparison.OrdinalIgnoreCase))
-                {
-                    graphics = value;
-                }
-                else
-                {
-                    // nothing else to do for this case
-                }
-            }
-
-            ScreenshotStrategy parsed = ScreenshotStrategy.Native;
-            bool valid = !string.IsNullOrEmpty(strategyText) &&
-                         Enum.TryParse(strategyText, true, out parsed) &&
-                         Array.IndexOf(CaptureStrategies, parsed) >= 0;
-
-            if (!valid)
-            {
-                RelayDiagnostics.Warning("Screenshot capture: ignoring the saved strategy file (unreadable strategy '" +
-                                         strategyText + "'); starting with the " + _screenshotStrategy + " strategy.");
-                {
-                    if (RuleLog.IsOn())
-                    {
-                        ModLog.Verbose(
-                            $"ClientCaptureService.LoadSavedScreenshotStrategy: returns (line 79) - when !valid: " +
-                            $"valid={valid}");
-                    }
-
-                    return;
-                }
-            }
-
-            string current = CurrentGraphicsSignature();
-            if (!string.Equals(graphics, current, StringComparison.Ordinal))
-            {
-                RelayDiagnostics.Info("Screenshot capture: the saved strategy (" + parsed + ") was found on '" +
-                                      graphics + "' but this session runs on '" + current +
-                                      "'; ignoring it and starting with the " + _screenshotStrategy + " strategy.");
-                {
-                    if (RuleLog.IsOn())
-                    {
-                        ModLog.Verbose(
-                            $"ClientCaptureService.LoadSavedScreenshotStrategy: returns (line 87) - when " +
-                            $"!string.Equals(graphics, current, StringComparison.Ordinal): graphics={graphics}, " +
-                            $"current={current}, StringComparison.Ordinal={StringComparison.Ordinal}");
-                    }
-
-                    return;
-                }
-            }
-
-            _screenshotStrategy = parsed;
-            RelayDiagnostics.Info("Screenshot capture: starting with the " + parsed + " strategy saved for this PC (" +
-                                  current + ").");
+            ApplySavedScreenshotStrategy();
         }
         catch (Exception ex)
         {
@@ -150,6 +58,143 @@ internal sealed partial class ClientCaptureService
 
             RelayDiagnostics.Warning("Screenshot capture: could not read the saved strategy (" + ex.Message +
                                      "); starting with the " + _screenshotStrategy + " strategy.");
+        }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Verbose(
+                $"ClientCaptureService.LoadSavedScreenshotStrategy: _screenshotStrategy={_screenshotStrategy}");
+        }
+    }
+
+    private void ApplySavedScreenshotStrategy()
+    {
+        string path = ScreenshotStrategyFilePath;
+
+        if (!File.Exists(path))
+        {
+            RelayDiagnostics.Info("Screenshot capture: no saved strategy for this PC yet; starting with the " +
+                                  _screenshotStrategy + " strategy.");
+        }
+        else
+        {
+            string strategyText;
+            string graphics;
+            ReadScreenshotStrategyFile(path, out strategyText, out graphics);
+
+            ScreenshotStrategy parsed;
+            if (IsUsableStrategy(strategyText, out parsed))
+            {
+                AdoptSavedStrategy(parsed, graphics);
+            }
+            else
+            {
+                RelayDiagnostics.Warning("Screenshot capture: ignoring the saved strategy file (unreadable " +
+                                         "strategy '" + strategyText + "'); starting with the " +
+                                         _screenshotStrategy + " strategy.");
+            }
+        }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Verbose(
+                $"ClientCaptureService.ApplySavedScreenshotStrategy: path={path}, " +
+                $"_screenshotStrategy={_screenshotStrategy}");
+        }
+    }
+
+    private static void ReadScreenshotStrategyFile(string path, out string strategyText, out string graphics)
+    {
+        strategyText = null;
+        graphics = null;
+
+        foreach (string line in File.ReadAllLines(path))
+        {
+            string key;
+            string value;
+            if (!TrySplitStrategyLine(line, out key, out value))
+            {
+                // a comment or a line without a value: nothing to read
+            }
+            else if (key.Equals("strategy", StringComparison.OrdinalIgnoreCase))
+            {
+                strategyText = value;
+            }
+            else if (key.Equals("graphics", StringComparison.OrdinalIgnoreCase))
+            {
+                graphics = value;
+            }
+            else
+            {
+                // nothing else to do for this case
+            }
+        }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Verbose(
+                $"ClientCaptureService.ReadScreenshotStrategyFile: strategy={strategyText}, graphics={graphics}");
+        }
+    }
+
+    private static bool TrySplitStrategyLine(string line, out string key, out string value)
+    {
+        key = null;
+        value = null;
+        int separator = line.IndexOf('=');
+        bool ok = !line.StartsWith("#", StringComparison.Ordinal) && separator > 0;
+
+        if (ok)
+        {
+            key = line.Substring(0, separator).Trim();
+            value = line.Substring(separator + 1).Trim();
+        }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Verbose($"ClientCaptureService.TrySplitStrategyLine: returns {ok} (line 100) - key={key}");
+        }
+
+        return ok;
+    }
+
+    private static bool IsUsableStrategy(string strategyText, out ScreenshotStrategy parsed)
+    {
+        parsed = ScreenshotStrategy.Native;
+        bool valid = !string.IsNullOrEmpty(strategyText) &&
+                     Enum.TryParse(strategyText, true, out parsed) &&
+                     Array.IndexOf(CaptureStrategies, parsed) >= 0;
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Verbose($"ClientCaptureService.IsUsableStrategy: returns {valid} (line 118) - parsed={parsed}");
+        }
+
+        return valid;
+    }
+
+    /// <summary>Uses the saved strategy, but only on the graphics device it was found on.</summary>
+    private void AdoptSavedStrategy(ScreenshotStrategy parsed, string graphics)
+    {
+        string current = CurrentGraphicsSignature();
+
+        if (!string.Equals(graphics, current, StringComparison.Ordinal))
+        {
+            RelayDiagnostics.Info("Screenshot capture: the saved strategy (" + parsed + ") was found on '" +
+                                  graphics + "' but this session runs on '" + current +
+                                  "'; ignoring it and starting with the " + _screenshotStrategy + " strategy.");
+        }
+        else
+        {
+            _screenshotStrategy = parsed;
+            RelayDiagnostics.Info("Screenshot capture: starting with the " + parsed + " strategy saved for this PC (" +
+                                  current + ").");
+        }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Verbose(
+                $"ClientCaptureService.AdoptSavedStrategy: parsed={parsed}, graphics={graphics}, current={current}");
         }
     }
 

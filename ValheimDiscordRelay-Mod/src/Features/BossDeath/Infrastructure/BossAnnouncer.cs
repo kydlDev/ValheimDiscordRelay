@@ -109,155 +109,131 @@ internal static partial class BossAnnouncer
 
     private static void OnBossDamageRpc(long sender, ZPackage package)
     {
+        bool bossOn = BossConfig.On;
+
+        if (bossOn)
+        {
+            try
+            {
+                HandleBossDamage(sender, package);
+            }
+            catch (Exception ex)
+            {
+                if (RuleLog.IsOn())
+                {
+                    RuleLog.Verbose($"BossAnnouncer.127: caught {ex.GetType().FullName}: {ex.Message}");
+                }
+
+                RelayDiagnostics.Error("Failed to process boss damage report.", ex);
+            }
+        }
+
         if (RuleLog.IsOn())
         {
-            ModLog.Verbose($"Fight.OnBossDamageRpc(sender={sender}, package={package})");
+            ModLog.Verbose($"Fight.OnBossDamageRpc: sender={sender}, bossOn={bossOn}");
         }
+    }
 
-        if (!BossConfig.On)
+    private static void HandleBossDamage(long sender, ZPackage package)
+    {
+        int count = 0;
+
+        if (KnownServerPeer(sender, "boss damage report") && package.ReadInt() == RelayProtocol.ProtocolVersion)
         {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Verbose(
-                    $"Fight.OnBossDamageRpc: returns (line 91) - inputs (sender={sender}, package={package})");
-            }
-
-            return;
-        }
-
-        try
-        {
-            if (ZNet.instance == null || !ZNet.instance.IsServer())
-            {
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Verbose(
-                        $"Fight.OnBossDamageRpc: returns (line 96) - inputs (sender={sender}, package={package})");
-                }
-
-                return;
-            }
-
-            if (ZNet.instance.GetPeer(sender) == null)
-            {
-                RelayDiagnostics.Warning("Rejected boss damage report from unknown peer " + sender + ".");
-                {
-                    if (RuleLog.IsOn())
-                    {
-                        ModLog.Verbose(
-                            $"Fight.OnBossDamageRpc: returns (line 101) - inputs (sender={sender}, package={package})");
-                    }
-
-                    return;
-                }
-            }
-
-            if (package.ReadInt() != RelayProtocol.ProtocolVersion)
-            {
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Verbose(
-                        $"Fight.OnBossDamageRpc: returns (line 105) - inputs (sender={sender}, package={package})");
-                }
-
-                return;
-            }
-
             long user = package.ReadLong();
             long id = package.ReadLong();
             string prefab = RelayProtocol.ReadSafeString(package, MaxNameChars);
-            int count = package.ReadInt();
+            count = package.ReadInt();
 
             if (count < 0 || count > MaxEntriesPerMessage)
             {
                 RelayDiagnostics.Warning("Rejected boss damage report from " + sender + ": bad entry count " + count +
                                          ".");
-                {
-                    if (RuleLog.IsOn())
-                    {
-                        ModLog.Verbose(
-                            $"Fight.OnBossDamageRpc: returns (line 115) - inputs (sender={sender}, package={package})");
-                    }
-
-                    return;
-                }
             }
-
-            string key = MakeKey(user, id);
-            for (int i = 0; i < count; i++)
+            else
             {
-                string player = RelayProtocol.ReadSafeString(package, MaxNameChars);
-                float damage = package.ReadSingle();
-                AddDamage(key, prefab, player, damage);
+                ReadDamageEntries(package, MakeKey(user, id), prefab, count);
             }
         }
-        catch (Exception ex)
+
+        if (RuleLog.IsOn())
         {
-            if (RuleLog.IsOn())
-            {
-                RuleLog.Verbose($"BossAnnouncer.127: caught {ex.GetType().FullName}: {ex.Message}");
-            }
-
-            RelayDiagnostics.Error("Failed to process boss damage report.", ex);
+            ModLog.Verbose($"Fight.HandleBossDamage: sender={sender}, count={count}");
         }
+    }
+
+    private static void ReadDamageEntries(ZPackage package, string key, string prefab, int count)
+    {
+        for (int i = 0; i < count; i++)
+        {
+            string player = RelayProtocol.ReadSafeString(package, MaxNameChars);
+            float damage = package.ReadSingle();
+            AddDamage(key, prefab, player, damage);
+        }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Verbose($"Fight.ReadDamageEntries: key={key}, prefab={prefab}, count={count}");
+        }
+    }
+
+    /// <summary>True when this game is the server and the sender is a connected peer.</summary>
+    private static bool KnownServerPeer(long sender, string what)
+    {
+        bool known = false;
+
+        if (ZNet.instance != null && ZNet.instance.IsServer())
+        {
+            known = ZNet.instance.GetPeer(sender) != null;
+
+            if (!known)
+            {
+                RelayDiagnostics.Warning("Rejected " + what + " from unknown peer " + sender + ".");
+            }
+        }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Verbose($"Fight.KnownServerPeer: returns {known} (line 101) - sender={sender}, what={what}");
+        }
+
+        return known;
     }
 
     private static void OnBossDeathRpc(long sender, ZPackage package)
     {
+        bool bossOn = BossConfig.On;
+
+        if (bossOn)
+        {
+            try
+            {
+                HandleBossDeath(sender, package);
+            }
+            catch (Exception ex)
+            {
+                if (RuleLog.IsOn())
+                {
+                    RuleLog.Verbose($"BossAnnouncer.161: caught {ex.GetType().FullName}: {ex.Message}");
+                }
+
+                RelayDiagnostics.Error("Failed to process boss death report.", ex);
+            }
+        }
+
         if (RuleLog.IsOn())
         {
-            ModLog.Verbose($"Fight.OnBossDeathRpc(sender={sender}, package={package})");
+            ModLog.Verbose($"Fight.OnBossDeathRpc: sender={sender}, bossOn={bossOn}");
         }
+    }
 
-        if (!BossConfig.On)
+    private static void HandleBossDeath(long sender, ZPackage package)
+    {
+        bool handled = KnownServerPeer(sender, "boss death report") &&
+                       package.ReadInt() == RelayProtocol.ProtocolVersion;
+
+        if (handled)
         {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Verbose(
-                    $"Fight.OnBossDeathRpc: returns (line 136) - inputs (sender={sender}, package={package})");
-            }
-
-            return;
-        }
-
-        try
-        {
-            if (ZNet.instance == null || !ZNet.instance.IsServer())
-            {
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Verbose(
-                        $"Fight.OnBossDeathRpc: returns (line 141) - inputs (sender={sender}, package={package})");
-                }
-
-                return;
-            }
-
-            if (ZNet.instance.GetPeer(sender) == null)
-            {
-                RelayDiagnostics.Warning("Rejected boss death report from unknown peer " + sender + ".");
-                {
-                    if (RuleLog.IsOn())
-                    {
-                        ModLog.Verbose(
-                            $"Fight.OnBossDeathRpc: returns (line 146) - inputs (sender={sender}, package={package})");
-                    }
-
-                    return;
-                }
-            }
-
-            if (package.ReadInt() != RelayProtocol.ProtocolVersion)
-            {
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Verbose(
-                        $"Fight.OnBossDeathRpc: returns (line 150) - inputs (sender={sender}, package={package})");
-                }
-
-                return;
-            }
-
             long user = package.ReadLong();
             long id = package.ReadLong();
             string prefab = RelayProtocol.ReadSafeString(package, MaxNameChars);
@@ -265,14 +241,10 @@ internal static partial class BossAnnouncer
 
             HandleDeath(MakeKey(user, id), prefab, hoverName);
         }
-        catch (Exception ex)
-        {
-            if (RuleLog.IsOn())
-            {
-                RuleLog.Verbose($"BossAnnouncer.161: caught {ex.GetType().FullName}: {ex.Message}");
-            }
 
-            RelayDiagnostics.Error("Failed to process boss death report.", ex);
+        if (RuleLog.IsOn())
+        {
+            ModLog.Verbose($"Fight.HandleBossDeath: sender={sender}, handled={handled}");
         }
     }
 
@@ -283,105 +255,117 @@ internal static partial class BossAnnouncer
     /// </summary>
     internal static void AddDamage(string key, string prefab, string player, float damage)
     {
+        bool recorded = false;
+
+        if (IsUsableDamageReport(key, player, damage))
+        {
+            string name = BossCatalog.StripTags(player);
+
+            if (name.Length > 0)
+            {
+                recorded = RecordDamage(key, prefab, name, Math.Min(damage, MaxDamagePerEntry));
+            }
+        }
+
         if (RuleLog.IsOn())
         {
             ModLog.Every("Fight.AddDamage", Number2,
-                $"Fight.AddDamage(key={key}, prefab={prefab}, player={player}, damage={damage})");
+                $"Fight.AddDamage: recorded={recorded} (line 174) - key={key}, prefab={prefab}, player={player}, " +
+                $"damage={damage}");
         }
+    }
 
-        if (string.IsNullOrWhiteSpace(key) || string.IsNullOrWhiteSpace(player))
+    private static bool IsUsableDamageReport(string key, string player, float damage)
+    {
+        bool named = !string.IsNullOrWhiteSpace(key) && !string.IsNullOrWhiteSpace(player);
+        bool plausible = !float.IsNaN(damage) && !float.IsInfinity(damage) && damage > 0f;
+        bool usable = named && plausible;
+
+        if (RuleLog.IsOn())
         {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("Fight.AddDamage:174", Number2,
-                    $"Fight.AddDamage: returns (line 174) - inputs (key={key}, prefab={prefab}, player={player}, " +
-                    $"damage={damage})");
-            }
-
-            return;
+            ModLog.Every("Fight.IsUsableDamageReport", Number2,
+                $"Fight.IsUsableDamageReport: returns {usable} (line 177) - key={key}, player={player}, " +
+                $"damage={damage}");
         }
 
-        if (float.IsNaN(damage) || float.IsInfinity(damage) || damage <= 0f)
-        {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("Fight.AddDamage:177", Number2,
-                    $"Fight.AddDamage: returns (line 177) - inputs (key={key}, prefab={prefab}, player={player}, " +
-                    $"damage={damage})");
-            }
+        return usable;
+    }
 
-            return;
-        }
-
-        if (damage > MaxDamagePerEntry)
-        {
-            damage = MaxDamagePerEntry;
-        }
-
-        player = BossCatalog.StripTags(player);
-        if (player.Length == 0)
-        {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("Fight.AddDamage:184", Number2,
-                    $"Fight.AddDamage: returns (line 184) - inputs (key={key}, prefab={prefab}, player={player}, " +
-                    $"damage={damage})");
-            }
-
-            return;
-        }
+    /// <summary>Adds the damage to the fight of this boss; false when announced already or no fight fits.</summary>
+    private static bool RecordDamage(string key, string prefab, string player, float damage)
+    {
+        bool recorded = false;
 
         lock (Sync)
         {
-            if (Announced.Contains(key))
+            if (!Announced.Contains(key))
             {
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("Fight.AddDamage:189", Number2,
-                        $"Fight.AddDamage: returns (line 189) - inputs (key={key}, prefab={prefab}, player={player}, " +
-                        $"damage={damage})");
-                }
+                PurgeStaleFightsLocked();
 
-                return;
+                Fight fight = FightFor(key);
+
+                if (fight != null)
+                {
+                    AddToFight(fight, prefab, player, damage);
+                    recorded = true;
+                }
             }
+        }
 
-            PurgeStaleFightsLocked();
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("Fight.RecordDamage", Number2,
+                $"Fight.RecordDamage: returns {recorded} (line 189) - key={key}, player={player}, damage={damage}");
+        }
 
-            Fight fight;
-            if (!Fights.TryGetValue(key, out fight))
+        return recorded;
+    }
+
+    /// <summary>The fight of this boss, a new one when there is room for it, else null. Call under the lock.</summary>
+    private static Fight FightFor(string key)
+    {
+        Fight fight;
+        if (!Fights.TryGetValue(key, out fight))
+        {
+            fight = Fights.Count >= MaxFights ? null : new Fight();
+
+            if (fight != null)
             {
-                if (Fights.Count >= MaxFights)
-                {
-                    if (RuleLog.IsOn())
-                    {
-                        ModLog.Every("Fight.AddDamage:197", Number2,
-                            $"Fight.AddDamage: returns (line 197) - inputs (key={key}, prefab={prefab}, " +
-                            $"player={player}, damage={damage})");
-                    }
-
-                    return;
-                }
-
-                fight = new Fight();
                 Fights[key] = fight;
             }
+        }
 
-            fight.Prefab = prefab;
-            fight.LastUpdateUtc = WallClock.UtcNow;
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("Fight.FightFor", Number2, $"Fight.FightFor: returns {fight} (line 197) - key={key}");
+        }
 
-            float existing;
-            if (fight.Damage.TryGetValue(player, out existing))
-            {
-                fight.Damage[player] = Math.Min(MaxDamagePerEntry * Number10, existing + damage);
-            }
-            else if (fight.Damage.Count < MaxPlayersPerFight)
-            {
-                fight.Damage[player] = damage;
-            }
-            else
-            {
-                // nothing else to do for this case
-            }
+        return fight;
+    }
+
+    private static void AddToFight(Fight fight, string prefab, string player, float damage)
+    {
+        fight.Prefab = prefab;
+        fight.LastUpdateUtc = WallClock.UtcNow;
+
+        float existing;
+        if (fight.Damage.TryGetValue(player, out existing))
+        {
+            fight.Damage[player] = Math.Min(MaxDamagePerEntry * Number10, existing + damage);
+        }
+        else if (fight.Damage.Count < MaxPlayersPerFight)
+        {
+            fight.Damage[player] = damage;
+        }
+        else
+        {
+            // nothing else to do for this case
+        }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("Fight.AddToFight", Number2,
+                $"Fight.AddToFight: player={player}, damage={damage}, players={fight.Damage.Count}");
         }
     }
 

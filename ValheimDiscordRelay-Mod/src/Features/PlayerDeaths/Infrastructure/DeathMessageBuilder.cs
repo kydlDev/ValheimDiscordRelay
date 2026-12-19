@@ -3,6 +3,7 @@
 using System;
 using System.Diagnostics.CodeAnalysis;
 using System.Reflection;
+using HarmonyLib;
 using KydlCore.Common;
 using UnityEngine;
 using ValheimDiscordRelay.Core;
@@ -144,91 +145,13 @@ internal static partial class DeathMessageBuilder
     /// <returns>The death message in in-game and Discord form.</returns>
     internal static DeathMessage GetDeathMessage(HitData fallbackHit, string playerName, AttackerInfo recentAttacker)
     {
-        if (RuleLog.IsOn())
-        {
-            ModLog.Every("DeathMessageBuilder.GetDeathMessage", Number2,
-                $"DeathMessageBuilder.GetDeathMessage(fallbackHit={fallbackHit}, playerName={playerName}, " +
-                $"recentAttacker={recentAttacker})");
-        }
-
         string player = string.IsNullOrWhiteSpace(playerName) ? "Valheim Player" : playerName.Replace("`", "'");
+        DeathMessage message = null;
+        bool decided = false;
 
         try
         {
-            Player playerObject = Player.m_localPlayer;
-            HitData hit = GetNativeLastHit(playerObject) ?? fallbackHit;
-
-            string source;
-            AttackerInfo attacker = ResolveAttacker(hit, recentAttacker, playerObject, out source);
-
-            RelayDiagnostics.Debug(
-                "[Death] hitType=" + (hit == null ? "none" : hit.m_hitType.ToString()) +
-                ", haveAttacker=" + (hit != null && hit.HaveAttacker()) +
-                ", attacker=" + DescribeAttacker(attacker) +
-                ", source=" + source + ".");
-
-            if (attacker != null)
-            {
-                DeathMessage built = attacker.IsBoss
-                    ? BuildBossMessage(player, attacker)
-                    : BuildCreatureMessage(player, attacker);
-
-                if (built != null)
-                {
-                    built.Killer = attacker;
-                }
-
-                {
-                    DeathMessage getDeathMessage = built;
-                    if (RuleLog.IsOn())
-                    {
-                        ModLog.Every("DeathMessageBuilder.GetDeathMessage:125", Number2,
-                            $"DeathMessageBuilder.GetDeathMessage: returns {getDeathMessage} (line 125)");
-                    }
-
-                    return getDeathMessage;
-                }
-            }
-
-            string environmental = DeathCauseNames.ResolveEnvironmentalDeath(hit, player);
-            if (!string.IsNullOrWhiteSpace(environmental))
-            {
-                var environmentalMessage = DeathMessage.Same(environmental);
-                environmentalMessage.CauseName = DeathCauseNames.EnvironmentalCauseName(hit.m_hitType);
-                {
-                    DeathMessage getDeathMessageResult = environmentalMessage;
-                    if (RuleLog.IsOn())
-                    {
-                        ModLog.Every("DeathMessageBuilder.GetDeathMessage:133", Number2,
-                            $"DeathMessageBuilder.GetDeathMessage: returns {getDeathMessageResult} (line 133)");
-                    }
-
-                    return getDeathMessageResult;
-                }
-            }
-
-            if (playerObject != null)
-            {
-                FieldInfo deathMessageField = typeof(Player).GetField(
-                    "m_deathMessage",
-                    BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public);
-
-                if (deathMessageField != null)
-                {
-                    string message = deathMessageField.GetValue(playerObject) as string;
-                    if (!string.IsNullOrWhiteSpace(message))
-                    {
-                        var sameResult = DeathMessage.Same(player + " " + DeathCauseNames.SanitizePlainText(message));
-                        if (RuleLog.IsOn())
-                        {
-                            ModLog.Every("DeathMessageBuilder.GetDeathMessage:146", Number2,
-                                $"DeathMessageBuilder.GetDeathMessage: returns {sameResult} (line 146)");
-                        }
-
-                        return sameResult;
-                    }
-                }
-            }
+            message = ResolveDeathMessage(fallbackHit, player, recentAttacker, out decided);
         }
         catch (Exception ex)
         {
@@ -240,16 +163,119 @@ internal static partial class DeathMessageBuilder
             RelayDiagnostics.Debug("Could not resolve death cause: " + ex.Message);
         }
 
-        {
-            var getDeathMessageValue = DeathMessage.Same(player + " got killed by Unknown.");
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("DeathMessageBuilder.GetDeathMessage:155", Number2,
-                    $"DeathMessageBuilder.GetDeathMessage: returns {getDeathMessageValue} (line 155)");
-            }
+        DeathMessage result = decided ? message : DeathMessage.Same(player + " got killed by Unknown.");
 
-            return getDeathMessageValue;
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("DeathMessageBuilder.GetDeathMessage", Number2,
+                $"DeathMessageBuilder.GetDeathMessage: returns {result} (line 155) - inputs " +
+                $"(fallbackHit={fallbackHit}, playerName={playerName}, recentAttacker={recentAttacker})");
         }
+
+        return result;
+    }
+
+    /// <summary>
+    ///     The message for the cause that can be told: the blamed attacker, an environmental cause, or the game's own
+    ///     death message. <paramref name="decided" /> is false when none of them can be told.
+    /// </summary>
+    private static DeathMessage ResolveDeathMessage(
+        HitData fallbackHit, string player, AttackerInfo recentAttacker, out bool decided)
+    {
+        Player playerObject = Player.m_localPlayer;
+        HitData hit = GetNativeLastHit(playerObject) ?? fallbackHit;
+
+        string source;
+        AttackerInfo attacker = ResolveAttacker(hit, recentAttacker, playerObject, out source);
+
+        RelayDiagnostics.Debug(
+            "[Death] hitType=" + (hit == null ? "none" : hit.m_hitType.ToString()) +
+            ", haveAttacker=" + (hit != null && hit.HaveAttacker()) +
+            ", attacker=" + DescribeAttacker(attacker) +
+            ", source=" + source + ".");
+
+        DeathMessage message;
+        if (attacker != null)
+        {
+            message = MessageForAttacker(player, attacker);
+            decided = true;
+        }
+        else
+        {
+            message = EnvironmentalMessage(hit, player) ?? NativeDeathMessage(playerObject, player);
+            decided = message != null;
+        }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("DeathMessageBuilder.ResolveDeathMessage", Number2,
+                $"DeathMessageBuilder.ResolveDeathMessage: returns {message} (line 133) - decided={decided}, " +
+                $"source={source}");
+        }
+
+        return message;
+    }
+
+    private static DeathMessage MessageForAttacker(string player, AttackerInfo attacker)
+    {
+        DeathMessage built = attacker.IsBoss
+            ? BuildBossMessage(player, attacker)
+            : BuildCreatureMessage(player, attacker);
+
+        if (built != null)
+        {
+            built.Killer = attacker;
+        }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("DeathMessageBuilder.MessageForAttacker", Number2,
+                $"DeathMessageBuilder.MessageForAttacker: returns {built} (line 125) - attacker={attacker}");
+        }
+
+        return built;
+    }
+
+    private static DeathMessage EnvironmentalMessage(HitData hit, string player)
+    {
+        DeathMessage message = null;
+        string environmental = DeathCauseNames.ResolveEnvironmentalDeath(hit, player);
+
+        if (!string.IsNullOrWhiteSpace(environmental))
+        {
+            message = DeathMessage.Same(environmental);
+            message.CauseName = DeathCauseNames.EnvironmentalCauseName(hit.m_hitType);
+        }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("DeathMessageBuilder.EnvironmentalMessage", Number2,
+                $"DeathMessageBuilder.EnvironmentalMessage: returns {message} (line 133) - " +
+                $"environmental={environmental}");
+        }
+
+        return message;
+    }
+
+    /// <summary>The death message the game itself recorded on the player, or null when there is none.</summary>
+    private static DeathMessage NativeDeathMessage(Player playerObject, string player)
+    {
+        DeathMessage result = null;
+        FieldInfo deathMessageField = playerObject == null ? null : AccessTools.Field(typeof(Player), "m_deathMessage");
+        string message = deathMessageField == null ? null : deathMessageField.GetValue(playerObject) as string;
+
+        if (!string.IsNullOrWhiteSpace(message))
+        {
+            result = DeathMessage.Same(player + " " + DeathCauseNames.SanitizePlainText(message));
+        }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("DeathMessageBuilder.NativeDeathMessage", Number2,
+                $"DeathMessageBuilder.NativeDeathMessage: returns {result} (line 146) - message={message}");
+        }
+
+        return result;
     }
 
     /// <summary>
@@ -261,75 +287,123 @@ internal static partial class DeathMessageBuilder
         HitData hit, AttackerInfo snapshot, Player playerObject, out string source)
     {
         float now = Time.unscaledTime;
-        bool snapshotUsable = snapshot != null;
-
-        if (hit != null && hit.HaveAttacker())
-        {
-            Character live = null;
-            try
-            {
-                if (ZNetScene.instance != null)
-                {
-                    live = hit.GetAttacker();
-                }
-            }
-            catch (Exception ex)
-            {
-                if (RuleLog.IsOn())
-                {
-                    RuleLog.Verbose($"DeathMessageBuilder.178: caught {ex.GetType().FullName}: {ex.Message}");
-                }
-
-                RelayDiagnostics.Debug("Could not resolve live attacker: " + ex.Message);
-            }
-
-            if (live != null && !ReferenceEquals(live, playerObject))
-            {
-                var info = AttackerInfo.FromCharacter(live, hit.m_attacker);
-                if (info != null)
-                {
-                    source = "live";
-                    return info;
-                }
-            }
-
-            // The attacker is known by id, but its Character is gone (killed, despawned, out of range).
-            if (snapshotUsable &&
-                snapshot.AttackerId == hit.m_attacker &&
-                now - snapshot.CapturedAt <= SnapshotMaxAgeSeconds)
-            {
-                source = "snapshot (attacker gone)";
-                return snapshot;
-            }
-
-            source = "attacker id set but unresolved";
-            return null;
-        }
+        AttackerInfo found;
 
         if (hit == null)
         {
-            if (snapshotUsable && now - snapshot.CapturedAt <= NoHitSnapshotMaxAgeSeconds)
+            found = FreshSnapshot(snapshot, now, NoHitSnapshotMaxAgeSeconds);
+            source = found != null ? "snapshot (no hit data)" : "none";
+        }
+        else if (hit.HaveAttacker())
+        {
+            found = ResolveNamedAttacker(hit, snapshot, playerObject, now, out source);
+        }
+        else
+        {
+            // Killing hit has no attacker. Damage-over-time ticks (burning, poison) commonly look like this even when
+            // the fire/poison was applied by a creature.
+            found = IsDamageOverTime(hit.m_hitType)
+                ? FreshSnapshot(snapshot, now, DamageOverTimeAttributionSeconds)
+                : null;
+            source = found != null ? "snapshot (damage over time)" : "no attacker on hit";
+        }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("DeathMessageBuilder.ResolveAttacker", Number2,
+                $"DeathMessageBuilder.ResolveAttacker: returns {found} (line 250) - source={source}");
+        }
+
+        return found;
+    }
+
+    /// <summary>The snapshot when there is one and it is not older than <paramref name="maxAge" />.</summary>
+    private static AttackerInfo FreshSnapshot(AttackerInfo snapshot, float now, float maxAge)
+    {
+        AttackerInfo fresh = snapshot != null && now - snapshot.CapturedAt <= maxAge ? snapshot : null;
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("DeathMessageBuilder.FreshSnapshot", Number2,
+                $"DeathMessageBuilder.FreshSnapshot: returns {fresh} (line 215) - now={now}, maxAge={maxAge}");
+        }
+
+        return fresh;
+    }
+
+    private static AttackerInfo ResolveNamedAttacker(
+        HitData hit, AttackerInfo snapshot, Player playerObject, float now, out string source)
+    {
+        AttackerInfo found = LiveAttacker(hit, playerObject);
+
+        if (found != null)
+        {
+            source = "live";
+        }
+        else
+        {
+            // The attacker is known by id, but its Character is gone (killed, despawned, out of range).
+            bool sameAttacker = snapshot != null && snapshot.AttackerId == hit.m_attacker;
+            found = sameAttacker ? FreshSnapshot(snapshot, now, SnapshotMaxAgeSeconds) : null;
+            source = found != null ? "snapshot (attacker gone)" : "attacker id set but unresolved";
+        }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("DeathMessageBuilder.ResolveNamedAttacker", Number2,
+                $"DeathMessageBuilder.ResolveNamedAttacker: returns {found} (line 205) - source={source}");
+        }
+
+        return found;
+    }
+
+    private static AttackerInfo LiveAttacker(HitData hit, Player playerObject)
+    {
+        AttackerInfo info = null;
+        Character live = TryGetLiveAttacker(hit);
+
+        if (live != null && !ReferenceEquals(live, playerObject))
+        {
+            info = AttackerInfo.FromCharacter(live, hit.m_attacker);
+        }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("DeathMessageBuilder.LiveAttacker", Number2,
+                $"DeathMessageBuilder.LiveAttacker: returns {info} (line 190) - live={live}");
+        }
+
+        return info;
+    }
+
+    private static Character TryGetLiveAttacker(HitData hit)
+    {
+        Character live = null;
+
+        try
+        {
+            if (ZNetScene.instance != null)
             {
-                source = "snapshot (no hit data)";
-                return snapshot;
+                live = hit.GetAttacker();
+            }
+        }
+        catch (Exception ex)
+        {
+            if (RuleLog.IsOn())
+            {
+                RuleLog.Verbose($"DeathMessageBuilder.178: caught {ex.GetType().FullName}: {ex.Message}");
             }
 
-            source = "none";
-            return null;
+            RelayDiagnostics.Debug("Could not resolve live attacker: " + ex.Message);
         }
 
-        // Killing hit has no attacker. Damage-over-time ticks (burning, poison) commonly look like this even when the
-        // fire/poison was applied by a creature.
-        if (IsDamageOverTime(hit.m_hitType) &&
-            snapshotUsable &&
-            now - snapshot.CapturedAt <= DamageOverTimeAttributionSeconds)
+        if (RuleLog.IsOn())
         {
-            source = "snapshot (damage over time)";
-            return snapshot;
+            ModLog.Every("DeathMessageBuilder.TryGetLiveAttacker", Number2,
+                $"DeathMessageBuilder.TryGetLiveAttacker: returns {live} (line 180)");
         }
 
-        source = "no attacker on hit";
-        return null;
+        return live;
     }
 
     /// <summary>
@@ -339,63 +413,46 @@ internal static partial class DeathMessageBuilder
     /// </summary>
     internal static void AttachFinishingHit(DeathMessage message, HitData fallbackHit)
     {
+        if (message != null)
+        {
+            try
+            {
+                ApplyFinishingHit(message, fallbackHit);
+            }
+            catch (Exception ex)
+            {
+                if (RuleLog.IsOn())
+                {
+                    RuleLog.Verbose($"DeathMessageBuilder.257: caught {ex.GetType().FullName}: {ex.Message}");
+                }
+
+                RelayDiagnostics.Debug("Could not read the finishing hit: " + ex.Message);
+            }
+        }
+
         if (RuleLog.IsOn())
         {
             ModLog.Every("DeathMessageBuilder.AttachFinishingHit", Number2,
-                $"DeathMessageBuilder.AttachFinishingHit(message={message}, fallbackHit={fallbackHit})");
+                $"DeathMessageBuilder.AttachFinishingHit: message={message}, fallbackHit={fallbackHit}");
         }
+    }
 
-        if (message == null)
+    private static void ApplyFinishingHit(DeathMessage message, HitData fallbackHit)
+    {
+        HitData hit = GetNativeLastHit(Player.m_localPlayer) ?? fallbackHit;
+        float total = hit == null ? 0f : hit.GetTotalDamage();
+        bool usable = !float.IsNaN(total) && !float.IsInfinity(total) && total > 0f;
+
+        if (usable)
         {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("DeathMessageBuilder.AttachFinishingHit:240", Number2,
-                    $"DeathMessageBuilder.AttachFinishingHit: returns (line 240) - inputs (message={message}, " +
-                    $"fallbackHit={fallbackHit})");
-            }
-
-            return;
-        }
-
-        try
-        {
-            HitData hit = GetNativeLastHit(Player.m_localPlayer) ?? fallbackHit;
-            if (hit == null)
-            {
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("DeathMessageBuilder.AttachFinishingHit:246", Number2,
-                        $"DeathMessageBuilder.AttachFinishingHit: returns (line 246) - inputs (message={message}, " +
-                        $"fallbackHit={fallbackHit})");
-                }
-
-                return;
-            }
-
-            float total = hit.GetTotalDamage();
-            if (float.IsNaN(total) || float.IsInfinity(total) || total <= 0f)
-            {
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("DeathMessageBuilder.AttachFinishingHit:250", Number2,
-                        $"DeathMessageBuilder.AttachFinishingHit: returns (line 250) - inputs (message={message}, " +
-                        $"fallbackHit={fallbackHit})");
-                }
-
-                return;
-            }
-
             message.FinishingDamage = total;
             message.FinishingType = DominantDamageType(hit);
         }
-        catch (Exception ex)
-        {
-            if (RuleLog.IsOn())
-            {
-                RuleLog.Verbose($"DeathMessageBuilder.257: caught {ex.GetType().FullName}: {ex.Message}");
-            }
 
-            RelayDiagnostics.Debug("Could not read the finishing hit: " + ex.Message);
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("DeathMessageBuilder.ApplyFinishingHit", Number2,
+                $"DeathMessageBuilder.ApplyFinishingHit: usable={usable}, total={total}");
         }
     }
 

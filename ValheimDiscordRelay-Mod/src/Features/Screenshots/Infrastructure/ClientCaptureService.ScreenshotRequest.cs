@@ -77,26 +77,34 @@ internal sealed partial class ClientCaptureService
             _sceneHider.Restore();
         }
 
-        if (!ClientConfig.ScreenshotsActive || ScreenshotRunning)
-        {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("ClientCaptureService.TickScreenshotHotkeys:47", Number2,
-                    $"ClientCaptureService.TickScreenshotHotkeys: returns (line 47) - when " +
-                    $"!ClientConfig.ScreenshotsActive || _screenshotInProgress: " +
-                    $"ClientConfig.ScreenshotsActive={ClientConfig.ScreenshotsActive}, " +
-                    $"_screenshotInProgress={ScreenshotRunning}");
-            }
+        ScreenshotMode? pressed = null;
 
-            return;
+        if (ClientConfig.ScreenshotsActive && !ScreenshotRunning)
+        {
+            pressed = PressedScreenshotMode();
+
+            if (pressed.HasValue && CanStartHotkeyScreenshot(pressed.Value))
+            {
+                RequestScreenshot(pressed.Value, 0f);
+            }
         }
 
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ClientCaptureService.TickScreenshotHotkeys", Number2,
+                $"ClientCaptureService.TickScreenshotHotkeys: pressed={pressed}, _sceneHider={_sceneHider}");
+        }
+    }
+
+    /// <summary>The kind of screenshot whose key went down this frame, or null. Most specific first.</summary>
+    private static ScreenshotMode? PressedScreenshotMode()
+    {
         KeyboardShortcut normal = ClientConfig.ScreenshotKey.Value;
         KeyboardShortcut hud = ClientConfig.ScreenshotHudHiddenKey.Value;
         KeyboardShortcut bare = ClientConfig.ScreenshotHudPlayerHiddenKey.Value;
+        ScreenshotMode? mode = null;
 
         // Most specific first: Alt+P must not also count as P.
-        ScreenshotMode mode;
         if (ClientConfig.ScreenshotBarePad.Down() || IsScreenshotHotkeyDown(bare, hud, normal))
         {
             mode = ScreenshotMode.HudAndPlayerHidden;
@@ -111,42 +119,31 @@ internal sealed partial class ClientCaptureService
         }
         else
         {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("ClientCaptureService.TickScreenshotHotkeys:62", Number2,
-                    $"ClientCaptureService.TickScreenshotHotkeys: returns (line 62) - state: " +
-                    $"_sceneHider={_sceneHider}");
-            }
-
-            return;
+            // no screenshot key went down
         }
 
-        if (!ClientConfig.ScreenshotKindActive(mode))
+        if (RuleLog.IsOn())
         {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("ClientCaptureService.TickScreenshotHotkeys:65", Number2,
-                    $"ClientCaptureService.TickScreenshotHotkeys: returns (line 65) - when " +
-                    $"!ClientConfig.ScreenshotKindActive(mode): mode={mode}");
-            }
-
-            return;
+            ModLog.Every("ClientCaptureService.PressedScreenshotMode", Number2,
+                $"ClientCaptureService.PressedScreenshotMode: returns {mode} (line 85)");
         }
 
-        if (mode != ScreenshotMode.Normal && ClientTextUtils.IsTypingInGame())
+        return mode;
+    }
+
+    /// <summary>The HUD-free kinds are ignored while the player types in the chat, the console or a text box.</summary>
+    private static bool CanStartHotkeyScreenshot(ScreenshotMode mode)
+    {
+        bool can = ClientConfig.ScreenshotKindActive(mode) &&
+                   !(mode != ScreenshotMode.Normal && ClientTextUtils.IsTypingInGame());
+
+        if (RuleLog.IsOn())
         {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("ClientCaptureService.TickScreenshotHotkeys:68", Number2,
-                    $"ClientCaptureService.TickScreenshotHotkeys: returns (line 68) - when mode != " +
-                    $"ScreenshotMode.Normal && ClientTextUtils.IsTypingInGame(): mode={mode}, " +
-                    $"ScreenshotMode.Normal={ScreenshotMode.Normal}");
-            }
-
-            return;
+            ModLog.Every("ClientCaptureService.CanStartHotkeyScreenshot", Number2,
+                $"ClientCaptureService.CanStartHotkeyScreenshot: returns {can} (line 100) - inputs (mode={mode})");
         }
 
-        RequestScreenshot(mode, 0f);
+        return can;
     }
 
     /// <summary>
@@ -158,132 +155,125 @@ internal sealed partial class ClientCaptureService
     /// </summary>
     private static bool IsScreenshotHotkeyDown(KeyboardShortcut shortcut, params KeyboardShortcut[] siblings)
     {
+        KeyCode mainKey = shortcut.MainKey;
+        bool down = mainKey != KeyCode.None && Input.GetKeyDown(mainKey) &&
+                    AllModifiersHeld(shortcut) && !SiblingModifierHeld(shortcut, siblings, mainKey);
+
         if (RuleLog.IsOn())
         {
             ModLog.Every("ClientCaptureService.IsScreenshotHotkeyDown", Number2,
-                $"ClientCaptureService.IsScreenshotHotkeyDown(shortcut={shortcut})");
+                $"ClientCaptureService.IsScreenshotHotkeyDown: returns {down} (line 118) - inputs " +
+                $"(shortcut={shortcut})");
         }
 
-        KeyCode mainKey = shortcut.MainKey;
-        if (mainKey == KeyCode.None || !Input.GetKeyDown(mainKey))
-        {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("ClientCaptureService.IsScreenshotHotkeyDown:84", Number2,
-                    $"ClientCaptureService.IsScreenshotHotkeyDown: returns false (line 84) - inputs " +
-                    $"(shortcut={shortcut})");
-            }
+        return down;
+    }
 
-            return false;
-        }
+    private static bool AllModifiersHeld(KeyboardShortcut shortcut)
+    {
+        bool allHeld = true;
 
         foreach (KeyCode modifier in shortcut.Modifiers)
         {
-            if (!IsHeld(modifier))
-            {
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("ClientCaptureService.IsScreenshotHotkeyDown:89", Number2,
-                        $"ClientCaptureService.IsScreenshotHotkeyDown: returns false (line 89) - inputs " +
-                        $"(shortcut={shortcut})");
-                }
-
-                return false;
-            }
+            allHeld = allHeld && IsHeld(modifier);
         }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ClientCaptureService.AllModifiersHeld", Number2,
+                $"ClientCaptureService.AllModifiersHeld: returns {allHeld} (line 135) - inputs (shortcut={shortcut})");
+        }
+
+        return allHeld;
+    }
+
+    /// <summary>True when another shortcut on the same main key has an extra modifier that is held.</summary>
+    private static bool SiblingModifierHeld(KeyboardShortcut shortcut, KeyboardShortcut[] siblings, KeyCode mainKey)
+    {
+        bool held = false;
 
         foreach (KeyboardShortcut other in siblings)
         {
-            if (other.MainKey != mainKey)
-            {
-                continue;
-            }
-
-            foreach (KeyCode modifier in other.Modifiers)
-            {
-                if (!shortcut.Modifiers.Contains(modifier) && IsHeld(modifier))
-                {
-                    if (RuleLog.IsOn())
-                    {
-                        ModLog.Every("ClientCaptureService.IsScreenshotHotkeyDown:100", Number2,
-                            $"ClientCaptureService.IsScreenshotHotkeyDown: returns false (line 100) - inputs " +
-                            $"(shortcut={shortcut})");
-                    }
-
-                    return false;
-                }
-            }
+            held = held || (other.MainKey == mainKey && ExtraModifierHeld(shortcut, other));
         }
 
+        if (RuleLog.IsOn())
         {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("ClientCaptureService.IsScreenshotHotkeyDown:104", Number2,
-                    $"ClientCaptureService.IsScreenshotHotkeyDown: returns true (line 104) - inputs " +
-                    $"(shortcut={shortcut})");
-            }
-
-            return true;
+            ModLog.Every("ClientCaptureService.SiblingModifierHeld", Number2,
+                $"ClientCaptureService.SiblingModifierHeld: returns {held} (line 152) - inputs (mainKey={mainKey})");
         }
+
+        return held;
+    }
+
+    private static bool ExtraModifierHeld(KeyboardShortcut shortcut, KeyboardShortcut other)
+    {
+        bool held = false;
+
+        foreach (KeyCode modifier in other.Modifiers)
+        {
+            held = held || (!shortcut.Modifiers.Contains(modifier) && IsHeld(modifier));
+        }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ClientCaptureService.ExtraModifierHeld", Number2,
+                $"ClientCaptureService.ExtraModifierHeld: returns {held} (line 168) - inputs (other={other})");
+        }
+
+        return held;
     }
 
     private static bool IsHeld(KeyCode key)
     {
+        bool held = Input.GetKey(key) || Input.GetKey(OtherSide(key));
+
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ClientCaptureService.IsHeld", Number2, $"ClientCaptureService.IsHeld(key={key})");
+            ModLog.Every("ClientCaptureService.IsHeld", Number2,
+                $"ClientCaptureService.IsHeld: returns {held} (line 181) - inputs (key={key})");
         }
+
+        return held;
+    }
+
+    /// <summary>The other hand's key for a left or right modifier; any other key is its own.</summary>
+    private static KeyCode OtherSide(KeyCode key)
+    {
+        KeyCode other = key;
 
         switch (key)
         {
             case KeyCode.LeftAlt:
+                other = KeyCode.RightAlt;
+                break;
             case KeyCode.RightAlt:
-            {
-                bool isHeld = Input.GetKey(KeyCode.LeftAlt) || Input.GetKey(KeyCode.RightAlt);
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("ClientCaptureService.IsHeld:114", Number2,
-                        $"ClientCaptureService.IsHeld: returns {isHeld} (line 114)");
-                }
-
-                return isHeld;
-            }
+                other = KeyCode.LeftAlt;
+                break;
             case KeyCode.LeftControl:
+                other = KeyCode.RightControl;
+                break;
             case KeyCode.RightControl:
-            {
-                bool isHeldResult = Input.GetKey(KeyCode.LeftControl) || Input.GetKey(KeyCode.RightControl);
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("ClientCaptureService.IsHeld:117", Number2,
-                        $"ClientCaptureService.IsHeld: returns {isHeldResult} (line 117)");
-                }
-
-                return isHeldResult;
-            }
+                other = KeyCode.LeftControl;
+                break;
             case KeyCode.LeftShift:
+                other = KeyCode.RightShift;
+                break;
             case KeyCode.RightShift:
-            {
-                bool keyResult = Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift);
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("ClientCaptureService.IsHeld:120", Number2,
-                        $"ClientCaptureService.IsHeld: returns {keyResult} (line 120)");
-                }
-
-                return keyResult;
-            }
+                other = KeyCode.LeftShift;
+                break;
             default:
-            {
-                bool keyValue = Input.GetKey(key);
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("ClientCaptureService.IsHeld:122", Number2,
-                        $"ClientCaptureService.IsHeld: returns {keyValue} (line 122)");
-                }
-
-                return keyValue;
-            }
+                // every other key is its own other side
+                break;
         }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ClientCaptureService.OtherSide", Number2,
+                $"ClientCaptureService.OtherSide: returns {other} (line 200) - inputs (key={key})");
+        }
+
+        return other;
     }
 
     /// <summary>
@@ -297,55 +287,32 @@ internal sealed partial class ClientCaptureService
     /// </returns>
     internal bool RequestScreenshot(ScreenshotMode mode, float delaySeconds)
     {
-        if (RuleLog.IsOn())
-        {
-            ModLog.Every("ClientCaptureService.RequestScreenshot", Number2,
-                $"ClientCaptureService.RequestScreenshot(mode={mode}, delaySeconds={delaySeconds})");
-        }
+        bool started = false;
 
         if (!ClientConfig.ScreenshotKindActive(mode))
         {
             RelayDiagnostics.Debug("[Screenshot] The " + mode +
                                    " screenshot is off or has no webhook; the request is ignored.");
-            {
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("ClientCaptureService.RequestScreenshot:138", Number2,
-                        $"ClientCaptureService.RequestScreenshot: returns false (line 138) - inputs (mode={mode}, " +
-                        $"delaySeconds={delaySeconds})");
-                }
-
-                return false;
-            }
         }
-
-        if (ScreenshotRunning)
+        else if (ScreenshotRunning)
         {
             RelayDiagnostics.Debug("[Screenshot] A screenshot is already running; the " + mode +
                                    " request is ignored.");
-            {
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("ClientCaptureService.RequestScreenshot:144", Number2,
-                        $"ClientCaptureService.RequestScreenshot: returns false (line 144) - inputs (mode={mode}, " +
-                        $"delaySeconds={delaySeconds})");
-                }
-
-                return false;
-            }
         }
-
-        _host.StartCoroutine(CaptureRequestedScreenshot(mode, delaySeconds));
+        else
         {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("ClientCaptureService.RequestScreenshot:148", Number2,
-                    $"ClientCaptureService.RequestScreenshot: returns true (line 148) - inputs (mode={mode}, " +
-                    $"delaySeconds={delaySeconds})");
-            }
-
-            return true;
+            _host.StartCoroutine(CaptureRequestedScreenshot(mode, delaySeconds));
+            started = true;
         }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ClientCaptureService.RequestScreenshot", Number2,
+                $"ClientCaptureService.RequestScreenshot: returns {started} (line 138) - inputs (mode={mode}, " +
+                $"delaySeconds={delaySeconds})");
+        }
+
+        return started;
     }
 
     private IEnumerator CaptureRequestedScreenshot(ScreenshotMode mode, float delaySeconds)

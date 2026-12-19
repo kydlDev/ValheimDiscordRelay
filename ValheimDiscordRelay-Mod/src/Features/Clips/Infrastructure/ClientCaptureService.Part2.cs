@@ -1,7 +1,6 @@
 // ClientCaptureService.Part2.cs - more members of ClientCaptureService (class split: no class over 500 lines)
 
 using System.Collections.Generic;
-using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using System.IO;
 using System.Net;
@@ -17,14 +16,8 @@ namespace ValheimDiscordRelay.Shared.Capture;
 
 internal sealed partial class ClientCaptureService
 {
-    private void ProcessClipVideo(string webhookUrl, string content, List<StagedFrame> frames)
+    private void ProcessClipVideo(string webhook, string content, List<StagedFrame> frames)
     {
-        if (RuleLog.IsOn())
-        {
-            ModLog.Every("ClientCaptureService.ProcessClipVideo", Number2,
-                $"ClientCaptureService.ProcessClipVideo(webhookUrl={webhookUrl}, content={content}, frames={frames})");
-        }
-
         string output = null;
         bool uploaded = false;
 
@@ -33,113 +26,20 @@ internal sealed partial class ClientCaptureService
             if (frames == null || frames.Count == 0)
             {
                 RelayDiagnostics.Warning("No frames could be staged for the clip; nothing was uploaded.");
-                {
-                    if (RuleLog.IsOn())
-                    {
-                        ModLog.Every("ClientCaptureService.ProcessClipVideo:261", Number2,
-                            $"ClientCaptureService.ProcessClipVideo: returns (line 261) - inputs " +
-                            $"(webhookUrl={webhookUrl}, content={content}, frames={frames})");
-                    }
-
-                    return;
-                }
-            }
-
-            frames.Sort(StagedFrame.CompareByFilePath);
-
-            string outputDirectory = Path.GetDirectoryName(frames[0].FilePath);
-            if (string.IsNullOrWhiteSpace(outputDirectory))
-            {
-                outputDirectory = _encodingRootDirectory;
-            }
-
-            output = Path.Combine(outputDirectory, "clip-" + WallClock.UtcNow.ToString("HHmmss", CultureInfo.InvariantCulture) + ".webp");
-
-            if (QuitRequested)
-            {
-                ClipLog("Clip skipped: the game is quitting.");
-                {
-                    if (RuleLog.IsOn())
-                    {
-                        ModLog.Every("ClientCaptureService.ProcessClipVideo:275", Number2,
-                            $"ClientCaptureService.ProcessClipVideo: returns (line 275) - inputs " +
-                            $"(webhookUrl={webhookUrl}, content={content}, frames={frames})");
-                    }
-
-                    return;
-                }
-            }
-
-            if (!WebPTool.IsAvailable())
-            {
-                throw new InvalidOperationException("Embedded WebP encoder is not available. " + WebPTool.GetStatus());
-            }
-
-            int[] qualities = new[] { 80, 65, 50, 35 };
-            int[] methods = new[] { 6, 5, 4, 3 };
-
-            for (int i = 0; i < qualities.Length && !uploaded; i++)
-            {
-                if (QuitRequested)
-                {
-                    break;
-                }
-
-                ClipLog("WebP attempt " + (i + 1) + "/4: quality=" + qualities[i] + ", method=" + methods[i] + ".");
-                SafeDelete(output);
-
-                if (!WebPTool.EncodeAnimation(frames, output, qualities[i], methods[i]))
-                {
-                    ClipLog("WebP attempt " + (i + 1) + " failed during encoding.");
-                    continue;
-                }
-
-                if (!File.Exists(output))
-                {
-                    ClipLog("WebP attempt " + (i + 1) + " reported success but output file was missing.");
-                    continue;
-                }
-
-                long size = new FileInfo(output).Length;
-                ClipLog("WebP attempt " + (i + 1) + " produced " + size + " bytes.");
-
-                if (size > ClipMaxUploadBytes)
-                {
-                    ClipLog("WebP attempt " + (i + 1) + " exceeded 20 MiB and was rejected.");
-                    continue;
-                }
-
-                bool tooLarge;
-                byte[] fileBytes = File.ReadAllBytes(output);
-                string clipFileName = Path.GetFileName(output);
-
-                if (UploadWithRetry(() => SendClipFile(webhookUrl, clipFileName, fileBytes, content), out tooLarge))
-                {
-                    uploaded = true;
-                    ClipLog("Clip uploaded successfully.");
-                }
-                else if (tooLarge)
-                {
-                    ClipLog("WebP attempt " + (i + 1) + " was too large for Discord; trying a smaller encode.");
-                }
-                else
-                {
-                    ClipLog("Clip upload failed; not re-encoding (the file was not the problem).");
-                    break;
-                }
-            }
-
-            if (!uploaded && QuitRequested)
-            {
-                ClipLog("The clip was abandoned: the game is quitting.");
-            }
-            else if (!uploaded)
-            {
-                RelayDiagnostics.Warning("The clip could not be encoded or uploaded.");
             }
             else
             {
-                // nothing else to do for this case
+                frames.Sort(StagedFrame.CompareByFilePath);
+                output = ClipOutputPath(frames);
+
+                if (QuitRequested)
+                {
+                    ClipLog("Clip skipped: the game is quitting.");
+                }
+                else
+                {
+                    uploaded = EncodeAndUploadClip(webhook, content, frames, output);
+                }
             }
         }
         catch (Exception ex)
@@ -153,27 +53,193 @@ internal sealed partial class ClientCaptureService
         }
         finally
         {
-            SafeDelete(output);
-
-            if (frames != null)
-            {
-                foreach (StagedFrame frame in frames)
-                {
-                    SafeDelete(frame.FilePath);
-                }
-
-                DeleteClipStagingDirectory(frames);
-            }
-
-            if (!QuitRequested)
-            {
-                SetClipNotice(uploaded
-                    ? "Clip sent to Discord."
-                    : "Clip could not be sent. See the Valheim Discord Relay log.");
-            }
-
-            _clipProcessing = false;
+            FinishClip(output, frames, uploaded);
         }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ClientCaptureService.ProcessClipVideo", Number2,
+                $"ClientCaptureService.ProcessClipVideo: uploaded={uploaded}, output={output}, content={content}");
+        }
+    }
+
+    private string ClipOutputPath(List<StagedFrame> frames)
+    {
+        string outputDirectory = Path.GetDirectoryName(frames[0].FilePath);
+        if (string.IsNullOrWhiteSpace(outputDirectory))
+        {
+            outputDirectory = _encodingRootDirectory;
+        }
+
+        string stamp = WallClock.UtcNow.ToString("HHmmss", CultureInfo.InvariantCulture);
+        string path = Path.Combine(outputDirectory, "clip-" + stamp + ".webp");
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ClientCaptureService.ClipOutputPath", Number2,
+                $"ClientCaptureService.ClipOutputPath: returns {path} (line 66)");
+        }
+
+        return path;
+    }
+
+    /// <summary>Deletes the temporary files, tells the player how it went and lets the next clip start.</summary>
+    private void FinishClip(string output, List<StagedFrame> frames, bool uploaded)
+    {
+        SafeDelete(output);
+
+        if (frames != null)
+        {
+            foreach (StagedFrame frame in frames)
+            {
+                SafeDelete(frame.FilePath);
+            }
+
+            DeleteClipStagingDirectory(frames);
+        }
+
+        if (!QuitRequested)
+        {
+            SetClipNotice(uploaded
+                ? "Clip sent to Discord."
+                : "Clip could not be sent. See the Valheim Discord Relay log.");
+        }
+
+        _clipProcessing = false;
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ClientCaptureService.FinishClip", Number2,
+                $"ClientCaptureService.FinishClip: uploaded={uploaded}, output={output}");
+        }
+    }
+
+    /// <summary>Encodes and uploads with falling quality. Returns true when the clip was uploaded.</summary>
+    private bool EncodeAndUploadClip(string webhook, string content, List<StagedFrame> frames, string output)
+    {
+        if (!WebPTool.IsAvailable())
+        {
+            throw new InvalidOperationException("Embedded WebP encoder is not available. " + WebPTool.GetStatus());
+        }
+
+        int[] qualities = new[] { 80, 65, 50, 35 };
+        int[] methods = new[] { 6, 5, 4, 3 };
+        DeathAttempt outcome = DeathAttempt.TryNext;
+
+        for (int i = 0; outcome == DeathAttempt.TryNext && i < qualities.Length; i++)
+        {
+            outcome = QuitRequested
+                ? DeathAttempt.Stop
+                : TryClipAttempt(webhook, content, frames, output, i + 1, qualities[i], methods[i]);
+        }
+
+        bool uploaded = outcome == DeathAttempt.Uploaded;
+        if (!uploaded && QuitRequested)
+        {
+            ClipLog("The clip was abandoned: the game is quitting.");
+        }
+        else if (!uploaded)
+        {
+            RelayDiagnostics.Warning("The clip could not be encoded or uploaded.");
+        }
+        else
+        {
+            // nothing else to do for this case
+        }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ClientCaptureService.EncodeAndUploadClip", Number2,
+                $"ClientCaptureService.EncodeAndUploadClip: returns {uploaded} (line 124) - outcome={outcome}");
+        }
+
+        return uploaded;
+    }
+
+    private DeathAttempt TryClipAttempt(string webhook, string content, List<StagedFrame> frames, string output,
+        int attempt, int quality, int method)
+    {
+        DeathAttempt result = DeathAttempt.TryNext;
+        ClipLog("WebP attempt " + attempt + "/4: quality=" + quality + ", method=" + method + ".");
+        SafeDelete(output);
+
+        if (!WebPTool.EncodeAnimation(frames, output, quality, method))
+        {
+            ClipLog("WebP attempt " + attempt + " failed during encoding.");
+        }
+        else if (!File.Exists(output))
+        {
+            ClipLog("WebP attempt " + attempt + " reported success but output file was missing.");
+        }
+        else
+        {
+            result = UploadClipFile(webhook, content, output, attempt);
+        }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ClientCaptureService.TryClipAttempt", Number2,
+                $"ClientCaptureService.TryClipAttempt: returns {result} (line 150) - attempt={attempt}, " +
+                $"quality={quality}, method={method}");
+        }
+
+        return result;
+    }
+
+    private DeathAttempt UploadClipFile(string webhook, string content, string output, int attempt)
+    {
+        DeathAttempt result = DeathAttempt.TryNext;
+        long size = new FileInfo(output).Length;
+        ClipLog("WebP attempt " + attempt + " produced " + size + " bytes.");
+
+        if (size > ClipMaxUploadBytes)
+        {
+            ClipLog("WebP attempt " + attempt + " exceeded 20 MiB and was rejected.");
+        }
+        else
+        {
+            result = SendEncodedClip(webhook, content, output, attempt);
+        }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ClientCaptureService.UploadClipFile", Number2,
+                $"ClientCaptureService.UploadClipFile: returns {result} (line 175) - attempt={attempt}, size={size}");
+        }
+
+        return result;
+    }
+
+    private DeathAttempt SendEncodedClip(string webhook, string content, string output, int attempt)
+    {
+        DeathAttempt result = DeathAttempt.Stop;
+        bool tooLarge;
+        byte[] fileBytes = File.ReadAllBytes(output);
+        string clipFileName = Path.GetFileName(output);
+
+        if (UploadWithRetry(() => SendClipFile(webhook, clipFileName, fileBytes, content), out tooLarge))
+        {
+            result = DeathAttempt.Uploaded;
+            ClipLog("Clip uploaded successfully.");
+        }
+        else if (tooLarge)
+        {
+            result = DeathAttempt.TryNext;
+            ClipLog("WebP attempt " + attempt + " was too large for Discord; trying a smaller encode.");
+        }
+        else
+        {
+            ClipLog("Clip upload failed; not re-encoding (the file was not the problem).");
+        }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ClientCaptureService.SendEncodedClip", Number2,
+                $"ClientCaptureService.SendEncodedClip: returns {result} (line 200) - attempt={attempt}, " +
+                $"bytes={fileBytes.Length}");
+        }
+
+        return result;
     }
 
     /// <summary>
@@ -181,12 +247,12 @@ internal sealed partial class ClientCaptureService
     ///     accept that sender name), the same upload is repeated once under
     ///     <see cref="ClipConfig.FallbackSenderName" />, and that name is then used for every later clip.
     /// </summary>
-    internal static void SendClipFile(string webhookUrl, string filename, byte[] file, string content)
+    internal static void SendClipFile(string webhook, string filename, byte[] file, string content)
     {
         if (RuleLog.IsOn())
         {
             ModLog.Every("ClientCaptureService.SendClipFile", Number2,
-                $"ClientCaptureService.SendClipFile(webhookUrl={webhookUrl}, filename={filename}, file={file}, " +
+                $"ClientCaptureService.SendClipFile(webhook={webhook}, filename={filename}, file={file}, " +
                 $"content={content})");
         }
 
@@ -194,7 +260,7 @@ internal sealed partial class ClientCaptureService
 
         try
         {
-            SendWebhookFile(webhookUrl, sender, filename, "image/webp", file, content);
+            SendWebhookFile(WebhookUri(webhook), sender, filename, "image/webp", file, content);
         }
         catch (WebException ex) when (!_clipSenderNameRejected && IsBadRequest(ex))
         {
@@ -207,61 +273,36 @@ internal sealed partial class ClientCaptureService
                 "Discord answered HTTP 400 for the clip sender name '" + ClipConfig.SenderName +
                 "'; retrying once as '" + ClipConfig.FallbackSenderName + "'.");
 
-            SendWebhookFile(webhookUrl, ClipConfig.FallbackSenderName, filename, "image/webp", file, content);
+            SendWebhookFile(WebhookUri(webhook), ClipConfig.FallbackSenderName, filename, "image/webp", file, content);
             _clipSenderNameRejected = true;
         }
     }
 
     private static bool IsBadRequest(WebException ex)
     {
+        var response = ex.Response as HttpWebResponse;
+        bool isBadRequest = response != null && response.StatusCode == HttpStatusCode.BadRequest;
+
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ClientCaptureService.IsBadRequest", Number2, $"ClientCaptureService.IsBadRequest(ex={ex})");
+            ModLog.Every("ClientCaptureService.IsBadRequest:390", Number2,
+                $"ClientCaptureService.IsBadRequest: returns {isBadRequest} (line 390) - inputs (ex={ex})");
         }
 
-        var response = ex.Response as HttpWebResponse;
-        {
-            bool isBadRequest = response != null && response.StatusCode == HttpStatusCode.BadRequest;
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("ClientCaptureService.IsBadRequest:390", Number2,
-                    $"ClientCaptureService.IsBadRequest: returns {isBadRequest} (line 390)");
-            }
-
-            return isBadRequest;
-        }
+        return isBadRequest;
     }
 
     private void DeleteClipStagingDirectory(List<StagedFrame> frames)
     {
-        if (RuleLog.IsOn())
-        {
-            ModLog.Every("ClientCaptureService.DeleteClipStagingDirectory", Number2,
-                $"ClientCaptureService.DeleteClipStagingDirectory(frames={frames})");
-        }
-
         try
         {
-            if (frames.Count == 0)
+            if (frames.Count > 0)
             {
-                if (RuleLog.IsOn())
+                string stagingDirectory = Path.GetDirectoryName(frames[0].FilePath);
+                if (IsOwnStagingDirectory(stagingDirectory))
                 {
-                    ModLog.Every("ClientCaptureService.DeleteClipStagingDirectory:399", Number2,
-                        $"ClientCaptureService.DeleteClipStagingDirectory: returns (line 399) - inputs " +
-                        $"(frames={frames})");
+                    Directory.Delete(stagingDirectory, true);
                 }
-
-                return;
-            }
-
-            string stagingDirectory = Path.GetDirectoryName(frames[0].FilePath);
-            if (!string.IsNullOrWhiteSpace(stagingDirectory) &&
-                Directory.Exists(stagingDirectory) &&
-                !string.IsNullOrWhiteSpace(_encodingRootDirectory) &&
-                stagingDirectory.IndexOf(Path.Combine(_encodingRootDirectory, "DeathEncoding"),
-                    StringComparison.OrdinalIgnoreCase) == 0)
-            {
-                Directory.Delete(stagingDirectory, true);
             }
         }
         catch (Exception ex)
@@ -272,6 +313,12 @@ internal sealed partial class ClientCaptureService
             }
 
             RelayDiagnostics.Error("Could not remove temporary clip encoding directory.", ex);
+        }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ClientCaptureService.DeleteClipStagingDirectory", Number2,
+                $"ClientCaptureService.DeleteClipStagingDirectory(frames={frames.Count})");
         }
     }
 
@@ -288,31 +335,27 @@ internal sealed partial class ClientCaptureService
 
     private void ShowPendingClipNotice()
     {
-        if (Volatile.Read(ref _pendingClipNotice) == null)
-        {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("ClientCaptureService.ShowPendingClipNotice:433", Number2,
-                    $"ClientCaptureService.ShowPendingClipNotice: returns (line 433) - when Volatile.Read(ref " +
-                    $"_pendingClipNotice) == null: _pendingClipNotice={_pendingClipNotice}");
-            }
+        string notice = null;
 
-            return;
+        if (Volatile.Read(ref _pendingClipNotice) != null)
+        {
+            notice = Interlocked.Exchange(ref _pendingClipNotice, null);
         }
 
-        string notice = Interlocked.Exchange(ref _pendingClipNotice, null);
-        if (string.IsNullOrEmpty(notice))
+        if (!string.IsNullOrEmpty(notice))
         {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("ClientCaptureService.ShowPendingClipNotice:437", Number2,
-                    $"ClientCaptureService.ShowPendingClipNotice: returns (line 437) - when " +
-                    $"string.IsNullOrEmpty(notice): notice={notice}");
-            }
-
-            return;
+            ShowClipNotice(notice);
         }
 
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ClientCaptureService.ShowPendingClipNotice:433", Number2,
+                $"ClientCaptureService.ShowPendingClipNotice: notice={notice}");
+        }
+    }
+
+    private void ShowClipNotice(string notice)
+    {
         try
         {
             if (MessageHud.instance != null)
@@ -328,6 +371,12 @@ internal sealed partial class ClientCaptureService
             }
 
             ClipLog("Could not show the in-game notice: " + ex.Message);
+        }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ClientCaptureService.ShowClipNotice", Number2,
+                $"ClientCaptureService.ShowClipNotice: notice={notice}");
         }
     }
 

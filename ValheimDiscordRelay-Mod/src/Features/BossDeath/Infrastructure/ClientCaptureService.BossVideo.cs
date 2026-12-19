@@ -112,40 +112,40 @@ internal sealed partial class ClientCaptureService
     /// </summary>
     private void TickBossVideo()
     {
-        if (RuleLog.IsOn())
-        {
-            ModLog.Every("ClientCaptureService.TickBossVideo", Number2,
-                $"ClientCaptureService.TickBossVideo: _bossRecording={_bossRecording}, " +
-                $"_bossUsesSharedFrames={_bossUsesSharedFrames}");
-        }
-
         // Shared mode: the death recorder is the only thing capturing; nothing to do here. (A clip that is already
         // recording keeps the mode it started with.)
         bool shared = _bossRecording ? _bossUsesSharedFrames : UsesSharedDeathFrames();
-        if (shared)
+        bool capture = !shared && BossCaptureActive();
+
+        if (capture)
         {
-            if (!_bossRecording)
-            {
-                lock (_bossSync)
-                {
-                    if (_bossFrames.Count > 0)
-                    {
-                        _bossFrames.Clear();
-                    }
-                }
-            }
+            int fps = Mathf.Clamp(BossConfig.VideoFps.Value, 20, 30);
 
+            if (_bossScheduler.TryBegin(Time.unscaledTime, fps))
             {
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("ClientCaptureService.TickBossVideo:106", Number2,
-                        $"ClientCaptureService.TickBossVideo: returns (line 106) - when shared: shared={shared}");
-                }
-
-                return;
+                _host.StartCoroutine(CaptureBossFrame());
             }
         }
+        else if (!_bossRecording)
+        {
+            ClearBossFrames();
+        }
+        else
+        {
+            // a recording keeps its frames
+        }
 
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ClientCaptureService.TickBossVideo", Number2,
+                $"ClientCaptureService.TickBossVideo: _bossRecording={_bossRecording}, shared={shared}, " +
+                $"capture={capture}");
+        }
+    }
+
+    /// <summary>True while a boss video is wanted and either recording or recently engaged.</summary>
+    private bool BossCaptureActive()
+    {
         bool wanted = BossConfig.On &&
                       BossConfig.ClientOn &&
                       BossConfig.VideoEnabled.Value &&
@@ -155,35 +155,29 @@ internal sealed partial class ClientCaptureService
                       !_bossProcessing &&
                       (_bossRecording || Time.unscaledTime < _bossEngagedUntil);
 
-        if (!active)
+        if (RuleLog.IsOn())
         {
-            if (!_bossRecording)
-            {
-                lock (_bossSync)
-                {
-                    if (_bossFrames.Count > 0)
-                    {
-                        _bossFrames.Clear();
-                    }
-                }
-            }
+            ModLog.Every("ClientCaptureService.BossCaptureActive", Number2,
+                $"ClientCaptureService.BossCaptureActive: returns {active} (line 150) - wanted={wanted}");
+        }
 
-            {
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("ClientCaptureService.TickBossVideo:129", Number2,
-                        $"ClientCaptureService.TickBossVideo: returns (line 129) - when !active: active={active}");
-                }
+        return active;
+    }
 
-                return;
+    private void ClearBossFrames()
+    {
+        lock (_bossSync)
+        {
+            if (_bossFrames.Count > 0)
+            {
+                _bossFrames.Clear();
             }
         }
 
-        int fps = Mathf.Clamp(BossConfig.VideoFps.Value, 20, 30);
-
-        if (_bossScheduler.TryBegin(Time.unscaledTime, fps))
+        if (RuleLog.IsOn())
         {
-            _host.StartCoroutine(CaptureBossFrame());
+            ModLog.Every("ClientCaptureService.ClearBossFrames", Number2,
+                $"ClientCaptureService.ClearBossFrames: frames={_bossFrames.Count}");
         }
     }
 
@@ -234,37 +228,9 @@ internal sealed partial class ClientCaptureService
             _bossEncodeTexture.Apply(false, false);
 
             byte[] jpg = _bossEncodeTexture.EncodeToJPG(85);
-            if (jpg == null || jpg.Length == 0)
+            if (jpg != null && jpg.Length > 0)
             {
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("ClientCaptureService.OnBossFrameCaptured:171", Number2,
-                        $"ClientCaptureService.OnBossFrameCaptured: returns (line 171) - inputs (rgb24={rgb24}, " +
-                        $"width={width}, height={height}, capturedAt={capturedAt}, release={release})");
-                }
-
-                return;
-            }
-
-            lock (_bossSync)
-            {
-                _bossFrames.Add(new FrameEntry
-                {
-                    Data = jpg,
-                    Time = capturedAt
-                });
-
-                if (!_bossRecording)
-                {
-                    float cutoff = capturedAt - (Mathf.Clamp(BossConfig.VideoPreDuration.Value, 2, 4) + 0.1f);
-                    for (int i = _bossFrames.Count - 1; i >= 0; i--)
-                    {
-                        if (_bossFrames[i].Time < cutoff)
-                        {
-                            _bossFrames.RemoveAt(i);
-                        }
-                    }
-                }
+                StoreBossFrame(jpg, capturedAt);
             }
         }
         catch (Exception ex)
@@ -279,6 +245,48 @@ internal sealed partial class ClientCaptureService
         finally
         {
             release();
+        }
+    }
+
+    private void StoreBossFrame(byte[] jpg, float capturedAt)
+    {
+        lock (_bossSync)
+        {
+            _bossFrames.Add(new FrameEntry
+            {
+                Data = jpg,
+                Time = capturedAt
+            });
+
+            if (!_bossRecording)
+            {
+                DropOldBossFrames(capturedAt);
+            }
+        }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ClientCaptureService.StoreBossFrame", Number2,
+                $"ClientCaptureService.StoreBossFrame: bytes={jpg.Length}, capturedAt={capturedAt}");
+        }
+    }
+
+    /// <summary>Caller holds the boss lock. Drops the frames older than the pre-roll window.</summary>
+    private void DropOldBossFrames(float capturedAt)
+    {
+        float cutoff = capturedAt - (Mathf.Clamp(BossConfig.VideoPreDuration.Value, 2, 4) + 0.1f);
+        for (int i = _bossFrames.Count - 1; i >= 0; i--)
+        {
+            if (_bossFrames[i].Time < cutoff)
+            {
+                _bossFrames.RemoveAt(i);
+            }
+        }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ClientCaptureService.DropOldBossFrames", Number2,
+                $"ClientCaptureService.DropOldBossFrames: cutoff={cutoff}, frames={_bossFrames.Count}");
         }
     }
 

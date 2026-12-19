@@ -87,7 +87,6 @@ internal sealed partial class ClientCaptureService : IDisposable
     private Player _lastKnownLocalPlayer;
     private string _lastKnownPlayerName = "Valheim Player";
     private HitData _lastLocalPlayerHit;
-    private float _lastLocalPlayerHitTime = -99999f;
 
     /// <summary>
     ///     Next Time.unscaledTime at which a background CleanupOldFiles scan may start.
@@ -269,89 +268,40 @@ internal sealed partial class ClientCaptureService : IDisposable
 
     private void CleanupOldFiles()
     {
-        if (string.IsNullOrWhiteSpace(_rootDirectory) || !Directory.Exists(_rootDirectory))
-        {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("ClientCaptureService.CleanupOldFiles:168", Number2,
-                    $"ClientCaptureService.CleanupOldFiles: returns (line 168) - when " +
-                    $"string.IsNullOrWhiteSpace(_rootDirectory) || !Directory.Exists(_rootDirectory): " +
-                    $"_rootDirectory={_rootDirectory}");
-            }
+        bool run = !string.IsNullOrWhiteSpace(_rootDirectory) && Directory.Exists(_rootDirectory);
 
-            return;
+        if (run)
+        {
+            CleanupOldFilesIn();
         }
 
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ClientCaptureService.CleanupOldFiles", Number2,
+                $"ClientCaptureService.CleanupOldFiles: run={run}, _rootDirectory={_rootDirectory}");
+        }
+    }
+
+    private void CleanupOldFilesIn()
+    {
         try
         {
             DateTimeOffset cutoff = WallClock.UtcNow.AddHours(-24);
 
             if (Directory.Exists(_frameDirectory))
             {
-                foreach (string file in Directory.GetFiles(_frameDirectory, "*", SearchOption.TopDirectoryOnly))
-                {
-                    try
-                    {
-                        if (File.GetLastWriteTimeUtc(file) < cutoff)
-                        {
-                            File.Delete(file);
-                        }
-                    }
-                    catch (Exception ex)
-                    {
-                        if (RuleLog.IsOn())
-                        {
-                            RuleLog.Verbose($"ClientCaptureService.182: caught {ex.GetType().FullName}: {ex.Message}");
-                        }
-
-                        RelayDiagnostics.Error("Could not clean old death frame '" + file + "'.", ex);
-                    }
-                }
+                DeleteOldFiles(Directory.GetFiles(_frameDirectory, "*", SearchOption.TopDirectoryOnly), cutoff,
+                    "death frame");
             }
 
             string encodingRoot = Path.Combine(_encodingRootDirectory, "DeathEncoding");
             if (Directory.Exists(encodingRoot))
             {
-                foreach (string directory in Directory.GetDirectories(encodingRoot))
-                {
-                    try
-                    {
-                        if (Directory.GetLastWriteTimeUtc(directory) < cutoff)
-                        {
-                            Directory.Delete(directory, true);
-                        }
-                    }
-                    catch (Exception ex)
-                    {
-                        if (RuleLog.IsOn())
-                        {
-                            RuleLog.Verbose($"ClientCaptureService.200: caught {ex.GetType().FullName}: {ex.Message}");
-                        }
-
-                        RelayDiagnostics.Error("Could not clean old death encoding directory '" + directory + "'.", ex);
-                    }
-                }
+                DeleteOldDirectories(Directory.GetDirectories(encodingRoot), cutoff);
             }
 
-            foreach (string file in Directory.GetFiles(_rootDirectory, "death-*.webp", SearchOption.TopDirectoryOnly))
-            {
-                try
-                {
-                    if (File.GetLastWriteTimeUtc(file) < cutoff)
-                    {
-                        File.Delete(file);
-                    }
-                }
-                catch (Exception ex)
-                {
-                    if (RuleLog.IsOn())
-                    {
-                        RuleLog.Verbose($"ClientCaptureService.215: caught {ex.GetType().FullName}: {ex.Message}");
-                    }
-
-                    RelayDiagnostics.Error("Could not clean old WebP output '" + file + "'.", ex);
-                }
-            }
+            DeleteOldFiles(Directory.GetFiles(_rootDirectory, "death-*.webp", SearchOption.TopDirectoryOnly), cutoff,
+                "WebP output");
         }
         catch (Exception ex)
         {
@@ -361,6 +311,70 @@ internal sealed partial class ClientCaptureService : IDisposable
             }
 
             RelayDiagnostics.Error("Death cache cleanup failed.", ex);
+        }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ClientCaptureService.CleanupOldFilesIn", Number2,
+                $"ClientCaptureService.CleanupOldFilesIn: _frameDirectory={_frameDirectory}");
+        }
+    }
+
+    private static void DeleteOldFiles(string[] files, DateTimeOffset cutoff, string what)
+    {
+        foreach (string file in files)
+        {
+            try
+            {
+                if (File.GetLastWriteTimeUtc(file) < cutoff)
+                {
+                    File.Delete(file);
+                }
+            }
+            catch (Exception ex)
+            {
+                if (RuleLog.IsOn())
+                {
+                    RuleLog.Verbose($"ClientCaptureService.182: caught {ex.GetType().FullName}: {ex.Message}");
+                }
+
+                RelayDiagnostics.Error("Could not clean old " + what + " '" + file + "'.", ex);
+            }
+        }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ClientCaptureService.DeleteOldFiles", Number2,
+                $"ClientCaptureService.DeleteOldFiles: what={what}, files={files.Length}, cutoff={cutoff}");
+        }
+    }
+
+    private static void DeleteOldDirectories(string[] directories, DateTimeOffset cutoff)
+    {
+        foreach (string directory in directories)
+        {
+            try
+            {
+                if (Directory.GetLastWriteTimeUtc(directory) < cutoff)
+                {
+                    Directory.Delete(directory, true);
+                }
+            }
+            catch (Exception ex)
+            {
+                if (RuleLog.IsOn())
+                {
+                    RuleLog.Verbose($"ClientCaptureService.200: caught {ex.GetType().FullName}: {ex.Message}");
+                }
+
+                RelayDiagnostics.Error("Could not clean old death encoding directory '" + directory + "'.", ex);
+            }
+        }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ClientCaptureService.DeleteOldDirectories", Number2,
+                $"ClientCaptureService.DeleteOldDirectories: directories={directories.Length}, cutoff={cutoff}");
         }
     }
 

@@ -32,6 +32,9 @@ internal sealed partial class ClientCaptureService
     /// <summary>How long it waits for a worker that is already delivering the message itself.</summary>
     private const int QuitWorkerWaitMilliseconds = 3000;
 
+    /// <summary>Marks the source line of the flush in its log message.</summary>
+    private const int Number80 = 80;
+
     private bool QuitRequested => Volatile.Read(ref _quitState) != 0;
 
     /// <summary>
@@ -40,20 +43,47 @@ internal sealed partial class ClientCaptureService
     /// </summary>
     internal void OnApplicationQuitting()
     {
-        if (Interlocked.Exchange(ref _quitState, 1) != 0)
-        {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Verbose(
-                    $"ClientCaptureService.OnApplicationQuitting: returns (line 41) - when Interlocked.Exchange(ref " +
-                    $"_quitState, 1) != 0: _quitState={_quitState}");
-            }
+        bool first = Interlocked.Exchange(ref _quitState, 1) == 0;
 
-            return;
+        if (first)
+        {
+            HandleFirstQuit();
         }
 
-        // A boss kill that is still waiting for its video must not lose its announcement. (The Game.Shutdown patch does
-        // this too, but Alt+F4 does not necessarily go through Game.Shutdown.) Harmless when nothing is held.
+        if (RuleLog.IsOn())
+        {
+            ModLog.Verbose(
+                $"ClientCaptureService.OnApplicationQuitting: first={first}, _quitState={_quitState}");
+        }
+    }
+
+    private void HandleFirstQuit()
+    {
+        FlushDeferredBossAnnouncements();
+
+        bool deathPending = _deathRecording || _deathProcessing;
+        bool bossPending = _bossRecording || _bossProcessing;
+        bool clipPending = _clipRecording || _clipProcessing;
+
+        if (deathPending || bossPending || clipPending)
+        {
+            CancelPendingVideos(deathPending, bossPending);
+        }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Verbose(
+                $"ClientCaptureService.HandleFirstQuit: deathPending={deathPending}, bossPending={bossPending}, " +
+                $"clipPending={clipPending}");
+        }
+    }
+
+    /// <summary>
+    ///     A boss kill that is still waiting for its video must not lose its announcement. (The Game.Shutdown patch
+    ///     does this too, but Alt+F4 does not necessarily go through Game.Shutdown.) Harmless when nothing is held.
+    /// </summary>
+    private static void FlushDeferredBossAnnouncements()
+    {
         try
         {
             BossKillTracker.FlushDeferredDeaths();
@@ -68,23 +98,14 @@ internal sealed partial class ClientCaptureService
             RelayDiagnostics.Error("Could not flush the pending boss announcement while quitting.", ex);
         }
 
-        bool deathPending = _deathRecording || _deathProcessing;
-        bool bossPending = _bossRecording || _bossProcessing;
-        bool clipPending = _clipRecording || _clipProcessing;
-
-        if (!deathPending && !bossPending && !clipPending)
+        if (RuleLog.IsOn())
         {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Verbose(
-                    $"ClientCaptureService.OnApplicationQuitting: returns (line 59) - when !deathPending && " +
-                    $"!bossPending && !clipPending: deathPending={deathPending}, bossPending={bossPending}, " +
-                    $"clipPending={clipPending}");
-            }
-
-            return;
+            ModLog.Verbose($"ClientCaptureService.FlushDeferredBossAnnouncements: done (line {Number80})");
         }
+    }
 
+    private void CancelPendingVideos(bool deathPending, bool bossPending)
+    {
         string pendingKind = "clip";
         if (deathPending)
         {
@@ -93,6 +114,10 @@ internal sealed partial class ClientCaptureService
         else if (bossPending)
         {
             pendingKind = "boss";
+        }
+        else
+        {
+            // nothing else to do for this case
         }
 
         RelayDiagnostics.Info(
@@ -103,18 +128,20 @@ internal sealed partial class ClientCaptureService
         WebPTool.CancelActive();
         AbortActiveUploads();
 
-        if (!deathPending)
+        if (deathPending)
         {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Verbose(
-                    $"ClientCaptureService.OnApplicationQuitting: returns (line 70) - when !deathPending: " +
-                    $"deathPending={deathPending}");
-            }
-
-            return;
+            DeliverQuitDeathMessage();
         }
 
+        if (RuleLog.IsOn())
+        {
+            ModLog.Verbose(
+                $"ClientCaptureService.CancelPendingVideos: kind={pendingKind}, deathPending={deathPending}");
+        }
+    }
+
+    private void DeliverQuitDeathMessage()
+    {
         string player;
         string quote;
 
@@ -127,22 +154,19 @@ internal sealed partial class ClientCaptureService
         if (Interlocked.CompareExchange(ref _deathDelivery, 1, 0) == 0)
         {
             SendQuitDeathMessage(player, quote);
-            {
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Verbose(
-                        $"ClientCaptureService.OnApplicationQuitting: returns (line 84) - when " +
-                        $"Interlocked.CompareExchange(ref _deathDelivery, 1, 0) == 0: " +
-                        $"_deathDelivery={_deathDelivery}");
-                }
-
-                return;
-            }
+        }
+        else
+        {
+            // A worker already delivered the message (or is sending it right now). Give it a moment so the process
+            // does not exit in the middle of that send.
+            SpinWait.SpinUntil(() => !_deathProcessing, QuitWorkerWaitMilliseconds);
         }
 
-        // A worker already delivered the message (or is sending it right now). Give it a moment so the process does not
-        // exit in the middle of that send.
-        SpinWait.SpinUntil(() => !_deathProcessing, QuitWorkerWaitMilliseconds);
+        if (RuleLog.IsOn())
+        {
+            ModLog.Verbose(
+                $"ClientCaptureService.DeliverQuitDeathMessage: player={player}, _deathDelivery={_deathDelivery}");
+        }
     }
 
     /// <summary>
@@ -181,7 +205,7 @@ internal sealed partial class ClientCaptureService
         {
             try
             {
-                SendWebhookJson(webhookUrl, username, text, QuitSendTimeoutMilliseconds);
+                SendWebhookJson(new Uri(webhookUrl), username, text, QuitSendTimeoutMilliseconds);
             }
             catch (Exception ex)
             {

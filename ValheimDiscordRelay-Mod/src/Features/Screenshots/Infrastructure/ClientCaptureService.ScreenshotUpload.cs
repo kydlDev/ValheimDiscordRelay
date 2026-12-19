@@ -65,7 +65,7 @@ internal sealed partial class ClientCaptureService
         {
             try
             {
-                SendWebhookFile(webhookUrl, playerName, filename, contentType, image);
+                SendWebhookFile(WebhookUri(webhookUrl), playerName, filename, contentType, image);
             }
             catch (Exception ex)
             {

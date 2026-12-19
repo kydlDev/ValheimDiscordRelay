@@ -1,5 +1,6 @@
 // DeathCauseNames.cs - How a death cause is named and quoted (split out of DeathMessageBuilder, release gate G04)
 
+using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
 using KydlCore.Common;
 using ValheimDiscordRelay.Core;
@@ -10,6 +11,38 @@ namespace ValheimDiscordRelay.Features.PlayerDeaths.Infrastructure;
 /// <summary>How a death cause is named and quoted (split out of DeathMessageBuilder, release gate G04).</summary>
 internal static partial class DeathCauseNames
 {
+    private static readonly Dictionary<HitData.HitType, DeathQuoteKind> QuoteKinds =
+        new Dictionary<HitData.HitType, DeathQuoteKind>
+        {
+            { HitData.HitType.Tree, DeathQuoteKind.Tree },
+            { HitData.HitType.Cart, DeathQuoteKind.Cart },
+            { HitData.HitType.Boat, DeathQuoteKind.Boat },
+            { HitData.HitType.Structural, DeathQuoteKind.Structure },
+            { HitData.HitType.Stalagtite, DeathQuoteKind.Stalagmite },
+            { HitData.HitType.DrawBridge, DeathQuoteKind.DrawBridge },
+            { HitData.HitType.Turret, DeathQuoteKind.Turret },
+            { HitData.HitType.Catapult, DeathQuoteKind.Catapult },
+            { HitData.HitType.Impact, DeathQuoteKind.Impact },
+            { HitData.HitType.Drowning, DeathQuoteKind.Swimming },
+            { HitData.HitType.Water, DeathQuoteKind.Swimming },
+            { HitData.HitType.AshlandsOcean, DeathQuoteKind.AshlandsSea }
+        };
+
+    /// <summary>The environmental hit types whose death is worded by DescribeCause.</summary>
+    private static readonly HashSet<HitData.HitType> EnvironmentalTypes = new HashSet<HitData.HitType>
+    {
+        HitData.HitType.Burning,
+        HitData.HitType.Freezing,
+        HitData.HitType.Poisoned,
+        HitData.HitType.Smoke,
+        HitData.HitType.EdgeOfWorld,
+        HitData.HitType.CinderFire,
+        HitData.HitType.AshlandsLava,
+        HitData.HitType.Incinerator,
+        HitData.HitType.Fall,
+        HitData.HitType.Self
+    };
+
     /// <summary>
     ///     Which death has a quote list of its own: crushing by a tree, cart, boat, structure, stone spike, drawbridge,
     ///     turret, catapult or impact, and dying in water (ordinary or the boiling Ashlands sea). Null for every other
@@ -17,215 +50,50 @@ internal static partial class DeathCauseNames
     /// </summary>
     internal static DeathQuoteKind? QuoteKindOf(HitData.HitType type)
     {
+        DeathQuoteKind? quoteKindOf = null;
+
+        DeathQuoteKind found;
+        if (QuoteKinds.TryGetValue(type, out found))
+        {
+            quoteKindOf = found;
+        }
+
         if (RuleLog.IsOn())
         {
-            ModLog.Every("DeathCauseNames.QuoteKindOf", Number2, $"DeathCauseNames.QuoteKindOf(type={type})");
+            ModLog.Every("DeathCauseNames.QuoteKindOf", Number2,
+                $"DeathCauseNames.QuoteKindOf: returns {quoteKindOf} (line 405) - type={type}");
         }
 
-        switch (type)
-        {
-            case HitData.HitType.Tree:
-            {
-                const DeathQuoteKind quoteKindOf = DeathQuoteKind.Tree;
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("DeathCauseNames.QuoteKindOf:405", Number2,
-                        $"DeathCauseNames.QuoteKindOf: returns {quoteKindOf} (line 405)");
-                }
-
-                return quoteKindOf;
-            }
-            case HitData.HitType.Cart:
-            {
-                const DeathQuoteKind quoteKindOfResult = DeathQuoteKind.Cart;
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("DeathCauseNames.QuoteKindOf:406", Number2,
-                        $"DeathCauseNames.QuoteKindOf: returns {quoteKindOfResult} (line 406)");
-                }
-
-                return quoteKindOfResult;
-            }
-            case HitData.HitType.Boat:
-            {
-                const DeathQuoteKind quoteKindOfValue = DeathQuoteKind.Boat;
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("DeathCauseNames.QuoteKindOf:407", Number2,
-                        $"DeathCauseNames.QuoteKindOf: returns {quoteKindOfValue} (line 407)");
-                }
-
-                return quoteKindOfValue;
-            }
-            case HitData.HitType.Structural:
-            {
-                const DeathQuoteKind quoteKindOf2 = DeathQuoteKind.Structure;
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("DeathCauseNames.QuoteKindOf:408", Number2,
-                        $"DeathCauseNames.QuoteKindOf: returns {quoteKindOf2} (line 408)");
-                }
-
-                return quoteKindOf2;
-            }
-            case HitData.HitType.Stalagtite:
-            {
-                const DeathQuoteKind quoteKindOf3 = DeathQuoteKind.Stalagmite;
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("DeathCauseNames.QuoteKindOf:409", Number2,
-                        $"DeathCauseNames.QuoteKindOf: returns {quoteKindOf3} (line 409)");
-                }
-
-                return quoteKindOf3;
-            }
-            case HitData.HitType.DrawBridge:
-            {
-                const DeathQuoteKind quoteKindOf4 = DeathQuoteKind.DrawBridge;
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("DeathCauseNames.QuoteKindOf:410", Number2,
-                        $"DeathCauseNames.QuoteKindOf: returns {quoteKindOf4} (line 410)");
-                }
-
-                return quoteKindOf4;
-            }
-            case HitData.HitType.Turret:
-            {
-                const DeathQuoteKind quoteKindOf5 = DeathQuoteKind.Turret;
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("DeathCauseNames.QuoteKindOf:411", Number2,
-                        $"DeathCauseNames.QuoteKindOf: returns {quoteKindOf5} (line 411)");
-                }
-
-                return quoteKindOf5;
-            }
-            case HitData.HitType.Catapult:
-            {
-                const DeathQuoteKind quoteKindOf6 = DeathQuoteKind.Catapult;
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("DeathCauseNames.QuoteKindOf:412", Number2,
-                        $"DeathCauseNames.QuoteKindOf: returns {quoteKindOf6} (line 412)");
-                }
-
-                return quoteKindOf6;
-            }
-            case HitData.HitType.Impact:
-            {
-                const DeathQuoteKind quoteKindOf7 = DeathQuoteKind.Impact;
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("DeathCauseNames.QuoteKindOf:413", Number2,
-                        $"DeathCauseNames.QuoteKindOf: returns {quoteKindOf7} (line 413)");
-                }
-
-                return quoteKindOf7;
-            }
-            case HitData.HitType.Drowning:
-            case HitData.HitType.Water:
-            {
-                const DeathQuoteKind quoteKindOf8 = DeathQuoteKind.Swimming;
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("DeathCauseNames.QuoteKindOf:416", Number2,
-                        $"DeathCauseNames.QuoteKindOf: returns {quoteKindOf8} (line 416)");
-                }
-
-                return quoteKindOf8;
-            }
-            case HitData.HitType.AshlandsOcean:
-            {
-                const DeathQuoteKind quoteKindOf9 = DeathQuoteKind.AshlandsSea;
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("DeathCauseNames.QuoteKindOf:417", Number2,
-                        $"DeathCauseNames.QuoteKindOf: returns {quoteKindOf9} (line 417)");
-                }
-
-                return quoteKindOf9;
-            }
-            default:
-            {
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("DeathCauseNames.QuoteKindOf:418", Number2,
-                        $"DeathCauseNames.QuoteKindOf: returns null (line 418) - inputs (type={type})");
-                }
-
-                return null;
-            }
-        }
+        return quoteKindOf;
     }
 
     internal static string ResolveEnvironmentalDeath(HitData hit, string player)
     {
+        string death = null;
+
+        if (hit != null)
+        {
+            DeathQuoteKind? kind = QuoteKindOf(hit.m_hitType);
+            if (kind.HasValue)
+            {
+                death = DeathQuotes.PickKind(player, kind.Value);
+            }
+            else if (EnvironmentalTypes.Contains(hit.m_hitType))
+            {
+                death = DeathQuotes.PickEnvironmental(player, DescribeCause(hit.m_hitType));
+            }
+            else
+            {
+                // Not an environmental hit: another part names the death.
+            }
+        }
+
         if (RuleLog.IsOn())
         {
             ModLog.Every("DeathCauseNames.ResolveEnvironmentalDeath", Number2,
-                $"DeathCauseNames.ResolveEnvironmentalDeath(hit={hit}, player={player})");
+                $"DeathCauseNames.ResolveEnvironmentalDeath: returns {death} (line 430) - hit={hit}, player={player}");
         }
 
-        if (hit == null)
-        {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("DeathCauseNames.ResolveEnvironmentalDeath:426", Number2,
-                    $"DeathCauseNames.ResolveEnvironmentalDeath: returns null (line 426) - inputs (hit={hit}, " +
-                    $"player={player})");
-            }
-
-            return null;
-        }
-
-        DeathQuoteKind? kind = QuoteKindOf(hit.m_hitType);
-        if (kind.HasValue)
-        {
-            string pickKind = DeathQuotes.PickKind(player, kind.Value);
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("DeathCauseNames.ResolveEnvironmentalDeath:430", Number2,
-                    $"DeathCauseNames.ResolveEnvironmentalDeath: returns {pickKind} (line 430)");
-            }
-
-            return pickKind;
-        }
-
-        switch (hit.m_hitType)
-        {
-            case HitData.HitType.Burning:
-            case HitData.HitType.Freezing:
-            case HitData.HitType.Poisoned:
-            case HitData.HitType.Smoke:
-            case HitData.HitType.EdgeOfWorld:
-            case HitData.HitType.CinderFire:
-            case HitData.HitType.AshlandsLava:
-            case HitData.HitType.Incinerator:
-            case HitData.HitType.Fall:
-            case HitData.HitType.Self:
-            {
-                string pickEnvironmental = DeathQuotes.PickEnvironmental(player, DescribeCause(hit.m_hitType));
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("DeathCauseNames.ResolveEnvironmentalDeath:444", Number2,
-                        $"DeathCauseNames.ResolveEnvironmentalDeath: returns {pickEnvironmental} (line 444)");
-                }
-
-                return pickEnvironmental;
-            }
-
-            default:
-            {
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("DeathCauseNames.ResolveEnvironmentalDeath:447", Number2,
-                        $"DeathCauseNames.ResolveEnvironmentalDeath: returns null (line 447) - inputs (hit={hit}, " +
-                        $"player={player})");
-                }
-
-                return null;
-            }
-        }
+        return death;
     }
 }

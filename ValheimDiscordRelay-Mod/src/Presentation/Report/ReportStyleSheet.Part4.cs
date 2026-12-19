@@ -15,174 +15,104 @@ internal sealed partial class ReportStyleSheet
     /// </summary>
     private static bool MatchesFrom(Selector selector, int index, VisualElement element)
     {
+        bool matchesFrom = MatchesCompound(selector.Parts[index], element) &&
+                           (index == 0 || AncestorsMatch(selector, index, element.parent));
+
         if (RuleLog.IsOn())
         {
             ModLog.Every("ElementInfo.MatchesFrom", Number2,
-                $"ElementInfo.MatchesFrom(selector={selector}, index={index}, element={element})");
+                $"ElementInfo.MatchesFrom: returns {matchesFrom} (line 351) - inputs (selector={selector}, " +
+                $"index={index}, element={element})");
         }
 
-        if (!MatchesCompound(selector.Parts[index], element))
-        {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("ElementInfo.MatchesFrom:333", Number2,
-                    $"ElementInfo.MatchesFrom: returns false (line 333) - inputs (selector={selector}, " +
-                    $"index={index}, element={element})");
-            }
+        return matchesFrom;
+    }
 
-            return false;
-        }
-
-        if (index == 0)
-        {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("ElementInfo.MatchesFrom:336", Number2,
-                    $"ElementInfo.MatchesFrom: returns true (line 336) - inputs (selector={selector}, index={index}, " +
-                    $"element={element})");
-            }
-
-            return true;
-        }
-
-        VisualElement parent = element.parent;
+    /// <summary>
+    ///     Do the parts before Parts[index] match the parent (child combinator) or any ancestor (descendant
+    ///     combinator)?
+    /// </summary>
+    private static bool AncestorsMatch(Selector selector, int index, VisualElement parent)
+    {
+        bool matches;
 
         if (selector.Combinators[index - 1] == '>')
         {
-            bool matchesFrom = parent != null && MatchesFrom(selector, index - 1, parent);
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("ElementInfo.MatchesFrom:341", Number2,
-                    $"ElementInfo.MatchesFrom: returns {matchesFrom} (line 341)");
-            }
-
-            return matchesFrom;
+            matches = parent != null && MatchesFrom(selector, index - 1, parent);
         }
-
-        while (parent != null)
+        else
         {
-            if (MatchesFrom(selector, index - 1, parent))
+            matches = false;
+            VisualElement ancestor = parent;
+            while (ancestor != null && !matches)
             {
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("ElementInfo.MatchesFrom:346", Number2,
-                        $"ElementInfo.MatchesFrom: returns true (line 346) - inputs (selector={selector}, " +
-                        $"index={index}, element={element})");
-                }
-
-                return true;
+                matches = MatchesFrom(selector, index - 1, ancestor);
+                ancestor = ancestor.parent;
             }
-
-            parent = parent.parent;
         }
 
+        if (RuleLog.IsOn())
         {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("ElementInfo.MatchesFrom:351", Number2,
-                    $"ElementInfo.MatchesFrom: returns false (line 351) - inputs (selector={selector}, " +
-                    $"index={index}, element={element})");
-            }
-
-            return false;
+            ModLog.Every("ElementInfo.AncestorsMatch", Number2,
+                $"ElementInfo.AncestorsMatch: returns {matches} (line 341) - index={index}, parent={parent}");
         }
+
+        return matches;
     }
 
     private static bool PseudosHold(Compound compound, VisualElement element, ElementInfo info)
     {
+        bool holds = true;
+
+        for (int i = 0; i < compound.Pseudos.Count && holds; i++)
+        {
+            holds = PseudoHolds(compound.Pseudos[i], element, info);
+        }
+
         if (RuleLog.IsOn())
         {
             ModLog.Every("ElementInfo.PseudosHold", Number2,
-                $"ElementInfo.PseudosHold(compound={compound}, element={element}, info={info})");
+                $"ElementInfo.PseudosHold: returns {holds} (line 386) - inputs (compound={compound}, " +
+                $"element={element}, info={info})");
         }
 
-        for (int i = 0; i < compound.Pseudos.Count; i++)
+        return holds;
+    }
+
+    /// <summary>Does one pseudo-class hold? An unknown pseudo-class never does.</summary>
+    private static bool PseudoHolds(string pseudo, VisualElement element, ElementInfo info)
+    {
+        bool holds;
+
+        switch (pseudo)
         {
-            switch (compound.Pseudos[i])
-            {
-                case "hover":
-                    if (!info.Hover)
-                    {
-                        if (RuleLog.IsOn())
-                        {
-                            ModLog.Every("ElementInfo.PseudosHold:363", Number2,
-                                $"ElementInfo.PseudosHold: returns false (line 363) - inputs (compound={compound}, " +
-                                $"element={element}, info={info})");
-                        }
+            case "hover":
+                holds = info.Hover;
+                break;
 
-                        return false;
-                    }
+            case "active":
+                holds = info.Active;
+                break;
 
-                    break;
+            case "disabled":
+                holds = !element.enabledInHierarchy;
+                break;
 
-                case "active":
-                    if (!info.Active)
-                    {
-                        if (RuleLog.IsOn())
-                        {
-                            ModLog.Every("ElementInfo.PseudosHold:368", Number2,
-                                $"ElementInfo.PseudosHold: returns false (line 368) - inputs (compound={compound}, " +
-                                $"element={element}, info={info})");
-                        }
+            case "enabled":
+                holds = element.enabledInHierarchy;
+                break;
 
-                        return false;
-                    }
-
-                    break;
-
-                case "disabled":
-                    if (element.enabledInHierarchy)
-                    {
-                        if (RuleLog.IsOn())
-                        {
-                            ModLog.Every("ElementInfo.PseudosHold:373", Number2,
-                                $"ElementInfo.PseudosHold: returns false (line 373) - inputs (compound={compound}, " +
-                                $"element={element}, info={info})");
-                        }
-
-                        return false;
-                    }
-
-                    break;
-
-                case "enabled":
-                    if (!element.enabledInHierarchy)
-                    {
-                        if (RuleLog.IsOn())
-                        {
-                            ModLog.Every("ElementInfo.PseudosHold:378", Number2,
-                                $"ElementInfo.PseudosHold: returns false (line 378) - inputs (compound={compound}, " +
-                                $"element={element}, info={info})");
-                        }
-
-                        return false;
-                    }
-
-                    break;
-
-                default:
-                {
-                    if (RuleLog.IsOn())
-                    {
-                        ModLog.Every("ElementInfo.PseudosHold:382", Number2,
-                            $"ElementInfo.PseudosHold: returns false (line 382) - inputs (compound={compound}, " +
-                            $"element={element}, info={info})");
-                    }
-
-                    return false;
-                }
-            }
+            default:
+                holds = false;
+                break;
         }
 
+        if (RuleLog.IsOn())
         {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("ElementInfo.PseudosHold:386", Number2,
-                    $"ElementInfo.PseudosHold: returns true (line 386) - inputs (compound={compound}, " +
-                    $"element={element}, info={info})");
-            }
-
-            return true;
+            ModLog.Every("ElementInfo.PseudoHolds", Number2,
+                $"ElementInfo.PseudoHolds: returns {holds} (line 382) - pseudo={pseudo}");
         }
+
+        return holds;
     }
 }

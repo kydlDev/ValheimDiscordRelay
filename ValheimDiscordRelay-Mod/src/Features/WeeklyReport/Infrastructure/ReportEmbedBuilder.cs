@@ -79,12 +79,6 @@ internal static partial class ReportEmbedBuilder
     /// <returns>One JSON body per Discord message. Never empty.</returns>
     internal static List<string> BuildMessages(ReportSnapshot snapshot, string serverName, bool isTest)
     {
-        if (RuleLog.IsOn())
-        {
-            ModLog.Every("Column.BuildMessages", Number23,
-                $"Column.BuildMessages(snapshot={snapshot}, serverName={serverName}, isTest={isTest})");
-        }
-
         var tabs = new List<TabContent>();
         tabs.Add(BuildPlayersTab(snapshot));
         tabs.Add(BuildBossesTab(snapshot));
@@ -109,55 +103,72 @@ internal static partial class ReportEmbedBuilder
         var messages = new List<string>();
         bool truncated = totalPages > MaxMessages;
 
-        for (int t = 0; t < tabs.Count; t++)
+        for (int t = 0; t < tabs.Count && messages.Count < MaxMessages; t++)
         {
-            List<List<EmbedField>> pages = pagesOfTab[t];
-            for (int p = 0; p < pages.Count; p++)
-            {
-                if (messages.Count >= MaxMessages)
-                {
-                    break;
-                }
-
-                string footer = tabs[t].Legend;
-                if (pages.Count > 1)
-                {
-                    footer += " · Page " + (p + 1).ToString(CultureInfo.InvariantCulture) + "/" +
-                              pages.Count.ToString(CultureInfo.InvariantCulture);
-                }
-
-                if (truncated && messages.Count == MaxMessages - 1)
-                {
-                    footer += " · More pages not shown";
-                }
-
-                string pageTitle = title + " — " + tabs[t].Name;
-                if (pages.Count > 1)
-                {
-                    pageTitle += " (" + (p + 1).ToString(CultureInfo.InvariantCulture) + "/" +
-                                 pages.Count.ToString(CultureInfo.InvariantCulture) + ")";
-                }
-
-                string pageDescription = description;
-                if (tabs[t].Note.Length > 0 && pages[p].Count == 0)
-                {
-                    pageDescription += "\n\n" + tabs[t].Note;
-                }
-
-                messages.Add(BuildPayload(snapshot, pageTitle, pageDescription, tabs[t].Color, pages[p], footer));
-            }
+            AddTabMessages(messages, snapshot, tabs[t], pagesOfTab[t], title, description, truncated);
         }
 
+        if (RuleLog.IsOn())
         {
-            List<string> buildMessages = messages;
-            if (RuleLog.IsOn())
+            ModLog.Every("Column.BuildMessages", Number23,
+                $"Column.BuildMessages: returns {messages} (line 171) - messages={messages.Count}, " +
+                $"pages={totalPages}, isTest={isTest}");
+        }
+
+        return messages;
+    }
+
+    /// <summary>One message per page of the tab, as long as the report has room for messages.</summary>
+    private static void AddTabMessages(List<string> messages, ReportSnapshot snapshot, TabContent tab,
+        List<List<EmbedField>> pages, string title, string description, bool truncated)
+    {
+        for (int p = 0; p < pages.Count && messages.Count < MaxMessages; p++)
+        {
+            string footer = tab.Legend;
+            if (pages.Count > 1)
             {
-                ModLog.Every("Column.BuildMessages:171", Number23,
-                    $"Column.BuildMessages: returns {buildMessages} (line 171)");
+                footer += " · Page " + PageOf(p, pages.Count);
             }
 
-            return buildMessages;
+            if (truncated && messages.Count == MaxMessages - 1)
+            {
+                footer += " · More pages not shown";
+            }
+
+            string pageTitle = title + " — " + tab.Name;
+            if (pages.Count > 1)
+            {
+                pageTitle += " (" + PageOf(p, pages.Count) + ")";
+            }
+
+            string pageDescription = description;
+            if (tab.Note.Length > 0 && pages[p].Count == 0)
+            {
+                pageDescription += "\n\n" + tab.Note;
+            }
+
+            messages.Add(BuildPayload(snapshot, pageTitle, pageDescription, tab.Color, pages[p], footer));
         }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("Column.AddTabMessages", Number23,
+                $"Column.AddTabMessages: tab={tab.Name}, pages={pages.Count}, messages={messages.Count}");
+        }
+    }
+
+    /// <summary>"2/3" for the page with the zero-based index 1 of 3.</summary>
+    private static string PageOf(int index, int count)
+    {
+        string text = (index + 1).ToString(CultureInfo.InvariantCulture) + "/" +
+                      count.ToString(CultureInfo.InvariantCulture);
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("Column.PageOf", Number23, $"Column.PageOf: returns {text} (line 140)");
+        }
+
+        return text;
     }
 
     // ---------------------------------------------------------------- Discord limits
@@ -258,11 +269,6 @@ internal static partial class ReportEmbedBuilder
 
     private static TabContent BuildPlayersTab(ReportSnapshot snapshot)
     {
-        if (RuleLog.IsOn())
-        {
-            ModLog.Every("Column.BuildPlayersTab", Number23, $"Column.BuildPlayersTab(snapshot={snapshot})");
-        }
-
         var tab = new TabContent
         {
             Name = "Players",
@@ -275,73 +281,77 @@ internal static partial class ReportEmbedBuilder
         tab.Fields.Add(new EmbedField("Bosses defeated", ReportEmbedText.BuildBossesValue(snapshot), true));
         tab.Fields.Add(new EmbedField("Highest damage dealt", ReportEmbedText.BuildTopDamageValue(snapshot), true));
 
-        // Every player who took part: joined, killed something, died or dealt damage (the same rule as the window).
+        List<ReportPlayer> rows = ActivePlayers(snapshot);
+
+        if (rows.Count == 0)
+        {
+            tab.Fields.Add(new EmbedField("Players", "No players were active this week.", false));
+        }
+        else
+        {
+            // Most kills first, then most deaths, then alphabetical.
+            rows.Sort(ComparePlayers);
+            AddPlayersTable(tab, rows);
+        }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("Column.BuildPlayersTab", Number23,
+                $"Column.BuildPlayersTab: returns {tab} (line 317) - rows={rows.Count}");
+        }
+
+        return tab;
+    }
+
+    /// <summary>
+    ///     Every player who took part: joined, killed something, died or dealt damage (the same rule as the window).
+    /// </summary>
+    private static List<ReportPlayer> ActivePlayers(ReportSnapshot snapshot)
+    {
         var rows = new List<ReportPlayer>();
         foreach (ReportPlayer player in snapshot.Players)
         {
-            if (player.Joined || player.MobKills > 0 || player.Deaths > 0 || player.BossesKilled > 0 ||
-                player.Damage > 0.0)
+            bool tookPart = player.Joined || player.MobKills > 0 || player.Deaths > 0;
+            if (tookPart || player.BossesKilled > 0 || player.Damage > 0.0)
             {
                 rows.Add(player);
             }
         }
 
-        if (rows.Count == 0)
+        if (RuleLog.IsOn())
         {
-            tab.Fields.Add(new EmbedField("Players", "No players were active this week.", false));
-            {
-                TabContent buildPlayersTab = tab;
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("Column.BuildPlayersTab:262", Number23,
-                        $"Column.BuildPlayersTab: returns {buildPlayersTab} (line 262)");
-                }
-
-                return buildPlayersTab;
-            }
+            ModLog.Every("Column.ActivePlayers", Number23,
+                $"Column.ActivePlayers: returns {rows.Count} players (line 250)");
         }
 
-        // Most kills first, then most deaths, then alphabetical.
-        rows.Sort((a, b) =>
+        return rows;
+    }
+
+    private static int ComparePlayers(ReportPlayer a, ReportPlayer b)
+    {
+        int result = b.MobKills.CompareTo(a.MobKills);
+
+        if (result == 0)
         {
-            int byKills = b.MobKills.CompareTo(a.MobKills);
-            if (byKills != 0)
-            {
-                int buildPlayersTabResult = byKills;
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("Column.BuildPlayersTab:270", Number23,
-                        $"Column.BuildPlayersTab: returns {buildPlayersTabResult} (line 270)");
-                }
+            result = b.Deaths.CompareTo(a.Deaths);
+        }
 
-                return buildPlayersTabResult;
-            }
+        if (result == 0)
+        {
+            result = string.Compare(a.Name, b.Name, StringComparison.OrdinalIgnoreCase);
+        }
 
-            int byDeaths = b.Deaths.CompareTo(a.Deaths);
-            if (byDeaths != 0)
-            {
-                int buildPlayersTabValue = byDeaths;
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("Column.BuildPlayersTab:274", Number23,
-                        $"Column.BuildPlayersTab: returns {buildPlayersTabValue} (line 274)");
-                }
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("Column.ComparePlayers", Number23,
+                $"Column.ComparePlayers: returns {result} (line 270) - a={a.Name}, b={b.Name}");
+        }
 
-                return buildPlayersTabValue;
-            }
+        return result;
+    }
 
-            {
-                int buildPlayersTab2 = string.Compare(a.Name, b.Name, StringComparison.OrdinalIgnoreCase);
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("Column.BuildPlayersTab:276", Number23,
-                        $"Column.BuildPlayersTab: returns {buildPlayersTab2} (line 276)");
-                }
-
-                return buildPlayersTab2;
-            }
-        });
-
+    private static void AddPlayersTable(TabContent tab, List<ReportPlayer> rows)
+    {
         int hidden = 0;
         if (rows.Count > MaxPlayerRows)
         {
@@ -384,15 +394,10 @@ internal static partial class ReportEmbedBuilder
             tab.Fields.Add(new EmbedField("…", "and " + Number(hidden) + " more players not shown", false));
         }
 
+        if (RuleLog.IsOn())
         {
-            TabContent buildPlayersTab3 = tab;
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("Column.BuildPlayersTab:317", Number23,
-                    $"Column.BuildPlayersTab: returns {buildPlayersTab3} (line 317)");
-            }
-
-            return buildPlayersTab3;
+            ModLog.Every("Column.AddPlayersTable", Number23,
+                $"Column.AddPlayersTable: rows={rows.Count}, hidden={hidden}");
         }
     }
 
@@ -426,7 +431,9 @@ internal static partial class ReportEmbedBuilder
             name = name.Replace('\r', ' ').Replace('\n', ' ');
             Name = name.Length > Number250 ? name.Substring(0, Number249) + "…" : name;
             // Safety net: Discord rejects the whole message when one value is over 1024 characters.
-            Value = value != null && value.Length > Number1024 ? value.Substring(0, Number1023) + "…" : value ?? string.Empty;
+            Value = value != null && value.Length > Number1024
+                ? value.Substring(0, Number1023) + "…"
+                : value ?? string.Empty;
             Inline = inline;
         }
     }
@@ -443,7 +450,7 @@ internal static partial class ReportEmbedBuilder
 
     private sealed class Column
     {
-        private const double Number2 = 2d;
+        private const double ColumnLogRate = 2d;
 
         internal readonly string Header;
         internal readonly bool Right;
@@ -453,7 +460,8 @@ internal static partial class ReportEmbedBuilder
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("Column.Column", Number2, $"Column.Column(header={header}, width={width}, right={right})");
+                ModLog.Every("Column.Column", ColumnLogRate,
+                    $"Column.Column(header={header}, width={width}, right={right})");
             }
 
             Header = header;

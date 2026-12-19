@@ -112,27 +112,59 @@ internal sealed partial class ReportStyleSheet
         ElementInfo info = GetInfo(element);
         info.Owner = this;
 
-        if (!_sorted)
-        {
-            _rules.Sort((a, b) =>
-            {
-                int bySpecificity = a.Selector.Specificity.CompareTo(b.Selector.Specificity);
-                {
-                    int applyTo = bySpecificity != 0 ? bySpecificity : a.Order.CompareTo(b.Order);
-                    if (RuleLog.IsOn())
-                    {
-                        ModLog.Every("ElementInfo.ApplyTo:152", Number2,
-                            $"ElementInfo.ApplyTo: returns {applyTo} (line 152)");
-                    }
-
-                    return applyTo;
-                }
-            });
-            _sorted = true;
-        }
+        SortRules();
 
         // The winning value of every property, from the rules that match right now (lowest priority first).
         var final = new Dictionary<string, object>();
+        bool hasPseudoRule = CollectMatchingDeclarations(element, info, final);
+
+        RestoreStaleProperties(element, info, final);
+
+        foreach (KeyValuePair<string, object> pair in final)
+        {
+            ApplyProperty(element, info, pair.Key, pair.Value);
+        }
+
+        if (hasPseudoRule && !info.HandlersAdded)
+        {
+            AddStateHandlers(element, info);
+        }
+    }
+
+    /// <summary>Rules go from the least to the most specific, equal ones in the order they were written.</summary>
+    private void SortRules()
+    {
+        if (!_sorted)
+        {
+            _rules.Sort(CompareRules);
+            _sorted = true;
+        }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ReportStyleSheet.SortRules", Number2,
+                $"ReportStyleSheet.SortRules: sorted={_sorted}, rules={_rules.Count}");
+        }
+    }
+
+    private static int CompareRules(Rule a, Rule b)
+    {
+        int bySpecificity = a.Selector.Specificity.CompareTo(b.Selector.Specificity);
+        int applyTo = bySpecificity != 0 ? bySpecificity : a.Order.CompareTo(b.Order);
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ReportStyleSheet.CompareRules", Number2,
+                $"ReportStyleSheet.CompareRules: returns {applyTo} (line 152)");
+        }
+
+        return applyTo;
+    }
+
+    /// <summary>Puts the declarations of every rule that matches the element into <paramref name="final" />.</summary>
+    /// <returns>True when a rule with a pseudo class (hover, active) was among the matching ones.</returns>
+    private bool CollectMatchingDeclarations(VisualElement element, ElementInfo info, Dictionary<string, object> final)
+    {
         bool hasPseudoRule = false;
 
         for (int i = 0; i < _rules.Count; i++)
@@ -140,28 +172,40 @@ internal sealed partial class ReportStyleSheet
             Rule rule = _rules[i];
             Selector selector = rule.Selector;
 
-            if (!MatchesFrom(selector, selector.Parts.Count - 1, element))
+            if (MatchesFrom(selector, selector.Parts.Count - 1, element))
             {
-                continue;
-            }
+                bool holds = true;
 
-            if (rule.HasPseudo)
-            {
-                hasPseudoRule = true;
-
-                if (!PseudosHold(selector.Parts[selector.Parts.Count - 1], element, info))
+                if (rule.HasPseudo)
                 {
-                    continue;
+                    hasPseudoRule = true;
+                    holds = PseudosHold(selector.Parts[selector.Parts.Count - 1], element, info);
                 }
-            }
 
-            for (int d = 0; d < rule.Declarations.Count; d++)
-            {
-                final[rule.Declarations[d].Property] = rule.Declarations[d].Value;
+                if (holds)
+                {
+                    for (int d = 0; d < rule.Declarations.Count; d++)
+                    {
+                        final[rule.Declarations[d].Property] = rule.Declarations[d].Value;
+                    }
+                }
             }
         }
 
-        // Properties an earlier pass set that no rule sets now go back to what they were.
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ReportStyleSheet.CollectMatchingDeclarations", Number2,
+                $"ReportStyleSheet.CollectMatchingDeclarations: returns {hasPseudoRule} (line 160) - " +
+                $"properties={final.Count}");
+        }
+
+        return hasPseudoRule;
+    }
+
+    /// <summary>Properties an earlier pass set that no rule sets now go back to what they were.</summary>
+    private static void RestoreStaleProperties(VisualElement element, ElementInfo info,
+        Dictionary<string, object> final)
+    {
         List<string> stale = null;
         foreach (string property in info.Applied)
         {
@@ -184,34 +228,41 @@ internal sealed partial class ReportStyleSheet
             }
         }
 
-        foreach (KeyValuePair<string, object> pair in final)
+        if (RuleLog.IsOn())
         {
-            try
+            ModLog.Every("ReportStyleSheet.RestoreStaleProperties", Number2,
+                $"ReportStyleSheet.RestoreStaleProperties: stale={stale?.Count ?? 0}, applied={info.Applied.Count}");
+        }
+    }
+
+    private void ApplyProperty(VisualElement element, ElementInfo info, string key, object value)
+    {
+        try
+        {
+            PropertyInfo property = StyleProperties[key];
+
+            if (!info.Restore.ContainsKey(key))
             {
-                PropertyInfo property = StyleProperties[pair.Key];
-
-                if (!info.Restore.ContainsKey(pair.Key))
-                {
-                    info.Restore[pair.Key] = property.GetValue(element.style, null);
-                }
-
-                property.SetValue(element.style, pair.Value, null);
-                info.Applied.Add(pair.Key);
+                info.Restore[key] = property.GetValue(element.style, null);
             }
-            catch (Exception ex)
+
+            property.SetValue(element.style, value, null);
+            info.Applied.Add(key);
+        }
+        catch (Exception ex)
+        {
+            if (RuleLog.IsOn())
             {
-                if (RuleLog.IsOn())
-                {
-                    RuleLog.Verbose($"ReportStyleSheet.212: caught {ex.GetType().FullName}: {ex.Message}");
-                }
-
-                LogApplyFailure(pair.Key, ex);
+                RuleLog.Verbose($"ReportStyleSheet.212: caught {ex.GetType().FullName}: {ex.Message}");
             }
+
+            LogApplyFailure(key, ex);
         }
 
-        if (hasPseudoRule && !info.HandlersAdded)
+        if (RuleLog.IsOn())
         {
-            AddStateHandlers(element, info);
+            ModLog.Every("ReportStyleSheet.ApplyProperty", Number2,
+                $"ReportStyleSheet.ApplyProperty: key={key}, value={value}");
         }
     }
 
@@ -347,61 +398,22 @@ internal sealed partial class ReportStyleSheet
 
     private static bool MatchesCompound(Compound compound, VisualElement element)
     {
+        bool matches = (compound.Type == null ||
+                        string.Equals(element.GetType().Name, compound.Type, StringComparison.Ordinal)) &&
+                       (compound.Id == null || string.Equals(element.name, compound.Id, StringComparison.Ordinal));
+
+        for (int i = 0; matches && i < compound.Classes.Count; i++)
+        {
+            matches = element.ClassListContains(compound.Classes[i]);
+        }
+
         if (RuleLog.IsOn())
         {
             ModLog.Every("ElementInfo.MatchesCompound", Number2,
-                $"ElementInfo.MatchesCompound(compound={compound}, element={element})");
+                $"ElementInfo.MatchesCompound: returns {matches} (line 325) - compound={compound}, element={element}");
         }
 
-        if (compound.Type != null && !string.Equals(element.GetType().Name, compound.Type, StringComparison.Ordinal))
-        {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("ElementInfo.MatchesCompound:314", Number2,
-                    $"ElementInfo.MatchesCompound: returns false (line 314) - inputs (compound={compound}, " +
-                    $"element={element})");
-            }
-
-            return false;
-        }
-
-        if (compound.Id != null && !string.Equals(element.name, compound.Id, StringComparison.Ordinal))
-        {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("ElementInfo.MatchesCompound:317", Number2,
-                    $"ElementInfo.MatchesCompound: returns false (line 317) - inputs (compound={compound}, " +
-                    $"element={element})");
-            }
-
-            return false;
-        }
-
-        for (int i = 0; i < compound.Classes.Count; i++)
-        {
-            if (!element.ClassListContains(compound.Classes[i]))
-            {
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("ElementInfo.MatchesCompound:322", Number2,
-                        $"ElementInfo.MatchesCompound: returns false (line 322) - inputs (compound={compound}, " +
-                        $"element={element})");
-                }
-
-                return false;
-            }
-        }
-
-        {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("ElementInfo.MatchesCompound:325", Number2,
-                    $"ElementInfo.MatchesCompound: returns true (line 325) - inputs (compound={compound}, " +
-                    $"element={element})");
-            }
-
-            return true;
-        }
+        return matches;
     }
 
     private sealed class Declaration
@@ -434,7 +446,7 @@ internal sealed partial class ReportStyleSheet
         internal Selector Selector;
     }
 
-    private struct Block
+    private sealed class Block
     {
         internal string Selector;
         internal string Body;

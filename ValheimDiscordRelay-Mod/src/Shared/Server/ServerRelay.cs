@@ -125,66 +125,81 @@ internal static partial class ServerRelay
 
     internal static void RegisterRpc()
     {
-        if (ZNet.instance == null || !ZNet.instance.IsServer())
-        {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("ServerRelay.RegisterRpc:89", Number2,
-                    $"ServerRelay.RegisterRpc: returns (line 89) - when ZNet.instance == null || " +
-                    $"!ZNet.instance.IsServer(): ZNet.instance={ZNet.instance}");
-            }
+        bool server = ZNet.instance != null && ZNet.instance.IsServer();
 
-            return;
+        if (server)
+        {
+            StartWorkerIfWanted();
+            RegisterRpcHandlers();
         }
 
-        if (_worker == null && (ServerConfig.ChatOn ||
-                                ServerConfig.ServerNotificationsOn ||
-                                BossConfig.On ||
-                                PlayerNotificationConfig.On ||
-                                ReportConfig.On))
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ServerRelay.RegisterRpc", Number2,
+                $"ServerRelay.RegisterRpc: server={server}, worker={_worker}, registered={_registeredRpc}");
+        }
+    }
+
+    private static void StartWorkerIfWanted()
+    {
+        bool wanted = _worker == null && AnyRelayOn();
+
+        if (wanted)
         {
             _worker = new WebhookWorker();
             _worker.Start();
             _serverActive = true;
         }
 
-        if (ZRoutedRpc.instance == null)
+        if (RuleLog.IsOn())
         {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("ServerRelay.RegisterRpc:103", Number2,
-                    $"ServerRelay.RegisterRpc: returns (line 103) - when ZRoutedRpc.instance == null: " +
-                    $"ZRoutedRpc.instance={ZRoutedRpc.instance}");
-            }
+            ModLog.Every("ServerRelay.StartWorkerIfWanted", Number2,
+                $"ServerRelay.StartWorkerIfWanted: wanted={wanted}, serverActive={_serverActive}");
+        }
+    }
 
-            return;
+    /// <summary>True when any feature that posts to Discord from the server is switched on.</summary>
+    private static bool AnyRelayOn()
+    {
+        bool chatOrNotifications = ServerConfig.ChatOn || ServerConfig.ServerNotificationsOn;
+        bool bossOrPlayers = BossConfig.On || PlayerNotificationConfig.On;
+        bool anyOn = chatOrNotifications || bossOrPlayers || ReportConfig.On;
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ServerRelay.AnyRelayOn", Number2, $"ServerRelay.AnyRelayOn: returns {anyOn} (line 140)");
         }
 
-        if (_registeredRpc == ZRoutedRpc.instance)
-        {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("ServerRelay.RegisterRpc:106", Number2,
-                    $"ServerRelay.RegisterRpc: returns (line 106) - when _registeredRpc == ZRoutedRpc.instance: " +
-                    $"_registeredRpc={_registeredRpc}, ZRoutedRpc.instance={ZRoutedRpc.instance}");
-            }
+        return anyOn;
+    }
 
-            return;
+    private static void RegisterRpcHandlers()
+    {
+        ZRoutedRpc rpc = ZRoutedRpc.instance;
+        bool register = rpc != null && _registeredRpc != rpc;
+
+        if (register)
+        {
+            rpc.Register(RelayProtocol.RpcName, new Action<long, ZPackage>(OnClientChat));
+            RelayDiagnostics.Info("Registered RPC " + RelayProtocol.RpcName);
+            BossAnnouncer.Register(rpc);
+            ReportRpc.Register(rpc);
+
+            _registeredRpc = rpc;
         }
 
-        ZRoutedRpc.instance.Register(RelayProtocol.RpcName, new Action<long, ZPackage>(OnClientChat));
-        RelayDiagnostics.Info("Registered RPC " + RelayProtocol.RpcName);
-        BossAnnouncer.Register(ZRoutedRpc.instance);
-        ReportRpc.Register(ZRoutedRpc.instance);
-
-        _registeredRpc = ZRoutedRpc.instance;
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ServerRelay.RegisterRpcHandlers", Number2,
+                $"ServerRelay.RegisterRpcHandlers: register={register}, rpc={rpc}");
+        }
     }
 
     /// <summary>
     ///     Queues a ready-made webhook JSON payload (used for embeds such as boss deaths, and for messages that carry
     ///     their own avatar such as the player join/leave notifications).
     /// </summary>
-    /// <param name="webhookUrl">The Discord webhook URL to post to.</param>
+    /// <param name="webhook">The Discord webhook address to post to.</param>
     /// <param name="payloadJson">The complete JSON body.</param>
     /// <param name="label">Short description for log lines.</param>
     /// <param name="onComplete">
@@ -195,164 +210,136 @@ internal static partial class ServerRelay
     ///     True for a message the queue limit must not drop (the weekly report's parts); see WebhookWorker.EnqueueJson.
     /// </param>
     /// <returns>True if the payload was queued; false if the worker is not running or no webhook was given.</returns>
-    internal static bool EnqueueJson(string webhookUrl, string payloadJson, string label,
+    internal static bool EnqueueJson(string webhook, string payloadJson, string label,
         Action<bool> onComplete = null, bool exemptFromLimit = false)
     {
-        if (RuleLog.IsOn())
-        {
-            ModLog.Every("ServerRelay.EnqueueJson", Number2,
-                $"ServerRelay.EnqueueJson(webhookUrl={webhookUrl}, payloadJson={payloadJson}, label={label}, " +
-                $"onComplete={onComplete}, exemptFromLimit={exemptFromLimit})");
-        }
-
         WebhookWorker worker = _worker;
+        bool queued = false;
+
         if (worker == null || !_serverActive)
         {
             RelayDiagnostics.Warning("Webhook worker is not running; " + label + " was not sent.");
-            {
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("ServerRelay.EnqueueJson:141", Number2,
-                        $"ServerRelay.EnqueueJson: returns false (line 141) - inputs (webhookUrl={webhookUrl}, " +
-                        $"payloadJson={payloadJson}, label={label}, onComplete={onComplete}, " +
-                        $"exemptFromLimit={exemptFromLimit})");
-                }
-
-                return false;
-            }
         }
-
+        else
         {
-            bool enqueueJson = worker.EnqueueJson(webhookUrl, payloadJson, label, onComplete, exemptFromLimit);
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("ServerRelay.EnqueueJson:144", Number2,
-                    $"ServerRelay.EnqueueJson: returns {enqueueJson} (line 144)");
-            }
-
-            return enqueueJson;
+            queued = worker.EnqueueJson(webhook, payloadJson, label, onComplete, exemptFromLimit);
         }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ServerRelay.EnqueueJson", Number2,
+                $"ServerRelay.EnqueueJson: returns {queued} (line 144) - label={label}, " +
+                $"exemptFromLimit={exemptFromLimit}");
+        }
+
+        return queued;
     }
 
     private static void OnClientChat(long sender, ZPackage package)
     {
+        bool chatOn = ServerConfig.ChatOn;
+
+        if (chatOn)
+        {
+            try
+            {
+                ReadClientChat(sender, package);
+            }
+            catch (Exception ex)
+            {
+                if (RuleLog.IsOn())
+                {
+                    RuleLog.Verbose($"ServerRelay.191: caught {ex.GetType().FullName}: {ex.Message}");
+                }
+
+                RelayDiagnostics.Error("Failed to process incoming chat relay.", ex);
+            }
+        }
+
         if (RuleLog.IsOn())
         {
-            ModLog.Verbose($"ServerRelay.OnClientChat(sender={sender}, package={package})");
+            ModLog.Verbose($"ServerRelay.OnClientChat: sender={sender}, chatOn={chatOn}");
         }
+    }
 
-        if (!ServerConfig.ChatOn)
+    private static void ReadClientChat(long sender, ZPackage package)
+    {
+        ZNetPeer peer = ZNet.instance != null && ZNet.instance.IsServer() ? ZNet.instance.GetPeer(sender) : null;
+        bool server = ZNet.instance != null && ZNet.instance.IsServer();
+
+        if (server && peer == null)
         {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Verbose(
-                    $"ServerRelay.OnClientChat: returns (line 151) - inputs (sender={sender}, package={package})");
-            }
-
-            return;
+            RelayDiagnostics.Warning("Rejected chat relay from unknown peer " + sender + ".");
         }
-
-        try
+        else if (peer != null && ChatRateLimiter.Allow(sender, peer.m_playerName))
         {
-            if (ZNet.instance == null || !ZNet.instance.IsServer())
-            {
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Verbose(
-                        $"ServerRelay.OnClientChat: returns (line 156) - inputs (sender={sender}, package={package})");
-                }
-
-                return;
-            }
-
-            ZNetPeer peer = ZNet.instance.GetPeer(sender);
-            if (peer == null)
-            {
-                RelayDiagnostics.Warning("Rejected chat relay from unknown peer " + sender + ".");
-                {
-                    if (RuleLog.IsOn())
-                    {
-                        ModLog.Verbose(
-                            $"ServerRelay.OnClientChat: returns (line 162) - inputs (sender={sender}, " +
-                            $"package={package})");
-                    }
-
-                    return;
-                }
-            }
-
             // One player cannot flood the queue and push everybody else's messages out of it.
-            if (!ChatRateLimiter.Allow(sender, peer.m_playerName))
-            {
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Verbose(
-                        $"ServerRelay.OnClientChat: returns (line 167) - inputs (sender={sender}, package={package})");
-                }
+            ReadChatPackage(sender, package, peer);
+        }
 
-                return;
-            }
+        if (RuleLog.IsOn())
+        {
+            ModLog.Verbose($"ServerRelay.ReadClientChat: sender={sender}, server={server}, peer={peer}");
+        }
+    }
 
-            int version = package.ReadInt();
-            if (version != RelayProtocol.ProtocolVersion)
-            {
-                RelayDiagnostics.Warning("Rejected chat relay from " + sender + ": unsupported protocol " + version +
-                                         ".");
-                {
-                    if (RuleLog.IsOn())
-                    {
-                        ModLog.Verbose(
-                            $"ServerRelay.OnClientChat: returns (line 173) - inputs (sender={sender}, " +
-                            $"package={package})");
-                    }
+    private static void ReadChatPackage(long sender, ZPackage package, ZNetPeer peer)
+    {
+        int rawType;
+        string text;
+        string reject = ReadChatFields(package, out rawType, out text);
 
-                    return;
-                }
-            }
+        if (reject != null)
+        {
+            RelayDiagnostics.Warning("Rejected chat relay from " + sender + reject);
+        }
+        else if (!string.IsNullOrWhiteSpace(text))
+        {
+            QueueChat((Talker.Type)rawType, text, peer.m_playerName, GetPlatformId(peer));
+        }
 
-            int rawType = package.ReadInt();
+        if (RuleLog.IsOn())
+        {
+            ModLog.Verbose($"ServerRelay.ReadChatPackage: sender={sender}, reject={reject}, rawType={rawType}");
+        }
+    }
+
+    /// <summary>
+    ///     Reads the protocol version, the talker type and the text, in that order, stopping at the first one the
+    ///     server does not accept. Returns why the message was rejected, or null when it is acceptable.
+    /// </summary>
+    private static string ReadChatFields(ZPackage package, out int rawType, out string text)
+    {
+        string reject = null;
+        rawType = 0;
+        text = null;
+
+        int version = package.ReadInt();
+        if (version != RelayProtocol.ProtocolVersion)
+        {
+            reject = ": unsupported protocol " + version + ".";
+        }
+
+        if (reject == null)
+        {
+            rawType = package.ReadInt();
             if (rawType != (int)Talker.Type.Normal && rawType != (int)Talker.Type.Shout)
             {
-                RelayDiagnostics.Warning("Rejected chat relay from " + sender + ": unsupported Talker.Type " + rawType +
-                                         ".");
-                {
-                    if (RuleLog.IsOn())
-                    {
-                        ModLog.Verbose(
-                            $"ServerRelay.OnClientChat: returns (line 180) - inputs (sender={sender}, " +
-                            $"package={package})");
-                    }
-
-                    return;
-                }
+                reject = ": unsupported Talker.Type " + rawType + ".";
             }
-
-            string text = RelayProtocol.ReadSafeString(package, RelayProtocol.MaxTextChars);
-            if (string.IsNullOrWhiteSpace(text))
-            {
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Verbose(
-                        $"ServerRelay.OnClientChat: returns (line 185) - inputs (sender={sender}, package={package})");
-                }
-
-                return;
-            }
-
-            string playerName = peer.m_playerName;
-            string platformId = GetPlatformId(peer);
-
-            QueueChat((Talker.Type)rawType, text, playerName, platformId);
         }
-        catch (Exception ex)
+
+        if (reject == null)
         {
-            if (RuleLog.IsOn())
-            {
-                RuleLog.Verbose($"ServerRelay.191: caught {ex.GetType().FullName}: {ex.Message}");
-            }
-
-            RelayDiagnostics.Error("Failed to process incoming chat relay.", ex);
+            text = RelayProtocol.ReadSafeString(package, RelayProtocol.MaxTextChars);
         }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Verbose($"ServerRelay.ReadChatFields: returns {reject} (line 180) - rawType={rawType}");
+        }
+
+        return reject;
     }
 
     /// <summary>
@@ -364,75 +351,51 @@ internal static partial class ServerRelay
     /// <param name="text">The chat message text.</param>
     internal static void RelayHostChat(Talker.Type type, string text)
     {
+        bool chatOn = ServerConfig.ChatOn;
+
+        if (chatOn)
+        {
+            try
+            {
+                QueueHostChat(type, text);
+            }
+            catch (Exception ex)
+            {
+                if (RuleLog.IsOn())
+                {
+                    RuleLog.Verbose($"ServerRelay.231: caught {ex.GetType().FullName}: {ex.Message}");
+                }
+
+                RelayDiagnostics.Error("Failed to relay the host's chat message.", ex);
+            }
+        }
+
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ServerRelay.RelayHostChat", Number2, $"ServerRelay.RelayHostChat(type={type}, text={text})");
+            ModLog.Every("ServerRelay.RelayHostChat", Number2,
+                $"ServerRelay.RelayHostChat: chatOn={chatOn}, type={type}, text={text}");
         }
+    }
 
-        if (!ServerConfig.ChatOn)
+    private static void QueueHostChat(Talker.Type type, string text)
+    {
+        bool server = ZNet.instance != null && ZNet.instance.IsServer();
+        bool chatType = type == Talker.Type.Normal || type == Talker.Type.Shout;
+        bool relay = server && chatType && !string.IsNullOrWhiteSpace(text);
+
+        if (relay)
         {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("ServerRelay.RelayHostChat:210", Number2,
-                    $"ServerRelay.RelayHostChat: returns (line 210) - inputs (type={type}, text={text})");
-            }
-
-            return;
-        }
-
-        try
-        {
-            if (ZNet.instance == null || !ZNet.instance.IsServer())
-            {
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("ServerRelay.RelayHostChat:215", Number2,
-                        $"ServerRelay.RelayHostChat: returns (line 215) - inputs (type={type}, text={text})");
-                }
-
-                return;
-            }
-
-            if (type != Talker.Type.Normal && type != Talker.Type.Shout)
-            {
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("ServerRelay.RelayHostChat:218", Number2,
-                        $"ServerRelay.RelayHostChat: returns (line 218) - inputs (type={type}, text={text})");
-                }
-
-                return;
-            }
-
-            if (string.IsNullOrWhiteSpace(text))
-            {
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("ServerRelay.RelayHostChat:221", Number2,
-                        $"ServerRelay.RelayHostChat: returns (line 221) - inputs (type={type}, text={text})");
-                }
-
-                return;
-            }
-
-            string playerName = null;
-            if (Player.m_localPlayer != null)
-            {
-                playerName = Player.m_localPlayer.GetPlayerName();
-            }
+            string playerName = Player.m_localPlayer != null ? Player.m_localPlayer.GetPlayerName() : null;
 
             // The host has no network peer, so there is no platform ID to read; "host" is used for the [xxxx] suffix /
             // duplicate-name numbering.
             QueueChat(type, text, playerName, "host");
         }
-        catch (Exception ex)
-        {
-            if (RuleLog.IsOn())
-            {
-                RuleLog.Verbose($"ServerRelay.231: caught {ex.GetType().FullName}: {ex.Message}");
-            }
 
-            RelayDiagnostics.Error("Failed to relay the host's chat message.", ex);
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ServerRelay.QueueHostChat", Number2,
+                $"ServerRelay.QueueHostChat: relay={relay}, type={type}, text={text}");
         }
     }
 }

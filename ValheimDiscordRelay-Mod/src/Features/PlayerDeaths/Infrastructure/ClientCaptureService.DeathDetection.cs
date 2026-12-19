@@ -16,7 +16,6 @@ namespace ValheimDiscordRelay.Shared.Capture;
 /// </summary>
 internal sealed partial class ClientCaptureService
 {
-    private const float Number99999 = 99999f;
 
     /// <summary>
     ///     How long the in-game death shout is held back. The recorder keeps at most 4 seconds after the death ([Player
@@ -57,7 +56,6 @@ internal sealed partial class ClientCaptureService
         }
 
         _lastLocalPlayerHit = hit;
-        _lastLocalPlayerHitTime = Time.unscaledTime;
 
         CaptureAttackerSnapshot(hit);
 
@@ -77,41 +75,16 @@ internal sealed partial class ClientCaptureService
     /// <param name="hit">The hit data reported by Valheim.</param>
     private void CaptureAttackerSnapshot(HitData hit)
     {
-        if (RuleLog.IsOn())
-        {
-            ModLog.Every("ClientCaptureService.CaptureAttackerSnapshot", Number2,
-                $"ClientCaptureService.CaptureAttackerSnapshot(hit={hit})");
-        }
-
         try
         {
-            if (hit == null || !hit.HaveAttacker() || ZNetScene.instance == null)
+            Character attacker = SnapshotAttackerOf(hit);
+            if (attacker != null)
             {
-                if (RuleLog.IsOn())
+                var info = AttackerInfo.FromCharacter(attacker, hit.m_attacker);
+                if (info != null)
                 {
-                    ModLog.Every("ClientCaptureService.CaptureAttackerSnapshot:50", Number2,
-                        $"ClientCaptureService.CaptureAttackerSnapshot: returns (line 50) - inputs (hit={hit})");
+                    _lastAttacker = info;
                 }
-
-                return;
-            }
-
-            Character attacker = hit.GetAttacker();
-            if (attacker == null || ReferenceEquals(attacker, Player.m_localPlayer))
-            {
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("ClientCaptureService.CaptureAttackerSnapshot:54", Number2,
-                        $"ClientCaptureService.CaptureAttackerSnapshot: returns (line 54) - inputs (hit={hit})");
-                }
-
-                return;
-            }
-
-            var info = AttackerInfo.FromCharacter(attacker, hit.m_attacker);
-            if (info != null)
-            {
-                _lastAttacker = info;
             }
         }
         catch (Exception ex)
@@ -124,6 +97,35 @@ internal sealed partial class ClientCaptureService
 
             RelayDiagnostics.Debug("Could not snapshot attacker: " + ex.Message);
         }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ClientCaptureService.CaptureAttackerSnapshot", Number2,
+                $"ClientCaptureService.CaptureAttackerSnapshot(hit={hit}): lastAttacker={_lastAttacker}");
+        }
+    }
+
+    /// <summary>The attacker of the hit, or null when there is none worth remembering (none, or the player).</summary>
+    private static Character SnapshotAttackerOf(HitData hit)
+    {
+        Character attacker = null;
+
+        if (hit != null && hit.HaveAttacker() && ZNetScene.instance != null)
+        {
+            Character found = hit.GetAttacker();
+            if (found != null && !ReferenceEquals(found, Player.m_localPlayer))
+            {
+                attacker = found;
+            }
+        }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ClientCaptureService.SnapshotAttackerOf", Number2,
+                $"ClientCaptureService.SnapshotAttackerOf: returns {attacker} (line 104) - inputs (hit={hit})");
+        }
+
+        return attacker;
     }
 
     /// <summary>
@@ -136,49 +138,31 @@ internal sealed partial class ClientCaptureService
     /// </param>
     internal void CheckLocalPlayerDeath(Player player, bool fromOnDeathSignal = false)
     {
+        bool handle = !SessionLifecycle.IsTearingDown &&
+                      player != null && player == Player.m_localPlayer && !_deathEventHandledForCurrentPlayer &&
+                      HealthIsZero(player) && DeathHitHasSettled(fromOnDeathSignal);
+
+        if (handle)
+        {
+            HandleDeathIndependentOfHitData(player);
+        }
+
         if (RuleLog.IsOn())
         {
             ModLog.Every("ClientCaptureService.CheckLocalPlayerDeath", Number2,
-                $"ClientCaptureService.CheckLocalPlayerDeath(player={player}, fromOnDeathSignal={fromOnDeathSignal})");
+                $"ClientCaptureService.CheckLocalPlayerDeath(player={player}, " +
+                $"fromOnDeathSignal={fromOnDeathSignal}): handled={handle}");
         }
+    }
 
-        if (SessionLifecycle.IsTearingDown)
-        {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("ClientCaptureService.CheckLocalPlayerDeath:78", Number2,
-                    $"ClientCaptureService.CheckLocalPlayerDeath: returns (line 78) - inputs (player={player}, " +
-                    $"fromOnDeathSignal={fromOnDeathSignal})");
-            }
-
-            return;
-        }
-
-        if (player == null || player != Player.m_localPlayer || _deathEventHandledForCurrentPlayer)
-        {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("ClientCaptureService.CheckLocalPlayerDeath:81", Number2,
-                    $"ClientCaptureService.CheckLocalPlayerDeath: returns (line 81) - inputs (player={player}, " +
-                    $"fromOnDeathSignal={fromOnDeathSignal})");
-            }
-
-            return;
-        }
+    /// <summary>True when the player's health is zero or less; a failing health read counts as alive.</summary>
+    private static bool HealthIsZero(Player player)
+    {
+        bool zero = false;
 
         try
         {
-            if (player.GetHealth() > 0f)
-            {
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("ClientCaptureService.CheckLocalPlayerDeath:86", Number2,
-                        $"ClientCaptureService.CheckLocalPlayerDeath: returns (line 86) - inputs (player={player}, " +
-                        $"fromOnDeathSignal={fromOnDeathSignal})");
-                }
-
-                return;
-            }
+            zero = player.GetHealth() <= 0f;
         }
         catch (Exception caught)
         {
@@ -187,18 +171,21 @@ internal sealed partial class ClientCaptureService
                 RuleLog.Verbose(
                     $"ClientCaptureService.DeathDetection.89: caught {caught.GetType().FullName}: {caught.Message}");
             }
-
-            {
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("ClientCaptureService.CheckLocalPlayerDeath:90", Number2,
-                        $"ClientCaptureService.CheckLocalPlayerDeath: returns (line 90) - inputs (player={player}, " +
-                        $"fromOnDeathSignal={fromOnDeathSignal})");
-                }
-
-                return;
-            }
         }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ClientCaptureService.HealthIsZero", Number2,
+                $"ClientCaptureService.HealthIsZero: returns {zero} (line 150) - inputs (player={player})");
+        }
+
+        return zero;
+    }
+
+    /// <summary>The death signal is final at once; the other triggers wait one frame for m_lastHit to settle.</summary>
+    private bool DeathHitHasSettled(bool fromOnDeathSignal)
+    {
+        bool settled = true;
 
         if (!fromOnDeathSignal)
         {
@@ -206,32 +193,22 @@ internal sealed partial class ClientCaptureService
             if (_pendingDeathFrame < 0)
             {
                 _pendingDeathFrame = frame;
-                {
-                    if (RuleLog.IsOn())
-                    {
-                        ModLog.Every("ClientCaptureService.CheckLocalPlayerDeath:99", Number2,
-                            $"ClientCaptureService.CheckLocalPlayerDeath: returns (line 99) - inputs " +
-                            $"(player={player}, fromOnDeathSignal={fromOnDeathSignal})");
-                    }
-
-                    return;
-                }
+                settled = false;
             }
-
-            if (frame <= _pendingDeathFrame)
+            else
             {
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("ClientCaptureService.CheckLocalPlayerDeath:103", Number2,
-                        $"ClientCaptureService.CheckLocalPlayerDeath: returns (line 103) - inputs (player={player}, " +
-                        $"fromOnDeathSignal={fromOnDeathSignal})");
-                }
-
-                return;
+                settled = frame > _pendingDeathFrame;
             }
         }
 
-        HandleDeathIndependentOfHitData(player);
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ClientCaptureService.DeathHitHasSettled", Number2,
+                $"ClientCaptureService.DeathHitHasSettled: returns {settled} (line 176) - inputs " +
+                $"(fromOnDeathSignal={fromOnDeathSignal}, pendingDeathFrame={_pendingDeathFrame})");
+        }
+
+        return settled;
     }
 
     /// <summary>
@@ -240,67 +217,82 @@ internal sealed partial class ClientCaptureService
     private void CheckLocalPlayerLifecycle()
     {
         Player current = Player.m_localPlayer;
+        bool carryOn = !SessionLifecycle.IsTearingDown || LeaveTeardown(current);
 
-        if (SessionLifecycle.IsTearingDown)
+        if (carryOn)
         {
-            bool gameStillShuttingDown = false;
-
-            try
-            {
-                gameStillShuttingDown =
-                    Game.instance != null && Game.instance.IsShuttingDown();
-            }
-            catch (Exception caught)
-            {
-                if (RuleLog.IsOn())
-                {
-                    RuleLog.Verbose(
-                        $"ClientCaptureService.DeathDetection.127: " +
-                        $"caught {caught.GetType().FullName}: {caught.Message}");
-                }
-            }
-
-            if (current == null || gameStillShuttingDown)
-            {
-                _haveKnownLocalPlayer = false;
-                {
-                    if (RuleLog.IsOn())
-                    {
-                        ModLog.Every("ClientCaptureService.CheckLocalPlayerLifecycle:133", Number2,
-                            $"ClientCaptureService.CheckLocalPlayerLifecycle: returns (line 133) - when current == " +
-                            $"null || gameStillShuttingDown: current={current}, " +
-                            $"gameStillShuttingDown={gameStillShuttingDown}");
-                    }
-
-                    return;
-                }
-            }
-
-            if (ReferenceEquals(current, _lastKnownLocalPlayer))
-            {
-                _haveKnownLocalPlayer = false;
-                {
-                    if (RuleLog.IsOn())
-                    {
-                        ModLog.Every("ClientCaptureService.CheckLocalPlayerLifecycle:139", Number2,
-                            $"ClientCaptureService.CheckLocalPlayerLifecycle: returns (line 139) - when " +
-                            $"ReferenceEquals(current, _lastKnownLocalPlayer): current={current}, " +
-                            $"_lastKnownLocalPlayer={_lastKnownLocalPlayer}");
-                    }
-
-                    return;
-                }
-            }
-
-            SessionLifecycle.ResetForNewSession();
-            _lastKnownLocalPlayer = null;
-            _deathEventHandledForCurrentPlayer = false;
-            _lastLocalPlayerHit = null;
-            _lastLocalPlayerHitTime = -Number99999;
-            _lastAttacker = null;
-            _pendingDeathFrame = -1;
+            ContinueLifecycle(current);
         }
 
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ClientCaptureService.CheckLocalPlayerLifecycle", Number2,
+                $"ClientCaptureService.CheckLocalPlayerLifecycle: current={current}, carryOn={carryOn}");
+        }
+    }
+
+    /// <summary>
+    ///     While the session is tearing down: true when a new player appeared and the session state was reset, so
+    ///     the normal lifecycle may go on.
+    /// </summary>
+    private bool LeaveTeardown(Player current)
+    {
+        bool gameStillShuttingDown = false;
+        bool carryOn = false;
+
+        try
+        {
+            gameStillShuttingDown =
+                Game.instance != null && Game.instance.IsShuttingDown();
+        }
+        catch (Exception caught)
+        {
+            if (RuleLog.IsOn())
+            {
+                RuleLog.Verbose(
+                    $"ClientCaptureService.DeathDetection.127: " +
+                    $"caught {caught.GetType().FullName}: {caught.Message}");
+            }
+        }
+
+        if (current == null || gameStillShuttingDown || ReferenceEquals(current, _lastKnownLocalPlayer))
+        {
+            _haveKnownLocalPlayer = false;
+        }
+        else
+        {
+            SessionLifecycle.ResetForNewSession();
+            _lastKnownLocalPlayer = null;
+            ForgetHitState();
+            carryOn = true;
+        }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ClientCaptureService.LeaveTeardown", Number2,
+                $"ClientCaptureService.LeaveTeardown: returns {carryOn} (line 240) - inputs (current={current}, " +
+                $"gameStillShuttingDown={gameStillShuttingDown})");
+        }
+
+        return carryOn;
+    }
+
+    private void ForgetHitState()
+    {
+        _deathEventHandledForCurrentPlayer = false;
+        _lastLocalPlayerHit = null;
+        _lastAttacker = null;
+        _pendingDeathFrame = -1;
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ClientCaptureService.ForgetHitState", Number2,
+                $"ClientCaptureService.ForgetHitState: pendingDeathFrame={_pendingDeathFrame}");
+        }
+    }
+
+    private void ContinueLifecycle(Player current)
+    {
         if (current != null)
         {
             if (!ReferenceEquals(current, _lastKnownLocalPlayer))
@@ -308,46 +300,30 @@ internal sealed partial class ClientCaptureService
                 _lastKnownLocalPlayer = current;
                 _lastKnownPlayerName = ClientTextUtils.GetLocalPlayerName();
                 _haveKnownLocalPlayer = true;
-                _deathEventHandledForCurrentPlayer = false;
-                _lastLocalPlayerHit = null;
-                _lastLocalPlayerHitTime = -Number99999;
-                _lastAttacker = null;
-                _pendingDeathFrame = -1;
+                ForgetHitState();
             }
 
             CheckLocalPlayerDeath(current);
-            {
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("ClientCaptureService.CheckLocalPlayerLifecycle:166", Number2,
-                        $"ClientCaptureService.CheckLocalPlayerLifecycle: returns (line 166) - when current != null: " +
-                        $"current={current}");
-                }
-
-                return;
-            }
         }
-
-        if (Game.instance != null && Game.instance.IsShuttingDown())
+        else if (Game.instance != null && Game.instance.IsShuttingDown())
         {
             _haveKnownLocalPlayer = false;
             SessionLifecycle.MarkTearingDown("Game.IsShuttingDown");
-            {
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("ClientCaptureService.CheckLocalPlayerLifecycle:173", Number2,
-                        $"ClientCaptureService.CheckLocalPlayerLifecycle: returns (line 173) - when Game.instance != " +
-                        $"null && Game.instance.IsShuttingDown(): Game.instance={Game.instance}");
-                }
-
-                return;
-            }
         }
-
-        if (_haveKnownLocalPlayer && !_deathEventHandledForCurrentPlayer)
+        else if (_haveKnownLocalPlayer && !_deathEventHandledForCurrentPlayer)
         {
             HandleDeathIndependentOfHitData(null);
             _haveKnownLocalPlayer = false;
+        }
+        else
+        {
+            // nothing else to do for this case
+        }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ClientCaptureService.ContinueLifecycle", Number2,
+                $"ClientCaptureService.ContinueLifecycle: current={current}, known={_haveKnownLocalPlayer}");
         }
     }
 

@@ -19,37 +19,76 @@ internal static partial class ReportSnapshotCodec
     /// </summary>
     internal static ReportWindowData Read(ZPackage package)
     {
+        ReportWindowData read = null;
+        if (package.ReadInt() == ReportProtocol.ProtocolVersion)
+        {
+            read = ReadBody(package);
+        }
+
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportSnapshotCodec.Read", Number2, $"ReportSnapshotCodec.Read(package={package})");
+            ModLog.Every("ReportSnapshotCodec.Read:83", Number2,
+                $"ReportSnapshotCodec.Read: returns {read} (line 83) - inputs (package={package})");
         }
 
-        if (package.ReadInt() != ReportProtocol.ProtocolVersion)
-        {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("ReportSnapshotCodec.Read:20", Number2,
-                    $"ReportSnapshotCodec.Read: returns null (line 20) - inputs (package={package})");
-            }
+        return read;
+    }
 
-            return null;
-        }
-
+    /// <summary>The reply after its protocol version: the status, then (when it is OK) the report itself.</summary>
+    private static ReportWindowData ReadBody(ZPackage package)
+    {
         var data = new ReportWindowData();
         data.Status = package.ReadInt();
 
-        if (data.Status != ReportProtocol.SnapshotStatusOk)
+        ReportWindowData body = data;
+        if (data.Status == ReportProtocol.SnapshotStatusOk)
         {
-            ReportWindowData readResult = data;
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("ReportSnapshotCodec.Read:26", Number2,
-                    $"ReportSnapshotCodec.Read: returns {readResult} (line 26)");
-            }
-
-            return readResult;
+            body = ReadReport(package, data);
         }
 
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ReportSnapshotCodec.ReadBody", Number2,
+                $"ReportSnapshotCodec.ReadBody: returns {body} (line 26) - inputs (status={data.Status})");
+        }
+
+        return body;
+    }
+
+    /// <summary>The report of an OK reply; null when the player or boss count is not believable.</summary>
+    private static ReportWindowData ReadReport(ZPackage package, ReportWindowData data)
+    {
+        ReadTotals(package, data);
+
+        ReportWindowData report = null;
+        int playerCount = package.ReadInt();
+        if (IsCount(playerCount, ReportProtocol.MaxSnapshotPlayers))
+        {
+            ReadPlayers(package, data, playerCount);
+            ReadCounts(package, data.MobKillsByType);
+            ReadCounts(package, data.DeathsByMob);
+            ReadCounts(package, data.DeathCauses);
+
+            int bossCount = package.ReadInt();
+            if (IsCount(bossCount, ReportProtocol.MaxSnapshotBossKills))
+            {
+                ReadBossKills(package, data, bossCount);
+                ReadExtensions(package, data);
+                report = data;
+            }
+        }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ReportSnapshotCodec.ReadReport", Number2,
+                $"ReportSnapshotCodec.ReadReport: returns {report} (line 44) - inputs (playerCount={playerCount})");
+        }
+
+        return report;
+    }
+
+    private static void ReadTotals(ZPackage package, ReportWindowData data)
+    {
         data.ServerName = RelayProtocol.ReadSafeString(package, ReportProtocol.MaxServerNameChars);
         data.StartUtc = TicksToUtc(package.ReadLong());
         data.EndUtc = TicksToUtc(package.ReadLong());
@@ -63,19 +102,27 @@ internal static partial class ReportSnapshotCodec
 
         data.TopDamageName = RelayProtocol.ReadSafeString(package, ReportProtocol.MaxNameChars);
         data.TopDamage = ClampDamage(package.ReadDouble());
-
-        int playerCount = package.ReadInt();
-        if (playerCount < 0 || playerCount > ReportProtocol.MaxSnapshotPlayers)
+        if (RuleLog.IsOn())
         {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("ReportSnapshotCodec.Read:44", Number2,
-                    $"ReportSnapshotCodec.Read: returns null (line 44) - inputs (package={package})");
-            }
+            ModLog.Every("ReportSnapshotCodec.ReadTotals", Number2,
+                $"ReportSnapshotCodec.ReadTotals: server={data.ServerName}, topDamage={data.TopDamage}");
+        }
+    }
 
-            return null;
+    private static bool IsCount(int count, int max)
+    {
+        bool valid = count >= 0 && count <= max;
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ReportSnapshotCodec.IsCount", Number2,
+                $"ReportSnapshotCodec.IsCount: returns {valid} (line 68) - inputs (count={count}, max={max})");
         }
 
+        return valid;
+    }
+
+    private static void ReadPlayers(ZPackage package, ReportWindowData data, int playerCount)
+    {
         for (int i = 0; i < playerCount; i++)
         {
             var player = new ReportPlayer();
@@ -93,22 +140,15 @@ internal static partial class ReportSnapshotCodec
             data.Players.Add(player);
         }
 
-        ReadCounts(package, data.MobKillsByType);
-        ReadCounts(package, data.DeathsByMob);
-        ReadCounts(package, data.DeathCauses);
-
-        int bossCount = package.ReadInt();
-        if (bossCount < 0 || bossCount > ReportProtocol.MaxSnapshotBossKills)
+        if (RuleLog.IsOn())
         {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("ReportSnapshotCodec.Read:68", Number2,
-                    $"ReportSnapshotCodec.Read: returns null (line 68) - inputs (package={package})");
-            }
-
-            return null;
+            ModLog.Every("ReportSnapshotCodec.ReadPlayers", Number2,
+                $"ReportSnapshotCodec.ReadPlayers: read {data.Players.Count} players (wanted {playerCount})");
         }
+    }
 
+    private static void ReadBossKills(ZPackage package, ReportWindowData data, int bossCount)
+    {
         for (int i = 0; i < bossCount; i++)
         {
             var kill = new ReportBossKill();
@@ -118,23 +158,43 @@ internal static partial class ReportSnapshotCodec
             data.BossKills.Add(kill);
         }
 
-        // Each block follows the one before it: when one is missing (an older server) there is nothing to look for
-        // after it.
-        if (ReadExtension(package, data) && ReadMobHitExtension(package, data) && ReadKillerMobExtension(package, data))
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ReportSnapshotCodec.ReadBossKills", Number2,
+                $"ReportSnapshotCodec.ReadBossKills: read {data.BossKills.Count} boss kills (wanted {bossCount})");
+        }
+    }
+
+    /// <summary>
+    ///     Each block follows the one before it: when one is missing (an older server) there is nothing to look for
+    ///     after it.
+    /// </summary>
+    private static void ReadExtensions(ZPackage package, ReportWindowData data)
+    {
+        bool all = ReadExtension(package, data) && ReadMobHitExtension(package, data) &&
+                   ReadKillerMobExtension(package, data);
+        if (all)
         {
             ReadDeathCauseExtension(package, data);
         }
 
+        if (RuleLog.IsOn())
         {
-            ReportWindowData readValue = data;
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("ReportSnapshotCodec.Read:83", Number2,
-                    $"ReportSnapshotCodec.Read: returns {readValue} (line 83)");
-            }
-
-            return readValue;
+            ModLog.Every("ReportSnapshotCodec.ReadExtensions", Number2,
+                $"ReportSnapshotCodec.ReadExtensions: allBlocks={all}");
         }
+    }
+
+    /// <summary>The per-boss numbers of the first extension block, held until the whole block has been read.</summary>
+    private sealed class BossDetails
+    {
+        internal int[] PlayersKilled { get; set; }
+
+        internal double[] HighestHit { get; set; }
+
+        internal string[] HitBy { get; set; }
+
+        internal string[] HitWeapon { get; set; }
     }
 
     /// <summary>
@@ -144,70 +204,10 @@ internal static partial class ReportSnapshotCodec
     /// </summary>
     private static bool ReadExtension(ZPackage package, ReportWindowData data)
     {
-        if (RuleLog.IsOn())
-        {
-            ModLog.Every("ReportSnapshotCodec.ReadExtension", Number2,
-                $"ReportSnapshotCodec.ReadExtension(package={package}, data={data})");
-        }
-
+        bool ok = false;
         try
         {
-            if (package.ReadInt() != ReportProtocol.SnapshotExtensionVersion)
-            {
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("ReportSnapshotCodec.ReadExtension:97", Number2,
-                        $"ReportSnapshotCodec.ReadExtension: returns false (line 97) - inputs (package={package}, " +
-                        $"data={data})");
-                }
-
-                return false;
-            }
-
-            int[] bossesKilled = new int[data.Players.Count];
-            for (int i = 0; i < bossesKilled.Length; i++)
-            {
-                bossesKilled[i] = ClampCount(package.ReadInt());
-            }
-
-            int bossCount = data.BossKills.Count;
-            int[] playersKilled = new int[bossCount];
-            double[] highestHit = new double[bossCount];
-            string[] hitBy = new string[bossCount];
-            string[] hitWeapon = new string[bossCount];
-            for (int i = 0; i < bossCount; i++)
-            {
-                playersKilled[i] = ClampCount(package.ReadInt());
-                highestHit[i] = ClampDamage(package.ReadDouble());
-                hitBy[i] = RelayProtocol.ReadSafeString(package, ReportProtocol.MaxNameChars);
-                hitWeapon[i] = RelayProtocol.ReadSafeString(package, ReportProtocol.MaxNameChars);
-            }
-
-            for (int i = 0; i < bossesKilled.Length; i++)
-            {
-                data.Players[i].BossesKilled = bossesKilled[i];
-            }
-
-            for (int i = 0; i < bossCount; i++)
-            {
-                ReportBossKill kill = data.BossKills[i];
-                kill.PlayerKills = playersKilled[i];
-                kill.HighestHit = highestHit[i];
-                kill.HighestHitBy = hitBy[i];
-                kill.HighestHitWeapon = hitWeapon[i];
-            }
-
-            data.HasBossDetails = true;
-            {
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("ReportSnapshotCodec.ReadExtension:129", Number2,
-                        $"ReportSnapshotCodec.ReadExtension: returns true (line 129) - inputs (package={package}, " +
-                        $"data={data})");
-                }
-
-                return true;
-            }
+            ok = TryReadExtension(package, data);
         }
         catch (Exception caught)
         {
@@ -217,16 +217,87 @@ internal static partial class ReportSnapshotCodec
             }
 
             RelayDiagnostics.Debug("[Report] The report reply has no per-boss numbers (the server is an older build).");
-            {
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("ReportSnapshotCodec.ReadExtension:134", Number2,
-                        $"ReportSnapshotCodec.ReadExtension: returns false (line 134) - inputs (package={package}, " +
-                        $"data={data})");
-                }
+        }
 
-                return false;
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ReportSnapshotCodec.ReadExtension:134", Number2,
+                $"ReportSnapshotCodec.ReadExtension: returns {ok} (line 134) - inputs (package={package}, " +
+                $"data={data})");
+        }
+
+        return ok;
+    }
+
+    private static bool TryReadExtension(ZPackage package, ReportWindowData data)
+    {
+        bool ok = package.ReadInt() == ReportProtocol.SnapshotExtensionVersion;
+        if (ok)
+        {
+            int[] bossesKilled = new int[data.Players.Count];
+            for (int i = 0; i < bossesKilled.Length; i++)
+            {
+                bossesKilled[i] = ClampCount(package.ReadInt());
             }
+
+            BossDetails details = ReadBossDetails(package, data.BossKills.Count);
+            ApplyBossDetails(data, bossesKilled, details);
+        }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ReportSnapshotCodec.TryReadExtension", Number2,
+                $"ReportSnapshotCodec.TryReadExtension: returns {ok} (line 97) - players={data.Players.Count}");
+        }
+
+        return ok;
+    }
+
+    private static BossDetails ReadBossDetails(ZPackage package, int bossCount)
+    {
+        var details = new BossDetails();
+        details.PlayersKilled = new int[bossCount];
+        details.HighestHit = new double[bossCount];
+        details.HitBy = new string[bossCount];
+        details.HitWeapon = new string[bossCount];
+        for (int i = 0; i < bossCount; i++)
+        {
+            details.PlayersKilled[i] = ClampCount(package.ReadInt());
+            details.HighestHit[i] = ClampDamage(package.ReadDouble());
+            details.HitBy[i] = RelayProtocol.ReadSafeString(package, ReportProtocol.MaxNameChars);
+            details.HitWeapon[i] = RelayProtocol.ReadSafeString(package, ReportProtocol.MaxNameChars);
+        }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ReportSnapshotCodec.ReadBossDetails", Number2,
+                $"ReportSnapshotCodec.ReadBossDetails: returns {bossCount} rows (line 112)");
+        }
+
+        return details;
+    }
+
+    private static void ApplyBossDetails(ReportWindowData data, int[] bossesKilled, BossDetails details)
+    {
+        for (int i = 0; i < bossesKilled.Length; i++)
+        {
+            data.Players[i].BossesKilled = bossesKilled[i];
+        }
+
+        for (int i = 0; i < details.PlayersKilled.Length; i++)
+        {
+            ReportBossKill kill = data.BossKills[i];
+            kill.PlayerKills = details.PlayersKilled[i];
+            kill.HighestHit = details.HighestHit[i];
+            kill.HighestHitBy = details.HitBy[i];
+            kill.HighestHitWeapon = details.HitWeapon[i];
+        }
+
+        data.HasBossDetails = true;
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ReportSnapshotCodec.ApplyBossDetails", Number2,
+                $"ReportSnapshotCodec.ApplyBossDetails: players={bossesKilled.Length}, bosses={details.HitBy.Length}");
         }
     }
 
@@ -236,80 +307,40 @@ internal static partial class ReportSnapshotCodec
     /// </summary>
     private static bool ReadMobHitExtension(ZPackage package, ReportWindowData data)
     {
-        if (RuleLog.IsOn())
-        {
-            ModLog.Every("ReportSnapshotCodec.ReadMobHitExtension", Number2,
-                $"ReportSnapshotCodec.ReadMobHitExtension(package={package}, data={data})");
-        }
-
+        bool ok = false;
         try
         {
-            if (package.ReadInt() != ReportProtocol.SnapshotMobHitExtensionVersion)
+            ok = TryReadMobHitExtension(package, data);
+        }
+        catch (Exception caught)
+        {
+            if (RuleLog.IsOn())
             {
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("ReportSnapshotCodec.ReadMobHitExtension:148", Number2,
-                        $"ReportSnapshotCodec.ReadMobHitExtension: returns false (line 148) - inputs " +
-                        $"(package={package}, data={data})");
-                }
-
-                return false;
+                RuleLog.Verbose($"ReportSnapshotCodec.Read.195: caught {caught.GetType().FullName}: {caught.Message}");
             }
 
-            var perPlayer = new Dictionary<string, double>[data.Players.Count];
-            for (int i = 0; i < perPlayer.Length; i++)
-            {
-                perPlayer[i] = new Dictionary<string, double>(StringComparer.OrdinalIgnoreCase);
+            RelayDiagnostics.Debug("[Report] The report reply has no per-mob hits (the server is an older build).");
+        }
 
-                int count = package.ReadInt();
-                if (count < 0 || count > MaxReadRankEntries)
-                {
-                    if (RuleLog.IsOn())
-                    {
-                        ModLog.Every("ReportSnapshotCodec.ReadMobHitExtension:157", Number2,
-                            $"ReportSnapshotCodec.ReadMobHitExtension: returns false (line 157) - inputs " +
-                            $"(package={package}, data={data})");
-                    }
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ReportSnapshotCodec.ReadMobHitExtension:197", Number2,
+                $"ReportSnapshotCodec.ReadMobHitExtension: returns {ok} (line 197) - inputs (package={package}, " +
+                $"data={data})");
+        }
 
-                    return false;
-                }
+        return ok;
+    }
 
-                for (int j = 0; j < count; j++)
-                {
-                    string mob = RelayProtocol.ReadSafeString(package, ReportProtocol.MaxNameChars);
-                    double damage = ClampDamage(package.ReadDouble());
-                    if (!string.IsNullOrWhiteSpace(mob) && damage > 0.0)
-                    {
-                        perPlayer[i][mob] = damage;
-                    }
-                }
-            }
-
-            var combined = new Dictionary<string, ReportMobHit>(StringComparer.OrdinalIgnoreCase);
-            int combinedCount = package.ReadInt();
-            if (combinedCount < 0 || combinedCount > MaxReadRankEntries)
-            {
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("ReportSnapshotCodec.ReadMobHitExtension:171", Number2,
-                        $"ReportSnapshotCodec.ReadMobHitExtension: returns false (line 171) - inputs " +
-                        $"(package={package}, data={data})");
-                }
-
-                return false;
-            }
-
-            for (int j = 0; j < combinedCount; j++)
-            {
-                string mob = RelayProtocol.ReadSafeString(package, ReportProtocol.MaxNameChars);
-                double damage = ClampDamage(package.ReadDouble());
-                string by = RelayProtocol.ReadSafeString(package, ReportProtocol.MaxNameChars);
-                if (!string.IsNullOrWhiteSpace(mob) && damage > 0.0)
-                {
-                    combined[mob] = new ReportMobHit { Damage = damage, By = by ?? string.Empty };
-                }
-            }
-
+    private static bool TryReadMobHitExtension(ZPackage package, ReportWindowData data)
+    {
+        Dictionary<string, double>[] perPlayer = null;
+        Dictionary<string, ReportMobHit> combined = null;
+        bool ok = package.ReadInt() == ReportProtocol.SnapshotMobHitExtensionVersion &&
+                  ReadPlayerMobHits(package, data.Players.Count, out perPlayer) &&
+                  ReadCombinedMobHits(package, out combined);
+        if (ok)
+        {
             for (int i = 0; i < perPlayer.Length; i++)
             {
                 foreach (KeyValuePair<string, double> hit in perPlayer[i])
@@ -324,35 +355,87 @@ internal static partial class ReportSnapshotCodec
             }
 
             data.HasMobHitDetails = true;
-            {
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("ReportSnapshotCodec.ReadMobHitExtension:192", Number2,
-                        $"ReportSnapshotCodec.ReadMobHitExtension: returns true (line 192) - inputs " +
-                        $"(package={package}, data={data})");
-                }
-
-                return true;
-            }
         }
-        catch (Exception caught)
+
+        if (RuleLog.IsOn())
         {
-            if (RuleLog.IsOn())
-            {
-                RuleLog.Verbose($"ReportSnapshotCodec.Read.195: caught {caught.GetType().FullName}: {caught.Message}");
-            }
+            ModLog.Every("ReportSnapshotCodec.TryReadMobHitExtension", Number2,
+                $"ReportSnapshotCodec.TryReadMobHitExtension: returns {ok} (line 192) - inputs " +
+                $"(players={data.Players.Count})");
+        }
 
-            RelayDiagnostics.Debug("[Report] The report reply has no per-mob hits (the server is an older build).");
-            {
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("ReportSnapshotCodec.ReadMobHitExtension:197", Number2,
-                        $"ReportSnapshotCodec.ReadMobHitExtension: returns false (line 197) - inputs " +
-                        $"(package={package}, data={data})");
-                }
+        return ok;
+    }
 
-                return false;
+    /// <summary>The best hit per mob of every player; false when a count in the block is not believable.</summary>
+    private static bool ReadPlayerMobHits(ZPackage package, int playerCount,
+        out Dictionary<string, double>[] perPlayer)
+    {
+        perPlayer = new Dictionary<string, double>[playerCount];
+        bool ok = true;
+        for (int i = 0; ok && i < perPlayer.Length; i++)
+        {
+            perPlayer[i] = new Dictionary<string, double>(StringComparer.OrdinalIgnoreCase);
+
+            int count = package.ReadInt();
+            ok = IsCount(count, MaxReadRankEntries);
+            if (ok)
+            {
+                ReadMobDamages(package, count, perPlayer[i]);
             }
         }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ReportSnapshotCodec.ReadPlayerMobHits", Number2,
+                $"ReportSnapshotCodec.ReadPlayerMobHits: returns {ok} (line 157) - inputs (players={playerCount})");
+        }
+
+        return ok;
+    }
+
+    private static void ReadMobDamages(ZPackage package, int count, Dictionary<string, double> hits)
+    {
+        for (int j = 0; j < count; j++)
+        {
+            string mob = RelayProtocol.ReadSafeString(package, ReportProtocol.MaxNameChars);
+            double damage = ClampDamage(package.ReadDouble());
+            if (!string.IsNullOrWhiteSpace(mob) && damage > 0.0)
+            {
+                hits[mob] = damage;
+            }
+        }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ReportSnapshotCodec.ReadMobDamages", Number2,
+                $"ReportSnapshotCodec.ReadMobDamages: read {count} entries, kept {hits.Count}");
+        }
+    }
+
+    /// <summary>The best hit per mob over all players; false when its count is not believable.</summary>
+    private static bool ReadCombinedMobHits(ZPackage package, out Dictionary<string, ReportMobHit> combined)
+    {
+        combined = new Dictionary<string, ReportMobHit>(StringComparer.OrdinalIgnoreCase);
+        int combinedCount = package.ReadInt();
+        bool ok = IsCount(combinedCount, MaxReadRankEntries);
+        for (int j = 0; ok && j < combinedCount; j++)
+        {
+            string mob = RelayProtocol.ReadSafeString(package, ReportProtocol.MaxNameChars);
+            double damage = ClampDamage(package.ReadDouble());
+            string by = RelayProtocol.ReadSafeString(package, ReportProtocol.MaxNameChars);
+            if (!string.IsNullOrWhiteSpace(mob) && damage > 0.0)
+            {
+                combined[mob] = new ReportMobHit { Damage = damage, By = by ?? string.Empty };
+            }
+        }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ReportSnapshotCodec.ReadCombinedMobHits", Number2,
+                $"ReportSnapshotCodec.ReadCombinedMobHits: returns {ok} (line 171) - inputs (count={combinedCount})");
+        }
+
+        return ok;
     }
 }

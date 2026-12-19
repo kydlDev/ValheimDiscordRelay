@@ -1,7 +1,6 @@
 // ClientCaptureService.BossVideoEncode.cs - Client Capture Service
 
 using System.Collections.Generic;
-using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using System.IO;
 using System;
@@ -17,160 +16,49 @@ internal sealed partial class ClientCaptureService
 {
     private void ProcessBossVideo(BossVideoJob job)
     {
-        if (RuleLog.IsOn())
-        {
-            ModLog.Every("ClientCaptureService.ProcessBossVideo", Number2,
-                $"ClientCaptureService.ProcessBossVideo(job={job})");
-        }
-
-        string bossName = job.BossName;
-        string webhookUrl = job.WebhookUrl;
-        string username = job.Username;
-        string avatarUrl = job.AvatarUrl;
-        string announceKey = job.AnnounceKey;
-        long remoteOwner = job.RemoteOwner;
         List<StagedFrame> frames = job.Frames;
 
         if (frames == null || frames.Count == 0)
         {
-            RelayDiagnostics.Warning("No frames were captured for the '" + bossName +
+            RelayDiagnostics.Warning("No frames were captured for the '" + job.BossName +
                                      "' death video; nothing was uploaded.");
-            ReleaseBossAnnouncement(announceKey, remoteOwner);
+            ReleaseBossAnnouncement(job.AnnounceKey, job.RemoteOwner);
             _bossProcessing = false;
-            {
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("ClientCaptureService.ProcessBossVideo:29", Number2,
-                        $"ClientCaptureService.ProcessBossVideo: returns (line 29) - inputs (job={job})");
-                }
-
-                return;
-            }
+        }
+        else
+        {
+            frames.Sort(StagedFrame.CompareByFilePath);
+            EncodeAndUploadBoss(job, frames);
         }
 
-        frames.Sort(StagedFrame.CompareByFilePath);
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ClientCaptureService.ProcessBossVideo", Number2,
+                $"ClientCaptureService.ProcessBossVideo: bossName={job.BossName}, " +
+                $"frames={(frames == null ? 0 : frames.Count)}");
+        }
+    }
 
+    private void EncodeAndUploadBoss(BossVideoJob job, List<StagedFrame> frames)
+    {
         string outputDirectory = Path.GetDirectoryName(frames[0].FilePath);
         if (string.IsNullOrWhiteSpace(outputDirectory))
         {
             outputDirectory = _encodingRootDirectory;
         }
 
-        string output = Path.Combine(outputDirectory, "boss-death-" + WallClock.UtcNow.ToString("HHmmss", CultureInfo.InvariantCulture) + ".webp");
-
-        // Recorded for a boss owner: it may take its own video back (cancel) if this game was too slow to answer.
-        bool cancelled = false;
+        string stamp = WallClock.UtcNow.ToString("HHmmss", CultureInfo.InvariantCulture);
+        string output = Path.Combine(outputDirectory, "boss-death-" + stamp + ".webp");
 
         try
         {
             if (QuitRequested)
             {
                 DebugLog("Boss video skipped: the game is quitting.");
-                {
-                    if (RuleLog.IsOn())
-                    {
-                        ModLog.Every("ClientCaptureService.ProcessBossVideo:48", Number2,
-                            $"ClientCaptureService.ProcessBossVideo: returns (line 48) - inputs (job={job})");
-                    }
-
-                    return;
-                }
-            }
-
-            if (!WebPTool.IsAvailable())
-            {
-                throw new InvalidOperationException("Embedded WebP encoder is not available. " + WebPTool.GetStatus());
-            }
-
-            bool uploaded = false;
-            int[] qualities = new[] { 80, 65, 50, 35 };
-            int[] methods = new[] { 6, 5, 4, 3 };
-
-            for (int i = 0; i < qualities.Length && !uploaded; i++)
-            {
-                if (QuitRequested)
-                {
-                    break;
-                }
-
-                if (remoteOwner != 0 && BossKillTracker.IsRemoteCancelled(announceKey))
-                {
-                    cancelled = true;
-                    break;
-                }
-
-                DebugLog(
-                    "Boss WebP attempt " + (i + 1) + "/4: quality=" + qualities[i] + ", method=" + methods[i] + ".");
-                SafeDelete(output);
-
-                if (!WebPTool.EncodeAnimation(frames, output, qualities[i], methods[i]))
-                {
-                    DebugLog("Boss WebP attempt " + (i + 1) + " failed during encoding.");
-                    continue;
-                }
-
-                if (!File.Exists(output))
-                {
-                    DebugLog("Boss WebP attempt " + (i + 1) + " reported success but output file was missing.");
-                    continue;
-                }
-
-                long size = new FileInfo(output).Length;
-                DebugLog("Boss WebP attempt " + (i + 1) + " produced " + size + " bytes.");
-
-                if (size > 20L * 1024L * 1024L)
-                {
-                    DebugLog("Boss WebP attempt " + (i + 1) + " exceeded 20 MiB and was rejected.");
-                    continue;
-                }
-
-                if (remoteOwner != 0 && BossKillTracker.IsRemoteCancelled(announceKey))
-                {
-                    cancelled = true;
-                    break;
-                }
-
-                // The video is encoded and about to upload: let the boss announcement go out now, so both land in
-                // Discord together. (Safe to call again on a retry; the tracker ignores repeats.)
-                BossKillTracker.ReleaseDeath(announceKey, remoteOwner);
-
-                bool tooLarge;
-                byte[] fileBytes = File.ReadAllBytes(output);
-                string fileName = Path.GetFileName(output);
-
-                if (UploadWithRetry(
-                        () => SendWebhookFile(webhookUrl, username, fileName, "image/webp", fileBytes, null, avatarUrl),
-                        out tooLarge))
-                {
-                    uploaded = true;
-                    DebugLog("Boss death WebP uploaded successfully.");
-                }
-                else if (tooLarge)
-                {
-                    DebugLog("Boss WebP attempt " + (i + 1) + " was too large for Discord; trying a smaller encode.");
-                }
-                else
-                {
-                    DebugLog("Boss death WebP upload failed; not re-encoding (the file was not the problem).");
-                    break;
-                }
-            }
-
-            if (cancelled)
-            {
-                DebugLog("The boss owner used its own video; this game's boss video was not uploaded.");
-            }
-            else if (!uploaded && QuitRequested)
-            {
-                DebugLog("The boss video was abandoned: the game is quitting.");
-            }
-            else if (!uploaded)
-            {
-                RelayDiagnostics.Warning("The '" + bossName + "' death video could not be encoded or uploaded.");
             }
             else
             {
-                // nothing else to do for this case
+                UploadBossVideo(job, frames, output);
             }
         }
         catch (Exception ex)
@@ -185,45 +73,222 @@ internal sealed partial class ClientCaptureService
         }
         finally
         {
-            // If encoding failed before any upload was attempted, the announcement still must not stay held.
-            ReleaseBossAnnouncement(announceKey, remoteOwner);
+            FinishBossJob(job, frames, output);
+        }
 
-            if (remoteOwner != 0)
-            {
-                BossKillTracker.ClearRemoteCancelled(announceKey);
-            }
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ClientCaptureService.EncodeAndUploadBoss", Number2,
+                $"ClientCaptureService.EncodeAndUploadBoss: bossName={job.BossName}, output={output}");
+        }
+    }
 
+    /// <summary>Encodes and uploads with falling quality, then says how it ended.</summary>
+    private void UploadBossVideo(BossVideoJob job, List<StagedFrame> frames, string output)
+    {
+        if (!WebPTool.IsAvailable())
+        {
+            throw new InvalidOperationException("Embedded WebP encoder is not available. " + WebPTool.GetStatus());
+        }
+
+        int[] qualities = new[] { 80, 65, 50, 35 };
+        int[] methods = new[] { 6, 5, 4, 3 };
+        DeathAttempt outcome = DeathAttempt.TryNext;
+
+        for (int i = 0; outcome == DeathAttempt.TryNext && i < qualities.Length; i++)
+        {
+            outcome = QuitRequested
+                ? DeathAttempt.Stop
+                : TryBossAttempt(job, frames, output, i + 1, qualities[i], methods[i]);
+        }
+
+        if (outcome == DeathAttempt.Cancelled)
+        {
+            DebugLog("The boss owner used its own video; this game's boss video was not uploaded.");
+        }
+        else if (outcome != DeathAttempt.Uploaded && QuitRequested)
+        {
+            DebugLog("The boss video was abandoned: the game is quitting.");
+        }
+        else if (outcome != DeathAttempt.Uploaded)
+        {
+            RelayDiagnostics.Warning("The '" + job.BossName + "' death video could not be encoded or uploaded.");
+        }
+        else
+        {
+            // nothing else to do for this case
+        }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ClientCaptureService.UploadBossVideo", Number2,
+                $"ClientCaptureService.UploadBossVideo: outcome={outcome}, bossName={job.BossName}");
+        }
+    }
+
+    /// <summary>True for a boss owner's video that the owner has taken back because this game was too slow.</summary>
+    private static bool OwnerTookVideoBack(BossVideoJob job)
+    {
+        bool cancelled = job.RemoteOwner != 0 && BossKillTracker.IsRemoteCancelled(job.AnnounceKey);
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ClientCaptureService.OwnerTookVideoBack", Number2,
+                $"ClientCaptureService.OwnerTookVideoBack: returns {cancelled} (line 124) - inputs " +
+                $"(announceKey={job.AnnounceKey}, remoteOwner={job.RemoteOwner})");
+        }
+
+        return cancelled;
+    }
+
+    private DeathAttempt TryBossAttempt(BossVideoJob job, List<StagedFrame> frames, string output, int attempt,
+        int quality, int method)
+    {
+        DeathAttempt result = DeathAttempt.TryNext;
+
+        if (OwnerTookVideoBack(job))
+        {
+            result = DeathAttempt.Cancelled;
+        }
+        else
+        {
+            DebugLog(
+                "Boss WebP attempt " + attempt + "/4: quality=" + quality + ", method=" + method + ".");
             SafeDelete(output);
 
-            foreach (StagedFrame frame in frames)
+            if (!WebPTool.EncodeAnimation(frames, output, quality, method))
             {
-                SafeDelete(frame.FilePath);
+                DebugLog("Boss WebP attempt " + attempt + " failed during encoding.");
+            }
+            else if (!File.Exists(output))
+            {
+                DebugLog("Boss WebP attempt " + attempt + " reported success but output file was missing.");
+            }
+            else
+            {
+                result = JudgeBossFile(job, output, attempt);
+            }
+        }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ClientCaptureService.TryBossAttempt", Number2,
+                $"ClientCaptureService.TryBossAttempt: returns {result} (line 150) - attempt={attempt}, " +
+                $"quality={quality}, method={method}");
+        }
+
+        return result;
+    }
+
+    private DeathAttempt JudgeBossFile(BossVideoJob job, string output, int attempt)
+    {
+        DeathAttempt result = DeathAttempt.TryNext;
+        long size = new FileInfo(output).Length;
+        DebugLog("Boss WebP attempt " + attempt + " produced " + size + " bytes.");
+
+        if (size > MaxDeathWebpBytes)
+        {
+            DebugLog("Boss WebP attempt " + attempt + " exceeded 20 MiB and was rejected.");
+        }
+        else if (OwnerTookVideoBack(job))
+        {
+            result = DeathAttempt.Cancelled;
+        }
+        else
+        {
+            // The video is encoded and about to upload: let the boss announcement go out now, so both land in
+            // Discord together. (Safe to call again on a retry; the tracker ignores repeats.)
+            BossKillTracker.ReleaseDeath(job.AnnounceKey, job.RemoteOwner);
+            result = UploadBossFile(job, output, attempt);
+        }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ClientCaptureService.JudgeBossFile", Number2,
+                $"ClientCaptureService.JudgeBossFile: returns {result} (line 178) - attempt={attempt}, size={size}");
+        }
+
+        return result;
+    }
+
+    private DeathAttempt UploadBossFile(BossVideoJob job, string output, int attempt)
+    {
+        DeathAttempt result = DeathAttempt.Stop;
+        bool tooLarge;
+        byte[] fileBytes = File.ReadAllBytes(output);
+        string fileName = Path.GetFileName(output);
+
+        if (UploadWithRetry(
+                () => SendWebhookFile(WebhookUri(job.WebhookUrl), job.Username, fileName, "image/webp", fileBytes,
+                    null, job.AvatarUrl),
+                out tooLarge))
+        {
+            result = DeathAttempt.Uploaded;
+            DebugLog("Boss death WebP uploaded successfully.");
+        }
+        else if (tooLarge)
+        {
+            result = DeathAttempt.TryNext;
+            DebugLog("Boss WebP attempt " + attempt + " was too large for Discord; trying a smaller encode.");
+        }
+        else
+        {
+            DebugLog("Boss death WebP upload failed; not re-encoding (the file was not the problem).");
+        }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ClientCaptureService.UploadBossFile", Number2,
+                $"ClientCaptureService.UploadBossFile: returns {result} (line 210) - attempt={attempt}, " +
+                $"bytes={fileBytes.Length}");
+        }
+
+        return result;
+    }
+
+    /// <summary>Releases the announcement, deletes the temporary files and lets the next boss video start.</summary>
+    private void FinishBossJob(BossVideoJob job, List<StagedFrame> frames, string output)
+    {
+        // If encoding failed before any upload was attempted, the announcement still must not stay held.
+        ReleaseBossAnnouncement(job.AnnounceKey, job.RemoteOwner);
+
+        if (job.RemoteOwner != 0)
+        {
+            BossKillTracker.ClearRemoteCancelled(job.AnnounceKey);
+        }
+
+        SafeDelete(output);
+
+        foreach (StagedFrame frame in frames)
+        {
+            SafeDelete(frame.FilePath);
+        }
+
+        try
+        {
+            string stagingDirectory = Path.GetDirectoryName(frames[0].FilePath);
+            if (IsOwnStagingDirectory(stagingDirectory))
+            {
+                Directory.Delete(stagingDirectory, true);
+            }
+        }
+        catch (Exception ex)
+        {
+            if (RuleLog.IsOn())
+            {
+                RuleLog.Verbose(
+                    $"ClientCaptureService.BossVideoEncode.161: caught {ex.GetType().FullName}: {ex.Message}");
             }
 
-            try
-            {
-                string stagingDirectory = Path.GetDirectoryName(frames[0].FilePath);
-                if (!string.IsNullOrWhiteSpace(stagingDirectory) &&
-                    Directory.Exists(stagingDirectory) &&
-                    !string.IsNullOrWhiteSpace(_encodingRootDirectory) &&
-                    stagingDirectory.IndexOf(Path.Combine(_encodingRootDirectory, "DeathEncoding"),
-                        StringComparison.OrdinalIgnoreCase) == 0)
-                {
-                    Directory.Delete(stagingDirectory, true);
-                }
-            }
-            catch (Exception ex)
-            {
-                if (RuleLog.IsOn())
-                {
-                    RuleLog.Verbose(
-                        $"ClientCaptureService.BossVideoEncode.161: caught {ex.GetType().FullName}: {ex.Message}");
-                }
+            RelayDiagnostics.Error("Could not remove temporary boss encoding directory.", ex);
+        }
 
-                RelayDiagnostics.Error("Could not remove temporary boss encoding directory.", ex);
-            }
+        _bossProcessing = false;
 
-            _bossProcessing = false;
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ClientCaptureService.FinishBossJob", Number2,
+                $"ClientCaptureService.FinishBossJob: bossName={job.BossName}, frames={frames.Count}");
         }
     }
 
@@ -233,24 +298,18 @@ internal sealed partial class ClientCaptureService
     /// </summary>
     private static void ReleaseBossAnnouncement(string announceKey, long remoteOwner)
     {
+        bool takenBack = remoteOwner != 0 && BossKillTracker.IsRemoteCancelled(announceKey);
+
+        if (!takenBack)
+        {
+            BossKillTracker.ReleaseDeath(announceKey, remoteOwner);
+        }
+
         if (RuleLog.IsOn())
         {
             ModLog.Every("ClientCaptureService.ReleaseBossAnnouncement", Number2,
-                $"ClientCaptureService.ReleaseBossAnnouncement(announceKey={announceKey}, remoteOwner={remoteOwner})");
+                $"ClientCaptureService.ReleaseBossAnnouncement(announceKey={announceKey}, " +
+                $"remoteOwner={remoteOwner}): takenBack={takenBack}");
         }
-
-        if (remoteOwner != 0 && BossKillTracker.IsRemoteCancelled(announceKey))
-        {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("ClientCaptureService.ReleaseBossAnnouncement:177", Number2,
-                    $"ClientCaptureService.ReleaseBossAnnouncement: returns (line 177) - inputs " +
-                    $"(announceKey={announceKey}, remoteOwner={remoteOwner})");
-            }
-
-            return;
-        }
-
-        BossKillTracker.ReleaseDeath(announceKey, remoteOwner);
     }
 }

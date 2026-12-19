@@ -17,63 +17,31 @@ internal static class BossIdentity
 
     internal static bool IsTrackableBoss(Character character)
     {
+        bool isBoss = false;
+
+        if (character != null && character is not Player && BossConfig.ClientOn && BossConfig.On)
+        {
+            try
+            {
+                isBoss = character.IsBoss() && character.IsOwner() && !character.IsDead();
+            }
+            catch (Exception caught)
+            {
+                if (RuleLog.IsOn())
+                {
+                    ModLog.Every("BossIdentity.IsTrackableBoss:60", Number2,
+                        $"BossIdentity.IsTrackableBoss: caught {caught.GetType().FullName}: {caught.Message}");
+                }
+            }
+        }
+
         if (RuleLog.IsOn())
         {
-            ModLog.Every("HitState.IsTrackableBoss", Number2, $"HitState.IsTrackableBoss(character={character})");
+            ModLog.Every("BossIdentity.IsTrackableBoss", Number2,
+                $"BossIdentity.IsTrackableBoss: returns {isBoss} (line 50) - character={character}");
         }
 
-        if (character == null || character is Player)
-        {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("HitState.IsTrackableBoss:256", Number2,
-                    $"HitState.IsTrackableBoss: returns false (line 256) - inputs (character={character})");
-            }
-
-            return false;
-        }
-
-        if (!BossConfig.ClientOn || !BossConfig.On)
-        {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("HitState.IsTrackableBoss:259", Number2,
-                    $"HitState.IsTrackableBoss: returns false (line 259) - inputs (character={character})");
-            }
-
-            return false;
-        }
-
-        try
-        {
-            {
-                bool isBoss = character.IsBoss() && character.IsOwner() && !character.IsDead();
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("HitState.IsTrackableBoss:263", Number2,
-                        $"HitState.IsTrackableBoss: returns {isBoss} (line 263)");
-                }
-
-                return isBoss;
-            }
-        }
-        catch (Exception caught)
-        {
-            if (RuleLog.IsOn())
-            {
-                RuleLog.Verbose($"BossIdentity.264: caught {caught.GetType().FullName}: {caught.Message}");
-            }
-
-            {
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("HitState.IsTrackableBoss:267", Number2,
-                        $"HitState.IsTrackableBoss: returns false (line 267) - inputs (character={character})");
-                }
-
-                return false;
-            }
-        }
+        return isBoss;
     }
 
     internal static bool IsServerProcess()
@@ -168,102 +136,70 @@ internal static class BossIdentity
     /// </summary>
     internal static string ResolvePlayerAttacker(HitData hit)
     {
+        string attacker = null;
+
+        if (hit != null)
+        {
+            try
+            {
+                attacker = AttackerName(hit);
+            }
+            catch (Exception ex)
+            {
+                if (RuleLog.IsOn())
+                {
+                    ModLog.Every("BossIdentity.ResolvePlayerAttacker:249", Number2,
+                        $"BossIdentity.ResolvePlayerAttacker: caught {ex.GetType().FullName}: {ex.Message}");
+                }
+
+                RelayDiagnostics.Debug("Could not resolve boss attacker: " + ex.Message);
+            }
+        }
+
         if (RuleLog.IsOn())
         {
-            ModLog.Every("HitState.ResolvePlayerAttacker", Number2, $"HitState.ResolvePlayerAttacker(hit={hit})");
+            ModLog.Every("BossIdentity.ResolvePlayerAttacker", Number2,
+                $"BossIdentity.ResolvePlayerAttacker: returns {attacker} (line 203)");
         }
 
-        if (hit == null)
+        return attacker;
+    }
+
+    private static string AttackerName(HitData hit)
+    {
+        string name = null;
+
+        if (hit.HaveAttacker())
         {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("HitState.ResolvePlayerAttacker:316", Number2,
-                    $"HitState.ResolvePlayerAttacker: returns null (line 316) - inputs (hit={hit})");
-            }
-
-            return null;
-        }
-
-        try
-        {
-            if (!hit.HaveAttacker())
-            {
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("HitState.ResolvePlayerAttacker:321", Number2,
-                        $"HitState.ResolvePlayerAttacker: returns null (line 321) - inputs (hit={hit})");
-                }
-
-                return null;
-            }
-
             var player = hit.GetAttacker() as Player;
-            if (player != null)
-            {
-                string resolvePlayerAttacker = CleanPlayerName(player.GetPlayerName());
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("HitState.ResolvePlayerAttacker:325", Number2,
-                        $"HitState.ResolvePlayerAttacker: returns {resolvePlayerAttacker} (line 325)");
-                }
-
-                return resolvePlayerAttacker;
-            }
-
-            // The attacker's object may not be loaded on this machine; players also store their name in their ZDO.
-            ZDOMan zdoMan = ZDOMan.instance;
-            if (zdoMan == null)
-            {
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("HitState.ResolvePlayerAttacker:330", Number2,
-                        $"HitState.ResolvePlayerAttacker: returns null (line 330) - inputs (hit={hit})");
-                }
-
-                return null;
-            }
-
-            ZDO zdo = zdoMan.GetZDO(hit.m_attacker);
-            if (zdo == null)
-            {
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("HitState.ResolvePlayerAttacker:334", Number2,
-                        $"HitState.ResolvePlayerAttacker: returns null (line 334) - inputs (hit={hit})");
-                }
-
-                return null;
-            }
-
-            {
-                string cleanPlayerName = CleanPlayerName(zdo.GetString(ZDOVars.s_playerName, string.Empty));
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("HitState.ResolvePlayerAttacker:336", Number2,
-                        $"HitState.ResolvePlayerAttacker: returns {cleanPlayerName} (line 336)");
-                }
-
-                return cleanPlayerName;
-            }
+            name = player != null ? CleanPlayerName(player.GetPlayerName()) : NameFromZdo(hit);
         }
-        catch (Exception ex)
+
+        if (RuleLog.IsOn())
         {
-            if (RuleLog.IsOn())
-            {
-                RuleLog.Verbose($"BossIdentity.338: caught {ex.GetType().FullName}: {ex.Message}");
-            }
-
-            RelayDiagnostics.Debug("Could not resolve boss attacker: " + ex.Message);
-            {
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("HitState.ResolvePlayerAttacker:341", Number2,
-                        $"HitState.ResolvePlayerAttacker: returns null (line 341) - inputs (hit={hit})");
-                }
-
-                return null;
-            }
+            ModLog.Every("BossIdentity.AttackerName", Number2,
+                $"BossIdentity.AttackerName: returns {name} (line 200)");
         }
+
+        return name;
+    }
+
+    /// <summary>
+    ///     The attacker's object may not be loaded on this machine; players also store their name in their ZDO.
+    /// </summary>
+    private static string NameFromZdo(HitData hit)
+    {
+        ZDOMan zdoMan = ZDOMan.instance;
+        ZDO zdo = zdoMan != null ? zdoMan.GetZDO(hit.m_attacker) : null;
+        string name = zdo != null ? CleanPlayerName(zdo.GetString(ZDOVars.s_playerName, string.Empty)) : null;
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("BossIdentity.NameFromZdo", Number2,
+                $"BossIdentity.NameFromZdo: returns {name} (line 214)");
+        }
+
+        return name;
     }
 
     internal static string CleanPlayerName(string name)

@@ -197,93 +197,64 @@ internal static partial class ReportStats
                 $"damage={damage}, damageType={damageType})");
         }
 
-        if (!Collecting() || double.IsNaN(damage) || double.IsInfinity(damage) || damage <= 0.0)
+        bool usable = Collecting() && !double.IsNaN(damage) && !double.IsInfinity(damage) && damage > 0.0;
+        string clean = usable ? NormalizeName(playerName) : null;
+
+        if (clean != null)
         {
-            if (RuleLog.IsOn())
+            string label = CreatureLabel(cause, killerPrefab, "Unknown / environment");
+            string type = NormalizeName(damageType) ?? string.Empty;
+            if (type.Length > MaxDamageTypeChars)
             {
-                ModLog.Every("ReportStats.RecordDeathHit:92", Number2,
-                    $"ReportStats.RecordDeathHit: returns (line 92) - inputs (playerName={playerName}, " +
-                    $"cause={cause}, killerPrefab={killerPrefab}, damage={damage}, damageType={damageType})");
+                type = type.Substring(0, MaxDamageTypeChars);
             }
 
-            return;
-        }
-
-        string clean = NormalizeName(playerName);
-        if (clean == null)
-        {
-            if (RuleLog.IsOn())
+            double capped = Math.Min(damage, MaxDamagePerEntry);
+            lock (Sync)
             {
-                ModLog.Every("ReportStats.RecordDeathHit:94", Number2,
-                    $"ReportStats.RecordDeathHit: returns (line 94) - inputs (playerName={playerName}, " +
-                    $"cause={cause}, killerPrefab={killerPrefab}, damage={damage}, damageType={damageType})");
+                StoreDeathHitLocked(clean, label, type, capped);
             }
-
-            return;
         }
+    }
 
-        string label = CreatureLabel(cause, killerPrefab, "Unknown / environment");
-        string type = NormalizeName(damageType) ?? string.Empty;
-        if (type.Length > MaxDamageTypeChars)
+    /// <summary>Keeps the hit when it is the biggest of this cause (or the first). Caller holds Sync.</summary>
+    private static void StoreDeathHitLocked(string clean, string label, string type, double damage)
+    {
+        bool changed = false;
+        ReportPlayer player = GetOrAddLocked(clean);
+
+        if (player != null)
         {
-            type = type.Substring(0, MaxDamageTypeChars);
-        }
-
-        damage = Math.Min(damage, MaxDamagePerEntry);
-        lock (Sync)
-        {
-            ReportPlayer player = GetOrAddLocked(clean);
-            if (player == null)
-            {
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("ReportStats.RecordDeathHit:102", Number2,
-                        $"ReportStats.RecordDeathHit: returns (line 102) - inputs (playerName={playerName}, " +
-                        $"cause={cause}, killerPrefab={killerPrefab}, damage={damage}, damageType={damageType})");
-                }
-
-                return;
-            }
-
             ReportDeathHit known;
             if (player.DeathCauseHits.TryGetValue(label, out known))
             {
-                if (damage <= known.Damage)
+                if (damage > known.Damage)
                 {
-                    if (RuleLog.IsOn())
-                    {
-                        ModLog.Every("ReportStats.RecordDeathHit:107", Number2,
-                            $"ReportStats.RecordDeathHit: returns (line 107) - inputs (playerName={playerName}, " +
-                            $"cause={cause}, killerPrefab={killerPrefab}, damage={damage}, " +
-                            $"damageType={damageType})");
-                    }
-
-                    return;
+                    known.Damage = damage;
+                    known.Type = type;
+                    changed = true;
                 }
-
-                known.Damage = damage;
-                known.Type = type;
             }
-            else if (player.DeathCauseHits.Count >= MaxDeathHitsPerPlayer)
+            else if (player.DeathCauseHits.Count < MaxDeathHitsPerPlayer)
             {
-                {
-                    if (RuleLog.IsOn())
-                    {
-                        ModLog.Every("ReportStats.RecordDeathHit:113", Number2,
-                            $"ReportStats.RecordDeathHit: returns (line 113) - inputs (playerName={playerName}, " +
-                            $"cause={cause}, killerPrefab={killerPrefab}, damage={damage}, " +
-                            $"damageType={damageType})");
-                    }
-
-                    return;
-                }
+                player.DeathCauseHits[label] = new ReportDeathHit { Damage = damage, Type = type };
+                changed = true;
             }
             else
             {
-                player.DeathCauseHits[label] = new ReportDeathHit { Damage = damage, Type = type };
+                // The player has as many death hits as are kept: this one is left out.
             }
 
-            _dirty = true;
+            if (changed)
+            {
+                _dirty = true;
+            }
+        }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ReportStats.StoreDeathHitLocked", Number2,
+                $"ReportStats.StoreDeathHitLocked: changed={changed}, player={clean}, label={label}, damage={damage}");
         }
     }
 
@@ -370,69 +341,27 @@ internal static partial class ReportStats
                 $"ReportStats.RecordActivity(name={name}, damage={damage}, mobKills={mobKills})");
         }
 
-        if (!Collecting())
+        string clean = Collecting() ? NormalizeName(name) : null;
+
+        if (clean != null)
         {
-            if (RuleLog.IsOn())
+            float sane = float.IsNaN(damage) || float.IsInfinity(damage) || damage < 0f ? 0f : damage;
+            double dealt = Math.Min(sane, MaxDamagePerEntry);
+            int kills = Math.Max(0, Math.Min(mobKills, MaxMobKillsPerEntry));
+
+            if (dealt > 0.0 || kills != 0)
             {
-                ModLog.Every("ReportStats.RecordActivity:152", Number2,
-                    $"ReportStats.RecordActivity: returns (line 152) - inputs (name={name}, damage={damage}, " +
-                    $"mobKills={mobKills})");
-            }
-
-            return;
-        }
-
-        string clean = NormalizeName(name);
-        if (clean == null)
-        {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("ReportStats.RecordActivity:156", Number2,
-                    $"ReportStats.RecordActivity: returns (line 156) - inputs (name={name}, damage={damage}, " +
-                    $"mobKills={mobKills})");
-            }
-
-            return;
-        }
-
-        if (float.IsNaN(damage) || float.IsInfinity(damage) || damage < 0f)
-        {
-            damage = 0f;
-        }
-
-        double dealt = Math.Min(damage, MaxDamagePerEntry);
-        int kills = Math.Max(0, Math.Min(mobKills, MaxMobKillsPerEntry));
-
-        if (dealt <= 0.0 && kills == 0)
-        {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("ReportStats.RecordActivity:165", Number2,
-                    $"ReportStats.RecordActivity: returns (line 165) - inputs (name={name}, damage={damage}, " +
-                    $"mobKills={mobKills})");
-            }
-
-            return;
-        }
-
-        lock (Sync)
-        {
-            ReportPlayer player = GetOrAddLocked(clean);
-            if (player == null)
-            {
-                if (RuleLog.IsOn())
+                lock (Sync)
                 {
-                    ModLog.Every("ReportStats.RecordActivity:171", Number2,
-                        $"ReportStats.RecordActivity: returns (line 171) - inputs (name={name}, damage={damage}, " +
-                        $"mobKills={mobKills})");
+                    ReportPlayer player = GetOrAddLocked(clean);
+                    if (player != null)
+                    {
+                        player.Damage += dealt;
+                        player.MobKills += kills;
+                        _dirty = true;
+                    }
                 }
-
-                return;
             }
-
-            player.Damage += dealt;
-            player.MobKills += kills;
-            _dirty = true;
         }
     }
 }

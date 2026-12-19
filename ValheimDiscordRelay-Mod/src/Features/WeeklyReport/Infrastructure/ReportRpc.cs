@@ -54,74 +54,9 @@ internal static class ReportRpc
     /// </summary>
     private static void OnSnapshotRequest(long sender, ZPackage package)
     {
-        if (RuleLog.IsOn())
-        {
-            ModLog.Verbose($"ReportRpc.OnSnapshotRequest(sender={sender}, package={package})");
-        }
-
         try
         {
-            if (ZNet.instance == null || !ZNet.instance.IsServer())
-            {
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Verbose(
-                        $"ReportRpc.OnSnapshotRequest: returns (line 49) - inputs (sender={sender}, " +
-                        $"package={package})");
-                }
-
-                return;
-            }
-
-            if (ZNet.instance.GetPeer(sender) == null)
-            {
-                RelayDiagnostics.Warning("[Report] Rejected snapshot request from unknown peer " + sender + ".");
-                {
-                    if (RuleLog.IsOn())
-                    {
-                        ModLog.Verbose(
-                            $"ReportRpc.OnSnapshotRequest: returns (line 54) - inputs (sender={sender}, " +
-                            $"package={package})");
-                    }
-
-                    return;
-                }
-            }
-
-            if (package.ReadInt() != ReportProtocol.ProtocolVersion)
-            {
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Verbose(
-                        $"ReportRpc.OnSnapshotRequest: returns (line 58) - inputs (sender={sender}, " +
-                        $"package={package})");
-                }
-
-                return;
-            }
-
-            if (!AllowSnapshotRequest(sender))
-            {
-                RelayDiagnostics.Debug("[Report] Dropped a snapshot request from " + sender + ": too many requests.");
-                {
-                    if (RuleLog.IsOn())
-                    {
-                        ModLog.Verbose(
-                            $"ReportRpc.OnSnapshotRequest: returns (line 63) - inputs (sender={sender}, " +
-                            $"package={package})");
-                    }
-
-                    return;
-                }
-            }
-
-            var reply = new ZPackage();
-            ReportSnapshotCodec.Write(reply, ReportSnapshotCodec.BuildCurrent());
-
-            if (ZRoutedRpc.instance != null)
-            {
-                ZRoutedRpc.instance.InvokeRoutedRPC(sender, ReportProtocol.SnapshotReplyRpcName, reply);
-            }
+            HandleSnapshotRequest(sender, package);
         }
         catch (Exception ex)
         {
@@ -132,6 +67,77 @@ internal static class ReportRpc
 
             RelayDiagnostics.Error("[Report] Failed to answer a snapshot request.", ex);
         }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Verbose($"ReportRpc.OnSnapshotRequest: sender={sender}, package={package}");
+        }
+    }
+
+    private static void HandleSnapshotRequest(long sender, ZPackage package)
+    {
+        bool answered = false;
+
+        if (KnownPeer(sender, "snapshot request") != null && package.ReadInt() == ReportProtocol.ProtocolVersion)
+        {
+            answered = AllowSnapshotRequest(sender);
+
+            if (answered)
+            {
+                SendSnapshot(sender);
+            }
+            else
+            {
+                RelayDiagnostics.Debug("[Report] Dropped a snapshot request from " + sender + ": too many requests.");
+            }
+        }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Verbose($"ReportRpc.HandleSnapshotRequest: sender={sender}, answered={answered}");
+        }
+    }
+
+    private static void SendSnapshot(long sender)
+    {
+        var reply = new ZPackage();
+        ReportSnapshotCodec.Write(reply, ReportSnapshotCodec.BuildCurrent());
+
+        if (ZRoutedRpc.instance != null)
+        {
+            ZRoutedRpc.instance.InvokeRoutedRPC(sender, ReportProtocol.SnapshotReplyRpcName, reply);
+        }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Verbose($"ReportRpc.SendSnapshot: sender={sender}, routed={ZRoutedRpc.instance != null}");
+        }
+    }
+
+    /// <summary>
+    ///     The connected peer of this sender, when this game is the server and knows the sender; otherwise null (and a
+    ///     warning when the sender is a stranger).
+    /// </summary>
+    private static ZNetPeer KnownPeer(long sender, string what)
+    {
+        ZNetPeer peer = null;
+
+        if (ZNet.instance != null && ZNet.instance.IsServer())
+        {
+            peer = ZNet.instance.GetPeer(sender);
+
+            if (peer == null)
+            {
+                RelayDiagnostics.Warning("[Report] Rejected " + what + " from unknown peer " + sender + ".");
+            }
+        }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Verbose($"ReportRpc.KnownPeer: returns {peer} (line 54) - sender={sender}, what={what}");
+        }
+
+        return peer;
     }
 
     /// <summary>
@@ -227,93 +233,70 @@ internal static class ReportRpc
     /// </summary>
     private static void OnActivity(long sender, ZPackage package)
     {
+        bool reportOn = ReportConfig.On;
+
+        if (reportOn)
+        {
+            try
+            {
+                HandleActivity(sender, package);
+            }
+            catch (Exception ex)
+            {
+                if (RuleLog.IsOn())
+                {
+                    RuleLog.Verbose($"ReportRpc.170: caught {ex.GetType().FullName}: {ex.Message}");
+                }
+
+                RelayDiagnostics.Error("[Report] Failed to process activity report.", ex);
+            }
+        }
+
         if (RuleLog.IsOn())
         {
-            ModLog.Verbose($"ReportRpc.OnActivity(sender={sender}, package={package})");
+            ModLog.Verbose($"ReportRpc.OnActivity: sender={sender}, reportOn={reportOn}");
         }
+    }
 
-        if (!ReportConfig.On)
+    private static void HandleActivity(long sender, ZPackage package)
+    {
+        int count = 0;
+
+        if (KnownPeer(sender, "activity report") != null && package.ReadInt() == ReportProtocol.ProtocolVersion)
         {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Verbose(
-                    $"ReportRpc.OnActivity: returns (line 137) - inputs (sender={sender}, package={package})");
-            }
+            count = package.ReadInt();
 
-            return;
-        }
-
-        try
-        {
-            if (ZNet.instance == null || !ZNet.instance.IsServer())
-            {
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Verbose(
-                        $"ReportRpc.OnActivity: returns (line 142) - inputs (sender={sender}, package={package})");
-                }
-
-                return;
-            }
-
-            if (ZNet.instance.GetPeer(sender) == null)
-            {
-                RelayDiagnostics.Warning("[Report] Rejected activity report from unknown peer " + sender + ".");
-                {
-                    if (RuleLog.IsOn())
-                    {
-                        ModLog.Verbose(
-                            $"ReportRpc.OnActivity: returns (line 147) - inputs (sender={sender}, package={package})");
-                    }
-
-                    return;
-                }
-            }
-
-            if (package.ReadInt() != ReportProtocol.ProtocolVersion)
-            {
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Verbose(
-                        $"ReportRpc.OnActivity: returns (line 151) - inputs (sender={sender}, package={package})");
-                }
-
-                return;
-            }
-
-            int count = package.ReadInt();
             if (count < 0 || count > ReportProtocol.MaxEntriesPerMessage)
             {
                 RelayDiagnostics.Warning("[Report] Rejected activity report from " + sender + ": bad entry count " +
                                          count + ".");
-                {
-                    if (RuleLog.IsOn())
-                    {
-                        ModLog.Verbose(
-                            $"ReportRpc.OnActivity: returns (line 157) - inputs (sender={sender}, package={package})");
-                    }
-
-                    return;
-                }
             }
-
-            for (int i = 0; i < count; i++)
+            else
             {
-                string player = RelayProtocol.ReadSafeString(package, ReportProtocol.MaxNameChars);
-                float damage = package.ReadSingle();
-                int kills = package.ReadInt();
-
-                ReportStats.RecordActivity(player, damage, kills);
+                ReadActivityEntries(package, count);
             }
         }
-        catch (Exception ex)
-        {
-            if (RuleLog.IsOn())
-            {
-                RuleLog.Verbose($"ReportRpc.170: caught {ex.GetType().FullName}: {ex.Message}");
-            }
 
-            RelayDiagnostics.Error("[Report] Failed to process activity report.", ex);
+        if (RuleLog.IsOn())
+        {
+            ModLog.Verbose($"ReportRpc.HandleActivity: sender={sender}, count={count}");
+        }
+    }
+
+    private static void ReadActivityEntries(ZPackage package, int count)
+    {
+        for (int i = 0; i < count; i++)
+        {
+            string player = RelayProtocol.ReadSafeString(package, ReportProtocol.MaxNameChars);
+            float damage = package.ReadSingle();
+            int kills = package.ReadInt();
+
+            ReportStats.RecordActivity(player, damage, kills);
+        }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Verbose($"ReportRpc.ReadActivityEntries: count={count}");
         }
     }
 
@@ -323,60 +306,38 @@ internal static class ReportRpc
     /// </summary>
     private static void OnEvent(long sender, ZPackage package)
     {
+        bool reportOn = ReportConfig.On;
+
+        if (reportOn)
+        {
+            try
+            {
+                HandleEvent(sender, package);
+            }
+            catch (Exception ex)
+            {
+                if (RuleLog.IsOn())
+                {
+                    RuleLog.Verbose($"ReportRpc.267: caught {ex.GetType().FullName}: {ex.Message}");
+                }
+
+                RelayDiagnostics.Error("[Report] Failed to process event report.", ex);
+            }
+        }
+
         if (RuleLog.IsOn())
         {
-            ModLog.Verbose($"ReportRpc.OnEvent(sender={sender}, package={package})");
+            ModLog.Verbose($"ReportRpc.OnEvent: sender={sender}, reportOn={reportOn}");
         }
+    }
 
-        if (!ReportConfig.On)
+    private static void HandleEvent(long sender, ZPackage package)
+    {
+        ZNetPeer peer = KnownPeer(sender, "event report");
+        bool read = peer != null && package.ReadInt() == ReportProtocol.ProtocolVersion;
+
+        if (read)
         {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Verbose($"ReportRpc.OnEvent: returns (line 182) - inputs (sender={sender}, package={package})");
-            }
-
-            return;
-        }
-
-        try
-        {
-            if (ZNet.instance == null || !ZNet.instance.IsServer())
-            {
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Verbose(
-                        $"ReportRpc.OnEvent: returns (line 187) - inputs (sender={sender}, package={package})");
-                }
-
-                return;
-            }
-
-            ZNetPeer peer = ZNet.instance.GetPeer(sender);
-            if (peer == null)
-            {
-                RelayDiagnostics.Warning("[Report] Rejected event report from unknown peer " + sender + ".");
-                {
-                    if (RuleLog.IsOn())
-                    {
-                        ModLog.Verbose(
-                            $"ReportRpc.OnEvent: returns (line 193) - inputs (sender={sender}, package={package})");
-                    }
-
-                    return;
-                }
-            }
-
-            if (package.ReadInt() != ReportProtocol.ProtocolVersion)
-            {
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Verbose(
-                        $"ReportRpc.OnEvent: returns (line 197) - inputs (sender={sender}, package={package})");
-                }
-
-                return;
-            }
-
             int kind = package.ReadInt();
             string key = RelayProtocol.ReadSafeString(package, ReportProtocol.MaxNameChars);
             string bossName = RelayProtocol.ReadSafeString(package, ReportProtocol.MaxNameChars);
@@ -385,82 +346,140 @@ internal static class ReportRpc
                                  kind == ReportProtocol.EventMobHit || kind == ReportProtocol.EventDeathHit;
             float hitDamage = carriesDamage ? package.ReadSingle() : 0f;
 
-            if (kind == ReportProtocol.EventPlayerDeath)
-            {
-                // The dying player is the sender, so their own connected character name is used, not anything they
-                // typed. key is the killer's prefab name (empty for the environment), bossName the cause of death in
-                // English.
-                ReportStats.RecordDeath(peer.m_playerName);
-                ReportStats.RecordMobDeath(peer.m_playerName, key, bossName);
-                ReportStats.RecordDeathCause(peer.m_playerName, bossName, key);
-                RelayDiagnostics.Info("[Report] Death received from '" + peer.m_playerName + "': cause='" + bossName +
-                                      "', killer prefab='" + key + "'.");
-
-                // killer is the killer's object key when a boss did it (empty from an older game, and for every other
-                // death).
-                if (!string.IsNullOrWhiteSpace(killer))
-                {
-                    ReportStats.RecordBossPlayerKill(key, killer);
-                }
-            }
-            else if (kind == ReportProtocol.EventBossKill)
-            {
-                ReportStats.RecordBossKill(key, bossName, killer);
-            }
-            else if (kind == ReportProtocol.EventMobKill)
-            {
-                // key is the mob's prefab name, bossName its name (English or a key, empty from an older build).
-                ReportStats.RecordMobKill(killer, key, bossName);
-            }
-            else if (kind == ReportProtocol.EventHighestHit)
-            {
-                // The creature is measured by the game that owns it, which is not always the game of the player who
-                // landed the hit (two players fighting the same creature: only one of them owns it). So the hit belongs
-                // to the player named in the payload, like the damage and kills of the activity batches; the sender's
-                // own name is only the fallback when the payload has none.
-                string hitter = string.IsNullOrWhiteSpace(killer) ? peer.m_playerName : killer;
-                ReportStats.RecordHighestHit(hitter, hitDamage, key, bossName);
-            }
-            else if (kind == ReportProtocol.EventBossHit)
-            {
-                // key is the boss's instance key, bossName the weapon. Credited to the player named in the payload, for
-                // the same reason as the highest hit above.
-                string hitter = string.IsNullOrWhiteSpace(killer) ? peer.m_playerName : killer;
-                ReportStats.RecordBossHit(key, hitter, hitDamage, bossName);
-            }
-            else if (kind == ReportProtocol.EventMobHit)
-            {
-                // key is the mob's prefab name, bossName its name (English or a key). Credited to the player named in
-                // the payload, for the same reason as the highest hit above.
-                string hitter = string.IsNullOrWhiteSpace(killer) ? peer.m_playerName : killer;
-                ReportStats.RecordMobHit(hitter, key, bossName, hitDamage);
-            }
-            else if (kind == ReportProtocol.EventDeathHit)
-            {
-                // The finishing hit of the death the sender reported just before: key is the damage type, bossName the
-                // cause of death exactly as that death sent it, killer the killer's prefab name (empty for the
-                // environment, and from an older game). The dying player is the sender, so their own connected name is
-                // used.
-                ReportStats.RecordDeathHit(peer.m_playerName, bossName, killer, hitDamage, key);
-                RelayDiagnostics.Info("[Report] Finishing hit received from '" + peer.m_playerName + "': cause='" +
-                                      bossName + "', damage=" +
-                                      Math.Round(hitDamage).ToString(CultureInfo.InvariantCulture) + ", type='" + key +
-                                      "'.");
-            }
-            else
-            {
-                RelayDiagnostics.Warning(
-                    "[Report] Ignored event report from " + sender + ": unknown kind " + kind + ".");
-            }
+            RecordEvent(sender, kind, peer.m_playerName, new EventText(key, bossName, killer), hitDamage);
         }
-        catch (Exception ex)
+
+        if (RuleLog.IsOn())
         {
+            ModLog.Verbose($"ReportRpc.HandleEvent: sender={sender}, read={read}");
+        }
+    }
+
+    /// <summary>The three texts every event report carries; what each one means depends on the kind of event.</summary>
+    private readonly struct EventText
+    {
+        internal EventText(string key, string bossName, string killer)
+        {
+            Key = key;
+            BossName = bossName;
+            Killer = killer;
+
             if (RuleLog.IsOn())
             {
-                RuleLog.Verbose($"ReportRpc.267: caught {ex.GetType().FullName}: {ex.Message}");
+                ModLog.Verbose($"ReportRpc.EventText: key={key}, bossName={bossName}, killer={killer}");
             }
+        }
 
-            RelayDiagnostics.Error("[Report] Failed to process event report.", ex);
+        internal string Key { get; }
+
+        internal string BossName { get; }
+
+        internal string Killer { get; }
+    }
+
+    private static void RecordEvent(long sender, int kind, string peerName, EventText text, float hitDamage)
+    {
+        if (kind == ReportProtocol.EventPlayerDeath)
+        {
+            RecordDeathEvent(peerName, text);
+        }
+        else if (kind == ReportProtocol.EventBossKill)
+        {
+            ReportStats.RecordBossKill(text.Key, text.BossName, text.Killer);
+        }
+        else if (kind == ReportProtocol.EventMobKill)
+        {
+            // key is the mob's prefab name, bossName its name (English or a key, empty from an older build).
+            ReportStats.RecordMobKill(text.Killer, text.Key, text.BossName);
+        }
+        else if (kind == ReportProtocol.EventHighestHit)
+        {
+            ReportStats.RecordHighestHit(HitterOf(text.Killer, peerName), hitDamage, text.Key, text.BossName);
+        }
+        else if (kind == ReportProtocol.EventBossHit)
+        {
+            // key is the boss's instance key, bossName the weapon.
+            ReportStats.RecordBossHit(text.Key, HitterOf(text.Killer, peerName), hitDamage, text.BossName);
+        }
+        else if (kind == ReportProtocol.EventMobHit)
+        {
+            // key is the mob's prefab name, bossName its name (English or a key).
+            ReportStats.RecordMobHit(HitterOf(text.Killer, peerName), text.Key, text.BossName, hitDamage);
+        }
+        else if (kind == ReportProtocol.EventDeathHit)
+        {
+            RecordDeathHitEvent(peerName, text, hitDamage);
+        }
+        else
+        {
+            RelayDiagnostics.Warning(
+                "[Report] Ignored event report from " + sender + ": unknown kind " + kind + ".");
+        }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Verbose($"ReportRpc.RecordEvent: sender={sender}, kind={kind}, peerName={peerName}");
+        }
+    }
+
+    /// <summary>
+    ///     The player a hit belongs to. The creature is measured by the game that owns it, which is not always the
+    ///     game of the player who landed the hit (two players fighting the same creature: only one of them owns it).
+    ///     So the hit belongs to the player named in the payload, like the damage and kills of the activity batches;
+    ///     the sender's own name is only the fallback when the payload has none.
+    /// </summary>
+    private static string HitterOf(string named, string senderName)
+    {
+        string hitter = string.IsNullOrWhiteSpace(named) ? senderName : named;
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Verbose($"ReportRpc.HitterOf: returns {hitter} (line 230) - named={named}, senderName={senderName}");
+        }
+
+        return hitter;
+    }
+
+    /// <summary>
+    ///     The dying player is the sender, so their own connected character name is used, not anything they typed.
+    ///     key is the killer's prefab name (empty for the environment), bossName the cause of death in English.
+    /// </summary>
+    private static void RecordDeathEvent(string peerName, EventText text)
+    {
+        ReportStats.RecordDeath(peerName);
+        ReportStats.RecordMobDeath(peerName, text.Key, text.BossName);
+        ReportStats.RecordDeathCause(peerName, text.BossName, text.Key);
+        RelayDiagnostics.Info("[Report] Death received from '" + peerName + "': cause='" + text.BossName +
+                              "', killer prefab='" + text.Key + "'.");
+
+        // killer is the killer's object key when a boss did it (empty from an older game, and for every other
+        // death).
+        if (!string.IsNullOrWhiteSpace(text.Killer))
+        {
+            ReportStats.RecordBossPlayerKill(text.Key, text.Killer);
+        }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Verbose($"ReportRpc.RecordDeathEvent: peerName={peerName}, key={text.Key}, cause={text.BossName}");
+        }
+    }
+
+    /// <summary>
+    ///     The finishing hit of the death the sender reported just before: key is the damage type, bossName the cause
+    ///     of death exactly as that death sent it, killer the killer's prefab name (empty for the environment, and from
+    ///     an older game). The dying player is the sender, so their own connected name is used.
+    /// </summary>
+    private static void RecordDeathHitEvent(string peerName, EventText text, float hitDamage)
+    {
+        ReportStats.RecordDeathHit(peerName, text.BossName, text.Killer, hitDamage, text.Key);
+        RelayDiagnostics.Info("[Report] Finishing hit received from '" + peerName + "': cause='" + text.BossName +
+                              "', damage=" + Math.Round(hitDamage).ToString(CultureInfo.InvariantCulture) +
+                              ", type='" + text.Key + "'.");
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Verbose($"ReportRpc.RecordDeathHitEvent: peerName={peerName}, damage={hitDamage}, type={text.Key}");
         }
     }
 }

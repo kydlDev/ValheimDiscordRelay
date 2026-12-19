@@ -106,13 +106,6 @@ internal sealed partial class ClientCaptureService
     private List<StagedFrame> StageDeathFrames(List<FrameEntry> frames, IReadOnlyList<int> durationsMs,
         string directoryPrefix = "")
     {
-        if (RuleLog.IsOn())
-        {
-            ModLog.Every("ClientCaptureService.StageDeathFrames", Number2,
-                $"ClientCaptureService.StageDeathFrames(frames={frames}, durationsMs={durationsMs}, " +
-                $"directoryPrefix={directoryPrefix})");
-        }
-
         if (durationsMs == null || durationsMs.Count != frames.Count)
         {
             throw new ArgumentException(
@@ -130,46 +123,7 @@ internal sealed partial class ClientCaptureService
         try
         {
             Directory.CreateDirectory(stagingDirectory);
-
-            for (int i = 0; i < frames.Count; i++)
-            {
-                if (QuitRequested)
-                {
-                    DebugLog("Frame staging stopped: the game is quitting.");
-                    break;
-                }
-
-                string destination = Path.Combine(
-                    stagingDirectory,
-                    "frame-" + i.ToString("D5", CultureInfo.InvariantCulture) + ".jpg");
-
-                try
-                {
-                    byte[] data = frames[i].Data;
-                    if (data == null || data.Length == 0)
-                    {
-                        RelayDiagnostics.Error("Buffered death frame was empty; skipping.");
-                        DebugLog("ERROR: Buffered death frame was empty; skipping.");
-                        GiveDurationToPreviousFrame(staged, durationsMs[i]);
-                        continue;
-                    }
-
-                    File.WriteAllBytes(destination, data);
-                    staged.Add(new StagedFrame(destination, durationsMs[i]));
-                }
-                catch (Exception ex)
-                {
-                    if (RuleLog.IsOn())
-                    {
-                        RuleLog.Verbose(
-                            $"ClientCaptureService.DeathVideo.126: caught {ex.GetType().FullName}: {ex.Message}");
-                    }
-
-                    RelayDiagnostics.Error("Could not stage death frame '" + destination + "'.", ex);
-                    DebugLog("ERROR: Could not stage death frame '" + destination + "': " + ex);
-                    GiveDurationToPreviousFrame(staged, durationsMs[i]);
-                }
-            }
+            StageFramesInto(stagingDirectory, frames, durationsMs, staged);
         }
         catch (Exception ex)
         {
@@ -182,208 +136,79 @@ internal sealed partial class ClientCaptureService
             DebugLog("ERROR: Could not create death-frame staging directory: " + ex);
         }
 
+        if (RuleLog.IsOn())
         {
-            List<StagedFrame> stageDeathFrames = staged;
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("ClientCaptureService.StageDeathFrames:139", Number2,
-                    $"ClientCaptureService.StageDeathFrames: returns {stageDeathFrames} (line 139)");
-            }
+            ModLog.Every("ClientCaptureService.StageDeathFrames:139", Number2,
+                $"ClientCaptureService.StageDeathFrames: returns {staged.Count} of {frames.Count} frames (line 139)");
+        }
 
-            return stageDeathFrames;
+        return staged;
+    }
+
+    /// <summary>Writes the frames one by one into the directory; stops early when the game is quitting.</summary>
+    private void StageFramesInto(string stagingDirectory, List<FrameEntry> frames, IReadOnlyList<int> durationsMs,
+        List<StagedFrame> staged)
+    {
+        bool stopped = false;
+        for (int i = 0; !stopped && i < frames.Count; i++)
+        {
+            if (QuitRequested)
+            {
+                DebugLog("Frame staging stopped: the game is quitting.");
+                stopped = true;
+            }
+            else
+            {
+                StageFrame(stagingDirectory, frames[i], durationsMs[i], i, staged);
+            }
+        }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ClientCaptureService.StageFramesInto", Number2,
+                $"ClientCaptureService.StageFramesInto: staged={staged.Count}, frames={frames.Count}, " +
+                $"stopped={stopped}");
         }
     }
 
-    private void ProcessDeathVideo(string player, string deathMessage, List<StagedFrame> frames)
+    private void StageFrame(string stagingDirectory, FrameEntry frame, int durationMs, int index,
+        List<StagedFrame> staged)
     {
-        if (RuleLog.IsOn())
-        {
-            ModLog.Every("ClientCaptureService.ProcessDeathVideo", Number2,
-                $"ClientCaptureService.ProcessDeathVideo(player={player}, deathMessage={deathMessage}, " +
-                $"frames={frames})");
-        }
-
-        DebugLog("Beginning WebP processing. Player='" + player + "', Message='" + deathMessage +
-                 "', Frames=" + (frames == null ? 0 : frames.Count) + ".");
-
-        if (frames == null || frames.Count == 0)
-        {
-            SendDeathMessageOnlyOnce(player, deathMessage);
-            _deathProcessing = false;
-            {
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("ClientCaptureService.ProcessDeathVideo:152", Number2,
-                        $"ClientCaptureService.ProcessDeathVideo: returns (line 152) - inputs (player={player}, " +
-                        $"deathMessage={deathMessage}, frames={frames})");
-                }
-
-                return;
-            }
-        }
-
-        frames.Sort(StagedFrame.CompareByFilePath);
-
-        string outputDirectory = frames.Count > 0 ? Path.GetDirectoryName(frames[0].FilePath) : null;
-        if (string.IsNullOrWhiteSpace(outputDirectory))
-        {
-            outputDirectory = _encodingRootDirectory;
-        }
-
-        // The file on disk gets a fixed name. The player's name can hold characters a path cannot (a "/" would even
-        // move the file out of the staging folder), and the path is handed to the encoder on its command line. The name
-        // Discord shows for the attachment is built from the player's name separately, with the unusable characters
-        // replaced.
-        string stamp = WallClock.UtcNow.ToString("HHmmss", CultureInfo.InvariantCulture);
-        string attachmentName = ClientTextUtils.SafeFileNamePart(player, "player", 40) + "-death-" + stamp + ".webp";
-        string output = null;
+        string destination = Path.Combine(
+            stagingDirectory,
+            "frame-" + index.ToString("D5", CultureInfo.InvariantCulture) + ".jpg");
 
         try
         {
-            output = Path.Combine(outputDirectory, "death-" + stamp + ".webp");
-
-            if (QuitRequested)
+            byte[] data = frame.Data;
+            if (data == null || data.Length == 0)
             {
-                DebugLog("Death video skipped: the game is quitting.");
-                {
-                    if (RuleLog.IsOn())
-                    {
-                        ModLog.Every("ClientCaptureService.ProcessDeathVideo:175", Number2,
-                            $"ClientCaptureService.ProcessDeathVideo: returns (line 175) - inputs (player={player}, " +
-                            $"deathMessage={deathMessage}, frames={frames})");
-                    }
-
-                    return;
-                }
+                RelayDiagnostics.Error("Buffered death frame was empty; skipping.");
+                DebugLog("ERROR: Buffered death frame was empty; skipping.");
+                GiveDurationToPreviousFrame(staged, durationMs);
             }
-
-            if (!WebPTool.IsAvailable())
+            else
             {
-                throw new InvalidOperationException("Embedded WebP encoder is not available. " + WebPTool.GetStatus());
-            }
-
-            string deathText = deathMessage;
-            bool uploaded = false;
-
-            int[] qualities = new[] { 80, 65, 50, 35 };
-            int[] methods = new[] { 6, 5, 4, 3 };
-
-            for (int i = 0; i < qualities.Length && !uploaded; i++)
-            {
-                if (QuitRequested)
-                {
-                    break;
-                }
-
-                DebugLog("WebP attempt " + (i + 1) + "/4: quality=" + qualities[i] + ", method=" + methods[i] + ".");
-                SafeDelete(output);
-
-                if (!WebPTool.EncodeAnimation(frames, output, qualities[i], methods[i]))
-                {
-                    DebugLog("WebP attempt " + (i + 1) + " failed during encoding.");
-                    continue;
-                }
-
-                if (!File.Exists(output))
-                {
-                    DebugLog("WebP attempt " + (i + 1) + " reported success but output file was missing.");
-                    continue;
-                }
-
-                long size = new FileInfo(output).Length;
-                DebugLog("WebP attempt " + (i + 1) + " produced " + size + " bytes.");
-
-                if (size > 20L * 1024L * 1024L)
-                {
-                    DebugLog("WebP attempt " + (i + 1) + " exceeded 20 MiB and was rejected.");
-                    continue;
-                }
-
-                bool tooLarge;
-                byte[] fileBytes = File.ReadAllBytes(output);
-                string deathHook = ClientConfig.DeathVideoWebhookUrl.Value.Trim();
-                string deathUser = ClientTextUtils.SanitizeUsername(player);
-
-                if (UploadWithRetry(
-                        () => SendWebhookFile(deathHook, deathUser, attachmentName, "image/webp", fileBytes, deathText),
-                        out tooLarge))
-                {
-                    uploaded = true;
-                    Interlocked.Exchange(ref _deathDelivery, 1);
-                    DebugLog("Death WebP uploaded successfully.");
-                }
-                else if (tooLarge)
-                {
-                    DebugLog("Death WebP attempt " + (i + 1) + " was too large for Discord; trying a smaller encode.");
-                }
-                else
-                {
-                    DebugLog("Death WebP upload failed; not re-encoding (the file was not the problem).");
-                    break;
-                }
-            }
-
-            SafeDelete(output);
-
-            if (!uploaded)
-            {
-                if (QuitRequested)
-                {
-                    // The quit handler sends the death message (with the note that the player quit).
-                    DebugLog("Death video abandoned: the game is quitting.");
-                }
-                else
-                {
-                    DebugLog("All WebP attempts failed; sending text-only death message.");
-                    SendDeathMessageOnlyOnce(player, deathMessage);
-                }
+                File.WriteAllBytes(destination, data);
+                staged.Add(new StagedFrame(destination, durationMs));
             }
         }
         catch (Exception ex)
         {
             if (RuleLog.IsOn())
             {
-                RuleLog.Verbose($"ClientCaptureService.DeathVideo.259: caught {ex.GetType().FullName}: {ex.Message}");
+                RuleLog.Verbose($"ClientCaptureService.DeathVideo.126: caught {ex.GetType().FullName}: {ex.Message}");
             }
 
-            RelayDiagnostics.Error("Death WebP processing failed.", ex);
-            SafeDelete(output);
-            SendDeathMessageOnlyOnce(player, deathMessage);
+            RelayDiagnostics.Error("Could not stage death frame '" + destination + "'.", ex);
+            DebugLog("ERROR: Could not stage death frame '" + destination + "': " + ex);
+            GiveDurationToPreviousFrame(staged, durationMs);
         }
-        finally
+
+        if (RuleLog.IsOn())
         {
-            foreach (StagedFrame frame in frames)
-            {
-                SafeDelete(frame.FilePath);
-            }
-
-            try
-            {
-                if (frames.Count > 0)
-                {
-                    string stagingDirectory = Path.GetDirectoryName(frames[0].FilePath);
-                    if (!string.IsNullOrWhiteSpace(stagingDirectory) &&
-                        Directory.Exists(stagingDirectory) &&
-                        !string.IsNullOrWhiteSpace(_encodingRootDirectory) &&
-                        stagingDirectory.IndexOf(Path.Combine(_encodingRootDirectory, "DeathEncoding"),
-                            StringComparison.OrdinalIgnoreCase) == 0)
-                    {
-                        Directory.Delete(stagingDirectory, true);
-                    }
-                }
-            }
-            catch (Exception ex)
-            {
-                if (RuleLog.IsOn())
-                {
-                    RuleLog.Verbose(
-                        $"ClientCaptureService.DeathVideo.285: caught {ex.GetType().FullName}: {ex.Message}");
-                }
-
-                RelayDiagnostics.Error("Could not remove temporary death encoding directory.", ex);
-            }
-
-            _deathProcessing = false;
+            ModLog.Every("ClientCaptureService.StageFrame", Number2,
+                $"ClientCaptureService.StageFrame: index={index}, staged={staged.Count}, destination={destination}");
         }
     }
 
@@ -454,7 +279,7 @@ internal sealed partial class ClientCaptureService
 
             string content = deathMessage;
             SendWebhookJson(
-                url,
+                new Uri(url),
                 ClientTextUtils.SanitizeUsername(player),
                 content);
             RelayDiagnostics.Info("[Death] Death message sent to the death webhook.");

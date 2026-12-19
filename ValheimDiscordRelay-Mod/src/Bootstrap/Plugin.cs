@@ -33,21 +33,23 @@ namespace ValheimDiscordRelay.Bootstrap;
 [BepInDependency("com.kydldev.KydlCore", "1.3.0")]
 // Network check: KydlCore's ServerSync, registered in Configuration/SyncedConfig.cs; the exact-version rule is switched
 // by Shared/Server/VersionEnforcement ([Admin] Server - Require Same Version).
-public sealed class ValheimDiscordRelayPlugin : BaseUnityPlugin
+public sealed class ValheimDiscordRelayPlugin : BaseUnityPlugin, IDisposable
 {
     private const double Number2 = 2d;
 
-    public const string
+    // The BepInPlugin attribute needs constants, so these stay constants; internal, because nothing outside this mod
+    // reads them.
+    internal const string
         ModGuid = "com.kydldev.ValheimDiscordRelay"; // also the config file name: com.kydldev.ValheimDiscordRelay.cfg
 
-    public const string ModName = "ValheimDiscordRelay";
-    public const string ModVersion = "2.1.3";
+    internal const string ModName = "ValheimDiscordRelay";
+    internal const string ModVersion = "2.1.3";
 
     /// <summary>
     ///     Names what is special about this build, so a log can be matched to the code that produced it even when the
     ///     version number has not changed between two test builds.
     /// </summary>
-    public const string BuildTag = "kydlcore-1";
+    internal const string BuildTag = "kydlcore-1";
 
     internal static ClientCaptureService CaptureService { get; set; }
     internal static bool SuppressChatRelay { get; set; }
@@ -61,12 +63,11 @@ public sealed class ValheimDiscordRelayPlugin : BaseUnityPlugin
         ModLog.Init(Logger, ModName, () => ModSettings.Verbose);
         ModSettings.Bind(Config);
         KyConfigText.Register(Config);
-        Loc.Register(VdrText
-            .En); // translation table: config/ValheimDiscordRelay/translation/English.json (KydlCore 1.3.0)
 
-        ReportScheduler.Initialize();
-        ServerRelay.Initialize();
-        BossAnnouncer.Initialize();
+        // translation table: config/ValheimDiscordRelay/translation/English.json (KydlCore 1.3.0)
+        Loc.Register(VdrText.En);
+
+        PluginSupport.InitializeServerParts();
 
         CaptureService = new ClientCaptureService(this);
         CaptureService.Initialize();
@@ -82,33 +83,19 @@ public sealed class ValheimDiscordRelayPlugin : BaseUnityPlugin
         Config.SettingChanged += (s, e) => _refreshQueued = true;
 
         _harmony = new Harmony(ModGuid);
-
-        VersionEnforcement.Initialize();
-        PatchInstaller.ApplyRequired(_harmony);
-
-        // The in-game weekly report window (UI Toolkit, created from code by a component on this plugin's GameObject).
-        // Its patches are applied one at a time: they only matter while the window is open, so none of them may stop
-        // the plugin loading.
-        ReportWindow.Create(gameObject);
-        PatchInstaller.ApplyOptional(_harmony);
+        PluginSupport.ApplyPatches(_harmony, gameObject);
 
         // Fires for the menu's Quit button, Alt+F4 and the window's close button alike.
         Application.quitting += HandleApplicationQuit;
 
-        ModLog.Info(ModName + " " + ModVersion + " loaded (" + DescribeBuild() + "). EnableMod=" +
-                    ModSettings.EnableMod.Value);
-        RuleLog.Sink = ModLog.Verbose; // the pure code logs through ModLog (PROJECT_RULES 8, KydlCore D-103)
-        RuleLog.DebugOn = () => ModSettings.DebugLog != null && ModSettings.DebugLog.Value;
-        WarnAboutSharedWebhooks();
-        ModLog.Info("ServerSync active (webhook URLs only the server uses are never synced to players). Config lock: " +
-                    (AdminConfig.LockConfiguration.Value
-                        ? "ON - admins only."
-                        : "OFF - any player can change synced settings."));
+        PluginSupport.LogLoaded();
     }
 
     private void Update()
     {
-        if (_refreshQueued)
+        bool refresh = _refreshQueued;
+
+        if (refresh)
         {
             _refreshQueued = false;
             if (_installer != null)
@@ -117,62 +104,12 @@ public sealed class ValheimDiscordRelayPlugin : BaseUnityPlugin
             }
         }
 
-        AdminSettingsChannel
-            .Tick(); // works with the mod switched off too: an admin must be able to switch it back on from the game
-        if (!ModSettings.On)
-        {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("ValheimDiscordRelayPlugin.Update:146", Number2,
-                    $"ValheimDiscordRelayPlugin.Update: returns (line 146) - when !ModSettings.On: " +
-                    $"ModSettings.On={ModSettings.On}");
-            }
+        PluginSupport.Tick();
 
-            return;
-        }
-
-        // server side: both do nothing unless this game is the server, and throttle themselves
-        PlayerNotifications.Tick();
-        ReportScheduler.Tick();
-
-        // player's game
-        try
+        if (RuleLog.IsOn())
         {
-            if (ZNet.instance != null && ZNet.instance.IsDedicated())
-            {
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("ValheimDiscordRelayPlugin.Update:156", Number2,
-                        $"ValheimDiscordRelayPlugin.Update: returns (line 156) - when ZNet.instance != null && " +
-                        $"ZNet.instance.IsDedicated(): ZNet.instance={ZNet.instance}");
-                }
-
-                return;
-            }
-
-            CaptureService.Tick();
-        }
-        catch (Exception ex)
-        {
-            ModLog.Error("Capture update failed. " + ex);
-        }
-
-        try
-        {
-            BossKillTracker.Tick();
-        }
-        catch (Exception ex)
-        {
-            ModLog.Error("Boss damage report update failed. " + ex);
-        }
-
-        try
-        {
-            ReportTracker.Tick();
-        }
-        catch (Exception ex)
-        {
-            ModLog.Error("[Report] Weekly report update failed. " + ex);
+            ModLog.Every("ValheimDiscordRelayPlugin.Update", Number2,
+                $"ValheimDiscordRelayPlugin.Update: refreshed={refresh}");
         }
     }
 
@@ -198,9 +135,22 @@ public sealed class ValheimDiscordRelayPlugin : BaseUnityPlugin
             CaptureService.Dispose();
         }
 
-        if (_harmony != null)
+        Dispose();
+    }
+
+    /// <summary>Takes this mod's Harmony patches off again (what disposing a Harmony instance does).</summary>
+    public void Dispose()
+    {
+        IDisposable harmony = _harmony;
+
+        if (harmony != null)
         {
-            _harmony.UnpatchSelf();
+            harmony.Dispose();
+        }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Verbose($"ValheimDiscordRelayPlugin.Dispose: harmony={harmony}");
         }
     }
 
@@ -222,106 +172,29 @@ public sealed class ValheimDiscordRelayPlugin : BaseUnityPlugin
     /// <summary>"build &lt;tag&gt;, dll written &lt;UTC time&gt;" for the startup log lines.</summary>
     internal static string DescribeBuild()
     {
-        string written;
+        string describeBuild = PluginSupport.DescribeBuild();
 
-        try
-        {
-            string location = typeof(ValheimDiscordRelayPlugin).Assembly.Location;
-            written = !string.IsNullOrEmpty(location) && File.Exists(location)
-                ? File.GetLastWriteTimeUtc(location).ToString("yyyy-MM-dd HH:mm:ss'Z'", CultureInfo.InvariantCulture)
-                : "unknown";
-        }
-        catch (Exception caught)
-        {
-            if (RuleLog.IsOn())
-            {
-                RuleLog.Verbose($"Plugin.56: caught {caught.GetType().FullName}: {caught.Message}");
-            }
-
-            written = "unknown";
-        }
-
-        {
-            string describeBuild = "build " + BuildTag + ", dll written " + written;
-            if (RuleLog.IsOn())
-            {
-                ModLog.Verbose($"ValheimDiscordRelayPlugin.DescribeBuild: returns {describeBuild} (line 61)");
-            }
-
-            return describeBuild;
-        }
-    }
-
-    /// <summary>
-    ///     The webhooks the players' games upload to (screenshots, death videos, boss videos, clips) are sent to every
-    ///     player, because each game posts its own video straight to Discord. Say so once in the log, so the admin
-    ///     knows those webhooks are not secret and should not be one that can reach anything important.
-    /// </summary>
-    private static void WarnAboutSharedWebhooks()
-    {
-        try
-        {
-            var shared = new List<string>();
-            AddIfSet(shared, ClientConfig.ScreenshotWebhookUrl, "Screenshots");
-            AddIfSet(shared, ClientConfig.DeathVideoWebhookUrl, "Player Deaths");
-            AddIfSet(shared, BossConfig.WebhookUrl, "Boss Death");
-            AddIfSet(shared, ClipConfig.WebhookUrl, "Clips");
-
-            if (shared.Count > 0)
-            {
-                ModLog.Info("Webhook URL(s) sent to every player's game (not secret, use dedicated channels): " +
-                            string.Join(", ", shared.ToArray()) + ".");
-            }
-        }
-        catch (Exception ex)
-        {
-            ModLog.Warn("Could not check the shared webhooks: " + ex.Message);
-        }
-    }
-
-    private static void AddIfSet(List<string> names, ConfigEntry<string> entry, string section)
-    {
         if (RuleLog.IsOn())
         {
-            ModLog.Verbose($"ValheimDiscordRelayPlugin.AddIfSet(names={names}, entry={entry}, section={section})");
+            ModLog.Verbose($"ValheimDiscordRelayPlugin.DescribeBuild: returns {describeBuild} (line 61)");
         }
 
-        if (entry != null && !string.IsNullOrWhiteSpace(entry.Value))
-        {
-            names.Add("[" + section + "]");
-        }
+        return describeBuild;
     }
 
     /// <summary>Posts a death message to in-game chat without it being relayed a second time to Discord.</summary>
     /// <param name="message">The death message to post.</param>
     internal static void SendDeathShout(string message)
     {
-        if (string.IsNullOrWhiteSpace(message))
-        {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("ValheimDiscordRelayPlugin.SendDeathShout:189", Number2,
-                    $"ValheimDiscordRelayPlugin.SendDeathShout: returns (line 189) - inputs (message={message})");
-            }
-
-            return;
-        }
+        bool usable = !string.IsNullOrWhiteSpace(message);
 
         try
         {
-            if (Chat.instance == null)
+            if (usable && Chat.instance != null)
             {
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("ValheimDiscordRelayPlugin.SendDeathShout:194", Number2,
-                        $"ValheimDiscordRelayPlugin.SendDeathShout: returns (line 194) - inputs (message={message})");
-                }
-
-                return;
+                SuppressChatRelay = true;
+                Chat.instance.SendText(Talker.Type.Shout, message);
             }
-
-            SuppressChatRelay = true;
-            Chat.instance.SendText(Talker.Type.Shout, message);
         }
         catch (Exception ex)
         {
@@ -330,6 +203,12 @@ public sealed class ValheimDiscordRelayPlugin : BaseUnityPlugin
         finally
         {
             SuppressChatRelay = false;
+        }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ValheimDiscordRelayPlugin.SendDeathShout", Number2,
+                $"ValheimDiscordRelayPlugin.SendDeathShout: usable={usable}, message={message}");
         }
     }
 

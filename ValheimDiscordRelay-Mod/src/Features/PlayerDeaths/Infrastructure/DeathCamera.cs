@@ -96,31 +96,26 @@ internal static class DeathCamera
 
         try
         {
-            if (!ClientConfig.DeathCameraEnabled.Value)
+            StartMove(killer, postDurationSeconds);
+        }
+        catch (Exception ex)
+        {
+            if (RuleLog.IsOn())
             {
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("DeathCamera.Begin:74", Number2,
-                        $"DeathCamera.Begin: returns (line 74) - inputs (killer={killer}, " +
-                        $"postDurationSeconds={postDurationSeconds})");
-                }
-
-                return;
+                RuleLog.Verbose($"DeathCamera.140: caught {ex.GetType().FullName}: {ex.Message}");
             }
 
-            Player player = Player.m_localPlayer;
-            if (player == null)
-            {
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("DeathCamera.Begin:78", Number2,
-                        $"DeathCamera.Begin: returns (line 78) - inputs (killer={killer}, " +
-                        $"postDurationSeconds={postDurationSeconds})");
-                }
+            _active = false;
+            RelayDiagnostics.Error("Could not start the death camera.", ex);
+        }
+    }
 
-                return;
-            }
+    private static void StartMove(AttackerInfo killer, float postDurationSeconds)
+    {
+        Player player = ClientConfig.DeathCameraEnabled.Value ? Player.m_localPlayer : null;
 
+        if (player != null)
+        {
             _player = player;
             _killer = ClientConfig.DeathCameraLookAtKiller.Value ? killer : null;
             _haveKiller = _killer != null && _killer.HasPosition;
@@ -133,19 +128,16 @@ internal static class DeathCamera
             _loggedFailure = false;
             _active = true;
 
-            RelayDiagnostics.Debug(
-                "[DeathCamera] Started. Rise=" + _rise + " m over " + _duration.ToString("0.0", CultureInfo.InvariantCulture) + " s, killer=" +
-                (_killer == null ? "none" : "'" + _killer.Name + "'") + ".");
+            string seconds = _duration.ToString("0.0", CultureInfo.InvariantCulture);
+            string killerName = _killer == null ? "none" : "'" + _killer.Name + "'";
+            RelayDiagnostics.Debug("[DeathCamera] Started. Rise=" + _rise + " m over " + seconds + " s, killer=" +
+                                   killerName + ".");
         }
-        catch (Exception ex)
-        {
-            if (RuleLog.IsOn())
-            {
-                RuleLog.Verbose($"DeathCamera.96: caught {ex.GetType().FullName}: {ex.Message}");
-            }
 
-            _active = false;
-            RelayDiagnostics.Error("Could not start the death camera.", ex);
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("DeathCamera.StartMove", Number2,
+                $"DeathCamera.StartMove: active={_active}, player={player}, postDurationSeconds={postDurationSeconds}");
         }
     }
 
@@ -169,136 +161,160 @@ internal static class DeathCamera
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("DeathCamera.Apply", Number2, $"DeathCamera.Apply(gameCamera={gameCamera})");
+            ModLog.Every("DeathCamera.Apply", Number2, $"DeathCamera.Apply(gameCamera={gameCamera}) active={_active}");
         }
 
-        if (!_active)
+        if (_active)
         {
-            if (RuleLog.IsOn())
+            try
             {
-                ModLog.Every("DeathCamera.Apply:119", Number2,
-                    $"DeathCamera.Apply: returns (line 119) - inputs (gameCamera={gameCamera})");
+                MoveCamera(gameCamera);
             }
-
-            return;
-        }
-
-        try
-        {
-            float elapsed = Time.unscaledTime - _beginTime;
-
-            Player player = Player.m_localPlayer;
-            if (gameCamera == null ||
-                SessionLifecycle.IsTearingDown ||
-                elapsed > MaxLifetimeSeconds ||
-                player == null ||
-                player != _player ||
-                GameCamera.InFreeFly())
-            {
-                // Respawned (a new Player object), left the world, or the camera was taken over by free-fly.
-                Stop();
-                {
-                    if (RuleLog.IsOn())
-                    {
-                        ModLog.Every("DeathCamera.Apply:135", Number2,
-                            $"DeathCamera.Apply: returns (line 135) - inputs (gameCamera={gameCamera})");
-                    }
-
-                    return;
-                }
-            }
-
-            if (!player.IsDead())
-            {
-                // Valheim sets the flag a moment after the death signal; until then its own camera is in charge.
-                if (elapsed > DeadFlagTimeoutSeconds)
-                {
-                    Stop();
-                }
-
-                {
-                    if (RuleLog.IsOn())
-                    {
-                        ModLog.Every("DeathCamera.Apply:144", Number2,
-                            $"DeathCamera.Apply: returns (line 144) - inputs (gameCamera={gameCamera})");
-                    }
-
-                    return;
-                }
-            }
-
-            Transform cameraTransform = gameCamera.transform;
-
-            if (!_haveStart)
-            {
-                // Start from whatever Valheim just produced, so the move begins without a jump.
-                _startPosition = cameraTransform.position;
-                _startRotation = cameraTransform.rotation;
-                _rise = ClearanceAbove(gameCamera, _startPosition, _rise);
-                _camera = gameCamera.GetComponentInChildren<Camera>();
-                _haveStart = true;
-            }
-
-            float progress = Mathf.Clamp01(elapsed / _duration);
-            float eased = SmoothStep(progress);
-
-            Vector3 body = ResolveBodyPosition(player);
-            RefreshKillerPosition();
-
-            Vector3 position = _startPosition + Vector3.up * (_rise * eased);
-            Vector3 toBody = body - position;
-            if (toBody.sqrMagnitude < Number0p01)
+            catch (Exception ex)
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("DeathCamera.Apply:168", Number2,
-                        $"DeathCamera.Apply: returns (line 168) - inputs (gameCamera={gameCamera})");
+                    RuleLog.Verbose($"DeathCamera.286: caught {ex.GetType().FullName}: {ex.Message}");
                 }
 
-                return;
-            }
-
-            Vector3 lookDirection = toBody.normalized;
-
-            if (_haveKiller)
-            {
-                Vector3 toKiller = _killerPosition - position;
-                float killerDistanceSqr = toKiller.sqrMagnitude;
-
-                if (killerDistanceSqr > Number0p01 && killerDistanceSqr <= MaxKillerDistance * MaxKillerDistance)
+                // Never let a camera problem break the game's render loop: log once and hand the camera back.
+                if (!_loggedFailure)
                 {
-                    Vector3 killerDirection = toKiller.normalized;
-                    float turn = Mathf.Min(
-                        Vector3.Angle(lookDirection, killerDirection),
-                        MaxTurnOfFieldOfView * NarrowFieldOfView());
-
-                    lookDirection = Vector3.RotateTowards(
-                        lookDirection, killerDirection, turn * Mathf.Deg2Rad * eased, 0f);
+                    _loggedFailure = true;
+                    RelayDiagnostics.Error("Death camera failed; handing the camera back to Valheim.", ex);
                 }
-            }
 
-            var target = Quaternion.LookRotation(lookDirection, Vector3.up);
+                Stop();
+            }
+        }
+    }
+
+    private static void MoveCamera(GameCamera gameCamera)
+    {
+        float elapsed = Time.unscaledTime - _beginTime;
+        Player player = Player.m_localPlayer;
+
+        if (PlayerLost(player) || CameraTaken(gameCamera, elapsed))
+        {
+            // Respawned (a new Player object), left the world, or the camera was taken over by free-fly.
+            Stop();
+        }
+        else if (!player.IsDead())
+        {
+            // Valheim sets the flag a moment after the death signal; until then its own camera is in charge.
+            if (elapsed > DeadFlagTimeoutSeconds)
+            {
+                Stop();
+            }
+        }
+        else
+        {
+            PlaceCamera(gameCamera, player, elapsed);
+        }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("DeathCamera.MoveCamera", Number2,
+                $"DeathCamera.MoveCamera: elapsed={elapsed}, active={_active}");
+        }
+    }
+
+    private static bool PlayerLost(Player player)
+    {
+        bool lost = player == null || player != _player;
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("DeathCamera.PlayerLost", Number2,
+                $"DeathCamera.PlayerLost: returns {lost} (line 195) - player={player}");
+        }
+
+        return lost;
+    }
+
+    private static bool CameraTaken(GameCamera gameCamera, float elapsed)
+    {
+        bool taken = gameCamera == null ||
+                     SessionLifecycle.IsTearingDown ||
+                     elapsed > MaxLifetimeSeconds ||
+                     GameCamera.InFreeFly();
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("DeathCamera.CameraTaken", Number2,
+                $"DeathCamera.CameraTaken: returns {taken} (line 196) - elapsed={elapsed}");
+        }
+
+        return taken;
+    }
+
+    private static void PlaceCamera(GameCamera gameCamera, Player player, float elapsed)
+    {
+        Transform cameraTransform = gameCamera.transform;
+
+        if (!_haveStart)
+        {
+            // Start from whatever Valheim just produced, so the move begins without a jump.
+            _startPosition = cameraTransform.position;
+            _startRotation = cameraTransform.rotation;
+            _rise = ClearanceAbove(gameCamera, _startPosition, _rise);
+            _camera = gameCamera.GetComponentInChildren<Camera>();
+            _haveStart = true;
+        }
+
+        float progress = Mathf.Clamp01(elapsed / _duration);
+        float eased = SmoothStep(progress);
+
+        Vector3 body = ResolveBodyPosition(player);
+        RefreshKillerPosition();
+
+        Vector3 position = _startPosition + Vector3.up * (_rise * eased);
+        Vector3 toBody = body - position;
+        if (toBody.sqrMagnitude >= Number0p01)
+        {
+            var target = Quaternion.LookRotation(LookDirection(toBody, position, eased), Vector3.up);
             float settle = SmoothStep(Mathf.Clamp01(elapsed / (_duration * SettleFraction)));
 
             cameraTransform.position = position;
             cameraTransform.rotation = Quaternion.Slerp(_startRotation, target, settle);
         }
-        catch (Exception ex)
+
+        if (RuleLog.IsOn())
         {
-            if (RuleLog.IsOn())
-            {
-                RuleLog.Verbose($"DeathCamera.196: caught {ex.GetType().FullName}: {ex.Message}");
-            }
-
-            // Never let a camera problem break the game's render loop: log once and hand the camera back.
-            if (!_loggedFailure)
-            {
-                _loggedFailure = true;
-                RelayDiagnostics.Error("Death camera failed; handing the camera back to Valheim.", ex);
-            }
-
-            Stop();
+            ModLog.Every("DeathCamera.PlaceCamera", Number2,
+                $"DeathCamera.PlaceCamera: progress={progress}, eased={eased}, position={position}");
         }
+    }
+
+    /// <summary>Towards the body, turned part of the way towards a killer that is close enough.</summary>
+    private static Vector3 LookDirection(Vector3 toBody, Vector3 position, float eased)
+    {
+        Vector3 lookDirection = toBody.normalized;
+
+        if (_haveKiller)
+        {
+            Vector3 toKiller = _killerPosition - position;
+            float killerDistanceSqr = toKiller.sqrMagnitude;
+
+            if (killerDistanceSqr > Number0p01 && killerDistanceSqr <= MaxKillerDistance * MaxKillerDistance)
+            {
+                Vector3 killerDirection = toKiller.normalized;
+                float turn = Mathf.Min(
+                    Vector3.Angle(lookDirection, killerDirection),
+                    MaxTurnOfFieldOfView * NarrowFieldOfView());
+
+                lookDirection = Vector3.RotateTowards(
+                    lookDirection, killerDirection, turn * Mathf.Deg2Rad * eased, 0f);
+            }
+        }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("DeathCamera.LookDirection", Number2,
+                $"DeathCamera.LookDirection: returns {lookDirection} (line 261) - eased={eased}");
+        }
+
+        return lookDirection;
     }
 
     /// <summary>

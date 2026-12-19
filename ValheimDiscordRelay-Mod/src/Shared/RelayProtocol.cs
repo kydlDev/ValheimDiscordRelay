@@ -53,7 +53,7 @@ internal static class RelayProtocol
 
         if (package == null)
         {
-            throw new ArgumentNullException("package");
+            throw new ArgumentNullException(nameof(package));
         }
 
         string value = package.ReadString() ?? string.Empty;
@@ -128,6 +128,8 @@ internal static class DiscordFormatting
         }
     }
 
+    private const char FirstPrintableChar = (char)0x20;
+
     internal static string JsonEscape(string value)
     {
         if (RuleLog.IsOn())
@@ -150,41 +152,7 @@ internal static class DiscordFormatting
         var sb = new StringBuilder(value.Length + 16);
         foreach (char c in value)
         {
-            switch (c)
-            {
-                case '\\':
-                    sb.Append("\\\\");
-                    break;
-                case '"':
-                    sb.Append("\\\"");
-                    break;
-                case '\b':
-                    sb.Append("\\b");
-                    break;
-                case '\f':
-                    sb.Append("\\f");
-                    break;
-                case '\n':
-                    sb.Append("\\n");
-                    break;
-                case '\r':
-                    sb.Append("\\r");
-                    break;
-                case '\t':
-                    sb.Append("\\t");
-                    break;
-                default:
-                    if (c < 0x20)
-                    {
-                        sb.Append("\\u").Append(((int)c).ToString("x4", CultureInfo.InvariantCulture));
-                    }
-                    else
-                    {
-                        sb.Append(c);
-                    }
-
-                    break;
-            }
+            AppendEscaped(sb, c);
         }
 
         {
@@ -196,6 +164,54 @@ internal static class DiscordFormatting
             }
 
             return toString;
+        }
+    }
+
+    /// <summary>Appends one character, as a JSON escape when the character needs one.</summary>
+    private static void AppendEscaped(StringBuilder sb, char c)
+    {
+        string escape;
+        switch (c)
+        {
+            case '\\':
+                escape = "\\\\";
+                break;
+            case '"':
+                escape = "\\\"";
+                break;
+            case '\b':
+                escape = "\\b";
+                break;
+            case '\f':
+                escape = "\\f";
+                break;
+            case '\n':
+                escape = "\\n";
+                break;
+            case '\r':
+                escape = "\\r";
+                break;
+            case '\t':
+                escape = "\\t";
+                break;
+            default:
+                escape = c < FirstPrintableChar ? "\\u" + ((int)c).ToString("x4", CultureInfo.InvariantCulture) : null;
+                break;
+        }
+
+        if (escape != null)
+        {
+            sb.Append(escape);
+        }
+        else
+        {
+            sb.Append(c);
+        }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("DiscordFormatting.AppendEscaped", Number2,
+                $"DiscordFormatting.AppendEscaped: char={(int)c}, escape={escape}");
         }
     }
 
@@ -221,14 +237,14 @@ internal static class DiscordFormatting
 
     /// <summary>
     ///     Builds a plain-text webhook payload. An empty/null username is omitted, so Discord shows the name set on the
-    ///     webhook itself; an empty/null avatar URL is omitted, so Discord shows the webhook's own icon.
+    ///     webhook itself; an empty/null avatar address is omitted, so Discord shows the webhook's own icon.
     /// </summary>
-    internal static string BuildWebhookJson(string username, string content, string avatarUrl)
+    internal static string BuildWebhookJson(string username, string content, string avatar)
     {
         if (RuleLog.IsOn())
         {
             ModLog.Every("DiscordFormatting.BuildWebhookJson", Number2,
-                $"DiscordFormatting.BuildWebhookJson(username={username}, content={content}, avatarUrl={avatarUrl})");
+                $"DiscordFormatting.BuildWebhookJson(username={username}, content={content}, avatar={avatar})");
         }
 
         var sb = new StringBuilder((content == null ? 0 : content.Length) + 128);
@@ -240,9 +256,9 @@ internal static class DiscordFormatting
             sb.Append("\"username\":\"").Append(JsonEscape(username)).Append("\",");
         }
 
-        if (!string.IsNullOrWhiteSpace(avatarUrl))
+        if (!string.IsNullOrWhiteSpace(avatar))
         {
-            sb.Append("\"avatar_url\":\"").Append(JsonEscape(avatarUrl)).Append("\",");
+            sb.Append("\"avatar_url\":\"").Append(JsonEscape(avatar)).Append("\",");
         }
 
         sb.Append("\"content\":\"").Append(JsonEscape(content)).Append("\",\"allowed_mentions\":{\"parse\":[]}}");
@@ -263,33 +279,33 @@ internal static class DiscordFormatting
     /// </summary>
     internal static string BuildEmbedWebhookJson(
         string username,
-        string avatarUrl,
+        string avatar,
         string title,
         string description,
-        string thumbnailUrl,
-        string imageUrl)
+        string thumbnail,
+        string image)
     {
         var sb = new StringBuilder(512);
 
         sb.Append("{\"username\":\"").Append(JsonEscape(username)).Append('"');
 
-        if (!string.IsNullOrEmpty(avatarUrl))
+        if (!string.IsNullOrEmpty(avatar))
         {
-            sb.Append(",\"avatar_url\":\"").Append(JsonEscape(avatarUrl)).Append('"');
+            sb.Append(",\"avatar_url\":\"").Append(JsonEscape(avatar)).Append('"');
         }
 
         sb.Append(",\"allowed_mentions\":{\"parse\":[]},\"embeds\":[{");
         sb.Append("\"title\":\"").Append(JsonEscape(title)).Append('"');
         sb.Append(",\"description\":\"").Append(JsonEscape(description)).Append('"');
 
-        if (!string.IsNullOrEmpty(thumbnailUrl))
+        if (!string.IsNullOrEmpty(thumbnail))
         {
-            sb.Append(",\"thumbnail\":{\"url\":\"").Append(JsonEscape(thumbnailUrl)).Append("\"}");
+            sb.Append(",\"thumbnail\":{\"url\":\"").Append(JsonEscape(thumbnail)).Append("\"}");
         }
 
-        if (!string.IsNullOrEmpty(imageUrl))
+        if (!string.IsNullOrEmpty(image))
         {
-            sb.Append(",\"image\":{\"url\":\"").Append(JsonEscape(imageUrl)).Append("\"}");
+            sb.Append(",\"image\":{\"url\":\"").Append(JsonEscape(image)).Append("\"}");
         }
 
         sb.Append("}]}");

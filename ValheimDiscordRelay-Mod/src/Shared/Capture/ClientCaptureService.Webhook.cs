@@ -77,46 +77,35 @@ internal sealed partial class ClientCaptureService
         }
     }
 
+    /// <summary>The webhook address as a Uri; a blank address is an error, as it always was.</summary>
+    private static Uri WebhookUri(string webhook)
+    {
+        if (string.IsNullOrWhiteSpace(webhook))
+        {
+            throw new InvalidOperationException("Webhook URL is empty.");
+        }
+
+        Uri uri = new Uri(webhook);
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ClientCaptureService.WebhookUri", Number2,
+                $"ClientCaptureService.WebhookUri: returns {uri.Host} (line 80)");
+        }
+
+        return uri;
+    }
+
     private static void SendWebhookFile(
-        string webhookUrl,
+        Uri webhookUrl,
         string username,
         string filename,
         string contentType,
         byte[] file,
         string content = null,
-        string avatarUrl = null)
+        string avatar = null)
     {
-        if (string.IsNullOrWhiteSpace(webhookUrl))
-        {
-            throw new InvalidOperationException("Webhook URL is empty.");
-        }
-
         string boundary = "----ValheimDiscordRelay" + Guid.NewGuid().ToString("N", CultureInfo.InvariantCulture);
-        string avatarJson = string.IsNullOrWhiteSpace(avatarUrl)
-            ? string.Empty
-            : ",\"avatar_url\":\"" + DiscordFormatting.JsonEscape(avatarUrl) + "\"";
-
-        string payload = "{\"username\":\"" + DiscordFormatting.JsonEscape(username) + "\"" +
-                         avatarJson +
-                         ",\"content\":\"" + DiscordFormatting.JsonEscape(content ?? string.Empty) +
-                         "\",\"allowed_mentions\":{\"parse\":[]}}";
-
-        byte[] prefix = Encoding.UTF8.GetBytes(
-            "--" + boundary + "\r\n" +
-            "Content-Disposition: form-data; name=\"payload_json\"\r\n" +
-            "Content-Type: application/json\r\n\r\n" +
-            payload + "\r\n" +
-            "--" + boundary + "\r\n" +
-            "Content-Disposition: form-data; name=\"files[0]\"; filename=\"" +
-            DiscordFormatting.JsonEscape(filename) + "\"\r\n" +
-            "Content-Type: " + contentType + "\r\n\r\n");
-
-        byte[] suffix = Encoding.UTF8.GetBytes("\r\n--" + boundary + "--\r\n");
-        byte[] body = new byte[prefix.Length + file.Length + suffix.Length];
-
-        Buffer.BlockCopy(prefix, 0, body, 0, prefix.Length);
-        Buffer.BlockCopy(file, 0, body, prefix.Length, file.Length);
-        Buffer.BlockCopy(suffix, 0, body, prefix.Length + file.Length, suffix.Length);
+        byte[] body = BuildFileBody(boundary, username, filename, contentType, file, content, avatar);
 
         HttpSecurity.EnsureTls12();
 
@@ -142,19 +131,7 @@ internal sealed partial class ClientCaptureService
 
         try
         {
-            using (Stream stream = request.GetRequestStream())
-            {
-                stream.Write(body, 0, body.Length);
-            }
-
-            using (var response = (HttpWebResponse)request.GetResponse())
-            {
-                int status = (int)response.StatusCode;
-                if (status < Number200 || status >= Number300)
-                {
-                    throw new InvalidOperationException("Discord webhook returned HTTP " + status + ".");
-                }
-            }
+            PostBody(request, body);
         }
         finally
         {
@@ -168,6 +145,90 @@ internal sealed partial class ClientCaptureService
         {
             RelayDiagnostics.Info("Uploaded " + filename + " to Discord.");
         }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ClientCaptureService.SendWebhookFile", Number2,
+                $"ClientCaptureService.SendWebhookFile: sent filename={filename}, bytes={body.Length}");
+        }
+    }
+
+    /// <summary>The multipart body of a file upload: the JSON payload part, then the file part.</summary>
+    private static byte[] BuildFileBody(string boundary, string username, string filename, string contentType,
+        byte[] file, string content, string avatar)
+    {
+        string avatarJson = string.IsNullOrWhiteSpace(avatar)
+            ? string.Empty
+            : ",\"avatar_url\":\"" + DiscordFormatting.JsonEscape(avatar) + "\"";
+
+        string payload = "{\"username\":\"" + DiscordFormatting.JsonEscape(username) + "\"" +
+                         avatarJson +
+                         ",\"content\":\"" + DiscordFormatting.JsonEscape(content ?? string.Empty) +
+                         "\",\"allowed_mentions\":{\"parse\":[]}}";
+
+        byte[] prefix = Encoding.UTF8.GetBytes(
+            "--" + boundary + "\r\n" +
+            "Content-Disposition: form-data; name=\"payload_json\"\r\n" +
+            "Content-Type: application/json\r\n\r\n" +
+            payload + "\r\n" +
+            "--" + boundary + "\r\n" +
+            "Content-Disposition: form-data; name=\"files[0]\"; filename=\"" +
+            DiscordFormatting.JsonEscape(filename) + "\"\r\n" +
+            "Content-Type: " + contentType + "\r\n\r\n");
+
+        byte[] suffix = Encoding.UTF8.GetBytes("\r\n--" + boundary + "--\r\n");
+        byte[] body = new byte[prefix.Length + file.Length + suffix.Length];
+
+        Buffer.BlockCopy(prefix, 0, body, 0, prefix.Length);
+        Buffer.BlockCopy(file, 0, body, prefix.Length, file.Length);
+        Buffer.BlockCopy(suffix, 0, body, prefix.Length + file.Length, suffix.Length);
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ClientCaptureService.BuildFileBody", Number2,
+                $"ClientCaptureService.BuildFileBody: returns {body.Length} bytes (line 120) - filename={filename}");
+        }
+
+        return body;
+    }
+
+    /// <summary>Writes the body and reads the answer; a status outside 2xx throws.</summary>
+    private static void PostBody(HttpWebRequest request, byte[] body)
+    {
+        using (Stream stream = request.GetRequestStream())
+        {
+            stream.Write(body, 0, body.Length);
+        }
+
+        using (var response = (HttpWebResponse)request.GetResponse())
+        {
+            int status = (int)response.StatusCode;
+            if (status < Number200 || status >= Number300)
+            {
+                throw new InvalidOperationException("Discord webhook returned HTTP " + status + ".");
+            }
+        }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ClientCaptureService.PostBody", Number2,
+                $"ClientCaptureService.PostBody: bytes={body.Length}");
+        }
+    }
+
+    /// <summary>How one upload attempt ended.</summary>
+    private enum UploadOutcome
+    {
+        /// <summary>The upload went through.</summary>
+        Done,
+
+        /// <summary>It failed and will not be tried again.</summary>
+        Failed,
+
+        /// <summary>Discord refused the file as too large (HTTP 413).</summary>
+        TooLarge,
+
+        /// <summary>It failed with a temporary problem; try again.</summary>
+        Retry
     }
 
     /// <summary>
@@ -184,159 +245,178 @@ internal sealed partial class ClientCaptureService
     /// <returns>True when the upload succeeded.</returns>
     private static bool UploadWithRetry(Action upload, out bool tooLarge)
     {
+        const int maxAttempts = 3;
+        UploadOutcome outcome = UploadOutcome.Retry;
+        for (int attempt = 1; outcome == UploadOutcome.Retry && attempt <= maxAttempts; attempt++)
+        {
+            outcome = AttemptUpload(upload, attempt, maxAttempts);
+        }
+
+        tooLarge = outcome == UploadOutcome.TooLarge;
+        bool ok = outcome == UploadOutcome.Done;
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ClientCaptureService.UploadWithRetry", Number2,
-                $"ClientCaptureService.UploadWithRetry(upload={upload})");
+            ModLog.Every("ClientCaptureService.UploadWithRetry:180", Number2,
+                $"ClientCaptureService.UploadWithRetry: returns {ok} (line 180) - outcome={outcome}, " +
+                $"tooLarge={tooLarge}");
         }
 
-        const int maxAttempts = 3;
-        tooLarge = false;
+        return ok;
+    }
 
-        for (int attempt = 1; attempt <= maxAttempts; attempt++)
+    private static UploadOutcome AttemptUpload(Action upload, int attempt, int maxAttempts)
+    {
+        UploadOutcome outcome;
+        try
         {
-            try
-            {
-                upload();
-                {
-                    if (RuleLog.IsOn())
-                    {
-                        ModLog.Every("ClientCaptureService.UploadWithRetry:145", Number2,
-                            $"ClientCaptureService.UploadWithRetry: returns true (line 145) - inputs " +
-                            $"(upload={upload})");
-                    }
-
-                    return true;
-                }
-            }
-            catch (Exception ex)
-            {
-                if (RuleLog.IsOn())
-                {
-                    RuleLog.Verbose($"ClientCaptureService.Webhook.147: caught {ex.GetType().FullName}: {ex.Message}");
-                }
-
-                if (_uploadsCancelled || ex is OperationCanceledException)
-                {
-                    if (RuleLog.IsOn())
-                    {
-                        ModLog.Every("ClientCaptureService.UploadWithRetry:150", Number2,
-                            $"ClientCaptureService.UploadWithRetry: returns false (line 150) - inputs " +
-                            $"(upload={upload})");
-                    }
-
-                    return false;
-                }
-
-                int delayMs = 0;
-                bool retry = false;
-                var web = ex as WebException;
-
-                if (web != null)
-                {
-                    var response = web.Response as HttpWebResponse;
-                    int status = response != null ? (int)response.StatusCode : 0;
-
-                    if (status == Number413)
-                    {
-                        tooLarge = true;
-                        RelayDiagnostics.Warning("Discord refused the upload as too large (HTTP 413).");
-                        {
-                            if (RuleLog.IsOn())
-                            {
-                                ModLog.Every("ClientCaptureService.UploadWithRetry:165", Number2,
-                                    $"ClientCaptureService.UploadWithRetry: returns false (line 165) - inputs " +
-                                    $"(upload={upload})");
-                            }
-
-                            return false;
-                        }
-                    }
-
-                    if (status == Number429)
-                    {
-                        retry = true;
-                        delayMs = Number2000;
-                        double seconds;
-                        string retryAfter = response.Headers["Retry-After"];
-                        if (!string.IsNullOrWhiteSpace(retryAfter) &&
-                            double.TryParse(retryAfter, NumberStyles.Float,
-                                CultureInfo.InvariantCulture, out seconds))
-                        {
-                            delayMs = Math.Max(Number500, Math.Min(Number15000, (int)(seconds * Number1000)));
-                        }
-                    }
-                    else if (status >= Number500 && status <= Number599)
-                    {
-                        retry = true;
-                        delayMs = Number3000;
-                    }
-                    else if (response == null &&
-                             (web.Status == WebExceptionStatus.NameResolutionFailure ||
-                              web.Status == WebExceptionStatus.ConnectFailure ||
-                              web.Status == WebExceptionStatus.SendFailure))
-                    {
-                        retry = true;
-                        delayMs = Number3000;
-                    }
-                    else if (response == null && web.Status == WebExceptionStatus.Timeout)
-                    {
-                        RelayDiagnostics.Warning(
-                            "Upload timed out while waiting for Discord; not retrying, because the file may already " +
-                            "have been posted.");
-                    }
-                    else
-                    {
-                        // nothing else to do for this case
-                    }
-                }
-
-                if (!retry || attempt == maxAttempts)
-                {
-                    RelayDiagnostics.Warning("Upload failed" + (retry ? " after " + attempt + " attempts" : "") + ": " +
-                                             ex.Message);
-                    {
-                        if (RuleLog.IsOn())
-                        {
-                            ModLog.Every("ClientCaptureService.UploadWithRetry:201", Number2,
-                                $"ClientCaptureService.UploadWithRetry: returns false (line 201) - inputs " +
-                                $"(upload={upload})");
-                        }
-
-                        return false;
-                    }
-                }
-
-                RelayDiagnostics.Warning("Upload failed (" + ex.Message + "); retrying the same file in " + delayMs +
-                                         " ms (" + attempt + "/" + maxAttempts + ").");
-                Thread.Sleep(delayMs);
-
-                if (_uploadsCancelled)
-                {
-                    if (RuleLog.IsOn())
-                    {
-                        ModLog.Every("ClientCaptureService.UploadWithRetry:208", Number2,
-                            $"ClientCaptureService.UploadWithRetry: returns false (line 208) - inputs " +
-                            $"(upload={upload})");
-                    }
-
-                    return false;
-                }
-            }
+            upload();
+            outcome = UploadOutcome.Done;
         }
-
+        catch (Exception ex)
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ClientCaptureService.UploadWithRetry:212", Number2,
-                    $"ClientCaptureService.UploadWithRetry: returns false (line 212) - inputs (upload={upload})");
+                RuleLog.Verbose($"ClientCaptureService.Webhook.147: caught {ex.GetType().FullName}: {ex.Message}");
             }
 
-            return false;
+            outcome = JudgeFailure(ex, attempt, maxAttempts);
         }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ClientCaptureService.AttemptUpload", Number2,
+                $"ClientCaptureService.AttemptUpload: returns {outcome} (line 207) - attempt={attempt}");
+        }
+
+        return outcome;
     }
 
-    private static void SendWebhookJson(string webhookUrl, string username, string content,
+    /// <summary>Decides what a failed attempt means: give up, report "too large", or retry.</summary>
+    private static UploadOutcome JudgeFailure(Exception ex, int attempt, int maxAttempts)
+    {
+        UploadOutcome outcome = UploadOutcome.Failed;
+        if (!_uploadsCancelled && !(ex is OperationCanceledException))
+        {
+            bool tooLarge;
+            int delayMs = RetryDelayMs(ex, out tooLarge);
+            if (tooLarge)
+            {
+                RelayDiagnostics.Warning("Discord refused the upload as too large (HTTP 413).");
+                outcome = UploadOutcome.TooLarge;
+            }
+            else if (delayMs == 0 || attempt == maxAttempts)
+            {
+                RelayDiagnostics.Warning("Upload failed" + (delayMs > 0 ? " after " + attempt + " attempts" : "") +
+                                         ": " + ex.Message);
+            }
+            else
+            {
+                RelayDiagnostics.Warning("Upload failed (" + ex.Message + "); retrying the same file in " + delayMs +
+                                         " ms (" + attempt + "/" + maxAttempts + ").");
+                Thread.Sleep(delayMs);
+                outcome = _uploadsCancelled ? UploadOutcome.Failed : UploadOutcome.Retry;
+            }
+        }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ClientCaptureService.JudgeFailure", Number2,
+                $"ClientCaptureService.JudgeFailure: returns {outcome} (line 244) - attempt={attempt}");
+        }
+
+        return outcome;
+    }
+
+    /// <summary>How long to wait before the next try; 0 when the failure is not worth retrying.</summary>
+    private static int RetryDelayMs(Exception ex, out bool tooLarge)
+    {
+        var web = ex as WebException;
+        var response = web == null ? null : web.Response as HttpWebResponse;
+        int status = response != null ? (int)response.StatusCode : 0;
+        tooLarge = web != null && status == Number413;
+        int delayMs = web != null && !tooLarge ? DelayFor(web, response, status) : 0;
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ClientCaptureService.RetryDelayMs", Number2,
+                $"ClientCaptureService.RetryDelayMs: returns {delayMs} (line 262) - status={status}, " +
+                $"tooLarge={tooLarge}");
+        }
+
+        return delayMs;
+    }
+
+    private static int DelayFor(WebException web, HttpWebResponse response, int status)
+    {
+        int delayMs = 0;
+        if (status == Number429)
+        {
+            delayMs = RetryAfterMs(response);
+        }
+        else if (status >= Number500 && status <= Number599)
+        {
+            delayMs = Number3000;
+        }
+        else if (response == null && IsRequestNotSent(web.Status))
+        {
+            delayMs = Number3000;
+        }
+        else if (response == null && web.Status == WebExceptionStatus.Timeout)
+        {
+            RelayDiagnostics.Warning(
+                "Upload timed out while waiting for Discord; not retrying, because the file may already " +
+                "have been posted.");
+        }
+        else
+        {
+            // nothing else to do for this case
+        }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ClientCaptureService.DelayFor", Number2,
+                $"ClientCaptureService.DelayFor: returns {delayMs} (line 296) - status={status}");
+        }
+
+        return delayMs;
+    }
+
+    /// <summary>True for the failures where the request never reached Discord (DNS, connect, send).</summary>
+    private static bool IsRequestNotSent(WebExceptionStatus status)
+    {
+        bool notSent = status == WebExceptionStatus.NameResolutionFailure ||
+                       status == WebExceptionStatus.ConnectFailure ||
+                       status == WebExceptionStatus.SendFailure;
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ClientCaptureService.IsRequestNotSent", Number2,
+                $"ClientCaptureService.IsRequestNotSent: returns {notSent} (line 310) - status={status}");
+        }
+
+        return notSent;
+    }
+
+    /// <summary>The Retry-After wait of a rate-limit answer (0.5 to 15 seconds; 2 without a header).</summary>
+    private static int RetryAfterMs(HttpWebResponse response)
+    {
+        int delayMs = Number2000;
+        double seconds;
+        string retryAfter = response.Headers["Retry-After"];
+        if (!string.IsNullOrWhiteSpace(retryAfter) &&
+            double.TryParse(retryAfter, NumberStyles.Float, CultureInfo.InvariantCulture, out seconds))
+        {
+            delayMs = Math.Max(Number500, Math.Min(Number15000, (int)(seconds * Number1000)));
+        }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ClientCaptureService.RetryAfterMs", Number2,
+                $"ClientCaptureService.RetryAfterMs: returns {delayMs} (line 330) - header={retryAfter}");
+        }
+
+        return delayMs;
+    }
+
+    private static void SendWebhookJson(Uri webhookUrl, string username, string content,
         int timeoutMilliseconds = 15000)
     {
         if (RuleLog.IsOn())
@@ -361,20 +441,7 @@ internal sealed partial class ClientCaptureService
 
         byte[] data = Encoding.UTF8.GetBytes(payload);
         request.ContentLength = data.Length;
-
-        using (Stream stream = request.GetRequestStream())
-        {
-            stream.Write(data, 0, data.Length);
-        }
-
-        using (var response = (HttpWebResponse)request.GetResponse())
-        {
-            int status = (int)response.StatusCode;
-            if (status < Number200 || status >= Number300)
-            {
-                throw new InvalidOperationException("Discord webhook returned HTTP " + status + ".");
-            }
-        }
+        PostBody(request, data);
 
         if (AdminConfig.LogSuccessfulSends.Value)
         {

@@ -3,7 +3,6 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
-using System.Diagnostics.CodeAnalysis;
 using System.Threading;
 using KydlCore.Common;
 using UnityEngine;
@@ -21,119 +20,130 @@ internal sealed partial class ClientCaptureService
     ///     Starts the post-death part of the boss video. Called once, on the client that owned the boss when it died.
     /// </summary>
     /// <param name="bossName">Boss display name, for logging.</param>
-    /// <param name="avatarUrl">Webhook avatar to use for the upload, or null.</param>
+    /// <param name="avatar">Webhook avatar to use for the upload, or null.</param>
     /// <param name="announceKey">Boss identity; the death announcement is held until this video is ready.</param>
     /// <param name="remoteOwner">
     ///     0 when this client owns the boss. Otherwise the peer id of the boss owner that asked this client, as the
     ///     last attacker, to record the video; "ready" is then reported back to that owner instead of released locally.
     /// </param>
     /// <returns>True if a video will be made (the caller may then hold the announcement for it).</returns>
-    internal bool BeginBossVideo(string bossName, string avatarUrl, string announceKey, long remoteOwner = 0)
+    internal bool BeginBossVideo(string bossName, string avatar, string announceKey, long remoteOwner = 0)
     {
+        bool started = CanStartBossVideo(bossName, remoteOwner);
+
+        if (started)
+        {
+            MarkBossRecording(bossName, avatar, announceKey, remoteOwner);
+            _host.StartCoroutine(FinishBossRecording(bossName));
+        }
+
         if (RuleLog.IsOn())
         {
             ModLog.Every("ClientCaptureService.BeginBossVideo", Number2,
-                $"ClientCaptureService.BeginBossVideo(bossName={bossName}, avatarUrl={avatarUrl}, " +
-                $"announceKey={announceKey}, remoteOwner={remoteOwner})");
+                $"ClientCaptureService.BeginBossVideo: returns {started} (line 31) - inputs (bossName={bossName}, " +
+                $"avatar={avatar}, announceKey={announceKey}, remoteOwner={remoteOwner})");
         }
+
+        return started;
+    }
+
+    /// <summary>Every reason a boss video cannot be made; the first one that applies wins.</summary>
+    private bool CanStartBossVideo(string bossName, long remoteOwner)
+    {
+        bool ok = true;
 
         if (!BossConfig.ClientOn || !BossConfig.On || !BossConfig.VideoEnabled.Value)
         {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("ClientCaptureService.BeginBossVideo:231", Number2,
-                    $"ClientCaptureService.BeginBossVideo: returns false (line 231) - inputs (bossName={bossName}, " +
-                    $"avatarUrl={avatarUrl}, announceKey={announceKey}, remoteOwner={remoteOwner})");
-            }
-
-            return false;
+            ok = false;
         }
-
-        if (ZNet.instance != null && ZNet.instance.IsDedicated())
+        else if (ZNet.instance != null && ZNet.instance.IsDedicated())
         {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("ClientCaptureService.BeginBossVideo:234", Number2,
-                    $"ClientCaptureService.BeginBossVideo: returns false (line 234) - inputs (bossName={bossName}, " +
-                    $"avatarUrl={avatarUrl}, announceKey={announceKey}, remoteOwner={remoteOwner})");
-            }
-
-            return false;
+            ok = false;
         }
-
-        if (string.IsNullOrWhiteSpace(BossConfig.WebhookUrl.Value))
+        else if (string.IsNullOrWhiteSpace(BossConfig.WebhookUrl.Value))
         {
-            if (remoteOwner == 0 && !_warnedBossWebhookEmpty)
-            {
-                _warnedBossWebhookEmpty = true;
-                RelayDiagnostics.Warning(
-                    "A boss died in your game, but [Boss Death] Server - Webhook URL is empty on this client; no " +
-                    "boss video will be uploaded.");
-            }
-
-            {
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("ClientCaptureService.BeginBossVideo:244", Number2,
-                        $"ClientCaptureService.BeginBossVideo: returns false (line 244) - inputs " +
-                        $"(bossName={bossName}, avatarUrl={avatarUrl}, announceKey={announceKey}, " +
-                        $"remoteOwner={remoteOwner})");
-                }
-
-                return false;
-            }
+            WarnBossWebhookEmpty(remoteOwner);
+            ok = false;
         }
-
-        if (remoteOwner != 0)
+        else if (remoteOwner != 0 && !CanRecordAsLastAttacker(bossName))
         {
-            // Recorded on request as the last attacker: only possible from the death recorder's frames, because this
-            // client is not the boss owner and so never ran the boss recorder that needs "engaged" hits.
-            bool haveFrames;
-            lock (_sync)
-            {
-                haveFrames = _frames.Count > 0;
-            }
-
-            if (!UsesSharedDeathFrames() || !haveFrames)
-            {
-                DebugLog("Declined the last-attacker boss video for '" + bossName +
-                         "': [Player Deaths] Client - Video Enabled is off or no frames are buffered.");
-                {
-                    if (RuleLog.IsOn())
-                    {
-                        ModLog.Every("ClientCaptureService.BeginBossVideo:261", Number2,
-                            $"ClientCaptureService.BeginBossVideo: returns false (line 261) - inputs " +
-                            $"(bossName={bossName}, avatarUrl={avatarUrl}, announceKey={announceKey}, " +
-                            $"remoteOwner={remoteOwner})");
-                    }
-
-                    return false;
-                }
-            }
+            ok = false;
         }
-
-        if (_bossRecording || _bossProcessing)
+        else if (_bossRecording || _bossProcessing)
         {
             DebugLog("Boss video already in progress; skipping video for '" + bossName + "'.");
-            {
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("ClientCaptureService.BeginBossVideo:268", Number2,
-                        $"ClientCaptureService.BeginBossVideo: returns false (line 268) - inputs " +
-                        $"(bossName={bossName}, avatarUrl={avatarUrl}, announceKey={announceKey}, " +
-                        $"remoteOwner={remoteOwner})");
-                }
-
-                return false;
-            }
+            ok = false;
+        }
+        else
+        {
+            // nothing else to do for this case
         }
 
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ClientCaptureService.CanStartBossVideo", Number2,
+                $"ClientCaptureService.CanStartBossVideo: returns {ok} (line 60) - inputs (bossName={bossName}, " +
+                $"remoteOwner={remoteOwner})");
+        }
+
+        return ok;
+    }
+
+    private void WarnBossWebhookEmpty(long remoteOwner)
+    {
+        if (remoteOwner == 0 && !_warnedBossWebhookEmpty)
+        {
+            _warnedBossWebhookEmpty = true;
+            RelayDiagnostics.Warning(
+                "A boss died in your game, but [Boss Death] Server - Webhook URL is empty on this client; no " +
+                "boss video will be uploaded.");
+        }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ClientCaptureService.WarnBossWebhookEmpty", Number2,
+                $"ClientCaptureService.WarnBossWebhookEmpty: remoteOwner={remoteOwner}, " +
+                $"warned={_warnedBossWebhookEmpty}");
+        }
+    }
+
+    /// <summary>
+    ///     Recorded on request as the last attacker: only possible from the death recorder's frames, because this
+    ///     client is not the boss owner and so never ran the boss recorder that needs "engaged" hits.
+    /// </summary>
+    private bool CanRecordAsLastAttacker(string bossName)
+    {
+        bool haveFrames;
+        lock (_sync)
+        {
+            haveFrames = _frames.Count > 0;
+        }
+
+        bool can = UsesSharedDeathFrames() && haveFrames;
+        if (!can)
+        {
+            DebugLog("Declined the last-attacker boss video for '" + bossName +
+                     "': [Player Deaths] Client - Video Enabled is off or no frames are buffered.");
+        }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ClientCaptureService.CanRecordAsLastAttacker", Number2,
+                $"ClientCaptureService.CanRecordAsLastAttacker: returns {can} (line 112) - inputs " +
+                $"(bossName={bossName}, haveFrames={haveFrames})");
+        }
+
+        return can;
+    }
+
+    private void MarkBossRecording(string bossName, string avatar, string announceKey, long remoteOwner)
+    {
         lock (_bossSync)
         {
             _bossUsesSharedFrames = UsesSharedDeathFrames();
             _bossRecording = true;
             _bossDeathTime = Time.unscaledTime;
-            _bossVideoAvatarUrl = avatarUrl;
+            _bossVideoAvatarUrl = avatar;
             _bossAnnounceKey = announceKey;
             _bossRemoteOwner = remoteOwner;
         }
@@ -154,16 +164,11 @@ internal sealed partial class ClientCaptureService
                      ", Post=" + BossConfig.VideoPostDuration.Value);
         }
 
-        _host.StartCoroutine(FinishBossRecording(bossName));
+        if (RuleLog.IsOn())
         {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("ClientCaptureService.BeginBossVideo:297", Number2,
-                    $"ClientCaptureService.BeginBossVideo: returns true (line 297) - inputs (bossName={bossName}, " +
-                    $"avatarUrl={avatarUrl}, announceKey={announceKey}, remoteOwner={remoteOwner})");
-            }
-
-            return true;
+            ModLog.Every("ClientCaptureService.MarkBossRecording", Number2,
+                $"ClientCaptureService.MarkBossRecording: bossName={bossName}, shared={_bossUsesSharedFrames}, " +
+                $"remoteOwner={remoteOwner}");
         }
     }
 
@@ -182,13 +187,13 @@ internal sealed partial class ClientCaptureService
             yield return null;
         }
 
-        string avatarUrl;
+        string avatar;
         string announceKey;
         long remoteOwner;
 
         lock (_bossSync)
         {
-            avatarUrl = _bossVideoAvatarUrl;
+            avatar = _bossVideoAvatarUrl;
             announceKey = _bossAnnounceKey;
             remoteOwner = _bossRemoteOwner;
         }
@@ -206,69 +211,54 @@ internal sealed partial class ClientCaptureService
 
             if (BossKillTracker.IsVideoTakenOver(announceKey))
             {
-                _bossRecording = false;
-
-                lock (_bossSync)
-                {
-                    _bossFrames.Clear();
-                }
-
-                DebugLog("Boss video skipped: the last attacker's game is recording it.");
+                AbandonBossRecording();
                 yield break;
             }
         }
 
         _bossRecording = false;
         _bossProcessing = true;
+        EncodeBossFrames(bossName, avatar, announceKey, remoteOwner, postEnd);
+    }
 
-        var selected = new List<FrameEntry>();
+    private void AbandonBossRecording()
+    {
+        _bossRecording = false;
+
+        lock (_bossSync)
+        {
+            _bossFrames.Clear();
+        }
+
+        DebugLog("Boss video skipped: the last attacker's game is recording it.");
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ClientCaptureService.AbandonBossRecording", Number2,
+                $"ClientCaptureService.AbandonBossRecording: bossRecording={_bossRecording}");
+        }
+    }
+
+    /// <summary>Picks the frames of the clip and hands them to a worker thread for staging and upload.</summary>
+    private void EncodeBossFrames(string bossName, string avatar, string announceKey, long remoteOwner, float postEnd)
+    {
         bool shared = _bossUsesSharedFrames;
         float start = _bossDeathTime - Mathf.Clamp(BossConfig.VideoPreDuration.Value, 2, 4);
-
-        if (shared)
-        {
-            // Copy (do not remove) the window from the death recorder's buffer. A FrameEntry's JPEG bytes are never
-            // modified after capture, so the boss clip just references the same arrays: the "duplicate" costs no
-            // extra memory. Leaving the originals in place also keeps a player death in the same moment intact;
-            // the normal rolling prune drops them afterwards.
-            lock (_sync)
-            {
-                for (int i = 0; i < _frames.Count; i++)
-                {
-                    FrameEntry frame = _frames[i];
-                    if (frame.Time >= start && frame.Time <= postEnd)
-                    {
-                        selected.Add(frame);
-                    }
-                }
-            }
-
-            selected.Sort((a, b) => a.Time.CompareTo(b.Time));
-        }
-        else
-        {
-            lock (_bossSync)
-            {
-                for (int i = _bossFrames.Count - 1; i >= 0; i--)
-                {
-                    if (_bossFrames[i].Time >= start && _bossFrames[i].Time <= postEnd)
-                    {
-                        selected.Add(_bossFrames[i]);
-                        _bossFrames.RemoveAt(i);
-                    }
-                }
-
-                selected.Reverse();
-                _bossFrames.Clear();
-            }
-        }
+        List<FrameEntry> selected = shared ? SelectSharedBossFrames(start, postEnd) : TakeOwnBossFrames(start, postEnd);
 
         DebugLog("Boss capture complete. Selected " + selected.Count + " frames" +
                  (shared ? " (shared with the death video)." : "."));
 
         // Everything the worker thread needs is read here, on the main thread.
-        string webhookUrl = BossConfig.WebhookUrl.Value.Trim();
-        string username = ClientTextUtils.SanitizeUsername(BossConfig.WebhookUsername.Value);
+        var job = new BossVideoJob
+        {
+            BossName = bossName,
+            WebhookUrl = BossConfig.WebhookUrl.Value.Trim(),
+            Username = ClientTextUtils.SanitizeUsername(BossConfig.WebhookUsername.Value),
+            AvatarUrl = avatar,
+            AnnounceKey = announceKey,
+            RemoteOwner = remoteOwner
+        };
 
         // The configured rate is only the target of the capture: how long each frame is shown comes from the moments
         // the frames were captured (see FrameTiming), so the clip plays at the speed of the footage.
@@ -277,6 +267,79 @@ internal sealed partial class ClientCaptureService
             : Mathf.Clamp(BossConfig.VideoFps.Value, 20, 30);
         int[] durations = PlanFrameDurations("Boss", selected, fps, postEnd - start);
 
+        QueueBossJob(selected, durations, job);
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ClientCaptureService.EncodeBossFrames", Number2,
+                $"ClientCaptureService.EncodeBossFrames: bossName={bossName}, frames={selected.Count}, fps={fps}");
+        }
+    }
+
+    /// <summary>
+    ///     Copy (do not remove) the window from the death recorder's buffer. A FrameEntry's JPEG bytes are never
+    ///     modified after capture, so the boss clip just references the same arrays: the "duplicate" costs no
+    ///     extra memory. Leaving the originals in place also keeps a player death in the same moment intact;
+    ///     the normal rolling prune drops them afterwards.
+    /// </summary>
+    private List<FrameEntry> SelectSharedBossFrames(float start, float postEnd)
+    {
+        var selected = new List<FrameEntry>();
+
+        lock (_sync)
+        {
+            for (int i = 0; i < _frames.Count; i++)
+            {
+                FrameEntry frame = _frames[i];
+                if (frame.Time >= start && frame.Time <= postEnd)
+                {
+                    selected.Add(frame);
+                }
+            }
+        }
+
+        selected.Sort((a, b) => a.Time.CompareTo(b.Time));
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ClientCaptureService.SelectSharedBossFrames", Number2,
+                $"ClientCaptureService.SelectSharedBossFrames: returns {selected.Count} frames (line 292)");
+        }
+
+        return selected;
+    }
+
+    /// <summary>Takes (removes) the window from the boss recorder's own buffer and empties the buffer.</summary>
+    private List<FrameEntry> TakeOwnBossFrames(float start, float postEnd)
+    {
+        var selected = new List<FrameEntry>();
+
+        lock (_bossSync)
+        {
+            for (int i = _bossFrames.Count - 1; i >= 0; i--)
+            {
+                if (_bossFrames[i].Time >= start && _bossFrames[i].Time <= postEnd)
+                {
+                    selected.Add(_bossFrames[i]);
+                    _bossFrames.RemoveAt(i);
+                }
+            }
+
+            selected.Reverse();
+            _bossFrames.Clear();
+        }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ClientCaptureService.TakeOwnBossFrames", Number2,
+                $"ClientCaptureService.TakeOwnBossFrames: returns {selected.Count} frames (line 318)");
+        }
+
+        return selected;
+    }
+
+    private void QueueBossJob(List<FrameEntry> selected, int[] durations, BossVideoJob job)
+    {
         ThreadPool.QueueUserWorkItem(delegate
         {
             // An exception that escapes a pool thread ends the whole game process: catch everything here.
@@ -284,16 +347,8 @@ internal sealed partial class ClientCaptureService
             {
                 List<StagedFrame> staged = StageDeathFrames(selected, durations, "boss-");
                 DebugLog("Boss frame staging complete. Staged " + staged.Count + " of " + selected.Count + " frames.");
-                ProcessBossVideo(new BossVideoJob
-                {
-                    BossName = bossName,
-                    WebhookUrl = webhookUrl,
-                    Username = username,
-                    AvatarUrl = avatarUrl,
-                    Frames = staged,
-                    AnnounceKey = announceKey,
-                    RemoteOwner = remoteOwner
-                });
+                job.Frames = staged;
+                ProcessBossVideo(job);
             }
             catch (Exception ex)
             {
@@ -304,10 +359,16 @@ internal sealed partial class ClientCaptureService
                 }
 
                 RelayDiagnostics.Error("Boss video processing failed.", ex);
-                ReleaseBossAnnouncement(announceKey, remoteOwner);
+                ReleaseBossAnnouncement(job.AnnounceKey, job.RemoteOwner);
                 _bossProcessing = false;
             }
         });
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ClientCaptureService.QueueBossJob", Number2,
+                $"ClientCaptureService.QueueBossJob: frames={selected.Count}, bossName={job.BossName}");
+        }
     }
 
     private void DisposeBossVideo()
@@ -327,16 +388,26 @@ internal sealed partial class ClientCaptureService
             _bossFrames.Clear();
         }
 
-        if (_bossPipeline != null)
-        {
-            _bossPipeline.Dispose();
-            _bossPipeline = null;
-        }
+        ReleasePipeline(ref _bossPipeline);
 
         if (_bossEncodeTexture != null)
         {
             Object.Destroy(_bossEncodeTexture);
             _bossEncodeTexture = null;
+        }
+    }
+
+    /// <summary>Disposes the pipeline held by the field and clears the field.</summary>
+    private static void ReleasePipeline<T>(ref T pipeline) where T : class, IDisposable
+    {
+        T held = pipeline;
+        pipeline = null;
+        held?.Dispose();
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ClientCaptureService.ReleasePipeline", Number2,
+                $"ClientCaptureService.ReleasePipeline: released={held != null}");
         }
     }
 }

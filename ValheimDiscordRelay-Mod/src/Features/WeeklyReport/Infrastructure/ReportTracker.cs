@@ -89,60 +89,44 @@ internal static partial class ReportTracker
 
         _current = null;
 
-        if (character == null || character is Player || !Collecting())
+        if (character != null && character is not Player && Collecting() && IsOwnedLiveTarget(character))
         {
-            if (RuleLog.IsOn())
+            string attacker = BossIdentity.ResolvePlayerAttacker(hit);
+            if (attacker != null)
             {
-                ModLog.Every("ReportTracker.BeginDamage:86", Number2,
-                    $"ReportTracker.BeginDamage: returns (line 86) - inputs (character={character}, hit={hit})");
+                _current = NewHitState(character, hit, attacker);
             }
-
-            return;
         }
+    }
+
+    /// <summary>A creature this game owns, alive and not tamed.</summary>
+    private static bool IsOwnedLiveTarget(Character character)
+    {
+        bool wanted = false;
 
         try
         {
-            if (!character.IsOwner() || character.IsDead() || character.IsTamed())
-            {
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("ReportTracker.BeginDamage:91", Number2,
-                        $"ReportTracker.BeginDamage: returns (line 91) - inputs (character={character}, hit={hit})");
-                }
-
-                return;
-            }
+            wanted = character.IsOwner() && !character.IsDead() && !character.IsTamed();
         }
         catch (Exception caught)
         {
             if (RuleLog.IsOn())
             {
-                RuleLog.Verbose($"ReportTracker.93: caught {caught.GetType().FullName}: {caught.Message}");
-            }
-
-            {
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("ReportTracker.BeginDamage:95", Number2,
-                        $"ReportTracker.BeginDamage: returns (line 95) - inputs (character={character}, hit={hit})");
-                }
-
-                return;
+                RuleLog.Verbose($"ReportTracker.116: caught {caught.GetType().FullName}: {caught.Message}");
             }
         }
 
-        string attacker = BossIdentity.ResolvePlayerAttacker(hit);
-        if (attacker == null)
+        if (RuleLog.IsOn())
         {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("ReportTracker.BeginDamage:100", Number2,
-                    $"ReportTracker.BeginDamage: returns (line 100) - inputs (character={character}, hit={hit})");
-            }
-
-            return;
+            ModLog.Every("ReportTracker.IsOwnedLiveTarget", Number2,
+                $"ReportTracker.IsOwnedLiveTarget: returns {wanted} (line 105) - character={character}");
         }
 
+        return wanted;
+    }
+
+    private static HitState NewHitState(Character character, HitData hit, string attacker)
+    {
         var state = new HitState
         {
             Target = character,
@@ -153,55 +137,100 @@ internal static partial class ReportTracker
             Hit = hit
         };
 
-        try
-        {
-            state.IsBoss = character.IsBoss();
-        }
-        catch (Exception caught)
-        {
-            if (RuleLog.IsOn())
-            {
-                RuleLog.Verbose($"ReportTracker.114: caught {caught.GetType().FullName}: {caught.Message}");
-            }
-
-            state.IsBoss = false;
-        }
+        state.IsBoss = IsBossCharacter(character);
 
         // Read everything about the creature now: killing it can destroy the object before the postfix runs.
-        try
-        {
-            state.Prefab = BossCatalog.CleanPrefabName(character.gameObject.name);
-        }
-        catch (Exception caught)
-        {
-            if (RuleLog.IsOn())
-            {
-                RuleLog.Verbose($"ReportTracker.118: caught {caught.GetType().FullName}: {caught.Message}");
-            }
-
-            state.Prefab = BossCatalog.CleanPrefabName(character.name);
-        }
+        state.Prefab = PrefabOf(character);
 
         if (state.IsBoss)
         {
-            long user;
-            long id;
-            string prefab;
-            if (BossIdentity.TryGetIdentity(character, out state.Key, out user, out id, out prefab))
-            {
-                state.Prefab = prefab;
-                state.InstanceKey = BossCatalog.InstanceKey(prefab, state.Key);
-            }
-            else
-            {
-                state.Key = null;
-                state.InstanceKey = null;
-            }
+            ReadBossIdentity(state, character);
         }
 
         state.Enemy = ResolveEnemyName(character, state.Prefab);
 
-        _current = state;
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ReportTracker.NewHitState", Number2,
+                $"ReportTracker.NewHitState: returns {state} (line 204) - attacker={attacker}, prefab={state.Prefab}");
+        }
+
+        return state;
+    }
+
+    private static bool IsBossCharacter(Character character)
+    {
+        bool isBoss = false;
+
+        try
+        {
+            isBoss = character.IsBoss();
+        }
+        catch (Exception caught)
+        {
+            if (RuleLog.IsOn())
+            {
+                RuleLog.Verbose($"ReportTracker.160: caught {caught.GetType().FullName}: {caught.Message}");
+            }
+        }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ReportTracker.IsBossCharacter", Number2,
+                $"ReportTracker.IsBossCharacter: returns {isBoss} (line 158)");
+        }
+
+        return isBoss;
+    }
+
+    private static string PrefabOf(Character character)
+    {
+        string prefab;
+
+        try
+        {
+            prefab = BossCatalog.CleanPrefabName(character.gameObject.name);
+        }
+        catch (Exception caught)
+        {
+            if (RuleLog.IsOn())
+            {
+                RuleLog.Verbose($"ReportTracker.175: caught {caught.GetType().FullName}: {caught.Message}");
+            }
+
+            prefab = BossCatalog.CleanPrefabName(character.name);
+        }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ReportTracker.PrefabOf", Number2,
+                $"ReportTracker.PrefabOf: returns {prefab} (line 173)");
+        }
+
+        return prefab;
+    }
+
+    private static void ReadBossIdentity(HitState state, Character character)
+    {
+        long user;
+        long id;
+        string prefab;
+        if (BossIdentity.TryGetIdentity(character, out state.Key, out user, out id, out prefab))
+        {
+            state.Prefab = prefab;
+            state.InstanceKey = BossCatalog.InstanceKey(prefab, state.Key);
+        }
+        else
+        {
+            state.Key = null;
+            state.InstanceKey = null;
+        }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ReportTracker.ReadBossIdentity", Number2,
+                $"ReportTracker.ReadBossIdentity: key={state.Key}, instanceKey={state.InstanceKey}");
+        }
     }
 
     /// <summary>
@@ -355,75 +384,61 @@ internal static partial class ReportTracker
                 $"ReportTracker.OnLocalPlayerDeath(death={death})");
         }
 
-        string playerName = death.PlayerName,
-            killerPrefab = death.KillerPrefab,
-            killerNameKey = death.KillerNameKey,
-            deathText = death.DeathText;
-        bool killedByPlayer = death.KilledByPlayer;
-        string killerObjectKey = death.KillerObjectKey,
-            finishingType = death.FinishingType,
-            environmentCause = death.EnvironmentCause;
-        float finishingDamage = death.FinishingDamage;
-
         try
         {
-            if (!Collecting())
+            if (Collecting())
             {
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("ReportTracker.OnLocalPlayerDeath:217", Number2,
-                        $"ReportTracker.OnLocalPlayerDeath: returns (line 217) - inputs (death={death})");
-                }
-
-                return;
+                ReportLocalDeath(death);
+            }
+        }
+        catch (Exception ex)
+        {
+            if (RuleLog.IsOn())
+            {
+                RuleLog.Verbose($"ReportTracker.437: caught {ex.GetType().FullName}: {ex.Message}");
             }
 
-            if (killedByPlayer)
+            RelayDiagnostics.Error("[Report] Could not report the player's death.", ex);
+        }
+    }
+
+    private static void ReportLocalDeath(DeathReport death)
+    {
+        string playerName = death.PlayerName;
+        string killerNameKey = death.KillerNameKey;
+
+        // A death by a player has no mob or boss behind it.
+        string killerPrefab = death.KilledByPlayer ? null : death.KillerPrefab;
+        string killerObjectKey = death.KilledByPlayer ? null : death.KillerObjectKey;
+        float finishingDamage = death.FinishingDamage;
+
+        string killerName = string.IsNullOrWhiteSpace(killerPrefab)
+            ? string.Empty
+            : EnglishNames.CreatureFromGame(killerNameKey, killerPrefab);
+        string cause = death.KilledByPlayer
+            ? PlayerKillCause
+            : ResolveDeathCause(killerName, death.DeathText, death.EnvironmentCause, playerName);
+
+        RelayDiagnostics.Info("[Report] Death reported: player='" + playerName + "', cause='" + cause +
+                              "', killer prefab='" + (killerPrefab ?? string.Empty) +
+                              "', finishing hit=" + DescribeFinishingHit(finishingDamage, death.FinishingType) + ".");
+
+        if (IsServerProcess())
+        {
+            ReportStats.RecordDeath(playerName);
+            ReportStats.RecordMobDeath(playerName, killerPrefab, killerName);
+            ReportStats.RecordDeathCause(playerName, cause, killerPrefab);
+            ReportStats.RecordDeathHit(playerName, cause, killerPrefab, finishingDamage, death.FinishingType);
+
+            if (!string.IsNullOrWhiteSpace(killerObjectKey))
             {
-                killerPrefab = null;
-                killerObjectKey = null;
+                ReportStats.RecordBossPlayerKill(killerPrefab, killerObjectKey);
             }
-
-            string killerName = string.IsNullOrWhiteSpace(killerPrefab)
-                ? string.Empty
-                : EnglishNames.CreatureFromGame(killerNameKey, killerPrefab);
-            string cause = killedByPlayer
-                ? PlayerKillCause
-                : ResolveDeathCause(killerName, deathText, environmentCause, playerName);
-
-            RelayDiagnostics.Info("[Report] Death reported: player='" + playerName + "', cause='" + cause +
-                                  "', killer prefab='" + (killerPrefab ?? string.Empty) +
-                                  "', finishing hit=" +
-                                  (finishingDamage > 0f
-                                      ? Math.Round(finishingDamage).ToString(CultureInfo.InvariantCulture) + " " +
-                                        (finishingType ?? string.Empty)
-                                      : "unknown") + ".");
-
-            if (IsServerProcess())
-            {
-                ReportStats.RecordDeath(playerName);
-                ReportStats.RecordMobDeath(playerName, killerPrefab, killerName);
-                ReportStats.RecordDeathCause(playerName, cause, killerPrefab);
-                ReportStats.RecordDeathHit(playerName, cause, killerPrefab, finishingDamage, finishingType);
-
-                if (!string.IsNullOrWhiteSpace(killerObjectKey))
-                {
-                    ReportStats.RecordBossPlayerKill(killerPrefab, killerObjectKey);
-                }
-
-                {
-                    if (RuleLog.IsOn())
-                    {
-                        ModLog.Every("ReportTracker.OnLocalPlayerDeath:241", Number2,
-                            $"ReportTracker.OnLocalPlayerDeath: returns (line 241) - inputs (death={death})");
-                    }
-
-                    return;
-                }
-            }
-
-            // The last field is the killer's object key for a boss death (empty otherwise); a server of an older build
-            // ignores it.
+        }
+        else
+        {
+            // The last field is the killer's object key for a boss death (empty otherwise); a server of an older
+            // build ignores it.
             SendEvent(ReportProtocol.EventPlayerDeath, killerPrefab ?? string.Empty, cause,
                 killerObjectKey ?? string.Empty);
 
@@ -431,17 +446,29 @@ internal static partial class ReportTracker
             // sent exactly as above, so the server files the hit under the same cause.
             if (finishingDamage > 0f)
             {
-                SendDeathHit(cause, finishingType, finishingDamage, killerPrefab);
+                SendDeathHit(cause, death.FinishingType, finishingDamage, killerPrefab);
             }
         }
-        catch (Exception ex)
-        {
-            if (RuleLog.IsOn())
-            {
-                RuleLog.Verbose($"ReportTracker.254: caught {ex.GetType().FullName}: {ex.Message}");
-            }
 
-            RelayDiagnostics.Error("[Report] Could not report the player's death.", ex);
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ReportTracker.ReportLocalDeath", Number2,
+                $"ReportTracker.ReportLocalDeath: player={playerName}, cause={cause}, killer={killerPrefab}");
         }
+    }
+
+    private static string DescribeFinishingHit(float damage, string type)
+    {
+        string described = damage > 0f
+            ? Math.Round(damage).ToString(CultureInfo.InvariantCulture) + " " + (type ?? string.Empty)
+            : "unknown";
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ReportTracker.DescribeFinishingHit", Number2,
+                $"ReportTracker.DescribeFinishingHit: returns {described} (line 397)");
+        }
+
+        return described;
     }
 }

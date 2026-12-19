@@ -217,19 +217,29 @@ internal sealed partial class ClientCaptureService
 
     private void BeginClip()
     {
-        if (QuitRequested)
-        {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("ClientCaptureService.BeginClip:144", Number2,
-                    $"ClientCaptureService.BeginClip: returns (line 144) - when QuitRequested: " +
-                    $"QuitRequested={QuitRequested}");
-            }
+        bool begin = CanBeginClip();
 
-            return;
+        if (begin)
+        {
+            StartClipRecording();
         }
 
-        if (string.IsNullOrWhiteSpace(ClipConfig.WebhookUrl.Value))
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ClientCaptureService.BeginClip", Number2,
+                $"ClientCaptureService.BeginClip: begin={begin}, _clipRecording={_clipRecording}");
+        }
+    }
+
+    private bool CanBeginClip()
+    {
+        bool can = true;
+
+        if (QuitRequested)
+        {
+            can = false;
+        }
+        else if (string.IsNullOrWhiteSpace(ClipConfig.WebhookUrl.Value))
         {
             if (!_warnedClipWebhookEmpty)
             {
@@ -237,35 +247,30 @@ internal sealed partial class ClientCaptureService
                 RelayDiagnostics.Warning("Clip requested, but [Clips] Server - Webhook URL is empty.");
             }
 
-            {
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("ClientCaptureService.BeginClip:154", Number2,
-                        $"ClientCaptureService.BeginClip: returns (line 154) - when " +
-                        $"string.IsNullOrWhiteSpace(ClipConfig.WebhookUrl.Value): " +
-                        $"ClipConfig.WebhookUrl.Value={ClipConfig.WebhookUrl.Value}");
-                }
-
-                return;
-            }
+            can = false;
         }
-
-        if (_clipRecording || _clipProcessing)
+        else if (_clipRecording || _clipProcessing)
         {
             RelayDiagnostics.Info(
                 "Clip hotkey pressed while the previous clip is still being recorded or sent; ignored.");
-            {
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("ClientCaptureService.BeginClip:160", Number2,
-                        $"ClientCaptureService.BeginClip: returns (line 160) - when _clipRecording || " +
-                        $"_clipProcessing: _clipRecording={_clipRecording}, _clipProcessing={_clipProcessing}");
-                }
-
-                return;
-            }
+            can = false;
+        }
+        else
+        {
+            // nothing else to do for this case
         }
 
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ClientCaptureService.CanBeginClip", Number2,
+                $"ClientCaptureService.CanBeginClip: returns {can} (line 150) - quit={QuitRequested}");
+        }
+
+        return can;
+    }
+
+    private void StartClipRecording()
+    {
         int pre = Mathf.Clamp(ClipConfig.PreDuration.Value, 2, 4);
         int post = Mathf.Clamp(ClipConfig.PostDuration.Value, 2, 4);
         float now = Time.unscaledTime;
@@ -285,6 +290,12 @@ internal sealed partial class ClientCaptureService
         RelayDiagnostics.Info("Clip hotkey pressed; saving the last " + pre + " s and the next " + post + " s.");
 
         _host.StartCoroutine(FinishClipRecording());
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ClientCaptureService.StartClipRecording", Number2,
+                $"ClientCaptureService.StartClipRecording: pre={pre}, post={post}, player={playerName}");
+        }
     }
 
     private IEnumerator FinishClipRecording()

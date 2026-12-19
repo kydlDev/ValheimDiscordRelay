@@ -20,106 +20,71 @@ internal static partial class BossKillTracker
     /// </summary>
     private static bool TryRequestRemoteVideo(string key, string prefab, string hoverName, bool ownVideo)
     {
+        bool requested = false;
+
+        if (BossConfig.UseLastAttackerVideo)
+        {
+            LastAttackerInfo attacker = TakeLastAttacker(key);
+
+            // When this client landed the last hit, its own video already is the last attacker's video.
+            if (attacker != null && !IsLocalPlayerUid(attacker.Uid) &&
+                BossVideoRpc.SendRequest(attacker.Uid, key, prefab, hoverName))
+            {
+                float now = Time.unscaledTime;
+                Remote[key] = new RemoteRequest
+                {
+                    Target = attacker.Uid,
+                    TargetName = attacker.Name,
+                    State = RemoteState.Pending,
+                    OwnVideo = ownVideo,
+                    ReplyDeadline = now + RemoteReplyTimeoutSeconds,
+                    ExpiresAt = now + RemoteEntryLifetimeSeconds
+                };
+
+                RelayDiagnostics.Info("Asked '" + attacker.Name + "' (last attacker) to record the boss video.");
+                requested = true;
+            }
+        }
+
         if (RuleLog.IsOn())
         {
             ModLog.Every("BossKillTracker.TryRequestRemoteVideo", Number2,
-                $"BossKillTracker.TryRequestRemoteVideo(key={key}, prefab={prefab}, hoverName={hoverName}, " +
-                $"ownVideo={ownVideo})");
+                $"BossKillTracker.TryRequestRemoteVideo: returns {requested} (line 113) - key={key}, " +
+                $"prefab={prefab}, ownVideo={ownVideo}");
         }
 
-        if (!BossConfig.UseLastAttackerVideo)
-        {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("BossKillTracker.TryRequestRemoteVideo:188", Number2,
-                    $"BossKillTracker.TryRequestRemoteVideo: returns false (line 188) - inputs (key={key}, " +
-                    $"prefab={prefab}, hoverName={hoverName}, ownVideo={ownVideo})");
-            }
+        return requested;
+    }
 
-            return false;
-        }
-
+    /// <summary>The last attacker noted for this boss (and forgotten), or null when none or too old.</summary>
+    private static LastAttackerInfo TakeLastAttacker(string key)
+    {
         LastAttackerInfo attacker;
         if (!LastAttackers.TryGetValue(key, out attacker))
         {
             RelayDiagnostics.Info(
                 "Video Source is Last Attacker, but no player hit was recorded here; using the boss owner's video.");
-            {
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("BossKillTracker.TryRequestRemoteVideo:194", Number2,
-                        $"BossKillTracker.TryRequestRemoteVideo: returns false (line 194) - inputs (key={key}, " +
-                        $"prefab={prefab}, hoverName={hoverName}, ownVideo={ownVideo})");
-                }
+            attacker = null;
+        }
+        else
+        {
+            LastAttackers.Remove(key);
 
-                return false;
+            if (Time.unscaledTime - attacker.Time > MaxLastAttackerAgeSeconds)
+            {
+                RelayDiagnostics.Info("The last player hit was more than " + (int)MaxLastAttackerAgeSeconds +
+                                      " s before the kill; using the boss owner's video.");
+                attacker = null;
             }
         }
 
-        LastAttackers.Remove(key);
-
-        if (Time.unscaledTime - attacker.Time > MaxLastAttackerAgeSeconds)
+        if (RuleLog.IsOn())
         {
-            RelayDiagnostics.Info("The last player hit was more than " + (int)MaxLastAttackerAgeSeconds +
-                                  " s before the kill; using the boss owner's video.");
-            {
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("BossKillTracker.TryRequestRemoteVideo:203", Number2,
-                        $"BossKillTracker.TryRequestRemoteVideo: returns false (line 203) - inputs (key={key}, " +
-                        $"prefab={prefab}, hoverName={hoverName}, ownVideo={ownVideo})");
-                }
-
-                return false;
-            }
+            ModLog.Every("BossKillTracker.TakeLastAttacker", Number2,
+                $"BossKillTracker.TakeLastAttacker: returns {attacker} (line 73) - key={key}");
         }
 
-        if (IsLocalPlayerUid(attacker.Uid))
-        {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("BossKillTracker.TryRequestRemoteVideo:207", Number2,
-                    $"BossKillTracker.TryRequestRemoteVideo: returns false (line 207) - inputs (key={key}, " +
-                    $"prefab={prefab}, hoverName={hoverName}, ownVideo={ownVideo})");
-            }
-
-            return false;
-        } // this client landed the last hit: its own video already is the last attacker's video
-
-        if (!BossVideoRpc.SendRequest(attacker.Uid, key, prefab, hoverName))
-        {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("BossKillTracker.TryRequestRemoteVideo:210", Number2,
-                    $"BossKillTracker.TryRequestRemoteVideo: returns false (line 210) - inputs (key={key}, " +
-                    $"prefab={prefab}, hoverName={hoverName}, ownVideo={ownVideo})");
-            }
-
-            return false;
-        }
-
-        float now = Time.unscaledTime;
-        Remote[key] = new RemoteRequest
-        {
-            Target = attacker.Uid,
-            TargetName = attacker.Name,
-            State = RemoteState.Pending,
-            OwnVideo = ownVideo,
-            ReplyDeadline = now + RemoteReplyTimeoutSeconds,
-            ExpiresAt = now + RemoteEntryLifetimeSeconds
-        };
-
-        RelayDiagnostics.Info("Asked '" + attacker.Name + "' (last attacker) to record the boss video.");
-        {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("BossKillTracker.TryRequestRemoteVideo:224", Number2,
-                    $"BossKillTracker.TryRequestRemoteVideo: returns true (line 224) - inputs (key={key}, " +
-                    $"prefab={prefab}, hoverName={hoverName}, ownVideo={ownVideo})");
-            }
-
-            return true;
-        }
+        return attacker;
     }
 
     private static void ProcessRemoteRequests()
@@ -130,69 +95,74 @@ internal static partial class BossKillTracker
             BossVideoRpc.SendReply(ready.Key, ready.Value, BossVideoRpc.StatusReady);
         }
 
-        if (Remote.Count == 0)
+        if (Remote.Count > 0)
         {
-            if (RuleLog.IsOn())
+            float now = Time.unscaledTime;
+            var noAnswer = new List<string>();
+            var expired = new List<string>();
+
+            foreach (KeyValuePair<string, RemoteRequest> pair in Remote)
             {
-                ModLog.Every("BossKillTracker.ProcessRemoteRequests:235", Number2,
-                    $"BossKillTracker.ProcessRemoteRequests: returns (line 235) - when Remote.Count == 0: " +
-                    $"Remote.Count={Remote.Count}");
+                SortRemote(now, pair, noAnswer, expired);
             }
 
-            return;
-        }
-
-        float now = Time.unscaledTime;
-        List<string> noAnswer = null;
-        List<string> expired = null;
-
-        foreach (KeyValuePair<string, RemoteRequest> pair in Remote)
-        {
-            if (now >= pair.Value.ExpiresAt)
-            {
-                if (expired == null)
-                {
-                    expired = new List<string>();
-                }
-
-                expired.Add(pair.Key);
-            }
-            else if (pair.Value.State == RemoteState.Pending && !pair.Value.OwnVideo && now >= pair.Value.ReplyDeadline)
-            {
-                if (noAnswer == null)
-                {
-                    noAnswer = new List<string>();
-                }
-
-                noAnswer.Add(pair.Key);
-            }
-            else
-            {
-                // nothing else to do for this case
-            }
-        }
-
-        if (noAnswer != null)
-        {
             foreach (string key in noAnswer)
             {
-                RemoteRequest request = Remote[key];
-                request.State = RemoteState.Declined;
-                BossVideoRpc.SendCancel(request.Target, key);
-
-                RelayDiagnostics.Warning(
-                    "The last attacker did not answer the boss video request; sending the boss announcement without " +
-                    "a video.");
-                SendDeferredDeath(key);
+                GiveUpOnRemote(key);
             }
-        }
 
-        if (expired != null)
-        {
             foreach (string key in expired)
             {
                 Remote.Remove(key);
             }
+        }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("BossKillTracker.ProcessRemoteRequests", Number2,
+                $"BossKillTracker.ProcessRemoteRequests: pending={Remote.Count}");
+        }
+    }
+
+    private static void SortRemote(float now, KeyValuePair<string, RemoteRequest> pair, List<string> noAnswer,
+        List<string> expired)
+    {
+        if (now >= pair.Value.ExpiresAt)
+        {
+            expired.Add(pair.Key);
+        }
+        else if (pair.Value.State == RemoteState.Pending && !pair.Value.OwnVideo && now >= pair.Value.ReplyDeadline)
+        {
+            noAnswer.Add(pair.Key);
+        }
+        else
+        {
+            // nothing else to do for this case
+        }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("BossKillTracker.SortRemote", Number2,
+                $"BossKillTracker.SortRemote: key={pair.Key}, now={now}, expired={expired.Count}, " +
+                $"noAnswer={noAnswer.Count}");
+        }
+    }
+
+    private static void GiveUpOnRemote(string key)
+    {
+        RemoteRequest request = Remote[key];
+        request.State = RemoteState.Declined;
+        BossVideoRpc.SendCancel(request.Target, key);
+
+        RelayDiagnostics.Warning(
+            "The last attacker did not answer the boss video request; sending the boss announcement without " +
+            "a video.");
+        SendDeferredDeath(key);
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("BossKillTracker.GiveUpOnRemote", Number2,
+                $"BossKillTracker.GiveUpOnRemote: key={key}, target={request.Target}");
         }
     }
 

@@ -26,84 +26,118 @@ internal sealed partial class WebhookWorker
     private const int Number200 = 200;
     private const int Number1000 = 1000;
 
+    /// <summary>What a delivery attempt decided about the next one.</summary>
+    private enum RetryStep
+    {
+        Sent,
+        GiveUp,
+        TryAgain
+    }
+
     /// <returns>True only when Discord confirmed the message with a 2xx answer.</returns>
     private bool SendWithRetries(WebhookItem item)
     {
-        if (RuleLog.IsOn())
+        const int maxAttempts = 5;
+        bool sent = false;
+        bool gaveUp = false;
+
+        for (int attempt = 1; attempt <= maxAttempts && !_stopping && !sent && !gaveUp; attempt++)
         {
-            ModLog.Verbose($"Item.SendWithRetries(item={item})");
+            RetryStep step = TryAttempt(item, attempt, maxAttempts);
+            sent = step == RetryStep.Sent;
+            gaveUp = step == RetryStep.GiveUp;
         }
 
-        const int maxAttempts = 5;
-
-        for (int attempt = 1; attempt <= maxAttempts && !_stopping; attempt++)
+        if (RuleLog.IsOn())
         {
-            // During a shutdown drain, a request is only started while there is time left for it to answer.
-            int timeoutMs = 10000;
-            if (_draining)
-            {
-                int left = DrainTimeLeftMs();
-                if (left <= 0)
-                {
-                    if (RuleLog.IsOn())
-                    {
-                        ModLog.Verbose($"Item.SendWithRetries: returns false (line 346) - inputs (item={item})");
-                    }
+            ModLog.Verbose($"Item.SendWithRetries: returns {sent} (line 370) - inputs (item={item})");
+        }
 
-                    return false;
-                }
+        return sent;
+    }
 
-                timeoutMs = Math.Max(Number1000, Math.Min(timeoutMs, left));
-            }
+    private RetryStep TryAttempt(WebhookItem item, int attempt, int maxAttempts)
+    {
+        RetryStep step;
+        int timeoutMs = AttemptTimeoutMs();
 
+        if (timeoutMs <= 0)
+        {
+            step = RetryStep.GiveUp;
+        }
+        else
+        {
             SendOutcome outcome = Send(item, timeoutMs);
+
             if (outcome.Success)
             {
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Verbose($"Item.SendWithRetries: returns true (line 353) - inputs (item={item})");
-                }
-
-                return true;
+                step = RetryStep.Sent;
             }
-
-            if (outcome.StopRetrying)
+            else if (outcome.StopRetrying)
             {
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Verbose($"Item.SendWithRetries: returns false (line 356) - inputs (item={item})");
-                }
-
-                return false;
+                step = RetryStep.GiveUp;
             }
-
-            int delay = outcome.RetryDelayMs ?? Math.Min(30000, 1000 * (1 << Math.Min(attempt - 1, 4)));
-            if (attempt < maxAttempts)
+            else
             {
-                // A wait that would use up the drain time is pointless: the message is given up on now.
-                if (_draining && delay >= DrainTimeLeftMs())
-                {
-                    if (RuleLog.IsOn())
-                    {
-                        ModLog.Verbose($"Item.SendWithRetries: returns false (line 363) - inputs (item={item})");
-                    }
+                step = WaitBeforeRetry(outcome, attempt, maxAttempts);
+            }
+        }
 
-                    return false;
-                }
+        if (RuleLog.IsOn())
+        {
+            ModLog.Verbose($"Item.TryAttempt: returns {step} (line 356) - attempt={attempt}, timeoutMs={timeoutMs}");
+        }
 
+        return step;
+    }
+
+    /// <summary>
+    ///     The time one request may take. During a shutdown drain a request is only started while there is time left
+    ///     for it to answer; 0 means there is none.
+    /// </summary>
+    private int AttemptTimeoutMs()
+    {
+        int timeoutMs = 10000;
+
+        if (_draining)
+        {
+            int left = DrainTimeLeftMs();
+            timeoutMs = left <= 0 ? 0 : Math.Max(Number1000, Math.Min(timeoutMs, left));
+        }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Verbose($"Item.AttemptTimeoutMs: returns {timeoutMs} (line 346)");
+        }
+
+        return timeoutMs;
+    }
+
+    private RetryStep WaitBeforeRetry(SendOutcome outcome, int attempt, int maxAttempts)
+    {
+        RetryStep step = RetryStep.TryAgain;
+        int delay = outcome.RetryDelayMs ?? Math.Min(30000, 1000 * (1 << Math.Min(attempt - 1, 4)));
+
+        if (attempt < maxAttempts)
+        {
+            // A wait that would use up the drain time is pointless: the message is given up on now.
+            if (_draining && delay >= DrainTimeLeftMs())
+            {
+                step = RetryStep.GiveUp;
+            }
+            else
+            {
                 RelayDiagnostics.Warning("Retrying Discord webhook delivery in " + delay + " ms.");
                 Thread.Sleep(delay);
             }
         }
 
+        if (RuleLog.IsOn())
         {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Verbose($"Item.SendWithRetries: returns false (line 370) - inputs (item={item})");
-            }
-
-            return false;
+            ModLog.Verbose($"Item.WaitBeforeRetry: returns {step} (line 363) - delay={delay}, attempt={attempt}");
         }
+
+        return step;
     }
 
     /// <summary>
@@ -114,68 +148,13 @@ internal sealed partial class WebhookWorker
     /// <returns>The outcome: success, a retry delay, or a fatal stop.</returns>
     private SendOutcome Send(WebhookItem item, int timeoutMs)
     {
-        if (RuleLog.IsOn())
-        {
-            ModLog.Every("SendOutcome.Send", Number2, $"SendOutcome.Send(item={item}, timeoutMs={timeoutMs})");
-        }
-
+        SendOutcome outcome;
         HttpWebResponse response = null;
+
         try
         {
-            string payload = item.PayloadJson ?? DiscordFormatting.BuildWebhookJson(item.Username, item.Content);
-
-            HttpSecurity.EnsureTls12();
-
-            var request = (HttpWebRequest)WebRequest.Create(item.WebhookUrl);
-            request.Method = "POST";
-            request.ContentType = "application/json";
-            request.UserAgent = "ValheimDiscordRelay/" + ValheimDiscordRelayPlugin.ModVersion;
-            request.Timeout = timeoutMs;
-            request.ReadWriteTimeout = timeoutMs;
-
-            byte[] data = Encoding.UTF8.GetBytes(payload);
-            request.ContentLength = data.Length;
-
-            using (Stream stream = request.GetRequestStream())
-            {
-                stream.Write(data, 0, data.Length);
-            }
-
-            response = (HttpWebResponse)request.GetResponse();
-
-            int status = (int)response.StatusCode;
-            if (status >= Number200 && status < Number300)
-            {
-                if (AdminConfig.LogSuccessfulSends.Value)
-                {
-                    string who = string.IsNullOrEmpty(item.Username) ? "a" : item.Username;
-                    RelayDiagnostics.Info(item.Label != null
-                        ? "Relayed " + item.Label + " to Discord."
-                        : "Relayed " + who + " chat message to Discord.");
-                }
-
-                {
-                    var sendResult = new SendOutcome { Success = true };
-                    if (RuleLog.IsOn())
-                    {
-                        ModLog.Every("SendOutcome.Send:418", Number2,
-                            $"SendOutcome.Send: returns {sendResult} (line 418)");
-                    }
-
-                    return sendResult;
-                }
-            }
-
-            RelayDiagnostics.Warning("Discord webhook returned HTTP " + status + ".");
-            {
-                var sendValue = new SendOutcome();
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("SendOutcome.Send:422", Number2, $"SendOutcome.Send: returns {sendValue} (line 422)");
-                }
-
-                return sendValue;
-            }
+            response = Post(item, timeoutMs);
+            outcome = JudgeStatus(item, (int)response.StatusCode);
         }
         catch (WebException ex)
         {
@@ -185,86 +164,7 @@ internal sealed partial class WebhookWorker
             }
 
             response = ex.Response as HttpWebResponse;
-            int status = response != null ? (int)response.StatusCode : 0;
-
-            if (status == Number429)
-            {
-                int delay = WebhookRules.GetRetryAfterMilliseconds(response);
-                RelayDiagnostics.Warning("Discord webhook rate limited the relay; waiting " + delay + " ms.");
-                {
-                    var send2 = new SendOutcome { RetryDelayMs = delay };
-                    if (RuleLog.IsOn())
-                    {
-                        ModLog.Every("SendOutcome.Send:433", Number2, $"SendOutcome.Send: returns {send2} (line 433)");
-                    }
-
-                    return send2;
-                }
-            }
-
-            if (status >= Number500 && status <= Number599)
-            {
-                RelayDiagnostics.Warning("Discord webhook returned HTTP " + status + ".");
-                {
-                    var send3 = new SendOutcome();
-                    if (RuleLog.IsOn())
-                    {
-                        ModLog.Every("SendOutcome.Send:439", Number2, $"SendOutcome.Send: returns {send3} (line 439)");
-                    }
-
-                    return send3;
-                }
-            }
-
-            // HTTP 400 on a chat line: Discord refuses sender names that contain "discord" or "clyde". Resend once
-            // under a neutral name with the player name in the text, instead of losing the message.
-            string fallbackName;
-            string fallbackContent;
-            if (status == Number400 && item.PayloadJson == null && !item.NameFallbackUsed &&
-                DiscordNameFallback.TryBuild(item.Username, item.Content, out fallbackName, out fallbackContent))
-            {
-                RelayDiagnostics.Warning("Discord refused the sender name '" + item.Username +
-                                         "' (HTTP 400); resending the message once under '" + fallbackName + "'.");
-                item.NameFallbackUsed = true;
-                item.Username = fallbackName;
-                item.Content = fallbackContent;
-                {
-                    var send4 = new SendOutcome { RetryDelayMs = 0 };
-                    if (RuleLog.IsOn())
-                    {
-                        ModLog.Every("SendOutcome.Send:452", Number2, $"SendOutcome.Send: returns {send4} (line 452)");
-                    }
-
-                    return send4;
-                }
-            }
-
-            // No HTTP answer at all (timeout, DNS failure, refused or dropped connection): a network blip, not a
-            // rejection by Discord, so it is retried with the normal backoff instead of dropping the message.
-            if (response == null && ex.Status != WebExceptionStatus.RequestCanceled)
-            {
-                RelayDiagnostics.Warning("Discord webhook could not be reached (" + ex.Status + "): " + ex.Message);
-                {
-                    var send5 = new SendOutcome();
-                    if (RuleLog.IsOn())
-                    {
-                        ModLog.Every("SendOutcome.Send:459", Number2, $"SendOutcome.Send: returns {send5} (line 459)");
-                    }
-
-                    return send5;
-                }
-            }
-
-            RelayDiagnostics.Error("Discord webhook request failed.", ex);
-            {
-                var send6 = new SendOutcome { StopRetrying = true };
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("SendOutcome.Send:463", Number2, $"SendOutcome.Send: returns {send6} (line 463)");
-                }
-
-                return send6;
-            }
+            outcome = JudgeFailure(item, ex, response);
         }
         catch (Exception ex)
         {
@@ -274,15 +174,7 @@ internal sealed partial class WebhookWorker
             }
 
             RelayDiagnostics.Error("Discord webhook request failed.", ex);
-            {
-                var send7 = new SendOutcome { StopRetrying = true };
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("SendOutcome.Send:468", Number2, $"SendOutcome.Send: returns {send7} (line 468)");
-                }
-
-                return send7;
-            }
+            outcome = new SendOutcome { StopRetrying = true };
         }
         finally
         {
@@ -291,5 +183,152 @@ internal sealed partial class WebhookWorker
                 response.Dispose();
             }
         }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("SendOutcome.Send", Number2,
+                $"SendOutcome.Send: returns {outcome} (line 468) - item={item}, timeoutMs={timeoutMs}");
+        }
+
+        return outcome;
+    }
+
+    /// <summary>Posts the item to its webhook and returns the answer; a non-2xx answer throws a WebException.</summary>
+    private static HttpWebResponse Post(WebhookItem item, int timeoutMs)
+    {
+        string payload = item.PayloadJson ?? DiscordFormatting.BuildWebhookJson(item.Username, item.Content);
+
+        HttpSecurity.EnsureTls12();
+
+        var request = (HttpWebRequest)WebRequest.Create(new Uri(item.WebhookUrl));
+        request.Method = "POST";
+        request.ContentType = "application/json";
+        request.UserAgent = "ValheimDiscordRelay/" + ValheimDiscordRelayPlugin.ModVersion;
+        request.Timeout = timeoutMs;
+        request.ReadWriteTimeout = timeoutMs;
+
+        byte[] data = Encoding.UTF8.GetBytes(payload);
+        request.ContentLength = data.Length;
+
+        using (Stream stream = request.GetRequestStream())
+        {
+            stream.Write(data, 0, data.Length);
+        }
+
+        var response = (HttpWebResponse)request.GetResponse();
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("WebhookWorker.Post", Number2,
+                $"WebhookWorker.Post: returns {response} (line 410) - bytes={data.Length}, timeoutMs={timeoutMs}");
+        }
+
+        return response;
+    }
+
+    /// <summary>The outcome of an answer Discord gave without an error: success on 2xx, else a plain retry.</summary>
+    private static SendOutcome JudgeStatus(WebhookItem item, int status)
+    {
+        SendOutcome outcome;
+
+        if (status >= Number200 && status < Number300)
+        {
+            if (AdminConfig.LogSuccessfulSends.Value)
+            {
+                string who = string.IsNullOrEmpty(item.Username) ? "a" : item.Username;
+                RelayDiagnostics.Info(item.Label != null
+                    ? "Relayed " + item.Label + " to Discord."
+                    : "Relayed " + who + " chat message to Discord.");
+            }
+
+            outcome = new SendOutcome { Success = true };
+        }
+        else
+        {
+            RelayDiagnostics.Warning("Discord webhook returned HTTP " + status + ".");
+            outcome = new SendOutcome();
+        }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("WebhookWorker.JudgeStatus", Number2,
+                $"WebhookWorker.JudgeStatus: returns {outcome} (line 418) - status={status}");
+        }
+
+        return outcome;
+    }
+
+    /// <summary>What to do after Discord answered with an error or did not answer at all.</summary>
+    private static SendOutcome JudgeFailure(WebhookItem item, WebException ex, HttpWebResponse response)
+    {
+        int status = response != null ? (int)response.StatusCode : 0;
+        SendOutcome outcome;
+
+        if (status == Number429)
+        {
+            int delay = WebhookRules.GetRetryAfterMilliseconds(response);
+            RelayDiagnostics.Warning("Discord webhook rate limited the relay; waiting " + delay + " ms.");
+            outcome = new SendOutcome { RetryDelayMs = delay };
+        }
+        else if (status >= Number500 && status <= Number599)
+        {
+            RelayDiagnostics.Warning("Discord webhook returned HTTP " + status + ".");
+            outcome = new SendOutcome();
+        }
+        else
+        {
+            outcome = FallbackOrFail(item, ex, response, status);
+        }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("WebhookWorker.JudgeFailure", Number2,
+                $"WebhookWorker.JudgeFailure: returns {outcome} (line 433) - status={status}");
+        }
+
+        return outcome;
+    }
+
+    private static SendOutcome FallbackOrFail(WebhookItem item, WebException ex, HttpWebResponse response, int status)
+    {
+        SendOutcome outcome;
+
+        // HTTP 400 on a chat line: Discord refuses sender names that contain "discord" or "clyde". Resend once
+        // under a neutral name with the player name in the text, instead of losing the message.
+        string fallbackName = null;
+        string fallbackContent = null;
+        bool fallback = status == Number400 && item.PayloadJson == null && !item.NameFallbackUsed;
+        fallback = fallback &&
+                   DiscordNameFallback.TryBuild(item.Username, item.Content, out fallbackName, out fallbackContent);
+
+        if (fallback)
+        {
+            RelayDiagnostics.Warning("Discord refused the sender name '" + item.Username +
+                                     "' (HTTP 400); resending the message once under '" + fallbackName + "'.");
+            item.NameFallbackUsed = true;
+            item.Username = fallbackName;
+            item.Content = fallbackContent;
+            outcome = new SendOutcome { RetryDelayMs = 0 };
+        }
+        else if (response == null && ex.Status != WebExceptionStatus.RequestCanceled)
+        {
+            // No HTTP answer at all (timeout, DNS failure, refused or dropped connection): a network blip, not a
+            // rejection by Discord, so it is retried with the normal backoff instead of dropping the message.
+            RelayDiagnostics.Warning("Discord webhook could not be reached (" + ex.Status + "): " + ex.Message);
+            outcome = new SendOutcome();
+        }
+        else
+        {
+            RelayDiagnostics.Error("Discord webhook request failed.", ex);
+            outcome = new SendOutcome { StopRetrying = true };
+        }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("WebhookWorker.FallbackOrFail", Number2,
+                $"WebhookWorker.FallbackOrFail: returns {outcome} (line 452) - status={status}, fallback={fallback}");
+        }
+
+        return outcome;
     }
 }

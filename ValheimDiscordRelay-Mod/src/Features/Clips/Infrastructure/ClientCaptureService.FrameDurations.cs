@@ -23,6 +23,7 @@ internal sealed partial class ClientCaptureService
     ///     Largest difference, in seconds, between the footage a clip was meant to hold and what the buffer delivered.
     /// </summary>
     private const double FootageLengthToleranceSeconds = 1.0;
+    private const double MillisecondsPerSecond = 1000d;
 
     /// <summary>
     ///     The playback report of the video that was planned last, or null before the first one. Read by the in-game
@@ -81,8 +82,9 @@ internal sealed partial class ClientCaptureService
         long playbackMs = SumMilliseconds(durations);
         LastPlaybackReport = new PlaybackReport(rate, playbackMs);
 
+        double playbackSeconds = playbackMs / MillisecondsPerSecond;
         RelayDiagnostics.Info(Invariant(
-            $"[{label}] Captured {rate}; plays {playbackMs / 1000d:0.00} s, span {rate.SpanSeconds:0.00} s."));
+            $"[{label}] Captured {rate}; plays {playbackSeconds:0.00} s, span {rate.SpanSeconds:0.00} s."));
 
         RelayDiagnostics.Check($"{label} capture rate", rate.EffectiveFps, targetFps,
             targetFps * FrameTiming.CaptureRateTolerance, "fps");

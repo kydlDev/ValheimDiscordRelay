@@ -100,306 +100,336 @@ internal static class WebPProcessRunner
     private static bool RunEncoderProcess(string toolPath, string commandLine, string workingDirectory, string output,
         string label)
     {
-        if (RuleLog.IsOn())
-        {
-            RuleLog.Verbose(
-                $"WebPProcessRunner.RunEncoderProcess(toolPath={toolPath}, commandLine={commandLine}, " +
-                $"workingDirectory={workingDirectory}, output={output}, label={label})");
-        }
-
-        var psi = new ProcessStartInfo
-        {
-            FileName = toolPath,
-            Arguments = commandLine,
-            WorkingDirectory = workingDirectory,
-            UseShellExecute = false,
-            CreateNoWindow = true,
-            RedirectStandardOutput = true,
-            RedirectStandardError = true
-        };
+        bool success = false;
 
         using (var process = new Process())
         {
-            process.StartInfo = psi;
-
-            try
+            process.StartInfo = new ProcessStartInfo
             {
-                if (!process.Start())
-                {
-                    RelayDiagnostics.Error("img2webp process could not be started (" + label + ").");
-                    {
-                        if (RuleLog.IsOn())
-                        {
-                            RuleLog.Verbose(
-                                $"WebPProcessRunner.RunEncoderProcess: returns false (line 62) - inputs " +
-                                $"(toolPath={toolPath}, commandLine={commandLine}, " +
-                                $"workingDirectory={workingDirectory}, output={output}, label={label})");
-                        }
+                FileName = toolPath,
+                Arguments = commandLine,
+                WorkingDirectory = workingDirectory,
+                UseShellExecute = false,
+                CreateNoWindow = true,
+                RedirectStandardOutput = true,
+                RedirectStandardError = true
+            };
 
-                        return false;
+            if (TryStart(process, toolPath, label))
+            {
+                LowerPriority(process);
+                Register(process);
+
+                try
+                {
+                    success = AwaitEncoder(process, toolPath, output, label);
+                }
+                finally
+                {
+                    lock (ActiveSync)
+                    {
+                        ActiveProcesses.Remove(process);
                     }
                 }
+            }
+        }
+
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Verbose(
+                $"WebPProcessRunner.RunEncoderProcess: returns {success} (line 172) - inputs " +
+                $"(toolPath={toolPath}, commandLine={commandLine}, workingDirectory={workingDirectory}, " +
+                $"output={output}, label={label})");
+        }
+
+        return success;
+    }
+
+    private static bool TryStart(Process process, string toolPath, string label)
+    {
+        bool started = false;
+
+        try
+        {
+            started = process.Start();
+
+            if (!started)
+            {
+                RelayDiagnostics.Error("img2webp process could not be started (" + label + ").");
+            }
+        }
+        catch (Exception ex)
+        {
+            if (RuleLog.IsOn())
+            {
+                RuleLog.Verbose($"WebPProcessRunner.65: caught {ex.GetType().FullName}: {ex.Message}");
+            }
+
+            RelayDiagnostics.Error("Could not start img2webp (" + label + "). Executable='" + toolPath + "'.", ex);
+        }
+
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Verbose($"WebPProcessRunner.TryStart: returns {started} (line 62) - label={label}");
+        }
+
+        return started;
+    }
+
+    /// <summary>
+    ///     The game keeps running while a clip encodes (the player respawns and plays on), so the encoder must not take
+    ///     CPU time away from it.
+    /// </summary>
+    private static void LowerPriority(Process process)
+    {
+        try
+        {
+            process.PriorityClass = ProcessPriorityClass.BelowNormal;
+        }
+        catch (Exception ex)
+        {
+            if (RuleLog.IsOn())
+            {
+                RuleLog.Verbose($"WebPProcessRunner.75: caught {ex.GetType().FullName}: {ex.Message}");
+            }
+
+            RelayDiagnostics.Debug("Could not lower the img2webp priority: " + ex.Message);
+        }
+
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Verbose($"WebPProcessRunner.LowerPriority: process={process}");
+        }
+    }
+
+    /// <summary>
+    ///     Registered so a quit can kill it. Checked under the same lock CancelActive uses, so a quit that lands
+    ///     between Start() and here still kills this process.
+    /// </summary>
+    private static void Register(Process process)
+    {
+        lock (ActiveSync)
+        {
+            ActiveProcesses.Add(process);
+
+            if (_cancelled)
+            {
+                TryKill(process, false);
+            }
+        }
+
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Verbose($"WebPProcessRunner.Register: cancelled={_cancelled}");
+        }
+    }
+
+    /// <summary>Kills the process (only if it still runs, when asked); the failure, or null when it worked.</summary>
+    private static Exception TryKill(Process process, bool onlyIfRunning)
+    {
+        Exception failure = null;
+
+        try
+        {
+            if (!onlyIfRunning || !process.HasExited)
+            {
+                process.Kill();
+            }
+        }
+        catch (Exception caught)
+        {
+            if (RuleLog.IsOn())
+            {
+                RuleLog.Verbose($"WebPProcessRunner.86: caught {caught.GetType().FullName}: {caught.Message}");
+            }
+
+            failure = caught;
+        }
+
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Verbose(
+                $"WebPProcessRunner.TryKill: returns {failure} (line 122) - onlyIfRunning={onlyIfRunning}");
+        }
+
+        return failure;
+    }
+
+    /// <summary>What one reader thread got from one of the encoder's output streams.</summary>
+    private sealed class StreamText
+    {
+        internal string Text = string.Empty;
+        internal Exception Failure;
+    }
+
+    private static Thread StartReader(Func<string> read, StreamText result)
+    {
+        var thread = new Thread(() =>
+        {
+            try
+            {
+                result.Text = read();
             }
             catch (Exception ex)
             {
                 if (RuleLog.IsOn())
                 {
-                    RuleLog.Verbose($"WebPProcessRunner.65: caught {ex.GetType().FullName}: {ex.Message}");
+                    RuleLog.Verbose($"WebPProcessRunner.100: caught {ex.GetType().FullName}: {ex.Message}");
                 }
 
-                RelayDiagnostics.Error("Could not start img2webp (" + label + "). Executable='" + toolPath + "'.", ex);
-                {
-                    if (RuleLog.IsOn())
-                    {
-                        RuleLog.Verbose(
-                            $"WebPProcessRunner.RunEncoderProcess: returns false (line 68) - inputs " +
-                            $"(toolPath={toolPath}, commandLine={commandLine}, " +
-                            $"workingDirectory={workingDirectory}, output={output}, label={label})");
-                    }
-
-                    return false;
-                }
+                result.Failure = ex;
             }
+        });
 
-            // The game keeps running while a clip encodes (the player respawns and plays on), so the encoder must not
-            // take CPU time away from it.
-            try
-            {
-                process.PriorityClass = ProcessPriorityClass.BelowNormal;
-            }
-            catch (Exception ex)
-            {
-                if (RuleLog.IsOn())
-                {
-                    RuleLog.Verbose($"WebPProcessRunner.75: caught {ex.GetType().FullName}: {ex.Message}");
-                }
+        thread.IsBackground = true;
+        thread.Start();
 
-                RelayDiagnostics.Debug("Could not lower the img2webp priority: " + ex.Message);
-            }
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Verbose($"WebPProcessRunner.StartReader: returns {thread} (line 106)");
+        }
 
-            // Registered so a quit can kill it. Checked under the same lock CancelActive uses, so a quit that lands
-            // between Start() and here still kills this process.
-            lock (ActiveSync)
-            {
-                ActiveProcesses.Add(process);
+        return thread;
+    }
 
-                if (_cancelled)
-                {
-                    try
-                    {
-                        process.Kill();
-                    }
-                    catch (Exception caught)
-                    {
-                        if (RuleLog.IsOn())
-                        {
-                            RuleLog.Verbose(
-                                $"WebPProcessRunner.86: caught {caught.GetType().FullName}: {caught.Message}");
-                        }
-                    }
-                }
-            }
+    /// <summary>Waits for the encoder (or the end of the game) and judges how it ended.</summary>
+    private static bool AwaitEncoder(Process process, string toolPath, string output, string label)
+    {
+        var stdout = new StreamText();
+        var stderr = new StreamText();
+        Thread stdoutThread = StartReader(() => process.StandardOutput.ReadToEnd(), stdout);
+        Thread stderrThread = StartReader(() => process.StandardError.ReadToEnd(), stderr);
 
-            try
-            {
-                string stdout = string.Empty;
-                string stderr = string.Empty;
-                Exception stdoutException = null;
-                Exception stderrException = null;
+        bool exited = process.WaitForExit(EncoderTimeoutMilliseconds);
+        bool success;
 
-                var stdoutThread = new Thread(() =>
-                {
-                    try
-                    {
-                        stdout = process.StandardOutput.ReadToEnd();
-                    }
-                    catch (Exception ex)
-                    {
-                        if (RuleLog.IsOn())
-                        {
-                            RuleLog.Verbose($"WebPProcessRunner.100: caught {ex.GetType().FullName}: {ex.Message}");
-                        }
+        if (_cancelled)
+        {
+            success = AbandonCancelled(process, output, label);
+        }
+        else if (!exited)
+        {
+            success = AbandonTimedOut(process, toolPath, output, label);
+            stdoutThread.Join(Number5000);
+            stderrThread.Join(Number5000);
+        }
+        else
+        {
+            stdoutThread.Join(Number5000);
+            stderrThread.Join(Number5000);
+            success = JudgeFinished(process, output, label, stdout, stderr);
+        }
 
-                        stdoutException = ex;
-                    }
-                });
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Verbose($"WebPProcessRunner.AwaitEncoder: returns {success} (line 138) - label={label}");
+        }
 
-                var stderrThread = new Thread(() =>
-                {
-                    try
-                    {
-                        stderr = process.StandardError.ReadToEnd();
-                    }
-                    catch (Exception ex)
-                    {
-                        if (RuleLog.IsOn())
-                        {
-                            RuleLog.Verbose($"WebPProcessRunner.106: caught {ex.GetType().FullName}: {ex.Message}");
-                        }
+        return success;
+    }
 
-                        stderrException = ex;
-                    }
-                });
+    /// <summary>
+    ///     The game is quitting and CancelActive killed the encoder. Do not wait for the reader threads (they are
+    ///     background threads and end on their own).
+    /// </summary>
+    private static bool AbandonCancelled(Process process, string output, string label)
+    {
+        RelayDiagnostics.Info("WebP encode (" + label + ") cancelled because the game is quitting.");
+        TryKill(process, true);
+        WebPTool.SafeDelete(output);
 
-                stdoutThread.IsBackground = true;
-                stderrThread.IsBackground = true;
-                stdoutThread.Start();
-                stderrThread.Start();
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Verbose($"WebPProcessRunner.AbandonCancelled: returns false (line 123) - output={output}");
+        }
 
-                bool exited = process.WaitForExit(EncoderTimeoutMilliseconds);
+        return false;
+    }
 
-                if (_cancelled)
-                {
-                    // The game is quitting and CancelActive killed the encoder. Do not wait for the reader threads
-                    // (they are background threads and end on their own).
-                    RelayDiagnostics.Info("WebP encode (" + label + ") cancelled because the game is quitting.");
-                    try
-                    {
-                        if (!process.HasExited)
-                        {
-                            process.Kill();
-                        }
-                    }
-                    catch (Exception caught)
-                    {
-                        if (RuleLog.IsOn())
-                        {
-                            RuleLog.Verbose(
-                                $"WebPProcessRunner.122: caught {caught.GetType().FullName}: {caught.Message}");
-                        }
-                    }
+    private static bool AbandonTimedOut(Process process, string toolPath, string output, string label)
+    {
+        RelayDiagnostics.Error(
+            "img2webp (" + label + ") timed out after " + EncoderTimeoutMilliseconds +
+            " ms. Executable='" + toolPath +
+            "', Output='" + output + "'.");
 
-                    WebPTool.SafeDelete(output);
-                    {
-                        if (RuleLog.IsOn())
-                        {
-                            RuleLog.Verbose(
-                                $"WebPProcessRunner.RunEncoderProcess: returns false (line 123) - inputs " +
-                                $"(toolPath={toolPath}, commandLine={commandLine}, " +
-                                $"workingDirectory={workingDirectory}, output={output}, label={label})");
-                        }
+        Exception failure = TryKill(process, false);
+        if (failure != null)
+        {
+            RelayDiagnostics.Error("Could not terminate timed-out img2webp process.", failure);
+        }
 
-                        return false;
-                    }
-                }
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Verbose($"WebPProcessRunner.AbandonTimedOut: returns false (line 138) - output={output}");
+        }
 
-                if (!exited)
-                {
-                    RelayDiagnostics.Error(
-                        "img2webp (" + label + ") timed out after " + EncoderTimeoutMilliseconds +
-                        " ms. Executable='" + toolPath +
-                        "', Output='" + output + "'.");
+        return false;
+    }
 
-                    try
-                    {
-                        process.Kill();
-                    }
-                    catch (Exception ex)
-                    {
-                        if (RuleLog.IsOn())
-                        {
-                            RuleLog.Verbose($"WebPProcessRunner.135: caught {ex.GetType().FullName}: {ex.Message}");
-                        }
+    /// <summary>The encoder ended in time: report what it printed, then check its exit code and output.</summary>
+    private static bool JudgeFinished(Process process, string output, string label, StreamText stdout,
+        StreamText stderr)
+    {
+        int exitCode = process.ExitCode;
+        ReportStreams(label, stdout, stderr);
 
-                        RelayDiagnostics.Error("Could not terminate timed-out img2webp process.", ex);
-                    }
+        bool success = exitCode == 0;
 
-                    stdoutThread.Join(Number5000);
-                    stderrThread.Join(Number5000);
-                    {
-                        if (RuleLog.IsOn())
-                        {
-                            RuleLog.Verbose(
-                                $"WebPProcessRunner.RunEncoderProcess: returns false (line 138) - inputs " +
-                                $"(toolPath={toolPath}, commandLine={commandLine}, " +
-                                $"workingDirectory={workingDirectory}, output={output}, label={label})");
-                        }
+        if (!success)
+        {
+            RelayDiagnostics.Error(
+                "img2webp failed (" + label + "). ExitCode=" + exitCode +
+                ", Output='" + output + "'.");
+        }
+        else if (!File.Exists(output) || new FileInfo(output).Length <= 0)
+        {
+            RelayDiagnostics.Error(
+                "img2webp (" + label + ") returned exit code 0 but did not produce a usable output file: '" +
+                output + "'.");
+            WebPTool.SafeDelete(output);
+            success = false;
+        }
+        else
+        {
+            // The output file is there and not empty: the encode worked.
+        }
 
-                        return false;
-                    }
-                }
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Verbose($"WebPProcessRunner.JudgeFinished: returns {success} (line 172) - exitCode={exitCode}");
+        }
 
-                stdoutThread.Join(Number5000);
-                stderrThread.Join(Number5000);
+        return success;
+    }
 
-                int exitCode = process.ExitCode;
+    private static void ReportStreams(string label, StreamText stdout, StreamText stderr)
+    {
+        if (stdout.Failure != null)
+        {
+            RelayDiagnostics.Error("Could not read img2webp stdout.", stdout.Failure);
+        }
 
-                if (stdoutException != null)
-                {
-                    RelayDiagnostics.Error("Could not read img2webp stdout.", stdoutException);
-                }
+        if (stderr.Failure != null)
+        {
+            RelayDiagnostics.Error("Could not read img2webp stderr.", stderr.Failure);
+        }
 
-                if (stderrException != null)
-                {
-                    RelayDiagnostics.Error("Could not read img2webp stderr.", stderrException);
-                }
+        if (!string.IsNullOrWhiteSpace(stdout.Text))
+        {
+            RelayDiagnostics.Info("img2webp stdout (" + label + "):\n" + stdout.Text.TrimEnd());
+        }
 
-                if (!string.IsNullOrWhiteSpace(stdout))
-                {
-                    RelayDiagnostics.Info("img2webp stdout (" + label + "):\n" + stdout.TrimEnd());
-                }
+        if (!string.IsNullOrWhiteSpace(stderr.Text))
+        {
+            RelayDiagnostics.Info("img2webp stderr (" + label + "):\n" + stderr.Text.TrimEnd());
+        }
 
-                if (!string.IsNullOrWhiteSpace(stderr))
-                {
-                    RelayDiagnostics.Info("img2webp stderr (" + label + "):\n" + stderr.TrimEnd());
-                }
-
-                if (exitCode != 0)
-                {
-                    RelayDiagnostics.Error(
-                        "img2webp failed (" + label + "). ExitCode=" + exitCode +
-                        ", Output='" + output + "'.");
-                    {
-                        if (RuleLog.IsOn())
-                        {
-                            RuleLog.Verbose(
-                                $"WebPProcessRunner.RunEncoderProcess: returns false (line 161) - inputs " +
-                                $"(toolPath={toolPath}, commandLine={commandLine}, " +
-                                $"workingDirectory={workingDirectory}, output={output}, label={label})");
-                        }
-
-                        return false;
-                    }
-                }
-
-                if (!File.Exists(output) || new FileInfo(output).Length <= 0)
-                {
-                    RelayDiagnostics.Error(
-                        "img2webp (" + label + ") returned exit code 0 but did not produce a usable output file: '" +
-                        output + "'.");
-                    WebPTool.SafeDelete(output);
-                    {
-                        if (RuleLog.IsOn())
-                        {
-                            RuleLog.Verbose(
-                                $"WebPProcessRunner.RunEncoderProcess: returns false (line 169) - inputs " +
-                                $"(toolPath={toolPath}, commandLine={commandLine}, " +
-                                $"workingDirectory={workingDirectory}, output={output}, label={label})");
-                        }
-
-                        return false;
-                    }
-                }
-
-                {
-                    if (RuleLog.IsOn())
-                    {
-                        RuleLog.Verbose(
-                            $"WebPProcessRunner.RunEncoderProcess: returns true (line 172) - inputs " +
-                            $"(toolPath={toolPath}, commandLine={commandLine}, " +
-                            $"workingDirectory={workingDirectory}, output={output}, label={label})");
-                    }
-
-                    return true;
-                }
-            }
-            finally
-            {
-                lock (ActiveSync)
-                {
-                    ActiveProcesses.Remove(process);
-                }
-            }
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Verbose(
+                $"WebPProcessRunner.ReportStreams: label={label}, stdout={stdout.Text.Length} chars, " +
+                $"stderr={stderr.Text.Length} chars");
         }
     }
 

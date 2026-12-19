@@ -57,22 +57,8 @@ public sealed partial class ReportWindow
     private void AddMobsKilledTable(VisualElement content, string title, KeyValuePair<string, int>[] top,
         Dictionary<string, ReportMobHit> hits, bool serverTable, bool details)
     {
-        // The title wraps (a player's name can be long); it is at least one line high.
-        Label heading = MakeHeading(title);
-        heading.style.whiteSpace = WhiteSpace.Normal;
-        heading.style.textOverflow = TextOverflow.Clip;
-        heading.style.minHeight = TableHeadingHeight;
-        content.Add(heading);
-
-        // The name column is never narrower than its longest name needs, so a name is not squeezed into a column of its
-        // own too narrow for it; a name longer than the cap wraps onto a second line.
-        float nameMinWidth = MobsNameMinWidthFloor;
-        for (int i = 0; i < top.Length; i++)
-        {
-            nameMinWidth = Mathf.Max(nameMinWidth, EstimateTextWidth(top[i].Key));
-        }
-
-        nameMinWidth = Mathf.Min(nameMinWidth, MobsNameMinWidthCap);
+        AddTableHeading(content, title);
+        float nameMinWidth = NameColumnWidth(top);
 
         VisualElement head = MakeFlexRow("vdr-table-header");
         head.style.minHeight = HeaderHeight;
@@ -88,36 +74,150 @@ public sealed partial class ReportWindow
 
         if (top.Length == 0)
         {
-            VisualElement none = MakeFlexRow(null);
-            none.Add(WrappedCell("No mobs have been killed yet.", "vdr-cell", null));
-            content.Add(none);
+            AddEmptyRow(content, "No mobs have been killed yet.");
         }
 
         for (int i = 0; i < top.Length; i++)
         {
-            VisualElement row = MakeFlexRow((i & 1) == 0 ? "vdr-row-alt" : null);
-
-            ReportMobHit hit = null;
-            bool hasHit = details && hits != null && hits.TryGetValue(top[i].Key, out hit) && hit != null &&
-                          hit.Damage > 0.0;
-
-            string hitText = hasHit ? Math.Round(hit.Damage).ToString("N0", Inv) : "-";
-
-            row.Add(WrappedNameCell(top[i].Key, "vdr-cell", null, nameMinWidth));
-            row.Add(WrappedFixedCell(top[i].Value.ToString("N0", Inv), "vdr-cell", true, MobsAmountWidth, null));
-            row.Add(WrappedFixedCell(hitText, "vdr-cell", true, MobsHitWidth, null));
-
-            if (serverTable)
-            {
-                bool hasWho = hasHit && !string.IsNullOrEmpty(hit.By);
-                row.Add(WrappedFixedCell(hasWho ? hit.By : "-", "vdr-cell", false, MobsByWhoWidth,
-                    hasWho && IsYou(hit.By) ? "vdr-you" : null));
-            }
-
-            content.Add(row);
+            AddMobsKilledRow(content, top[i], i, nameMinWidth, UsableMobHit(details, hits, top[i].Key), serverTable);
         }
 
         content.Add(MakeBlock(TableGap));
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ReportWindow.AddMobsKilledTable", Number2,
+                $"ReportWindow.AddMobsKilledTable: title={title}, rows={top.Length}, serverTable={serverTable}");
+        }
+    }
+
+    private void AddMobsKilledRow(VisualElement content, KeyValuePair<string, int> entry, int index,
+        float nameMinWidth, ReportMobHit hit, bool serverTable)
+    {
+        VisualElement row = MakeFlexRow(RowStyle(index));
+        string hitText = hit != null ? Math.Round(hit.Damage).ToString("N0", Inv) : "-";
+
+        row.Add(WrappedNameCell(entry.Key, "vdr-cell", null, nameMinWidth));
+        row.Add(WrappedFixedCell(entry.Value.ToString("N0", Inv), "vdr-cell", true, MobsAmountWidth, null));
+        row.Add(WrappedFixedCell(hitText, "vdr-cell", true, MobsHitWidth, null));
+
+        if (serverTable)
+        {
+            bool hasWho = hit != null && !string.IsNullOrEmpty(hit.By);
+            row.Add(WrappedFixedCell(hasWho ? hit.By : "-", "vdr-cell", false, MobsByWhoWidth,
+                hasWho && IsYou(hit.By) ? "vdr-you" : null));
+        }
+
+        content.Add(row);
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ReportWindow.AddMobsKilledRow", Number2,
+                $"ReportWindow.AddMobsKilledRow: name={entry.Key}, amount={entry.Value}, hitText={hitText}");
+        }
+    }
+
+    /// <summary>The mob's best hit when the report has details and it did damage, else null.</summary>
+    private static ReportMobHit UsableMobHit(bool details, Dictionary<string, ReportMobHit> hits, string key)
+    {
+        ReportMobHit hit = null;
+        if (details && hits != null)
+        {
+            hits.TryGetValue(key, out hit);
+        }
+
+        ReportMobHit usable = hit != null && hit.Damage > 0.0 ? hit : null;
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ReportWindow.UsableMobHit", Number2,
+                $"ReportWindow.UsableMobHit: returns {usable} (line 101) - key={key}, details={details}");
+        }
+
+        return usable;
+    }
+
+    /// <summary>The title wraps (a player's name can be long); it is at least one line high.</summary>
+    private void AddTableHeading(VisualElement content, string title)
+    {
+        Label heading = MakeHeading(title);
+        heading.style.whiteSpace = WhiteSpace.Normal;
+        heading.style.textOverflow = TextOverflow.Clip;
+        heading.style.minHeight = TableHeadingHeight;
+        content.Add(heading);
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ReportWindow.AddTableHeading", Number2, $"ReportWindow.AddTableHeading: title={title}");
+        }
+    }
+
+    /// <summary>
+    ///     The name column is never narrower than its longest name needs, so a name is not squeezed into a column of
+    ///     its own too narrow for it; a name longer than the cap wraps onto a second line.
+    /// </summary>
+    private float NameColumnWidth(KeyValuePair<string, int>[] top)
+    {
+        float width = MobsNameMinWidthFloor;
+        for (int i = 0; i < top.Length; i++)
+        {
+            width = Mathf.Max(width, EstimateTextWidth(top[i].Key));
+        }
+
+        width = Mathf.Min(width, MobsNameMinWidthCap);
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ReportWindow.NameColumnWidth", Number2,
+                $"ReportWindow.NameColumnWidth: returns {width} (line 80) - rows={top.Length}");
+        }
+
+        return width;
+    }
+
+    private void AddEmptyRow(VisualElement content, string text)
+    {
+        VisualElement none = MakeFlexRow(null);
+        none.Add(WrappedCell(text, "vdr-cell", null));
+        content.Add(none);
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ReportWindow.AddEmptyRow", Number2, $"ReportWindow.AddEmptyRow: text={text}");
+        }
+    }
+
+    private static string RowStyle(int index)
+    {
+        string style = (index & 1) == 0 ? "vdr-row-alt" : null;
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ReportWindow.RowStyle", Number2,
+                $"ReportWindow.RowStyle: returns {style} (line 90) - index={index}");
+        }
+
+        return style;
+    }
+
+    /// <summary>The player named for this key in the map, or null when the report has no details or no name.</summary>
+    private static string NamedIn(bool details, Dictionary<string, string> map, string key)
+    {
+        string who = null;
+        if (details && map != null)
+        {
+            map.TryGetValue(key, out who);
+        }
+
+        string named = string.IsNullOrEmpty(who) ? null : who;
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ReportWindow.NamedIn", Number2,
+                $"ReportWindow.NamedIn: returns {named} (line 120) - key={key}, details={details}");
+        }
+
+        return named;
     }
 
     /// <summary>
@@ -217,27 +317,8 @@ public sealed partial class ReportWindow
     private void AddKillerMobsTable(VisualElement content, string title, KeyValuePair<string, int>[] top,
         bool serverTable)
     {
-        if (RuleLog.IsOn())
-        {
-            ModLog.Every("ReportWindow.AddKillerMobsTable", Number2,
-                $"ReportWindow.AddKillerMobsTable(content={content}, title={title}, top={top}, " +
-                $"serverTable={serverTable})");
-        }
-
-        // The title wraps (a player's name can be long); it is at least one line high.
-        Label heading = MakeHeading(title);
-        heading.style.whiteSpace = WhiteSpace.Normal;
-        heading.style.textOverflow = TextOverflow.Clip;
-        heading.style.minHeight = TableHeadingHeight;
-        content.Add(heading);
-
-        float nameMinWidth = MobsNameMinWidthFloor;
-        for (int i = 0; i < top.Length; i++)
-        {
-            nameMinWidth = Mathf.Max(nameMinWidth, EstimateTextWidth(top[i].Key));
-        }
-
-        nameMinWidth = Mathf.Min(nameMinWidth, MobsNameMinWidthCap);
+        AddTableHeading(content, title);
+        float nameMinWidth = NameColumnWidth(top);
 
         VisualElement head = MakeFlexRow("vdr-table-header");
         head.style.minHeight = HeaderHeight;
@@ -252,33 +333,48 @@ public sealed partial class ReportWindow
 
         if (top.Length == 0)
         {
-            VisualElement none = MakeFlexRow(null);
-            none.Add(WrappedCell("No player has been killed by a mob yet.", "vdr-cell", null));
-            content.Add(none);
+            AddEmptyRow(content, "No player has been killed by a mob yet.");
         }
 
         bool details = _data != null && _data.HasKillerMobDetails;
 
         for (int i = 0; i < top.Length; i++)
         {
-            VisualElement row = MakeFlexRow((i & 1) == 0 ? "vdr-row-alt" : null);
-
-            row.Add(WrappedNameCell(top[i].Key, "vdr-cell", null, nameMinWidth));
-            row.Add(WrappedFixedCell(top[i].Value.ToString("N0", Inv), "vdr-cell", true, MobsAmountWidth, null));
-
-            if (serverTable)
-            {
-                string who = null;
-                bool hasWho = details && _data.MobMostDeaths.TryGetValue(top[i].Key, out who) &&
-                              !string.IsNullOrEmpty(who);
-                row.Add(WrappedFixedCell(hasWho ? who : "-", "vdr-cell", false, MobsMostDeathsWidth,
-                    hasWho && IsYou(who) ? "vdr-you" : null));
-            }
-
-            content.Add(row);
+            string who = serverTable ? NamedIn(details, _data.MobMostDeaths, top[i].Key) : null;
+            AddKillerMobsRow(content, top[i], i, nameMinWidth, serverTable, who);
         }
 
         content.Add(MakeBlock(TableGap));
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ReportWindow.AddKillerMobsTable", Number2,
+                $"ReportWindow.AddKillerMobsTable: title={title}, rows={top.Length}, serverTable={serverTable}");
+        }
+    }
+
+    private void AddKillerMobsRow(VisualElement content, KeyValuePair<string, int> entry, int index,
+        float nameMinWidth, bool serverTable, string who)
+    {
+        VisualElement row = MakeFlexRow(RowStyle(index));
+
+        row.Add(WrappedNameCell(entry.Key, "vdr-cell", null, nameMinWidth));
+        row.Add(WrappedFixedCell(entry.Value.ToString("N0", Inv), "vdr-cell", true, MobsAmountWidth, null));
+
+        if (serverTable)
+        {
+            bool hasWho = who != null;
+            row.Add(WrappedFixedCell(hasWho ? who : "-", "vdr-cell", false, MobsMostDeathsWidth,
+                hasWho && IsYou(who) ? "vdr-you" : null));
+        }
+
+        content.Add(row);
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ReportWindow.AddKillerMobsRow", Number2,
+                $"ReportWindow.AddKillerMobsRow: name={entry.Key}, amount={entry.Value}, who={who}");
+        }
     }
 
     /// <summary>
@@ -340,20 +436,8 @@ public sealed partial class ReportWindow
     private void AddDeathCausesTable(VisualElement content, string title, KeyValuePair<string, int>[] top,
         Dictionary<string, ReportDeathHit> hits, bool serverTable)
     {
-        // The title wraps (a player's name can be long); it is at least one line high.
-        Label heading = MakeHeading(title);
-        heading.style.whiteSpace = WhiteSpace.Normal;
-        heading.style.textOverflow = TextOverflow.Clip;
-        heading.style.minHeight = TableHeadingHeight;
-        content.Add(heading);
-
-        float nameMinWidth = MobsNameMinWidthFloor;
-        for (int i = 0; i < top.Length; i++)
-        {
-            nameMinWidth = Mathf.Max(nameMinWidth, EstimateTextWidth(top[i].Key));
-        }
-
-        nameMinWidth = Mathf.Min(nameMinWidth, MobsNameMinWidthCap);
+        AddTableHeading(content, title);
+        float nameMinWidth = NameColumnWidth(top);
 
         VisualElement head = MakeFlexRow("vdr-table-header");
         head.style.minHeight = HeaderHeight;
@@ -369,44 +453,88 @@ public sealed partial class ReportWindow
 
         if (top.Length == 0)
         {
-            VisualElement none = MakeFlexRow(null);
-            none.Add(WrappedCell("No player has died yet.", "vdr-cell", null));
-            content.Add(none);
+            AddEmptyRow(content, "No player has died yet.");
         }
 
         bool details = _data != null && _data.HasDeathCauseDetails;
 
         for (int i = 0; i < top.Length; i++)
         {
-            VisualElement row = MakeFlexRow((i & 1) == 0 ? "vdr-row-alt" : null);
-
-            ReportDeathHit hit = null;
-            bool hasHit = details && hits != null && hits.TryGetValue(top[i].Key, out hit) && hit != null &&
-                          hit.Damage > 0.0;
-            string hitText = "-";
-            if (hasHit)
-            {
-                string hitType = string.IsNullOrEmpty(hit.Type) ? string.Empty : " " + hit.Type;
-                hitText = Math.Round(hit.Damage).ToString("N0", Inv) + hitType;
-            }
-
-            row.Add(WrappedNameCell(top[i].Key, "vdr-cell", null, nameMinWidth));
-            row.Add(WrappedFixedCell(hitText, "vdr-cell", true, DeathHitWidth, null));
-            row.Add(WrappedFixedCell(top[i].Value.ToString("N0", Inv), "vdr-cell", true, MobsAmountWidth, null));
-
-            if (serverTable)
-            {
-                string who = null;
-                bool hasWho = details && _data.DeathCauseMostBy.TryGetValue(top[i].Key, out who) &&
-                              !string.IsNullOrEmpty(who);
-                row.Add(WrappedFixedCell(hasWho ? who : "-", "vdr-cell", false, DeathByWhoWidth,
-                    hasWho && IsYou(who) ? "vdr-you" : null));
-            }
-
-            content.Add(row);
+            string hitText = DeathHitText(UsableDeathHit(details, hits, top[i].Key));
+            string who = serverTable ? NamedIn(details, _data.DeathCauseMostBy, top[i].Key) : null;
+            AddDeathCausesRow(content, top[i], i, nameMinWidth, hitText, serverTable, who);
         }
 
         content.Add(MakeBlock(TableGap));
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ReportWindow.AddDeathCausesTable", Number2,
+                $"ReportWindow.AddDeathCausesTable: title={title}, rows={top.Length}, serverTable={serverTable}");
+        }
+    }
+
+    private void AddDeathCausesRow(VisualElement content, KeyValuePair<string, int> entry, int index,
+        float nameMinWidth, string hitText, bool serverTable, string who)
+    {
+        VisualElement row = MakeFlexRow(RowStyle(index));
+
+        row.Add(WrappedNameCell(entry.Key, "vdr-cell", null, nameMinWidth));
+        row.Add(WrappedFixedCell(hitText, "vdr-cell", true, DeathHitWidth, null));
+        row.Add(WrappedFixedCell(entry.Value.ToString("N0", Inv), "vdr-cell", true, MobsAmountWidth, null));
+
+        if (serverTable)
+        {
+            bool hasWho = who != null;
+            row.Add(WrappedFixedCell(hasWho ? who : "-", "vdr-cell", false, DeathByWhoWidth,
+                hasWho && IsYou(who) ? "vdr-you" : null));
+        }
+
+        content.Add(row);
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ReportWindow.AddDeathCausesRow", Number2,
+                $"ReportWindow.AddDeathCausesRow: name={entry.Key}, amount={entry.Value}, who={who}");
+        }
+    }
+
+    /// <summary>The finishing hit of the cause when the report has details and it did damage, else null.</summary>
+    private static ReportDeathHit UsableDeathHit(bool details, Dictionary<string, ReportDeathHit> hits, string key)
+    {
+        ReportDeathHit hit = null;
+        if (details && hits != null)
+        {
+            hits.TryGetValue(key, out hit);
+        }
+
+        ReportDeathHit usable = hit != null && hit.Damage > 0.0 ? hit : null;
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ReportWindow.UsableDeathHit", Number2,
+                $"ReportWindow.UsableDeathHit: returns {usable} (line 384) - key={key}, details={details}");
+        }
+
+        return usable;
+    }
+
+    private static string DeathHitText(ReportDeathHit hit)
+    {
+        string text = "-";
+        if (hit != null)
+        {
+            string hitType = string.IsNullOrEmpty(hit.Type) ? string.Empty : " " + hit.Type;
+            text = Math.Round(hit.Damage).ToString("N0", Inv) + hitType;
+        }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ReportWindow.DeathHitText", Number2,
+                $"ReportWindow.DeathHitText: returns {text} (line 390)");
+        }
+
+        return text;
     }
 
     /// <summary>
