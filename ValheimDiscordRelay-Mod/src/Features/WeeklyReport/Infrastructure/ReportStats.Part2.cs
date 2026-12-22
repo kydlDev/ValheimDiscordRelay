@@ -11,70 +11,56 @@ internal static partial class ReportStats
 {
     internal static void RecordHighestHit(string playerName, double damage, string weapon, string enemy)
     {
+        string clean = CountsAsHit(damage) ? NormalizeName(playerName) : null;
+        if (clean != null)
+        {
+            lock (Sync)
+            {
+                ReportPlayer player = GetOrAddLocked(clean);
+                if (player != null && damage > player.HighestHitDamage)
+                {
+                    player.HighestHitDamage = Math.Min(damage, MaxDamagePerEntry);
+                    // Always stored as an English name, whatever language or form (key, prefab name) the sender's game
+                    // used.
+                    player.HighestHitWeapon = Shortened(NormalizeName(EnglishNames.ToEnglish(weapon)) ?? "Unknown weapon");
+                    // Same for the enemy: a name key or prefab name becomes the creature's English name.
+                    player.HighestHitEnemy = Shortened(CreatureLabel(enemy, null, "Unknown enemy"));
+                    _dirty = true;
+                }
+            }
+        }
+
         if (RuleLog.IsOn())
         {
             ModLog.Every("ReportStats.RecordHighestHit", Number2,
-                $"ReportStats.RecordHighestHit(playerName={playerName}, damage={damage}, weapon={weapon}, " +
-                $"enemy={enemy})");
+                $"ReportStats.RecordHighestHit: player={clean}, damage={damage}, weapon={weapon}, enemy={enemy}");
         }
+    }
 
-        if (!Collecting() || double.IsNaN(damage) || double.IsInfinity(damage) || damage <= 0.0)
+    /// <summary>Expected outcome: true for a real, positive amount while statistics are collected.</summary>
+    private static bool CountsAsHit(double damage)
+    {
+        bool counts = damage > 0.0 && !double.IsInfinity(damage) && Collecting(); // NaN is never above 0
+        if (RuleLog.IsOn())
         {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("ReportStats.RecordHighestHit:182", Number2,
-                    $"ReportStats.RecordHighestHit: returns (line 182) - inputs (playerName={playerName}, " +
-                    $"damage={damage}, weapon={weapon}, enemy={enemy})");
-            }
-
-            return;
+            ModLog.Every("ReportStats.CountsAsHit", Number2,
+                $"ReportStats.CountsAsHit: damage={damage}: returns {counts}");
         }
 
-        string clean = NormalizeName(playerName);
-        if (clean == null)
+        return counts;
+    }
+
+    private static string Shortened(string name)
+    {
+        string shortened = name.Length > ReportProtocol.MaxNameChars
+            ? name.Substring(0, ReportProtocol.MaxNameChars)
+            : name;
+        if (RuleLog.IsOn())
         {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("ReportStats.RecordHighestHit:184", Number2,
-                    $"ReportStats.RecordHighestHit: returns (line 184) - inputs (playerName={playerName}, " +
-                    $"damage={damage}, weapon={weapon}, enemy={enemy})");
-            }
-
-            return;
+            ModLog.Every("ReportStats.Shortened", Number2, $"ReportStats.Shortened: returns {shortened}");
         }
 
-        lock (Sync)
-        {
-            ReportPlayer player = GetOrAddLocked(clean);
-            if (player == null || damage <= player.HighestHitDamage)
-            {
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("ReportStats.RecordHighestHit:188", Number2,
-                        $"ReportStats.RecordHighestHit: returns (line 188) - inputs (playerName={playerName}, " +
-                        $"damage={damage}, weapon={weapon}, enemy={enemy})");
-                }
-
-                return;
-            }
-
-            player.HighestHitDamage = Math.Min(damage, MaxDamagePerEntry);
-            // Always stored as an English name, whatever language or form (key, prefab name) the sender's game used.
-            player.HighestHitWeapon = NormalizeName(EnglishNames.ToEnglish(weapon)) ?? "Unknown weapon";
-            // Same for the enemy: a name key or prefab name becomes the creature's English name.
-            player.HighestHitEnemy = CreatureLabel(enemy, null, "Unknown enemy");
-            if (player.HighestHitWeapon.Length > ReportProtocol.MaxNameChars)
-            {
-                player.HighestHitWeapon = player.HighestHitWeapon.Substring(0, ReportProtocol.MaxNameChars);
-            }
-
-            if (player.HighestHitEnemy.Length > ReportProtocol.MaxNameChars)
-            {
-                player.HighestHitEnemy = player.HighestHitEnemy.Substring(0, ReportProtocol.MaxNameChars);
-            }
-
-            _dirty = true;
-        }
+        return shortened;
     }
 
     /// <param name="mobPrefab">The mob's prefab name (may carry "(Clone)").</param>
@@ -144,90 +130,46 @@ internal static partial class ReportStats
     /// <param name="damage">The health the hit removed.</param>
     internal static void RecordMobHit(string playerName, string mobPrefab, string mobName, double damage)
     {
+        string clean = CountsAsHit(damage) ? NormalizeName(playerName) : null;
+        bool stored = false;
+        if (clean != null)
+        {
+            string mob = CreatureLabel(mobName, mobPrefab, "Unknown mob");
+            double capped = Math.Min(damage, MaxDamagePerEntry);
+            lock (Sync)
+            {
+                ReportPlayer player = GetOrAddLocked(clean);
+                stored = player != null && IsBestHitLocked(player, mob, capped);
+                if (stored)
+                {
+                    player.MobBestHits[mob] = capped;
+                    _dirty = true;
+                }
+            }
+        }
+
         if (RuleLog.IsOn())
         {
             ModLog.Every("ReportStats.RecordMobHit", Number2,
-                $"ReportStats.RecordMobHit(playerName={playerName}, mobPrefab={mobPrefab}, mobName={mobName}, " +
-                $"damage={damage})");
+                $"ReportStats.RecordMobHit: player={clean}, prefab={mobPrefab}, name={mobName}, damage={damage}: {stored}");
         }
+    }
 
-        if (!Collecting() || double.IsNaN(damage) || double.IsInfinity(damage) || damage <= 0.0)
+    /// <summary>
+    ///     Expected outcome: true when the hit beats the player's best one on that creature, or is the first one and
+    ///     the list still has room.
+    /// </summary>
+    private static bool IsBestHitLocked(ReportPlayer player, string mob, double damage)
+    {
+        double best;
+        bool known = player.MobBestHits.TryGetValue(mob, out best);
+        bool isBest = known ? damage > best : player.MobBestHits.Count < MaxMobHitsPerPlayer;
+        if (RuleLog.IsOn())
         {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("ReportStats.RecordMobHit:229", Number2,
-                    $"ReportStats.RecordMobHit: returns (line 229) - inputs (playerName={playerName}, " +
-                    $"mobPrefab={mobPrefab}, mobName={mobName}, damage={damage})");
-            }
-
-            return;
+            ModLog.Every("ReportStats.IsBestHitLocked", Number2,
+                $"ReportStats.IsBestHitLocked: mob={mob}, damage={damage}, best={best}: returns {isBest}");
         }
 
-        string clean = NormalizeName(playerName);
-        if (clean == null)
-        {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("ReportStats.RecordMobHit:231", Number2,
-                    $"ReportStats.RecordMobHit: returns (line 231) - inputs (playerName={playerName}, " +
-                    $"mobPrefab={mobPrefab}, mobName={mobName}, damage={damage})");
-            }
-
-            return;
-        }
-
-        string mob = CreatureLabel(mobName, mobPrefab, "Unknown mob");
-        damage = Math.Min(damage, MaxDamagePerEntry);
-        lock (Sync)
-        {
-            ReportPlayer player = GetOrAddLocked(clean);
-            if (player == null)
-            {
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("ReportStats.RecordMobHit:237", Number2,
-                        $"ReportStats.RecordMobHit: returns (line 237) - inputs (playerName={playerName}, " +
-                        $"mobPrefab={mobPrefab}, mobName={mobName}, damage={damage})");
-                }
-
-                return;
-            }
-
-            double best;
-            if (player.MobBestHits.TryGetValue(mob, out best))
-            {
-                if (damage <= best)
-                {
-                    if (RuleLog.IsOn())
-                    {
-                        ModLog.Every("ReportStats.RecordMobHit:242", Number2,
-                            $"ReportStats.RecordMobHit: returns (line 242) - inputs (playerName={playerName}, " +
-                            $"mobPrefab={mobPrefab}, mobName={mobName}, damage={damage})");
-                    }
-
-                    return;
-                }
-            }
-            else if (player.MobBestHits.Count >= MaxMobHitsPerPlayer)
-            {
-                {
-                    if (RuleLog.IsOn())
-                    {
-                        ModLog.Every("ReportStats.RecordMobHit:246", Number2,
-                            $"ReportStats.RecordMobHit: returns (line 246) - inputs (playerName={playerName}, " +
-                            $"mobPrefab={mobPrefab}, mobName={mobName}, damage={damage})");
-                    }
-
-                    return;
-                }
-            }
-            else
-            {
-                // nothing else to do for this case
-            }
-
-            player.MobBestHits[mob] = damage;
-            _dirty = true;
-        }
+        return isBest;
     }
 }

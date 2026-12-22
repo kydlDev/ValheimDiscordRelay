@@ -16,148 +16,195 @@ internal static partial class ReportStats
     /// <summary>Caller must hold Sync.</summary>
     private static void SaveLocked()
     {
-        if (string.IsNullOrEmpty(_path))
+        if (!string.IsNullOrEmpty(_path))
         {
-            if (RuleLog.IsOn())
+            try
             {
-                ModLog.Every("ReportStats.SaveLocked:303", Number2,
-                    $"ReportStats.SaveLocked: returns (line 303) - when string.IsNullOrEmpty(_path): _path={_path}");
-            }
+                var sb = new StringBuilder(1024);
+                sb.Append(FileHeader).Append('\n');
+                AppendRow(sb, "start", _periodStartUtc.ToString("O", CultureInfo.InvariantCulture));
+                if (_deliveredPeriodStartUtc == _periodStartUtc)
+                {
+                    AppendRow(sb, "reported", _deliveredPeriodStartUtc.ToString("O", CultureInfo.InvariantCulture));
+                }
 
-            return;
+                AppendPlayersLocked(sb);
+                AppendHitsLocked(sb);
+                AppendBossesLocked(sb);
+
+                string temp = _path + ".tmp";
+                File.WriteAllText(temp, sb.ToString(), new UTF8Encoding(false));
+                File.Copy(temp, _path, true);
+                File.Delete(temp);
+
+                _dirty = false;
+            }
+            catch (Exception ex)
+            {
+                RuleLog.Verbose($"ReportStats.SaveLocked: caught {ex.GetType().FullName}: {ex.Message}");
+                RelayDiagnostics.Warning("[Report] Could not save '" + _path + "': " + ex.Message);
+            }
         }
 
-        try
+        if (RuleLog.IsOn())
         {
-            var sb = new StringBuilder(1024);
-            sb.Append(FileHeader).Append('\n');
-            sb.Append("start\t").Append(_periodStartUtc.ToString("O", CultureInfo.InvariantCulture)).Append('\n');
-            if (_deliveredPeriodStartUtc == _periodStartUtc)
-            {
-                sb.Append("reported\t").Append(_deliveredPeriodStartUtc.ToString("O", CultureInfo.InvariantCulture))
-                    .Append('\n');
-            }
-
-            foreach (ReportPlayer player in Players.Values)
-            {
-                sb.Append("player\t")
-                    .Append(Uri.EscapeDataString(player.Name)).Append('\t')
-                    .Append(player.Joined ? '1' : '0').Append('\t')
-                    .Append(player.MobKills.ToString(CultureInfo.InvariantCulture)).Append('\t')
-                    .Append(player.Deaths.ToString(CultureInfo.InvariantCulture)).Append('\t')
-                    .Append(player.Damage.ToString("R", CultureInfo.InvariantCulture)).Append('\n');
-            }
-
-            foreach (ReportPlayer player in Players.Values)
-            {
-                if (player.HighestHitDamage > 0)
-                {
-                    sb.Append("hit\t").Append(Uri.EscapeDataString(player.Name)).Append('\t')
-                        .Append(player.HighestHitDamage.ToString("R", CultureInfo.InvariantCulture)).Append('\t')
-                        .Append(Uri.EscapeDataString(player.HighestHitWeapon ?? string.Empty)).Append('\t')
-                        .Append(Uri.EscapeDataString(player.HighestHitEnemy ?? string.Empty)).Append('\n');
-                }
-            }
-
-            foreach (ReportPlayer player in Players.Values)
-            {
-                foreach (KeyValuePair<string, int> mob in player.MobKillsByType)
-                {
-                    sb.Append("mobkill\t").Append(Uri.EscapeDataString(player.Name)).Append('\t')
-                        .Append(Uri.EscapeDataString(mob.Key)).Append('\t')
-                        .Append(mob.Value.ToString(CultureInfo.InvariantCulture)).Append('\n');
-                }
-            }
-
-            foreach (ReportPlayer player in Players.Values)
-            {
-                foreach (KeyValuePair<string, int> mob in player.DeathsByMob)
-                {
-                    sb.Append("mobdeath\t").Append(Uri.EscapeDataString(player.Name)).Append('\t')
-                        .Append(Uri.EscapeDataString(mob.Key)).Append('\t')
-                        .Append(mob.Value.ToString(CultureInfo.InvariantCulture)).Append('\n');
-                }
-            }
-
-            foreach (ReportPlayer player in Players.Values)
-            {
-                foreach (KeyValuePair<string, double> hit in player.MobBestHits)
-                {
-                    sb.Append("mobhit\t").Append(Uri.EscapeDataString(player.Name)).Append('\t')
-                        .Append(Uri.EscapeDataString(hit.Key)).Append('\t')
-                        .Append(hit.Value.ToString("R", CultureInfo.InvariantCulture)).Append('\n');
-                }
-            }
-
-            foreach (ReportPlayer player in Players.Values)
-            {
-                foreach (KeyValuePair<string, ReportDeathHit> hit in player.DeathCauseHits)
-                {
-                    sb.Append("deathhit\t").Append(Uri.EscapeDataString(player.Name)).Append('\t')
-                        .Append(Uri.EscapeDataString(hit.Key)).Append('\t')
-                        .Append(hit.Value.Damage.ToString("R", CultureInfo.InvariantCulture)).Append('\t')
-                        .Append(Uri.EscapeDataString(hit.Value.Type ?? string.Empty)).Append('\n');
-                }
-            }
-
-            foreach (ReportPlayer player in Players.Values)
-            {
-                foreach (KeyValuePair<string, int> cause in player.DeathCauses)
-                {
-                    sb.Append("deathcause\t").Append(Uri.EscapeDataString(player.Name)).Append('\t')
-                        .Append(Uri.EscapeDataString(cause.Key)).Append('\t')
-                        .Append(cause.Value.ToString(CultureInfo.InvariantCulture)).Append('\n');
-                }
-            }
-
-            foreach (ReportBossKill kill in BossKills)
-            {
-                sb.Append("boss\t")
-                    .Append(Uri.EscapeDataString(kill.Boss ?? string.Empty)).Append('\t')
-                    .Append(Uri.EscapeDataString(kill.Killer ?? string.Empty)).Append('\t')
-                    .Append(kill.TimeUtc.ToString("O", CultureInfo.InvariantCulture)).Append('\t')
-                    .Append(Uri.EscapeDataString(kill.InstanceKey ?? string.Empty)).Append('\t')
-                    .Append(kill.PlayerKills.ToString(CultureInfo.InvariantCulture)).Append('\t')
-                    .Append(kill.HighestHit.ToString("R", CultureInfo.InvariantCulture)).Append('\t')
-                    .Append(Uri.EscapeDataString(kill.HighestHitBy ?? string.Empty)).Append('\t')
-                    .Append(Uri.EscapeDataString(kill.HighestHitWeapon ?? string.Empty)).Append('\n');
-            }
-
-            foreach (KeyValuePair<string, BossFight> fight in BossFights)
-            {
-                sb.Append("bossfight\t")
-                    .Append(Uri.EscapeDataString(fight.Key)).Append('\t')
-                    .Append(fight.Value.PlayerKills.ToString(CultureInfo.InvariantCulture)).Append('\t')
-                    .Append(fight.Value.HighestHit.ToString("R", CultureInfo.InvariantCulture)).Append('\t')
-                    .Append(Uri.EscapeDataString(fight.Value.HighestHitBy ?? string.Empty)).Append('\t')
-                    .Append(Uri.EscapeDataString(fight.Value.HighestHitWeapon ?? string.Empty)).Append('\t')
-                    .Append(fight.Value.LastUpdateUtc.ToString("O", CultureInfo.InvariantCulture)).Append('\n');
-            }
-
-            // Oldest first, so loading them in file order keeps the newest ones if there are more than the limit.
-            foreach (KeyValuePair<string, DateTimeOffset> seen in SeenBossKeys.Entries)
-            {
-                sb.Append("bosskey\t")
-                    .Append(Uri.EscapeDataString(seen.Key)).Append('\t')
-                    .Append(RememberedKeys.FormatTime(seen.Value)).Append('\n');
-            }
-
-            string temp = _path + ".tmp";
-            File.WriteAllText(temp, sb.ToString(), new UTF8Encoding(false));
-            File.Copy(temp, _path, true);
-            File.Delete(temp);
-
-            _dirty = false;
+            ModLog.Every("ReportStats.SaveLocked", Number2,
+                $"ReportStats.SaveLocked: path={_path}, still to save={_dirty}");
         }
-        catch (Exception ex)
+    }
+
+    /// <summary>The players, their highest hits and what they killed / died of.</summary>
+    private static void AppendPlayersLocked(StringBuilder sb)
+    {
+        foreach (ReportPlayer player in Players.Values)
         {
-            if (RuleLog.IsOn())
-            {
-                RuleLog.Verbose($"ReportStats.Persistence.395: caught {ex.GetType().FullName}: {ex.Message}");
-            }
-
-            RelayDiagnostics.Warning("[Report] Could not save '" + _path + "': " + ex.Message);
+            AppendRow(sb, "player", Escaped(player.Name), player.Joined ? "1" : "0", Text(player.MobKills),
+                Text(player.Deaths), Text(player.Damage));
         }
+
+        foreach (ReportPlayer player in Players.Values)
+        {
+            if (player.HighestHitDamage > 0)
+            {
+                AppendRow(sb, "hit", Escaped(player.Name), Text(player.HighestHitDamage),
+                    Escaped(player.HighestHitWeapon), Escaped(player.HighestHitEnemy));
+            }
+        }
+
+        AppendCountsLocked(sb, "mobkill", player => player.MobKillsByType);
+        AppendCountsLocked(sb, "mobdeath", player => player.DeathsByMob);
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ReportStats.AppendPlayersLocked", Number2,
+                $"ReportStats.AppendPlayersLocked: {Players.Count} player(s), {sb.Length} characters");
+        }
+    }
+
+    /// <summary>The best hit per creature, the hits that killed, and the causes of death.</summary>
+    private static void AppendHitsLocked(StringBuilder sb)
+    {
+        foreach (ReportPlayer player in Players.Values)
+        {
+            foreach (KeyValuePair<string, double> hit in player.MobBestHits)
+            {
+                AppendRow(sb, "mobhit", Escaped(player.Name), Escaped(hit.Key), Text(hit.Value));
+            }
+        }
+
+        foreach (ReportPlayer player in Players.Values)
+        {
+            foreach (KeyValuePair<string, ReportDeathHit> hit in player.DeathCauseHits)
+            {
+                AppendRow(sb, "deathhit", Escaped(player.Name), Escaped(hit.Key), Text(hit.Value.Damage),
+                    Escaped(hit.Value.Type));
+            }
+        }
+
+        AppendCountsLocked(sb, "deathcause", player => player.DeathCauses);
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ReportStats.AppendHitsLocked", Number2,
+                $"ReportStats.AppendHitsLocked: {Players.Count} player(s), {sb.Length} characters");
+        }
+    }
+
+    private static void AppendBossesLocked(StringBuilder sb)
+    {
+        foreach (ReportBossKill kill in BossKills)
+        {
+            AppendRow(sb, "boss", Escaped(kill.Boss), Escaped(kill.Killer),
+                kill.TimeUtc.ToString("O", CultureInfo.InvariantCulture), Escaped(kill.InstanceKey),
+                Text(kill.PlayerKills), Text(kill.HighestHit), Escaped(kill.HighestHitBy),
+                Escaped(kill.HighestHitWeapon));
+        }
+
+        foreach (KeyValuePair<string, BossFight> fight in BossFights)
+        {
+            AppendRow(sb, "bossfight", Escaped(fight.Key), Text(fight.Value.PlayerKills),
+                Text(fight.Value.HighestHit), Escaped(fight.Value.HighestHitBy),
+                Escaped(fight.Value.HighestHitWeapon),
+                fight.Value.LastUpdateUtc.ToString("O", CultureInfo.InvariantCulture));
+        }
+
+        // Oldest first, so loading them in file order keeps the newest ones if there are more than the limit.
+        foreach (KeyValuePair<string, DateTimeOffset> seen in SeenBossKeys.Entries)
+        {
+            AppendRow(sb, "bosskey", Escaped(seen.Key), RememberedKeys.FormatTime(seen.Value));
+        }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ReportStats.AppendBossesLocked", Number2,
+                $"ReportStats.AppendBossesLocked: {BossKills.Count} kill(s), {BossFights.Count} open fight(s)");
+        }
+    }
+
+    private static void AppendCountsLocked(StringBuilder sb, string kind,
+        Func<ReportPlayer, IEnumerable<KeyValuePair<string, int>>> countsOf)
+    {
+        foreach (ReportPlayer player in Players.Values)
+        {
+            foreach (KeyValuePair<string, int> count in countsOf(player))
+            {
+                AppendRow(sb, kind, Escaped(player.Name), Escaped(count.Key), Text(count.Value));
+            }
+        }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ReportStats.AppendCountsLocked", Number2,
+                $"ReportStats.AppendCountsLocked: kind={kind}, {sb.Length} characters");
+        }
+    }
+
+    /// <summary>One line of the file: the kind and its values, separated by tabs.</summary>
+    private static void AppendRow(StringBuilder sb, string kind, params string[] values)
+    {
+        sb.Append(kind);
+        foreach (string value in values)
+        {
+            sb.Append('\t').Append(value);
+        }
+
+        sb.Append('\n');
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ReportStats.AppendRow", Number2,
+                $"ReportStats.AppendRow: {kind} with {values.Length} value(s)");
+        }
+    }
+
+    private static string Escaped(string text)
+    {
+        string escaped = Uri.EscapeDataString(text ?? string.Empty);
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ReportStats.Escaped", Number2, $"ReportStats.Escaped: returns {escaped}");
+        }
+
+        return escaped;
+    }
+
+    private static string Text(int number)
+    {
+        string text = number.ToString(CultureInfo.InvariantCulture);
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ReportStats.Text", Number2, $"ReportStats.Text: returns {text}");
+        }
+
+        return text;
+    }
+
+    private static string Text(double number)
+    {
+        string text = number.ToString("R", CultureInfo.InvariantCulture);
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ReportStats.Text", Number2, $"ReportStats.Text: returns {text}");
+        }
+
+        return text;
     }
 
     private static bool TryParseUtc(string text, out DateTimeOffset value)

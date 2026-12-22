@@ -29,156 +29,135 @@ internal static partial class BossAnnouncer
     /// <param name="hoverName">The game's display name, used only when the boss is not in the catalog.</param>
     internal static void HandleDeath(string key, string prefab, string hoverName)
     {
-        if (RuleLog.IsOn())
-        {
-            ModLog.Every("Fight.HandleDeath", Number2,
-                $"Fight.HandleDeath(key={key}, prefab={prefab}, hoverName={hoverName})");
-        }
-
-        if (!BossConfig.On || string.IsNullOrWhiteSpace(key))
-        {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("Fight.HandleDeath:228", Number2,
-                    $"Fight.HandleDeath: returns (line 228) - inputs (key={key}, prefab={prefab}, " +
-                    $"hoverName={hoverName})");
-            }
-
-            return;
-        }
+        bool wanted = BossConfig.On && !string.IsNullOrWhiteSpace(key);
 
         // A non-final phase of a multi-phase boss (Kall Fimbulbringer) is not a kill. Its damage stays in Fights and is
         // merged into the announcement of the final phase. Also guards against clients that still report it.
-        if (BossCatalog.IsIntermediatePhase(prefab))
+        bool phase = wanted && BossCatalog.IsIntermediatePhase(prefab);
+        if (phase)
         {
             RelayDiagnostics.Info("Boss phase ended (prefab '" + prefab +
                                   "'); waiting for the final phase before announcing.");
-            {
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("Fight.HandleDeath:235", Number2,
-                        $"Fight.HandleDeath: returns (line 235) - inputs (key={key}, prefab={prefab}, " +
-                        $"hoverName={hoverName})");
-                }
-
-                return;
-            }
         }
 
-        var merged = new Dictionary<string, float>(StringComparer.Ordinal);
+        List<KeyValuePair<string, float>> players = wanted && !phase ? TakeDamageOf(key, prefab) : null;
+        if (players != null)
+        {
+            Announce(prefab, hoverName, players);
+        }
 
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("Fight.HandleDeath", Number2,
+                $"Fight.HandleDeath: key={key}, prefab={prefab}: wanted={wanted}, phase={phase}, first={players != null}");
+        }
+    }
+
+    /// <summary>
+    ///     The damage of the fight and of the earlier phases of the same boss (each phase is a separate object); both
+    ///     are forgotten. Expected outcome: null when this death was announced before.
+    /// </summary>
+    private static List<KeyValuePair<string, float>> TakeDamageOf(string key, string prefab)
+    {
+        List<KeyValuePair<string, float>> players = null;
         lock (Sync)
         {
-            if (!Announced.Add(key))
+            if (Announced.Add(key))
             {
-                if (RuleLog.IsOn())
+                // Written at once: a boss death is rare, and a crash right after must not forget it.
+                SaveAnnouncedLocked();
+                var merged = new Dictionary<string, float>(StringComparer.Ordinal);
+                TakeFightLocked(key, merged);
+                var sameBoss = new List<string>();
+                foreach (KeyValuePair<string, Fight> other in Fights)
                 {
-                    ModLog.Every("Fight.HandleDeath:243", Number2,
-                        $"Fight.HandleDeath: returns (line 243) - inputs (key={key}, prefab={prefab}, " +
-                        $"hoverName={hoverName})");
-                }
-
-                return;
-            }
-
-            // Written at once: a boss death is rare, and a crash right after must not forget it.
-            SaveAnnouncedLocked();
-
-            Fight fight;
-            if (Fights.TryGetValue(key, out fight))
-            {
-                MergeDamage(merged, fight.Damage);
-                Fights.Remove(key);
-            }
-
-            // Pull in the damage dealt in the earlier phases of the same boss (each phase is a separate object).
-            List<string> sameBoss = null;
-            foreach (KeyValuePair<string, Fight> other in Fights)
-            {
-                if (BossCatalog.IsSamePhaseFamily(other.Value.Prefab, prefab))
-                {
-                    if (sameBoss == null)
+                    if (BossCatalog.IsSamePhaseFamily(other.Value.Prefab, prefab))
                     {
-                        sameBoss = new List<string>();
+                        sameBoss.Add(other.Key);
                     }
-
-                    sameBoss.Add(other.Key);
                 }
-            }
 
-            if (sameBoss != null)
-            {
-                foreach (string otherKey in sameBoss)
-                {
-                    MergeDamage(merged, Fights[otherKey].Damage);
-                    Fights.Remove(otherKey);
-                }
+                sameBoss.ForEach(otherKey => TakeFightLocked(otherKey, merged));
+                players = new List<KeyValuePair<string, float>>(merged);
             }
         }
 
-        var players = new List<KeyValuePair<string, float>>(merged);
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("Fight.TakeDamageOf", Number2,
+                $"Fight.TakeDamageOf: key={key}: returns {players?.Count ?? -1} player(s)");
+        }
 
+        return players;
+    }
+
+    private static void TakeFightLocked(string key, Dictionary<string, float> merged)
+    {
+        Fight fight;
+        bool known = Fights.TryGetValue(key, out fight);
+        if (known)
+        {
+            MergeDamage(merged, fight.Damage);
+            Fights.Remove(key);
+        }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("Fight.TakeFightLocked", Number2, $"Fight.TakeFightLocked: key={key}: known={known}");
+        }
+    }
+
+    private static void Announce(string prefab, string hoverName, List<KeyValuePair<string, float>> players)
+    {
         string url = BossConfig.WebhookUrl.Value == null ? string.Empty : BossConfig.WebhookUrl.Value.Trim();
         if (url.Length == 0)
         {
             RelayDiagnostics.Warning("Boss death detected ('" + prefab +
                                      "'), but [Boss Death] Server - Webhook URL is empty on the server; nothing was " +
                                      "sent.");
-            {
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("Fight.HandleDeath:283", Number2,
-                        $"Fight.HandleDeath: returns (line 283) - inputs (key={key}, prefab={prefab}, " +
-                        $"hoverName={hoverName})");
-                }
-
-                return;
-            }
-        }
-
-        BossInfo info;
-        bool known = BossCatalog.TryGet(prefab, out info);
-
-        string bossName;
-        if (known)
-        {
-            bossName = info.DisplayName;
         }
         else
         {
-            string fallback = BossCatalog.StripTags(hoverName);
-            if (fallback.Length == 0)
-            {
-                fallback = BossCatalog.CleanPrefabName(prefab);
-            }
-
-            if (fallback.Length == 0)
-            {
-                fallback = "Boss";
-            }
-
-            bossName = BossCatalog.CapitalizeFirst(fallback);
-
-            RelayDiagnostics.Warning("Boss death for prefab '" + prefab +
-                                     "' is not in the boss catalog; sending the announcement without images.");
+            BossInfo info;
+            bool known = BossCatalog.TryGet(prefab, out info);
+            string bossName = known ? info.DisplayName : NameOfUnknown(prefab, hoverName);
+            string avatar = known ? info.AvatarUrl : null;
+            string username =
+                RelayUsernames.LimitUsername(RelayUsernames.SanitizeUsername(BossConfig.WebhookUsername.Value));
+            string json = DiscordFormatting.BuildEmbedWebhookJson(username, avatar, bossName + " has fallen!",
+                BuildDescription(bossName, players), avatar,
+                known ? BossCatalog.CenteredPhotoUrl(info.PhotoUrl) : null);
+            RelayDiagnostics.Info("Boss death: prefab='" + prefab + "', name='" + bossName + "', damage dealers=" +
+                                  players.Count + ".");
+            ServerRelay.EnqueueJson(url, json, "boss death (" + bossName + ")");
         }
 
-        string description = BuildDescription(bossName, players);
-        string username =
-            RelayUsernames.LimitUsername(RelayUsernames.SanitizeUsername(BossConfig.WebhookUsername.Value));
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("Fight.Announce", Number2,
+                $"Fight.Announce: prefab={prefab}, {players.Count} player(s), webhook set={url.Length > 0}");
+        }
+    }
 
-        string json = DiscordFormatting.BuildEmbedWebhookJson(
-            username,
-            known ? info.AvatarUrl : null,
-            bossName + " has fallen!",
-            description,
-            known ? info.AvatarUrl : null,
-            known ? BossCatalog.CenteredPhotoUrl(info.PhotoUrl) : null);
+    /// <summary>A boss that is not in the catalog: the name the game shows, else its prefab name, else "Boss".</summary>
+    private static string NameOfUnknown(string prefab, string hoverName)
+    {
+        string fallback = BossCatalog.StripTags(hoverName);
+        if (fallback.Length == 0)
+        {
+            fallback = BossCatalog.CleanPrefabName(prefab);
+        }
 
-        RelayDiagnostics.Info("Boss death: prefab='" + prefab + "', name='" + bossName + "', damage dealers=" +
-                              players.Count + ".");
+        string bossName = BossCatalog.CapitalizeFirst(fallback.Length == 0 ? "Boss" : fallback);
+        RelayDiagnostics.Warning("Boss death for prefab '" + prefab +
+                                 "' is not in the boss catalog; sending the announcement without images.");
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("Fight.NameOfUnknown", Number2,
+                $"Fight.NameOfUnknown: prefab={prefab}: returns {bossName}");
+        }
 
-        ServerRelay.EnqueueJson(url, json, "boss death (" + bossName + ")");
+        return bossName;
     }
 
     private static void MergeDamage(Dictionary<string, float> target, Dictionary<string, float> source)

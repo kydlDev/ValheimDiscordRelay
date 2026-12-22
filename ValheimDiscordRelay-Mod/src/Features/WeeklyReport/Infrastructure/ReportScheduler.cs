@@ -140,120 +140,102 @@ internal static partial class ReportScheduler
         try
         {
             ZNet znet = ZNet.instance;
-
-            // Send Test Report is synced, so a client can briefly see it turn true. Only the server acts on it: drop
-            // the request here so it cannot fire later if this player ever hosts a world.
             if (znet != null && !znet.IsServer())
             {
+                // Send Test Report is synced, so a client can briefly see it turn true. Only the server acts on it:
+                // drop the request here so it cannot fire later if this player ever hosts a world.
                 _testRequested = false;
-                {
-                    if (RuleLog.IsOn())
-                    {
-                        ModLog.Every("DeliveryBatch.Tick:133", Number2,
-                            $"DeliveryBatch.Tick: returns (line 133) - when znet != null && !znet.IsServer(): " +
-                            $"znet={znet}");
-                    }
-
-                    return;
-                }
             }
 
-            if (znet == null || !ServerRelay.IsActive)
+            if (znet != null && znet.IsServer() && ServerRelay.IsActive)
             {
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("DeliveryBatch.Tick:137", Number2,
-                        $"DeliveryBatch.Tick: returns (line 137) - when znet == null || !ServerRelay.IsActive: " +
-                        $"znet={znet}, ServerRelay.IsActive={ServerRelay.IsActive}");
-                }
-
-                return;
-            }
-
-            if (_testRequested)
-            {
-                _testRequested = false;
-                ReportSchedule.ClearTestSetting();
-                Send(true);
-            }
-
-            float now = Time.unscaledTime;
-            if (now < _nextCheckTime)
-            {
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("DeliveryBatch.Tick:148", Number2,
-                        $"DeliveryBatch.Tick: returns (line 148) - when now < _nextCheckTime: now={now}, " +
-                        $"_nextCheckTime={_nextCheckTime}");
-                }
-
-                return;
-            }
-
-            _nextCheckTime = now + CheckIntervalSeconds;
-
-            ReportStats.SaveIfDirty();
-
-            if (!ReportConfig.On)
-            {
-                // Nothing is collected while off, so when it is switched on again the period must start fresh.
-                _wasDisabled = true;
-                {
-                    if (RuleLog.IsOn())
-                    {
-                        ModLog.Every("DeliveryBatch.Tick:158", Number2,
-                            $"DeliveryBatch.Tick: returns (line 158) - when !ReportConfig.On: " +
-                            $"ReportConfig.On={ReportConfig.On}");
-                    }
-
-                    return;
-                }
-            }
-
-            if (_wasDisabled)
-            {
-                _wasDisabled = false;
-                ForgetDelivery();
-                ReportStats.RestartPeriod(PlayerNotifications.Infrastructure.PlayerNotifications.GetOnlineNames());
-                {
-                    if (RuleLog.IsOn())
-                    {
-                        ModLog.Every("DeliveryBatch.Tick:166", Number2,
-                            $"DeliveryBatch.Tick: returns (line 166) - when _wasDisabled: _wasDisabled={_wasDisabled}");
-                    }
-
-                    return;
-                }
-            }
-
-            if (_delivering)
-            {
-                HandleDeliveryResult();
-                {
-                    if (RuleLog.IsOn())
-                    {
-                        ModLog.Every("DeliveryBatch.Tick:172", Number2,
-                            $"DeliveryBatch.Tick: returns (line 172) - when _delivering: _delivering={_delivering}");
-                    }
-
-                    return;
-                }
-            }
-
-            DateTimeOffset nowUtc = KyClock.UtcNow;
-            if (nowUtc >= ReportSchedule.NextDueUtc(ReportStats.PeriodStartUtc) && nowUtc >= _nextAttemptUtc)
-            {
-                Send(false);
+                TickServer();
             }
         }
         catch (Exception ex)
         {
-            if (RuleLog.IsOn())
-            {
-                RuleLog.Verbose($"ReportScheduler.178: caught {ex.GetType().FullName}: {ex.Message}");
-            }
-
+            RuleLog.Verbose($"ReportScheduler.Tick: caught {ex.GetType().FullName}: {ex.Message}");
             RelayDiagnostics.Error("[Report] Weekly report update failed.", ex);
+        }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("DeliveryBatch.Tick", Number2,
+                $"DeliveryBatch.Tick: test requested={_testRequested}, delivering={_delivering}");
+        }
+    }
+
+    private static void TickServer()
+    {
+        if (_testRequested)
+        {
+            _testRequested = false;
+            ReportSchedule.ClearTestSetting();
+            Send(true);
+        }
+
+        float now = Time.unscaledTime;
+        bool due = now >= _nextCheckTime;
+        if (due)
+        {
+            _nextCheckTime = now + CheckIntervalSeconds;
+            ReportStats.SaveIfDirty();
+            CheckPeriod();
+        }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("DeliveryBatch.TickServer", Number2,
+                $"DeliveryBatch.TickServer: due={due}, next check at {_nextCheckTime} s");
+        }
+    }
+
+    /// <summary>Every few seconds: the period starts fresh after a pause, a delivery is followed up, a due report goes out.</summary>
+    private static void CheckPeriod()
+    {
+        bool on = ReportConfig.On;
+        bool fresh = on && _wasDisabled;
+
+        // Nothing is collected while off, so when it is switched on again the period must start fresh.
+        _wasDisabled = !on;
+        if (fresh)
+        {
+            ForgetDelivery();
+            ReportStats.RestartPeriod(PlayerNotifications.Infrastructure.PlayerNotifications.GetOnlineNames());
+        }
+
+        if (on && !fresh)
+        {
+            FollowUpOrSend();
+        }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("DeliveryBatch.CheckPeriod", Number2,
+                $"DeliveryBatch.CheckPeriod: on={on}, fresh start={fresh}");
+        }
+    }
+
+    private static void FollowUpOrSend()
+    {
+        bool delivering = _delivering;
+        if (delivering)
+        {
+            HandleDeliveryResult();
+        }
+
+        DateTimeOffset nowUtc = KyClock.UtcNow;
+        bool due = !delivering && nowUtc >= ReportSchedule.NextDueUtc(ReportStats.PeriodStartUtc) &&
+                   nowUtc >= _nextAttemptUtc;
+        if (due)
+        {
+            Send(false);
+        }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("DeliveryBatch.FollowUpOrSend", Number2,
+                $"DeliveryBatch.FollowUpOrSend: delivering={delivering}, due={due}");
         }
     }
 

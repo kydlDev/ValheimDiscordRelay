@@ -17,81 +17,83 @@ internal static partial class BossKillTracker
 {
     private static void ReportDeath(Character boss, string key, long user, long id, string prefab)
     {
+        // Multi-phase bosses (Kall Fimbulbringer) die once per phase; only the final phase is a real kill. The damage
+        // already dealt in this phase is still sent to the server and merged into the final announcement.
+        bool phase = BossCatalog.IsIntermediatePhase(prefab);
+        bool first = Remember(key);
+        if (first && phase)
+        {
+            RelayDiagnostics.Info("Boss phase ended (prefab '" + prefab +
+                                  "'); not announcing until the final phase dies.");
+        }
+
+        if (first && !phase)
+        {
+            string hoverName = BossCatalog.StripTags(HoverNameOf(boss));
+            RelayDiagnostics.Info("Boss death detected. Prefab='" + prefab + "', name='" + hoverName + "'.");
+            BossInfo info;
+            BossCatalog.TryGet(prefab, out info);
+            ShoutDeath(info, hoverName, prefab);
+            AnnounceOrDefer(new DeferredDeath { User = user, Id = id, Prefab = prefab, HoverName = hoverName }, key,
+                info);
+        }
+
         if (RuleLog.IsOn())
         {
             ModLog.Every("HitState.ReportDeath", Number2,
-                $"HitState.ReportDeath(boss={boss}, key={key}, user={user}, id={id}, prefab={prefab})");
+                $"HitState.ReportDeath: boss={boss}, key={key}, prefab={prefab}: first={first}, phase={phase}");
         }
+    }
 
-        // Multi-phase bosses (Kall Fimbulbringer) die once per phase; only the final phase is a real kill. The damage
-        // already dealt in this phase is still sent to the server and merged into the final announcement.
-        if (BossCatalog.IsIntermediatePhase(prefab))
+    /// <summary>Expected outcome: true the first time a death key is seen (the oldest keys are forgotten).</summary>
+    private static bool Remember(string key)
+    {
+        bool first = Handled.Add(key);
+        if (first)
         {
-            if (Handled.Add(key))
+            HandledOrder.Enqueue(key);
+            while (HandledOrder.Count > MaxHandledRemembered)
             {
-                HandledOrder.Enqueue(key);
-                while (HandledOrder.Count > MaxHandledRemembered)
-                {
-                    Handled.Remove(HandledOrder.Dequeue());
-                }
-
-                RelayDiagnostics.Info("Boss phase ended (prefab '" + prefab +
-                                      "'); not announcing until the final phase dies.");
-            }
-
-            {
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("HitState.ReportDeath:391", Number2,
-                        $"HitState.ReportDeath: returns (line 391) - inputs (boss={boss}, key={key}, user={user}, " +
-                        $"id={id}, prefab={prefab})");
-                }
-
-                return;
+                Handled.Remove(HandledOrder.Dequeue());
             }
         }
 
-        if (!Handled.Add(key))
+        if (RuleLog.IsOn())
         {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("HitState.ReportDeath:395", Number2,
-                    $"HitState.ReportDeath: returns (line 395) - inputs (boss={boss}, key={key}, user={user}, " +
-                    $"id={id}, prefab={prefab})");
-            }
-
-            return;
+            ModLog.Every("HitState.Remember", Number2, $"HitState.Remember: key={key}: returns {first}");
         }
 
-        HandledOrder.Enqueue(key);
-        while (HandledOrder.Count > MaxHandledRemembered)
-        {
-            Handled.Remove(HandledOrder.Dequeue());
-        }
+        return first;
+    }
 
-        string hoverName = string.Empty;
+    /// <summary>Expected outcome: the name the game shows; empty when the dying boss cannot be asked any more.</summary>
+    private static string HoverNameOf(Character boss)
+    {
+        string hoverName;
         try
         {
             hoverName = boss.GetHoverName() ?? string.Empty;
         }
         catch (Exception caught)
         {
-            if (RuleLog.IsOn())
-            {
-                RuleLog.Verbose($"BossKillTracker.404: caught {caught.GetType().FullName}: {caught.Message}");
-            }
+            RuleLog.Verbose($"BossKillTracker.HoverNameOf: caught {caught.GetType().FullName}: {caught.Message}");
+            hoverName = string.Empty;
         }
 
-        hoverName = BossCatalog.StripTags(hoverName);
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("HitState.HoverNameOf", Number2, $"HitState.HoverNameOf: returns {hoverName}");
+        }
 
-        RelayDiagnostics.Info("Boss death detected. Prefab='" + prefab + "', name='" + hoverName + "'.");
+        return hoverName;
+    }
 
-        BossInfo info;
-        BossCatalog.TryGet(prefab, out info);
-
-        // The in-game chat line needs no webhook: it is the same kind of shout as a player's death.
-        if (BossConfig.GameChatEnabled != null && BossConfig.GameChatEnabled.Value &&
-            ValheimDiscordRelayPlugin.CaptureService != null)
+    /// <summary>The in-game chat line needs no webhook: it is the same kind of shout as a player's death.</summary>
+    private static void ShoutDeath(BossInfo info, string hoverName, string prefab)
+    {
+        bool wanted = BossConfig.GameChatEnabled != null && BossConfig.GameChatEnabled.Value &&
+                      ValheimDiscordRelayPlugin.CaptureService != null;
+        if (wanted)
         {
             string shoutName = DisplayNameOf(info, hoverName, BossCatalog.CleanPrefabName(prefab));
             string shout = BossShoutQuotes.Pick(BossCatalog.CapitalizeFirst(shoutName));
@@ -99,45 +101,42 @@ internal static partial class BossKillTracker
             ValheimDiscordRelayPlugin.CaptureService.ScheduleGameChatShout(shout);
         }
 
-        // Start the video first: whether one is coming decides whether the announcement waits for it. This client's own
-        // clip is always started; with Video Source = Last Attacker it is the fallback that is dropped once the last
-        // attacker's game has taken the video over.
-        ClientCaptureService capture = ValheimDiscordRelayPlugin.CaptureService;
-        bool ownVideo = capture != null &&
-                        capture.BeginBossVideo(
-                            DisplayNameOf(info, hoverName, prefab),
-                            info != null ? info.AvatarUrl : null,
-                            key);
-
-        bool remoteVideo = TryRequestRemoteVideo(key, prefab, hoverName, ownVideo);
-        bool videoComing = ownVideo || remoteVideo;
-
-        if (!videoComing)
+        if (RuleLog.IsOn())
         {
-            AnnounceDeath(key, user, id, prefab, hoverName);
-            {
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("HitState.ReportDeath:435", Number2,
-                        $"HitState.ReportDeath: returns (line 435) - inputs (boss={boss}, key={key}, user={user}, " +
-                        $"id={id}, prefab={prefab})");
-                }
+            ModLog.Every("HitState.ShoutDeath", Number2,
+                $"HitState.ShoutDeath: prefab={prefab}: shouted={wanted}");
+        }
+    }
 
-                return;
-            }
+    /// <summary>
+    ///     Starts the video first: whether one is coming decides whether the announcement waits for it. This client's
+    ///     own clip is always started; with Video Source = Last Attacker it is the fallback that is dropped once the
+    ///     last attacker's game has taken the video over.
+    /// </summary>
+    private static void AnnounceOrDefer(DeferredDeath death, string key, BossInfo info)
+    {
+        ClientCaptureService capture = ValheimDiscordRelayPlugin.CaptureService;
+        bool ownVideo = capture != null && capture.BeginBossVideo(DisplayNameOf(info, death.HoverName, death.Prefab),
+            info != null ? info.AvatarUrl : null, key);
+        bool remoteVideo = TryRequestRemoteVideo(key, death.Prefab, death.HoverName, ownVideo);
+        bool videoComing = ownVideo || remoteVideo;
+        if (videoComing)
+        {
+            death.Deadline = Time.unscaledTime + DeferredDeathTimeoutSeconds;
+            Deferred[key] = death;
+            RelayDiagnostics.Info("Boss announcement is held until the boss video is ready (at most " +
+                                  (int)DeferredDeathTimeoutSeconds + " s).");
+        }
+        else
+        {
+            AnnounceDeath(key, death.User, death.Id, death.Prefab, death.HoverName);
         }
 
-        Deferred[key] = new DeferredDeath
+        if (RuleLog.IsOn())
         {
-            User = user,
-            Id = id,
-            Prefab = prefab,
-            HoverName = hoverName,
-            Deadline = Time.unscaledTime + DeferredDeathTimeoutSeconds
-        };
-
-        RelayDiagnostics.Info("Boss announcement is held until the boss video is ready (at most " +
-                              (int)DeferredDeathTimeoutSeconds + " s).");
+            ModLog.Every("HitState.AnnounceOrDefer", Number2,
+                $"HitState.AnnounceOrDefer: key={key}: own video={ownVideo}, remote video={remoteVideo}");
+        }
     }
 
     private static void SendDamage(PendingBoss pending)

@@ -223,104 +223,135 @@ internal static partial class ReportStats
                 StartUtc = _periodStartUtc,
                 EndUtc = KyClock.UtcNow
             };
-
-            // Bosses killed per player: the boss kills where that player landed the killing blow (names are
-            // case-insensitive, like everywhere else).
-            var bossesKilledBy = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
-            foreach (ReportBossKill kill in BossKills)
-            {
-                if (string.IsNullOrEmpty(kill.Killer))
-                {
-                    continue;
-                }
-
-                int killed;
-                bossesKilledBy.TryGetValue(kill.Killer, out killed);
-                bossesKilledBy[kill.Killer] = killed + 1;
-            }
-
+            Dictionary<string, int> bossesKilledBy = BossesKilledByLocked();
             foreach (ReportPlayer player in Players.Values)
             {
                 int bossesKilled;
                 bossesKilledBy.TryGetValue(player.Name, out bossesKilled);
-
-                snapshot.Players.Add(new ReportPlayer
-                {
-                    Name = player.Name,
-                    Joined = player.Joined,
-                    MobKills = player.MobKills,
-                    Deaths = player.Deaths,
-                    Damage = player.Damage,
-                    BossesKilled = bossesKilled,
-                    HighestHitDamage = player.HighestHitDamage,
-                    // Weapons saved by an earlier version may still be keys or prefab names: shown in English here.
-                    HighestHitWeapon = EnglishNames.ToEnglish(player.HighestHitWeapon),
-                    HighestHitEnemy = player.HighestHitEnemy
-                });
-                foreach (KeyValuePair<string, int> mob in player.MobKillsByType)
-                {
-                    snapshot.Players[snapshot.Players.Count - 1].MobKillsByType[mob.Key] = mob.Value;
-                    int total;
-                    snapshot.MobKillsByType.TryGetValue(mob.Key, out total);
-                    snapshot.MobKillsByType[mob.Key] = total + mob.Value;
-                }
-
-                foreach (KeyValuePair<string, int> mob in player.DeathsByMob)
-                {
-                    snapshot.Players[snapshot.Players.Count - 1].DeathsByMob[mob.Key] = mob.Value;
-                    int total;
-                    snapshot.DeathsByMob.TryGetValue(mob.Key, out total);
-                    snapshot.DeathsByMob[mob.Key] = total + mob.Value;
-                }
-
-                foreach (KeyValuePair<string, int> cause in player.DeathCauses)
-                {
-                    snapshot.Players[snapshot.Players.Count - 1].DeathCauses[cause.Key] = cause.Value;
-                    int total;
-                    snapshot.DeathCauses.TryGetValue(cause.Key, out total);
-                    snapshot.DeathCauses[cause.Key] = total + cause.Value;
-                }
-
-                foreach (KeyValuePair<string, double> hit in player.MobBestHits)
-                {
-                    snapshot.Players[snapshot.Players.Count - 1].MobBestHits[hit.Key] = hit.Value;
-                }
-
-                foreach (KeyValuePair<string, ReportDeathHit> hit in player.DeathCauseHits)
-                {
-                    snapshot.Players[snapshot.Players.Count - 1].DeathCauseHits[hit.Key] = new ReportDeathHit
-                    {
-                        Damage = hit.Value.Damage,
-                        Type = hit.Value.Type
-                    };
-                }
+                snapshot.Players.Add(CopyOf(player, bossesKilled, snapshot));
             }
 
             foreach (ReportBossKill kill in BossKills)
             {
-                snapshot.BossKills.Add(new ReportBossKill
-                {
-                    Boss = kill.Boss,
-                    Killer = kill.Killer,
-                    TimeUtc = kill.TimeUtc,
-                    InstanceKey = kill.InstanceKey,
-                    PlayerKills = kill.PlayerKills,
-                    HighestHit = kill.HighestHit,
-                    HighestHitBy = kill.HighestHitBy,
-                    HighestHitWeapon = kill.HighestHitWeapon
-                });
+                snapshot.BossKills.Add(CopyOf(kill));
             }
 
+            if (RuleLog.IsOn())
             {
-                ReportSnapshot snapshotResult = snapshot;
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("BossFight.Snapshot:264", Number2,
-                        $"BossFight.Snapshot: returns {snapshotResult} (line 264)");
-                }
-
-                return snapshotResult;
+                ModLog.Every("BossFight.Snapshot", Number2, $"BossFight.Snapshot: returns {snapshot}");
             }
+
+            return snapshot;
+        }
+    }
+
+    /// <summary>
+    ///     Bosses killed per player: the boss kills where that player landed the killing blow (names are
+    ///     case-insensitive, like everywhere else).
+    /// </summary>
+    private static Dictionary<string, int> BossesKilledByLocked()
+    {
+        var bossesKilledBy = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+        foreach (ReportBossKill kill in BossKills)
+        {
+            if (!string.IsNullOrEmpty(kill.Killer))
+            {
+                int killed;
+                bossesKilledBy.TryGetValue(kill.Killer, out killed);
+                bossesKilledBy[kill.Killer] = killed + 1;
+            }
+        }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("BossFight.BossesKilledByLocked", Number2,
+                $"BossFight.BossesKilledByLocked: returns {bossesKilledBy.Count} player(s)");
+        }
+
+        return bossesKilledBy;
+    }
+
+    /// <summary>
+    ///     A copy of one player's numbers; the counts per mob and per cause are added to the totals of the snapshot.
+    /// </summary>
+    private static ReportPlayer CopyOf(ReportPlayer player, int bossesKilled, ReportSnapshot totals)
+    {
+        var copy = new ReportPlayer
+        {
+            Name = player.Name,
+            Joined = player.Joined,
+            MobKills = player.MobKills,
+            Deaths = player.Deaths,
+            Damage = player.Damage,
+            BossesKilled = bossesKilled,
+            HighestHitDamage = player.HighestHitDamage,
+            // Weapons saved by an earlier version may still be keys or prefab names: shown in English here.
+            HighestHitWeapon = EnglishNames.ToEnglish(player.HighestHitWeapon),
+            HighestHitEnemy = player.HighestHitEnemy
+        };
+        CopyCounts(player.MobKillsByType, copy.MobKillsByType, totals.MobKillsByType);
+        CopyCounts(player.DeathsByMob, copy.DeathsByMob, totals.DeathsByMob);
+        CopyCounts(player.DeathCauses, copy.DeathCauses, totals.DeathCauses);
+        foreach (KeyValuePair<string, double> hit in player.MobBestHits)
+        {
+            copy.MobBestHits[hit.Key] = hit.Value;
+        }
+
+        foreach (KeyValuePair<string, ReportDeathHit> hit in player.DeathCauseHits)
+        {
+            copy.DeathCauseHits[hit.Key] = new ReportDeathHit
+            {
+                Damage = hit.Value.Damage,
+                Type = hit.Value.Type
+            };
+        }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("BossFight.CopyOf", Number2,
+                $"BossFight.CopyOf: player {copy.Name}, {bossesKilled} boss(es)");
+        }
+
+        return copy;
+    }
+
+    private static ReportBossKill CopyOf(ReportBossKill kill)
+    {
+        var copy = new ReportBossKill
+        {
+            Boss = kill.Boss,
+            Killer = kill.Killer,
+            TimeUtc = kill.TimeUtc,
+            InstanceKey = kill.InstanceKey,
+            PlayerKills = kill.PlayerKills,
+            HighestHit = kill.HighestHit,
+            HighestHitBy = kill.HighestHitBy,
+            HighestHitWeapon = kill.HighestHitWeapon
+        };
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("BossFight.CopyOfKill", Number2,
+                $"BossFight.CopyOfKill: returns {copy.Boss} killed by {copy.Killer}");
+        }
+
+        return copy;
+    }
+
+    private static void CopyCounts(IDictionary<string, int> from, IDictionary<string, int> to,
+        IDictionary<string, int> totals)
+    {
+        foreach (KeyValuePair<string, int> count in from)
+        {
+            to[count.Key] = count.Value;
+            int total;
+            totals.TryGetValue(count.Key, out total);
+            totals[count.Key] = total + count.Value;
+        }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("BossFight.CopyCounts", Number2,
+                $"BossFight.CopyCounts: {from.Count} entries, {totals.Count} in total");
         }
     }
 
