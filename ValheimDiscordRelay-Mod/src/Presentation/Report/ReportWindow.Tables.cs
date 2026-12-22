@@ -14,11 +14,10 @@ public sealed partial class ReportWindow
 {
     /// <summary>
     ///     The Mobs killed tab: "Top 5 most mobs killed on the server" first, then one "Top 5 most mobs killed by
-    ///     <player>
-    ///         " table per player who killed something. Columns: Name of mob | Amount | Highest hit received, and for
-    ///         the server table also By who. Highest hit received is the biggest single hit (health removed) landed on
-    ///         that kind of mob: by that player in a player's table, by anybody in the server table (and "By who" says
-    ///         who). Every cell wraps instead of being cut.
+    ///     &lt;player&gt;" table per player who killed something. Columns: Name of mob | Amount | Highest hit received,
+    ///     and for the server table also By who. Highest hit received is the biggest single hit (health removed) landed
+    ///     on that kind of mob: by that player in a player's table, by anybody in the server table (and "By who" says
+    ///     who). Every cell wraps instead of being cut.
     /// </summary>
     private bool BuildMobsKilled()
     {
@@ -283,11 +282,10 @@ public sealed partial class ReportWindow
 
     /// <summary>
     ///     The Killer mobs tab: "Top 5 mobs that killed players on the server" first, then one "Top 5 mobs that killed
-    ///     <player>
-    ///         " table per player who died to a mob. Columns: Name of mob | Amount, and for the server table also Most
-    ///         deaths by whom: the player who died to that mob the most times (bosses are included). Cells wrap instead
-    ///         of being cut with "...", and the name column is never narrower than its longest name needs (see
-    ///         AddMobsKilledTable).
+    ///     &lt;player&gt;" table per player who died to a mob. Columns: Name of mob | Amount, and for the server table
+    ///     also Most deaths by whom: the player who died to that mob the most times (bosses are included). Cells wrap
+    ///     instead of being cut with "...", and the name column is never narrower than its longest name needs (see
+    ///     AddMobsKilledTable).
     /// </summary>
     private bool BuildKillerMobs()
     {

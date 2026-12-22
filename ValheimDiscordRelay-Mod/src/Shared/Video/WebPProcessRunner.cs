@@ -136,9 +136,8 @@ internal static class WebPProcessRunner
         if (RuleLog.IsOn())
         {
             RuleLog.Verbose(
-                $"WebPProcessRunner.RunEncoderProcess: returns {success} (line 172) - inputs " +
-                $"(toolPath={toolPath}, commandLine={commandLine}, workingDirectory={workingDirectory}, " +
-                $"output={output}, label={label})");
+                $"WebPProcessRunner.RunEncoderProcess: returns {success} (line 172) - inputs (toolPath={toolPath}, " +
+                $"commandLine={commandLine}, workingDirectory={workingDirectory}, output={output}, label={label})");
         }
 
         return success;

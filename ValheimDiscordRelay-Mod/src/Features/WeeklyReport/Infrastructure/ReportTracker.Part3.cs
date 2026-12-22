@@ -35,8 +35,8 @@ internal static partial class ReportTracker
         if (RuleLog.IsOn())
         {
             ModLog.Every("ReportTracker.ResolveDeathCause", Number2,
-                $"ReportTracker.ResolveDeathCause: killer={killerName}, environment={environmentCause}: " +
-                $"returns {cause}");
+                $"ReportTracker.ResolveDeathCause: killer={killerName}, environment={environmentCause}: returns " +
+                $"{cause}");
         }
 
         return cause;

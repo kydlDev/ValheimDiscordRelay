@@ -367,20 +367,24 @@ internal static partial class ReportStats
         return usable;
     }
 
-    // ---------------------------------------------------------------- persistence (plain tab-separated text)
-    //
-    //   line 1: header start <UTC time, round-trip format> reported <UTC time, same as start> (present only when
-    //   Discord accepted the report of that period; builds before this line existed ignore it) player
-    //   <name> <1 if joined, else 0> <mob kills> <deaths> <damage> hit <n> <highest hit damage>
-    //   <weapon> <enemy> mobkill <n> <mob> <count> mobdeath <n> <mob> <count> deathcause <n> <cause> <count> mobhit
-    //   <n> <mob> <highest hit on that mob> (builds before this line existed ignore it) deathhit
-    //   <n> <cause> <highest finishing hit> <its damage type, may be empty> (builds before this line existed ignore it)
-    //   boss <boss name> <killer> <UTC time> <instance key> <players it killed> <highest hit> <hit by> <hit weapon>
-    //             (the last five only in files of this build and later; older builds read the first four and ignore the
-    //             rest)
-    //   bossfight <instance key> <players it killed> <highest hit> <hit by> <hit weapon> <UTC time of the last news>
-    //             (a boss that was fought but not killed yet; builds before this line existed ignore it)
-    //   bosskey <boss object key> <UTC time it was counted> (oldest first; builds before this line existed ignore it)
+    // ---------------------------------------------------------------- persistence (plain tab-separated text) The kinds
+    // of lines, one record per line:
+    // - line 1: header
+    // - start <UTC time, round-trip format>
+    // - reported <UTC time, same as start> (only when Discord accepted the report of that period; older builds ignore
+    // it)
+    // - player <name> <1 if joined, else 0> <mob kills> <deaths> <damage>
+    // - hit <n> <highest hit damage> <weapon> <enemy>
+    // - mobkill <n> <mob> <count>
+    // - mobdeath <n> <mob> <count>
+    // - deathcause <n> <cause> <count>
+    // - mobhit <n> <mob> <highest hit on that mob> (older builds ignore it)
+    // - deathhit <n> <cause> <highest finishing hit> <its damage type, may be empty> (older builds ignore it)
+    // - boss <boss name> <killer> <UTC time> <instance key> <players it killed> <highest hit> <hit by> <hit weapon>
+    // (older builds write and read only the first four)
+    // - bossfight <instance key> <players it killed> <highest hit> <hit by> <hit weapon> <UTC time of the last news> (a
+    // boss that was fought but not killed yet; older builds ignore it)
+    // - bosskey <boss object key> <UTC time it was counted> (oldest first; older builds ignore it)
     //
     // Names are URL-escaped, so they can never contain a tab or a line break.
 

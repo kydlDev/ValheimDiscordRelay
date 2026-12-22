@@ -27,8 +27,8 @@ internal sealed partial class ClientCaptureService
         if (RuleLog.IsOn())
         {
             ModLog.Every("ClientCaptureService.FinishDeathRecording", Number2,
-                $"ClientCaptureService.FinishDeathRecording: death at {_deathTime}, post " +
-                $"duration {ClientConfig.DeathVideoPostDuration.Value} s");
+                $"ClientCaptureService.FinishDeathRecording: death at {_deathTime}, post duration " +
+                $"{ClientConfig.DeathVideoPostDuration.Value} s");
         }
 
         float postEnd = _deathTime + Mathf.Clamp(ClientConfig.DeathVideoPostDuration.Value, 2, 4);
@@ -107,8 +107,8 @@ internal sealed partial class ClientCaptureService
         if (durationsMs == null || durationsMs.Count != frames.Count)
         {
             throw new ArgumentException(
-                $"Every frame needs a duration: {frames.Count} " +
-                $"frames, {(durationsMs == null ? 0 : durationsMs.Count)} durations.",
+                $"Every frame needs a duration: {frames.Count} frames, " +
+                $"{(durationsMs == null ? 0 : durationsMs.Count)} durations.",
                 nameof(durationsMs));
         }
 

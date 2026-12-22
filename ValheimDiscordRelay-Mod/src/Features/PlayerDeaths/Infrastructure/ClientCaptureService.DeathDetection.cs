@@ -248,8 +248,7 @@ internal sealed partial class ClientCaptureService
             if (RuleLog.IsOn())
             {
                 RuleLog.Verbose(
-                    $"ClientCaptureService.DeathDetection.127: " +
-                    $"caught {caught.GetType().FullName}: {caught.Message}");
+                    $"ClientCaptureService.DeathDetection.127: caught {caught.GetType().FullName}: {caught.Message}");
             }
         }
 

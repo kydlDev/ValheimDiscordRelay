@@ -8,8 +8,8 @@ using ValheimDiscordRelay.Core;
 namespace ValheimDiscordRelay.Features.Clips.Infrastructure;
 
 /// <summary>
-///     Hotkey video clips. Gate: EnableMod and [Clips] Enable. The code that does the work reads the gate itself;
-///     this class carries the switch state for the FeatureRegistry.
+///     Hotkey video clips. Gate: EnableMod and [Clips] Enable. The code that does the work reads the gate itself; this
+///     class carries the switch state for the FeatureRegistry.
 /// </summary>
 internal sealed class ClipsFeature : IFeature
 {

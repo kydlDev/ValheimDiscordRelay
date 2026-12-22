@@ -126,8 +126,8 @@ public sealed partial class ReportWindow
                 if (RuleLog.IsOn())
                 {
                     ModLog.Every("ReportWindow.ReloadStylesIfChanged:362", Number2,
-                        $"ReportWindow.ReloadStylesIfChanged: returns (line 362) " +
-                        $"- {ex.GetType().FullName}: {ex.Message}");
+                        $"ReportWindow.ReloadStylesIfChanged: returns (line 362) - {ex.GetType().FullName}: " +
+                        $"{ex.Message}");
                 }
 
                 return;

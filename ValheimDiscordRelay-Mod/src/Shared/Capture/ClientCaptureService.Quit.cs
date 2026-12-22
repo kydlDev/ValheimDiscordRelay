@@ -192,8 +192,8 @@ internal sealed partial class ClientCaptureService
         // Same shape as the repeat-death message: the normal death line, then the extra line, in one code block.
         string text = DeathMessageBuilder.WrapForDiscord(
             quote.Trim() + "\n" +
-            safeName + " quit the game before the death video finished processing, " +
-            "so no video recording of this unfortunate death will be presented.");
+            safeName + " quit the game before the death video finished processing, so no video recording of this " +
+            "unfortunate death will be presented.");
 
         string webhookUrl = ClientConfig.DeathVideoWebhookUrl.Value.Trim();
         string username = ClientTextUtils.SanitizeUsername(name);

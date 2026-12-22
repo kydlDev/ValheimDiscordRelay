@@ -126,8 +126,8 @@ public class ManifestTests
     {
         string attribute = PluginCoreDependencyVersion();
         Assert.That(attribute, Is.Not.Null,
-            "Plugin.cs needs [BepInDependency(\"com.kydldev.KydlCore\", \"x.y.z\")] (hard dependency with a " +
-            "minimum version, every KydlDev mod requires KydlCore)");
+            "Plugin.cs needs [BepInDependency(\"com.kydldev.KydlCore\", \"x.y.z\")] (hard dependency with a minimum " +
+            "version, every KydlDev mod requires KydlCore)");
         string dep = Dependencies().FirstOrDefault(d => d.StartsWith("KydlDev-KydlCore-", StringComparison.Ordinal));
         Assert.That(dep, Is.Not.Null, "manifest.json dependencies need KydlDev-KydlCore-x.y.z");
         Assert.That(dep.Substring("KydlDev-KydlCore-".Length), Is.EqualTo(attribute),

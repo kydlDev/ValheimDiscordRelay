@@ -394,8 +394,8 @@ internal static partial class ReportTracker
         if (RuleLog.IsOn())
         {
             ModLog.Every("ReportTracker.QueueHighestHit", Number2,
-                $"ReportTracker.QueueHighestHit: player={player}, damage={damage}, weapon={weapon}, " +
-                $"enemy={enemy}: {queued}");
+                $"ReportTracker.QueueHighestHit: player={player}, damage={damage}, weapon={weapon}, enemy={enemy}: " +
+                $"{queued}");
         }
     }
 

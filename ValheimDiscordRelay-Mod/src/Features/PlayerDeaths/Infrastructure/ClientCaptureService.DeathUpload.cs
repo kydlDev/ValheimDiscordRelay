@@ -209,8 +209,7 @@ internal sealed partial class ClientCaptureService
         if (RuleLog.IsOn())
         {
             ModLog.Every("ClientCaptureService.JudgeEncodedFile", Number2,
-                $"ClientCaptureService.JudgeEncodedFile: returns {result} (line 240) - attempt={attempt}, " +
-                $"size={size}");
+                $"ClientCaptureService.JudgeEncodedFile: returns {result} (line 240) - attempt={attempt}, size={size}");
         }
 
         return result;

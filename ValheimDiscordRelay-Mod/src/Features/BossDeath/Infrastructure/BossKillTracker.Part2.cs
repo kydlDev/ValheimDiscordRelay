@@ -154,8 +154,7 @@ internal static partial class BossKillTracker
         BossVideoRpc.SendCancel(request.Target, key);
 
         RelayDiagnostics.Warning(
-            "The last attacker did not answer the boss video request; sending the boss announcement without " +
-            "a video.");
+            "The last attacker did not answer the boss video request; sending the boss announcement without a video.");
         SendDeferredDeath(key);
 
         if (RuleLog.IsOn())

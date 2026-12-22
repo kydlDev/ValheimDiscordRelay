@@ -166,14 +166,10 @@ internal sealed partial class ClientCaptureService
                          "\",\"allowed_mentions\":{\"parse\":[]}}";
 
         byte[] prefix = Encoding.UTF8.GetBytes(
-            "--" + boundary + "\r\n" +
-            "Content-Disposition: form-data; name=\"payload_json\"\r\n" +
-            "Content-Type: application/json\r\n\r\n" +
-            payload + "\r\n" +
-            "--" + boundary + "\r\n" +
-            "Content-Disposition: form-data; name=\"files[0]\"; filename=\"" +
-            DiscordFormatting.JsonEscape(filename) + "\"\r\n" +
-            "Content-Type: " + contentType + "\r\n\r\n");
+            "--" + boundary + "\r\nContent-Disposition: form-data; name=\"payload_json\"\r\nContent-Type: " +
+            "application/json\r\n\r\n" +
+            payload + "\r\n--" + boundary + "\r\nContent-Disposition: form-data; name=\"files[0]\"; filename=\"" +
+            DiscordFormatting.JsonEscape(filename) + "\"\r\nContent-Type: " + contentType + "\r\n\r\n");
 
         byte[] suffix = Encoding.UTF8.GetBytes("\r\n--" + boundary + "--\r\n");
         byte[] body = new byte[prefix.Length + file.Length + suffix.Length];
@@ -346,8 +342,8 @@ internal sealed partial class ClientCaptureService
         else if (response == null && web.Status == WebExceptionStatus.Timeout)
         {
             RelayDiagnostics.Warning(
-                "Upload timed out while waiting for Discord; not retrying, because the file may already " +
-                "have been posted.");
+                "Upload timed out while waiting for Discord; not retrying, because the file may already have been " +
+                "posted.");
         }
         else
         {

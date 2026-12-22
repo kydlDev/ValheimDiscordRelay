@@ -152,8 +152,8 @@ internal static partial class ReportStats
         if (RuleLog.IsOn())
         {
             ModLog.Every("ReportStats.RecordMobHit", Number2,
-                $"ReportStats.RecordMobHit: player={clean}, prefab={mobPrefab}, name={mobName}, " +
-                $"damage={damage}: {stored}");
+                $"ReportStats.RecordMobHit: player={clean}, prefab={mobPrefab}, name={mobName}, damage={damage}: " +
+                $"{stored}");
         }
     }
 

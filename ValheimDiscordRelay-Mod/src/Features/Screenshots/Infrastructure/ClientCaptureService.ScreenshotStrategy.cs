@@ -88,8 +88,8 @@ internal sealed partial class ClientCaptureService
             }
             else
             {
-                RelayDiagnostics.Warning("Screenshot capture: ignoring the saved strategy file (unreadable " +
-                                         "strategy '" + strategyText + "'); starting with the " +
+                RelayDiagnostics.Warning("Screenshot capture: ignoring the saved strategy file (unreadable strategy " +
+                                         "'" + strategyText + "'); starting with the " +
                                          _screenshotStrategy + " strategy.");
             }
         }

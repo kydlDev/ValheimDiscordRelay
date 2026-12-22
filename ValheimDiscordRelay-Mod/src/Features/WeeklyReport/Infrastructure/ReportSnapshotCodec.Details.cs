@@ -160,10 +160,9 @@ internal static partial class ReportSnapshotCodec
 
     /// <summary>
     ///     The name of the player who died to <paramref name="mob" /> (a mob or a cause of death, whichever
-    ///     <paramref name="counts" />
-    ///     picks from each player) the most times; empty when nobody did. Players tied for the most deaths are all
-    ///     named (alphabetically, at most ReportProtocol.MaxMostDeathsNames, then "+N more"), because with a few deaths
-    ///     a tie is the usual case and naming only one of them would be arbitrary.
+    ///     <paramref name="counts" /> picks from each player) the most times; empty when nobody did. Players tied for
+    ///     the most deaths are all named (alphabetically, at most ReportProtocol.MaxMostDeathsNames, then "+N more"),
+    ///     because with a few deaths a tie is the usual case and naming only one of them would be arbitrary.
     /// </summary>
     internal static string MostDeathsBy(List<ReportPlayer> players, string mob,
         Func<ReportPlayer, Dictionary<string, int>> counts)

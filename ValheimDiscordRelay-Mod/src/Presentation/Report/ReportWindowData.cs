@@ -72,9 +72,7 @@ internal sealed class ReportWindowData
 
     /// <summary>
     ///     True when MobMostDeaths came with the reply (or was worked out locally). A server of an older build does not
-    ///     send
-    ///     it;
-    ///     the Killer mobs tab then shows "-" in its "Most deaths by whom" column.
+    ///     send it; the Killer mobs tab then shows "-" in its "Most deaths by whom" column.
     /// </summary>
     internal bool HasKillerMobDetails;
 

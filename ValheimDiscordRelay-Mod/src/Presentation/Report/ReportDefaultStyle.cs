@@ -11,8 +11,7 @@ namespace ValheimDiscordRelay.Presentation.Report;
 ///     <see cref="Text" /> is always applied first. The same text, with an explanation on top, is written once to
 ///     BepInEx/config/ValheimDiscordRelay.report.uss; that file is read after the built-in rules, so anything in it
 ///     wins, and it is read again each time the window opens (edit, close the window, press the key again). Sizes that
-///     decide the layout (the heights of rows, tiles and tabs, the window's minimum size) are fixed in the
-///     code;
+///     decide the layout (the heights of rows, tiles and tabs, the window's minimum size) are fixed in the code;
 ///     colours, fonts, text alignment, padding and borders are meant to be changed here.
 /// </summary>
 internal static class ReportDefaultStyle

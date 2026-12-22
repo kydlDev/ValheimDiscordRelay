@@ -104,8 +104,8 @@ internal sealed partial class ClientCaptureService
         {
             _warnedBossWebhookEmpty = true;
             RelayDiagnostics.Warning(
-                "A boss died in your game, but [Boss Death] Server - Webhook URL is empty on this client; no " +
-                "boss video will be uploaded.");
+                "A boss died in your game, but [Boss Death] Server - Webhook URL is empty on this client; no boss " +
+                "video will be uploaded.");
         }
 
         if (RuleLog.IsOn())
@@ -287,9 +287,9 @@ internal sealed partial class ClientCaptureService
 
     /// <summary>
     ///     Copy (do not remove) the window from the death recorder's buffer. A FrameEntry's JPEG bytes are never
-    ///     modified after capture, so the boss clip just references the same arrays: the "duplicate" costs no
-    ///     extra memory. Leaving the originals in place also keeps a player death in the same moment intact;
-    ///     the normal rolling prune drops them afterwards.
+    ///     modified after capture, so the boss clip just references the same arrays: the "duplicate" costs no extra
+    ///     memory. Leaving the originals in place also keeps a player death in the same moment intact; the normal
+    ///     rolling prune drops them afterwards.
     /// </summary>
     private List<FrameEntry> SelectSharedBossFrames(float start, float postEnd)
     {

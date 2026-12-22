@@ -48,8 +48,7 @@ internal static partial class ReportScheduler
             // Hourly at most, so a missing webhook does not flood the log.
             _nextNoWebhookWarningTime = now + NoWebhookWarningIntervalSeconds;
             RelayDiagnostics.Warning(
-                "[Report] Test report is ready, but [Weekly Report] Server - Webhook URL is empty; nothing was " +
-                "sent.");
+                "[Report] Test report is ready, but [Weekly Report] Server - Webhook URL is empty; nothing was sent.");
         }
 
         if (!isTest)
@@ -58,8 +57,8 @@ internal static partial class ReportScheduler
             // would with a webhook. (Without this the statistics would grow for ever and the in-game window would say
             // "any moment now" for good.)
             RelayDiagnostics.Warning(
-                "[Report] The weekly report is due, but [Weekly Report] Server - Webhook URL is empty; " +
-                "nothing was sent, and a new statistics period has started.");
+                "[Report] The weekly report is due, but [Weekly Report] Server - Webhook URL is empty; nothing was " +
+                "sent, and a new statistics period has started.");
             ReportStats.RestartPeriod(PlayerNotifications.Infrastructure.PlayerNotifications.GetOnlineNames());
         }
 

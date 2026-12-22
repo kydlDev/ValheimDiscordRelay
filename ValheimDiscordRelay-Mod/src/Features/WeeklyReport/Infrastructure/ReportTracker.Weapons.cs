@@ -126,8 +126,7 @@ internal static partial class ReportTracker
         if (RuleLog.IsOn())
         {
             ModLog.Every("ReportTracker.ResolveWeaponFromZdo", Number2,
-                $"ReportTracker.ResolveWeaponFromZdo: returns {weapon} (line 82) - inputs " +
-                $"(attackerId={attackerId})");
+                $"ReportTracker.ResolveWeaponFromZdo: returns {weapon} (line 82) - inputs (attackerId={attackerId})");
         }
 
         return weapon;

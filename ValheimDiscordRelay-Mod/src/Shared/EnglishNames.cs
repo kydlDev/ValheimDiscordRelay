@@ -231,9 +231,9 @@ internal static partial class EnglishNames
     }
 
     /// <summary>
-    ///     For the game that measures a hit or a death: the best name it can give right now for a creature.
-    ///     Returns, in order: the game's English text for the creature's name key (when this game is set to English);
-    ///     the built-in English name of the prefab; the unresolved key, for the server to finish (see
+    ///     For the game that measures a hit or a death: the best name it can give right now for a creature. Returns, in
+    ///     order: the game's English text for the creature's name key (when this game is set to English); the built-in
+    ///     English name of the prefab; the unresolved key, for the server to finish (see
     ///     <see cref="CreatureToEnglish" />); and for a creature without a key, a name built from its prefab. Plain
     ///     text (some mods name their creatures without a key) is returned as it is. Never returns null.
     /// </summary>

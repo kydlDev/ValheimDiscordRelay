@@ -221,8 +221,7 @@ internal static partial class WebPTool
             if (!string.Equals(directory, frameDirectory, StringComparison.OrdinalIgnoreCase))
             {
                 RelayDiagnostics.Error(
-                    $"Cannot encode WebP because staged frames are not in one directory. " +
-                    $"Frame='{frame.FilePath}'.");
+                    $"Cannot encode WebP because staged frames are not in one directory. Frame='{frame.FilePath}'.");
                 consistent = false;
                 break;
             }
@@ -257,10 +256,9 @@ internal static partial class WebPTool
 
         RelayDiagnostics.Info(
             $"WebP encode starting. Executable='{_toolPath}', Frames={frames.Count}, " +
-            $"PlaybackMs={WebPAnimationCheck.TotalDurationMs(frames)}, " +
-            $"Quality={settings.Quality}, Method={settings.Method}, Workers={chunkCount} " +
-            $"(thread budget {WebPProcessRunner.MaxEncoderThreads} of {Environment.ProcessorCount} logical " +
-            $"processors), Output='{output}'.");
+            $"PlaybackMs={WebPAnimationCheck.TotalDurationMs(frames)}, Quality={settings.Quality}, " +
+            $"Method={settings.Method}, Workers={chunkCount} (thread budget {WebPProcessRunner.MaxEncoderThreads} of " +
+            $"{Environment.ProcessorCount} logical processors), Output='{output}'.");
 
         if (chunkCount > 1)
         {

@@ -280,8 +280,8 @@ internal sealed partial class ClientCaptureService
         if (accepted != null && goodStrategy == ScreenshotStrategy.BufferedFrame)
         {
             RelayDiagnostics.Warning(
-                "Every full-size capture strategy failed or came back black; sending the newest buffered " +
-                "death-video frame instead (" +
+                "Every full-size capture strategy failed or came back black; sending the newest buffered death-video " +
+                "frame instead (" +
                 accepted.Width + "x" + accepted.Height + ", " + accepted.Stats + ").");
         }
         else if (accepted != null && run.GoodIndex > 0)
@@ -292,8 +292,8 @@ internal sealed partial class ClientCaptureService
             SaveScreenshotStrategy(goodStrategy);
             RelayDiagnostics.Info("Screenshot recovered with the " + goodStrategy + " strategy after " +
                                   run.GoodIndex +
-                                  " black/failed attempt(s); it is saved as this PC's first-choice strategy from " +
-                                  "now on.");
+                                  " black/failed attempt(s); it is saved as this PC's first-choice strategy from now " +
+                                  "on.");
         }
         else
         {

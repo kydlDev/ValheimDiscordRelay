@@ -89,9 +89,8 @@ internal static class ReportProtocol
 
     // Caps for one snapshot reply. The totals in the reply are always complete. The player and boss lists are capped,
     // and every ranking table (mobs killed, mobs that killed players, causes of death; combined and per player) carries
-    // only
-    // the top MaxSnapshotRankEntries entries, because that is all the window shows. A typical reply is a few kilobytes;
-    // the worst case (100 players, every name at its length limit) is roughly 100 KB.
+    // only the top MaxSnapshotRankEntries entries, because that is all the window shows. A typical reply is a few
+    // kilobytes; the worst case (100 players, every name at its length limit) is roughly 100 KB.
     internal const int MaxSnapshotPlayers = 100;
     internal const int MaxSnapshotBossKills = 50;
     internal const int MaxSnapshotRankEntries = 5;

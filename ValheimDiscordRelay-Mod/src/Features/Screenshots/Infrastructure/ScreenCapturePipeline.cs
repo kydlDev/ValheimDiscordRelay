@@ -109,10 +109,9 @@ internal sealed partial class ScreenCapturePipeline : IDisposable
     /// <param name="onFailure">Called instead if capture could not be started or the GPU reported an error.</param>
     /// <param name="style">
     ///     How the frame is read back. <see cref="ReadbackStyle.Rgb24ViaBlit" /> copies the capture through an
-    ///     intermediate
-    ///     render texture even when the target is not smaller than the screen (the path every downscaled frame takes);
-    ///     <see cref="ReadbackStyle.NativeRgba32" /> reads the texture back unconverted and strips the alpha on the
-    ///     CPU.
+    ///     intermediate render texture even when the target is not smaller than the screen (the path every downscaled
+    ///     frame takes); <see cref="ReadbackStyle.NativeRgba32" /> reads the texture back unconverted and strips the
+    ///     alpha on the CPU.
     /// </param>
     internal void CaptureAsync(int targetWidth, int targetHeight, Action<byte[], int, int> onComplete, Action onFailure,
         ReadbackStyle style = ReadbackStyle.Rgb24)
@@ -269,8 +268,8 @@ internal sealed partial class ScreenCapturePipeline : IDisposable
         if (RuleLog.IsOn())
         {
             ModLog.Every("ScreenCapturePipeline.RequestReadback", Number2,
-                $"ScreenCapturePipeline.RequestReadback: source={source}, {width}x{height}, " +
-                $"async={_asyncSupported}, nativeRgba={nativeRgba}");
+                $"ScreenCapturePipeline.RequestReadback: source={source}, {width}x{height}, async={_asyncSupported}, " +
+                $"nativeRgba={nativeRgba}");
         }
     }
 

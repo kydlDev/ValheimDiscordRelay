@@ -101,8 +101,8 @@ public sealed partial class ReportWindow
                     ModLog.Every("ReportWindow.SavePreferredSize:78", Number2,
                         $"ReportWindow.SavePreferredSize: returns (line 78) - when " +
                         $"Mathf.Approximately(widthEntry.Value, width) && Mathf.Approximately(heightEntry.: " +
-                        $"widthEntry.Value={widthEntry.Value}, width={width}, " +
-                        $"heightEntry.Value={heightEntry.Value}, height={height}");
+                        $"widthEntry.Value={widthEntry.Value}, width={width}, heightEntry.Value={heightEntry.Value}, " +
+                        $"height={height}");
                 }
 
                 return;

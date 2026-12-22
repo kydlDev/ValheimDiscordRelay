@@ -23,8 +23,8 @@ internal sealed partial class ScreenCapturePipeline : IDisposable
             {
                 ModLog.Every("ScreenCapturePipeline.EnsureFullResTexture:382", Number2,
                     $"ScreenCapturePipeline.EnsureFullResTexture: returns (line 382) - when _fullResTexture != null " +
-                    $"&& _fullResTexture.width == width && _fullResTexture.hei: " +
-                    $"_fullResTexture={_fullResTexture}, width={width}, height={height}");
+                    $"&& _fullResTexture.width == width && _fullResTexture.hei: _fullResTexture={_fullResTexture}, " +
+                    $"width={width}, height={height}");
             }
 
             return;

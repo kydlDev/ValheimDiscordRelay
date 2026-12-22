@@ -252,9 +252,8 @@ internal static partial class BossAnnouncer
                 {
                     ModLog.Verbose(
                         $"Fight.LoadAnnouncedLocked: returns (line 388) - when lines.Length == 0 || " +
-                        $"!string.Equals(lines[0].Trim(), AnnouncedFileHeader, String: " +
-                        $"lines.Length={lines.Length}, lines={lines}, " +
-                        $"AnnouncedFileHeader={AnnouncedFileHeader}, " +
+                        $"!string.Equals(lines[0].Trim(), AnnouncedFileHeader, String: lines.Length={lines.Length}, " +
+                        $"lines={lines}, AnnouncedFileHeader={AnnouncedFileHeader}, " +
                         $"StringComparison.Ordinal={StringComparison.Ordinal}");
                 }
 

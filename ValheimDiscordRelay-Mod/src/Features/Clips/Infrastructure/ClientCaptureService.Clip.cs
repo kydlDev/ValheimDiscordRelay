@@ -117,8 +117,8 @@ internal sealed partial class ClientCaptureService
             if (RuleLog.IsOn())
             {
                 ModLog.Every("ClientCaptureService.TickClip:87", Number2,
-                    $"ClientCaptureService.TickClip: returns (line 87) - typing in " +
-                    $"game: {ClientTextUtils.IsTypingInGame()}");
+                    $"ClientCaptureService.TickClip: returns (line 87) - typing in game: " +
+                    $"{ClientTextUtils.IsTypingInGame()}");
             }
 
             return;
@@ -340,8 +340,8 @@ internal sealed partial class ClientCaptureService
         if (selected.Count == 0)
         {
             RelayDiagnostics.Warning(
-                "No frames were buffered for the clip; nothing was uploaded. " +
-                "(The frame buffer only runs while [Clips] is enabled with a webhook, or death videos are on.)");
+                "No frames were buffered for the clip; nothing was uploaded. (The frame buffer only runs while " +
+                "[Clips] is enabled with a webhook, or death videos are on.)");
 
             SetClipNotice("Clip could not be sent: nothing was recorded.");
             _clipProcessing = false;

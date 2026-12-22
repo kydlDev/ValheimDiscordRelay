@@ -401,9 +401,9 @@ internal static class ReportRpc
 
     /// <summary>
     ///     The player a hit belongs to. The creature is measured by the game that owns it, which is not always the game
-    ///     of the player who landed the hit (two players fighting the same creature: only one of them owns it).
-    ///     So the hit belongs to the player named in the payload, like the damage and kills of the activity batches;
-    ///     the sender's own name is only the fallback when the payload has none.
+    ///     of the player who landed the hit (two players fighting the same creature: only one of them owns it). So the
+    ///     hit belongs to the player named in the payload, like the damage and kills of the activity batches; the
+    ///     sender's own name is only the fallback when the payload has none.
     /// </summary>
     private static string HitterOf(string named, string senderName)
     {

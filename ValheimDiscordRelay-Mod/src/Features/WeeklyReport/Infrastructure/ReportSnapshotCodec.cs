@@ -15,29 +15,27 @@ namespace ValheimDiscordRelay.Features.WeeklyReport.Infrastructure;
 ///     status status ok only, then: string serverName, long startTicks, long endTicks, long nextDueTicks (UTC ticks)
 ///     int joinedTotal, int killsTotal, int deathsTotal, int bossTotal, int hiddenPlayers string topDamageName, double
 ///     topDamage int playerCount, then playerCount x { string name, bool joined, int mobKills, int deaths, double
-///     damage, double highestHitDamage, string highestHitWeapon, string highestHitEnemy,
-///     3 ranking tables: mobs killed, deaths by mob, death causes }
-///     3 combined ranking tables (same three) a ranking table is: int count, then count x { string name, int value },
-///     at most MaxSnapshotRankEntries entries
-///     int bossCount, then bossCount x { string boss, string killer, long timeTicks }
-///     then, from this build on, an extension block (a reader of an older build stops before it and never sees it, a
-///     reader of this build finds it missing in a reply from an older server and copes): int extensionVersion
-///     (ReportProtocol.SnapshotExtensionVersion) playerCount x { int bossesKilled } (same order as the players above)
-///     bossCount x { int playersKilled, double highestHit, string hitBy, string hitWeapon } (same order as the bosses
-///     above) then a second extension block, only after the first one was written (a reader that finds the first block
-///     missing does not look for it): int extensionVersion (ReportProtocol.SnapshotMobHitExtensionVersion) playerCount
-///     x { int n, n x { string mob, double highestHit } } (the mobs of that player's top five; same order as the
-///     players) int n, n x { string mob, double highestHit, string hitBy } (the mobs of the combined top five) then a
-///     third extension block, only after the second one was read completely: int extensionVersion
-///     (ReportProtocol.SnapshotKillerMobExtensionVersion) int n, n x { string mob, string who } (the mobs of the
-///     combined top five that killed players; who = the player(s) who died to that mob most often, bosses included)
-///     then a fourth extension block, only after the third one was read completely: int extensionVersion
-///     (ReportProtocol.SnapshotDeathCauseExtensionVersion) playerCount x { int n, n x { string cause, double damage,
-///     string type } } (the finishing hit of the causes in that player's top five; same order as the players) int n, n
-///     x { string cause, double damage, string type } (the finishing hit of the causes in the combined top five) int n,
-///     n x { string cause, string who } (the combined top five: the player(s) who died of that cause most often)
-///     Reading never trusts the sender: unknown versions and absurd counts are rejected (null), strings are
-///     length-capped, and every number is clamped to something the window can show.
+///     damage, double highestHitDamage, string highestHitWeapon, string highestHitEnemy, 3 ranking tables: mobs killed,
+///     deaths by mob, death causes } 3 combined ranking tables (same three) a ranking table is: int count, then count x
+///     { string name, int value }, at most MaxSnapshotRankEntries entries int bossCount, then bossCount x { string
+///     boss, string killer, long timeTicks } then, from this build on, an extension block (a reader of an older build
+///     stops before it and never sees it, a reader of this build finds it missing in a reply from an older server and
+///     copes): int extensionVersion (ReportProtocol.SnapshotExtensionVersion) playerCount x { int bossesKilled } (same
+///     order as the players above) bossCount x { int playersKilled, double highestHit, string hitBy, string hitWeapon }
+///     (same order as the bosses above) then a second extension block, only after the first one was written (a reader
+///     that finds the first block missing does not look for it): int extensionVersion
+///     (ReportProtocol.SnapshotMobHitExtensionVersion) playerCount x { int n, n x { string mob, double highestHit } }
+///     (the mobs of that player's top five; same order as the players) int n, n x { string mob, double highestHit,
+///     string hitBy } (the mobs of the combined top five) then a third extension block, only after the second one was
+///     read completely: int extensionVersion (ReportProtocol.SnapshotKillerMobExtensionVersion) int n, n x { string
+///     mob, string who } (the mobs of the combined top five that killed players; who = the player(s) who died to that
+///     mob most often, bosses included) then a fourth extension block, only after the third one was read completely:
+///     int extensionVersion (ReportProtocol.SnapshotDeathCauseExtensionVersion) playerCount x { int n, n x { string
+///     cause, double damage, string type } } (the finishing hit of the causes in that player's top five; same order as
+///     the players) int n, n x { string cause, double damage, string type } (the finishing hit of the causes in the
+///     combined top five) int n, n x { string cause, string who } (the combined top five: the player(s) who died of
+///     that cause most often) Reading never trusts the sender: unknown versions and absurd counts are rejected (null),
+///     strings are length-capped, and every number is clamped to something the window can show.
 /// </summary>
 internal static partial class ReportSnapshotCodec
 {

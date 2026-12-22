@@ -30,8 +30,7 @@ internal sealed class BossInfo
         if (RuleLog.IsOn())
         {
             RuleLog.Every("BossInfo.BossInfo", Number22,
-                $"BossInfo.BossInfo(prefab={prefab}, displayName={displayName}, avatar={avatar}, " +
-                $"photo={photo})");
+                $"BossInfo.BossInfo(prefab={prefab}, displayName={displayName}, avatar={avatar}, photo={photo})");
         }
 
         Prefab = prefab;
@@ -120,8 +119,7 @@ internal static partial class BossCatalog
         if (RuleLog.IsOn())
         {
             RuleLog.Every("BossCatalog.Add", Number2,
-                $"BossCatalog.Add(prefab={prefab}, displayName={displayName}, avatar={avatar}, " +
-                $"photo={photo})");
+                $"BossCatalog.Add(prefab={prefab}, displayName={displayName}, avatar={avatar}, photo={photo})");
         }
 
         ByPrefab[prefab] = new BossInfo(prefab, displayName, avatar, photo);

@@ -54,8 +54,7 @@ internal sealed partial class ClientCaptureService
         if (SessionLifecycle.IsTearingDown)
         {
             RelayDiagnostics.Debug(
-                "[DeathVideo] Suppressed death notification during session teardown. " +
-                "Player='" + playerName + "'.");
+                "[DeathVideo] Suppressed death notification during session teardown. Player='" + playerName + "'.");
         }
         else
         {
@@ -215,9 +214,8 @@ internal sealed partial class ClientCaptureService
         // Quote, then the "died again" line, then the "no video" line, one per line, in a single code block.
         string repeatMessage =
             quote.Trim() + "\n" +
-            repeatPlayerSafe + " died again in a very short time, maybe fight an enemy of your size: T.W.I.G." +
-            "\n" +
-            "No video recording of this unfortunate death will be presented.";
+            repeatPlayerSafe + " died again in a very short time, maybe fight an enemy of your size: T.W.I.G.\nNo " +
+            "video recording of this unfortunate death will be presented.";
 
         RelayDiagnostics.Info(
             "Repeat death detected within the 30-second death-video window; sending message only.");

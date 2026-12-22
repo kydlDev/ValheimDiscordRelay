@@ -62,8 +62,8 @@ internal sealed partial class ClientCaptureService
     private volatile bool _bossRecording;
 
     /// <summary>
-    ///     Peer id of the boss owner when this clip is recorded on its request (Video Source = Last Attacker);
-    ///     0 when this client owns the boss itself.
+    ///     Peer id of the boss owner when this clip is recorded on its request (Video Source = Last Attacker); 0 when
+    ///     this client owns the boss itself.
     /// </summary>
     private long _bossRemoteOwner;
 
