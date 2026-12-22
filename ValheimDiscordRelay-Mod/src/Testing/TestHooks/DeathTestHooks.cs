@@ -3,6 +3,7 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.Linq;
 using KydlCore.Common;
 using UnityEngine;
 using ValheimDiscordRelay.Core;
@@ -190,21 +191,50 @@ internal static class DeathTestHooks
     /// </summary>
     private static void LogRespawnBlockers()
     {
-        if (Time.unscaledTime < _nextStateLog || ZoneSystem.instance == null || ZDOMan.instance == null ||
-            ZNetScene.instance == null)
+        bool loaded = ZoneSystem.instance != null && ZDOMan.instance != null && ZNetScene.instance != null;
+        if (!loaded || Time.unscaledTime < _nextStateLog)
         {
             return;
         }
 
         _nextStateLog = Time.unscaledTime + Number5;
-        if (!ZoneSystem.instance.GetLocationIcon(Game.instance != null ? Game.instance.m_StartLocation : "StartTemple",
-                out Vector3 spawn))
+        string start = Game.instance != null ? Game.instance.m_StartLocation : "StartTemple";
+        if (ZoneSystem.instance.GetLocationIcon(start, out Vector3 spawn))
+        {
+            LogObjectsAround(spawn);
+        }
+        else
         {
             ModLog.Warn(
                 "[Test] no local player, and the start location has no icon - the game cannot find a spawn point");
-            return;
         }
+    }
 
+    private static void LogObjectsAround(Vector3 spawn)
+    {
+        List<ZDO> zdos = ObjectsAround(spawn);
+        string[] missing = zdos.Where(zdo => zdo != null && ZNetScene.instance.FindInstance(zdo) == null)
+            .GroupBy(NameOf).Select(group => group.Key + " x" + group.Count()).ToArray();
+        float since = Time.unscaledTime - _struckAt;
+        string line = "[Test] no local player " + since.ToString("0", CultureInfo.InvariantCulture) +
+                      " s after the strike; spawn point " +
+                      spawn.ToString("F0", CultureInfo.InvariantCulture) + ", area ready "
+                      + ZNetScene.instance.IsAreaReady(spawn) + "; " + zdos.Count +
+                      " saved object(s) around it, without an instance: " +
+                      (missing.Length == 0 ? "none" : string.Join(", ", missing));
+        // a normal respawn (death animation + loading) takes about 10-15 s; only a longer wait is unexpected
+        if (since >= RespawnWarnSeconds)
+        {
+            ModLog.Warn(line);
+        }
+        else
+        {
+            ModLog.Verbose(line);
+        }
+    }
+
+    private static List<ZDO> ObjectsAround(Vector3 spawn)
+    {
         var zdos = new List<ZDO>();
         Vector2s zone = ZoneSystem.GetZone(spawn);
         for (int x = -1; x <= 1; x++)
@@ -216,42 +246,14 @@ internal static class DeathTestHooks
             }
         }
 
-        var missing = new Dictionary<string, int>();
-        foreach (ZDO zdo in zdos)
-        {
-            if (zdo == null || ZNetScene.instance.FindInstance(zdo) != null)
-            {
-                continue;
-            }
+        return zdos;
+    }
 
-            GameObject prefab = ZNetScene.instance.GetPrefab(zdo.GetPrefab());
-            string name = (prefab != null ? prefab.name : "hash " + zdo.GetPrefab()) +
-                          (zdo.Persistent ? "" : " (not persistent)");
-            missing[name] = (missing.TryGetValue(name, out int n) ? n : 0) + 1;
-        }
-
-        var parts = new List<string>();
-        foreach (KeyValuePair<string, int> kv in missing)
-        {
-            parts.Add(kv.Key + " x" + kv.Value);
-        }
-
-        float since = Time.unscaledTime - _struckAt;
-        string line = "[Test] no local player " + since.ToString("0", CultureInfo.InvariantCulture) +
-                      " s after the strike; spawn point " +
-                      spawn.ToString("F0", CultureInfo.InvariantCulture) + ", area ready "
-                      + ZNetScene.instance.IsAreaReady(spawn) + "; " + zdos.Count +
-                      " saved object(s) around it, without an instance: " +
-                      (parts.Count == 0 ? "none" : string.Join(", ", parts.ToArray()));
-        // a normal respawn (death animation + loading) takes about 10-15 s; only a longer wait is unexpected
-        if (since >= RespawnWarnSeconds)
-        {
-            ModLog.Warn(line);
-        }
-        else
-        {
-            ModLog.Verbose(line);
-        }
+    private static string NameOf(ZDO zdo)
+    {
+        GameObject prefab = ZNetScene.instance.GetPrefab(zdo.GetPrefab());
+        return (prefab != null ? prefab.name : "hash " + zdo.GetPrefab()) +
+               (zdo.Persistent ? "" : " (not persistent)");
     }
 
     /// <summary>Removes the creature spawned by the last kill hook and gives the player the god mode back.</summary>

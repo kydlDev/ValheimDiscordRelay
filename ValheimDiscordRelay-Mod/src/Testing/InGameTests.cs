@@ -84,51 +84,45 @@ internal static class InGameTests
             return "FAIL: plugin not found";
         }
 
-        int server = 0;
-        int adminOnly = 0;
-        int synced = 0;
-        var bad = new StringBuilder();
-        foreach (ConfigDefinition def in info.Plugin.Config.Keys)
-        {
-            ConfigEntryBase entry = info.Plugin.Config[def];
-            bool isAdminOnly = entry.Description.Tags.Any(t => t is AdminOnlyTag);
-            // ServerSync's own tag has a "ReadOnly" member (the one the KY hub reads to lock the entry for non-admins)
-            bool isSynced = entry.Description.Tags.Any(t =>
-                t != null && (t.GetType().GetField("ReadOnly") != null || t.GetType().GetProperty("ReadOnly") != null));
-            if (def.Key.StartsWith("Server - ", StringComparison.Ordinal))
-            {
-                server++;
-                if (isAdminOnly)
-                {
-                    adminOnly++;
-                }
-                else if (isSynced)
-                {
-                    synced++;
-                }
-                else
-                {
-                    bad.Append(def.Section).Append('/').Append(def.Key).Append(" (neither synced nor admin-only); ");
-                }
-            }
-            else if (def.Key.StartsWith("Client - ", StringComparison.Ordinal) && isAdminOnly)
-            {
-                bad.Append(def.Section).Append('/').Append(def.Key).Append(" (a client entry is admin-only); ");
-            }
-            else
-            {
-                // nothing else to do for this case
-            }
-        }
-
-        if (server == 0)
+        ConfigEntryBase[] all = info.Plugin.Config.Keys.Select(def => info.Plugin.Config[def]).ToArray();
+        ConfigEntryBase[] server = all.Where(e => IsNamed(e, "Server - ")).ToArray();
+        if (server.Length == 0)
         {
             return "FAIL: no \"Server - \" entries found";
         }
 
+        int adminOnly = server.Count(IsAdminOnly);
+        int synced = server.Count(e => !IsAdminOnly(e) && IsSynced(e));
+        string bad = string.Concat(
+            server.Where(e => !IsAdminOnly(e) && !IsSynced(e))
+                .Select(e => Named(e) + " (neither synced nor admin-only); ")
+                .Concat(all.Where(e => IsNamed(e, "Client - ") && IsAdminOnly(e))
+                    .Select(e => Named(e) + " (a client entry is admin-only); ")));
         return bad.Length == 0
-            ? "PASS: " + server + " server entries (" + synced + " synced, " + adminOnly + " admin-only)"
+            ? "PASS: " + server.Length + " server entries (" + synced + " synced, " + adminOnly + " admin-only)"
             : "FAIL: " + bad;
+    }
+
+    private static string Named(ConfigEntryBase entry)
+    {
+        return entry.Definition.Section + "/" + entry.Definition.Key;
+    }
+
+    private static bool IsNamed(ConfigEntryBase entry, string prefix)
+    {
+        return entry.Definition.Key.StartsWith(prefix, StringComparison.Ordinal);
+    }
+
+    private static bool IsAdminOnly(ConfigEntryBase entry)
+    {
+        return entry.Description.Tags.Any(t => t is AdminOnlyTag);
+    }
+
+    /// ServerSync's own tag has a "ReadOnly" member (the one the KY hub reads to lock the entry for non-admins).
+    private static bool IsSynced(ConfigEntryBase entry)
+    {
+        return entry.Description.Tags.Any(t =>
+            t != null && (t.GetType().GetField("ReadOnly") != null || t.GetType().GetProperty("ReadOnly") != null));
     }
 
     /// The local player exists once a world is loaded.

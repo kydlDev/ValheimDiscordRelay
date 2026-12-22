@@ -87,7 +87,7 @@ internal static class ModTestHooks
             return -1;
         }
 
-        return info.Instance.Config.Keys.Count();
+        return info.Instance.Config.Keys.Count;
     }
 
     /// <summary>

@@ -89,17 +89,14 @@ internal static partial class BossCatalog
             var sb = new StringBuilder(value.Length + 8);
             bool atLineStart = true; // only blanks seen since the start of the text or of the last line
 
-            for (int i = 0; i < value.Length; i++)
+            int i = 0;
+            while (i < value.Length)
             {
                 char c = value[i];
-
-                if (c == '\n' || c == '\r')
+                bool lineBreak = c == '\n' || c == '\r';
+                if (lineBreak || c == ' ' || c == '\t')
                 {
-                    atLineStart = true;
-                    sb.Append(c);
-                }
-                else if (c == ' ' || c == '\t')
-                {
+                    atLineStart |= lineBreak;
                     sb.Append(c);
                 }
                 else
@@ -107,6 +104,8 @@ internal static partial class BossCatalog
                     i = AppendEscaped(sb, value, i, atLineStart);
                     atLineStart = false;
                 }
+
+                i++;
             }
 
             escaped = sb.ToString();
