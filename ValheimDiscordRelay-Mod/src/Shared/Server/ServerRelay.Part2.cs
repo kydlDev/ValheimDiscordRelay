@@ -201,7 +201,8 @@ internal static partial class ServerRelay
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ServerRelay.GetWebhook", Number2, $"ServerRelay.GetWebhook: returns {webhook} (line 213)");
+            ModLog.Every("ServerRelay.GetWebhook", Number2,
+                $"ServerRelay.GetWebhook: webhook set={webhook.Length > 0}");
         }
 
         return webhook;

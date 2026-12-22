@@ -113,7 +113,7 @@ internal sealed partial class WebhookWorker
         if (RuleLog.IsOn())
         {
             ModLog.Every("Item.Enqueue", Number2,
-                $"Item.Enqueue(webhookUrl={webhookUrl}, username={username}, content={content})");
+                $"Item.Enqueue(webhook set={webhookUrl != null}, username={username}, content={content})");
         }
 
         if (string.IsNullOrWhiteSpace(webhookUrl))
@@ -123,7 +123,7 @@ internal sealed partial class WebhookWorker
                 if (RuleLog.IsOn())
                 {
                     ModLog.Every("Item.Enqueue:130", Number2,
-                        $"Item.Enqueue: returns (line 130) - inputs (webhookUrl={webhookUrl}, username={username}, " +
+                        $"Item.Enqueue: returns (line 130) - no webhook; inputs (username={username}, " +
                         $"content={content})");
                 }
 
@@ -209,7 +209,7 @@ internal sealed partial class WebhookWorker
         if (RuleLog.IsOn())
         {
             ModLog.Every("Item.EnqueueJson", Number2,
-                $"Item.EnqueueJson(webhookUrl={webhookUrl}, payloadJson={payloadJson}, label={label}, " +
+                $"Item.EnqueueJson(webhook set={webhookUrl != null}, payloadJson={payloadJson}, label={label}, " +
                 $"onComplete={onComplete}, exemptFromLimit={exemptFromLimit})");
         }
 
@@ -220,7 +220,7 @@ internal sealed partial class WebhookWorker
                 if (RuleLog.IsOn())
                 {
                     ModLog.Every("Item.EnqueueJson:216", Number2,
-                        $"Item.EnqueueJson: returns false (line 216) - inputs (webhookUrl={webhookUrl}, " +
+                        $"Item.EnqueueJson: returns false (line 216) - no webhook; inputs (" +
                         $"payloadJson={payloadJson}, label={label}, onComplete={onComplete}, " +
                         $"exemptFromLimit={exemptFromLimit})");
                 }
@@ -254,7 +254,7 @@ internal sealed partial class WebhookWorker
             if (RuleLog.IsOn())
             {
                 ModLog.Every("Item.EnqueueJson:238", Number2,
-                    $"Item.EnqueueJson: returns true (line 238) - inputs (webhookUrl={webhookUrl}, " +
+                    $"Item.EnqueueJson: returns true (line 238) - inputs (" +
                     $"payloadJson={payloadJson}, label={label}, onComplete={onComplete}, " +
                     $"exemptFromLimit={exemptFromLimit})");
             }

@@ -52,7 +52,8 @@ internal sealed partial class ClientCaptureService
         if (RuleLog.IsOn())
         {
             ModLog.Every("ClientCaptureService.QueueScreenshotUpload", Number2,
-                $"ClientCaptureService.QueueScreenshotUpload(webhookUrl={webhookUrl}, playerName={playerName}, " +
+                $"ClientCaptureService.QueueScreenshotUpload(webhook set={webhookUrl.Length > 0}, " +
+                $"playerName={playerName}, " +
                 $"image={image}, extension={extension}, contentType={contentType}, " +
                 $"filenameSuffix={filenameSuffix})");
         }

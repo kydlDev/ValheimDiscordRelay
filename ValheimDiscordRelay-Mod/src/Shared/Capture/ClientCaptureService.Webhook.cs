@@ -405,7 +405,7 @@ internal sealed partial class ClientCaptureService
         if (RuleLog.IsOn())
         {
             ModLog.Every("ClientCaptureService.SendWebhookJson", Number2,
-                $"ClientCaptureService.SendWebhookJson(webhookUrl={webhookUrl}, username={username}, " +
+                $"ClientCaptureService.SendWebhookJson(host={webhookUrl.Host}, username={username}, " +
                 $"content={content}, timeoutMilliseconds={timeoutMilliseconds})");
         }
 

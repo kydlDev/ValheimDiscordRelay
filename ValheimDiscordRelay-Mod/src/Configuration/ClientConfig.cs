@@ -124,7 +124,7 @@ internal static class ClientConfig
             if (RuleLog.IsOn())
             {
                 ModLog.Every("ClientConfig.ScreenshotWebhookFor:80", Number2,
-                    $"ClientConfig.ScreenshotWebhookFor: returns {screenshotWebhookFor} (line 80)");
+                    $"ClientConfig.ScreenshotWebhookFor: own webhook set={screenshotWebhookFor.Length > 0}");
             }
 
             return screenshotWebhookFor;
@@ -135,7 +135,7 @@ internal static class ClientConfig
             if (RuleLog.IsOn())
             {
                 ModLog.Every("ClientConfig.ScreenshotWebhookFor:82", Number2,
-                    $"ClientConfig.ScreenshotWebhookFor: returns {screenshotWebhookForResult} (line 82)");
+                    $"ClientConfig.ScreenshotWebhookFor: shared webhook set={screenshotWebhookForResult.Length > 0}");
             }
 
             return screenshotWebhookForResult;

@@ -2,6 +2,9 @@
 
 ## 2.1.3
 
+### Fixed
+- Webhook addresses are no longer written to the log. With `[DebugLog] Enable` on, earlier versions wrote the full address of the Discord webhooks into `LogOutput.log`. Anyone who has such an address can post in that channel: if you shared a debug log of an earlier version, delete that webhook in Discord and create a new one.
+
 ### Changed
 - Needs KydlCore 1.3.0 or newer. KydlCore 1.3.0 writes `config/ValheimDiscordRelay/translation/English.json` when the game starts; to translate the mod, copy it to `German.json`, `French.json` and so on and translate the right-hand side of each line.
 - Controller: the mod already has gamepad buttons for the screenshots and the clip (since 2.1.2); no new keys were added.

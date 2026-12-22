@@ -268,6 +268,24 @@ public class LoggingRulesTests
             "that would show why this fails - DIAGNOSTIC_LOGGING.md 1");
     }
 
+    /// <summary>
+    ///     Whoever has a webhook address can post in that channel, and players share their logs: a log line may say
+    ///     that an address is set, never what it is (found 2026-12-22 in the debug lines of 2.1.2).
+    /// </summary>
+    [Test]
+    public void NoLogLine_WritesAWebhookAddress()
+    {
+        var address = new Regex(@"\{(?:\w+\.)*(?:\w*[wW]ebhook(?:Url)?(?:\.Value)?|url)\}|\+\s*(?:\w*[wW]ebhookUrl|url)\b");
+        var leaking = new List<string>();
+        foreach (string f in SourceFiles())
+        {
+            leaking.AddRange(LogStatements(File.ReadAllLines(f)).Where(s => address.IsMatch(s.Message))
+                .Select(s => Path.GetFileName(f) + ":" + (s.First + 1)));
+        }
+
+        Assert.That(leaking, Is.Empty, "log lines with a webhook address: " + string.Join(", ", leaking));
+    }
+
     [Test]
     public void EveryReturn_IsLogged()
     {

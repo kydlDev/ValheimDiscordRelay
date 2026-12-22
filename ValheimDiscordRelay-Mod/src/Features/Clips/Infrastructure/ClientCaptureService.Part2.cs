@@ -252,7 +252,7 @@ internal sealed partial class ClientCaptureService
         if (RuleLog.IsOn())
         {
             ModLog.Every("ClientCaptureService.SendClipFile", Number2,
-                $"ClientCaptureService.SendClipFile(webhook={webhook}, filename={filename}, file={file}, " +
+                $"ClientCaptureService.SendClipFile(webhook set={webhook != null}, filename={filename}, file={file}, " +
                 $"content={content})");
         }
 
