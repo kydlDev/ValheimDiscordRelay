@@ -47,6 +47,9 @@ internal static partial class ModSettings
 
     internal static bool Verbose => DebugLog != null && DebugLog.Value;
 
+    /// <summary>The situation the mod's own keys act in (screenshots, clip, report window).</summary>
+    private const string KeySituation = "playing";
+
     /// <summary>
     ///     Binds every entry, once, in the order the sections appear in the file and on the Settings tab.
     /// </summary>
@@ -101,9 +104,28 @@ internal static partial class ModSettings
         BindServerNotifications(c);
         BindPlayerNotifications(c);
         BindWeeklyReport(c);
+        DeclareKeyContexts();
 
         EnableMod.SettingChanged += (s, e) => ModLog.Info("Config: EnableMod = " + EnableMod.Value +
                                                           (EnableMod.Value ? ", the mod is on" : ", the mod is inert"));
+    }
+
+    /// <summary>
+    ///     The mod reads its own shortcut settings (screenshots, clip, report window); this tells KydlCore where they act, so
+    ///     the key conflict window does not warn about a key of another mod that only acts in a different situation.
+    /// </summary>
+    private static void DeclareKeyContexts()
+    {
+        if (RuleLog.IsOn())
+        {
+            ModLog.Verbose($"ModSettings.DeclareKeyContexts: five keys act in '{KeySituation}'");
+        }
+
+        KyKey.DeclareContext(ClientConfig.ScreenshotKey, KeySituation);
+        KyKey.DeclareContext(ClientConfig.ScreenshotHudHiddenKey, KeySituation);
+        KyKey.DeclareContext(ClientConfig.ScreenshotHudPlayerHiddenKey, KeySituation);
+        KyKey.DeclareContext(ClipConfig.Key, KeySituation);
+        KyKey.DeclareContext(ReportConfig.WindowKey, KeySituation);
     }
 
     // ---- [Chat]
