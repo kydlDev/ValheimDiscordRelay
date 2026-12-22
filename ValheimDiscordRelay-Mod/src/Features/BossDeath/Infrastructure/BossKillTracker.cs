@@ -117,100 +117,79 @@ internal static partial class BossKillTracker
     /// </summary>
     internal static void OnNativeDeath(Character character)
     {
-        if (RuleLog.IsOn())
-        {
-            ModLog.Every("HitState.OnNativeDeath", Number2, $"HitState.OnNativeDeath(character={character})");
-        }
-
-        if (character == null || character is Player)
-        {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("HitState.OnNativeDeath:130", Number2,
-                    $"HitState.OnNativeDeath: returns (line 130) - inputs (character={character})");
-            }
-
-            return;
-        }
-
         HitState state = _current;
-        if (state != null && !state.Finalized && ReferenceEquals(state.Boss, character) &&
-            state.Frame == Time.frameCount)
+        bool creature = character != null && !(character is Player);
+        bool ownHit = creature && IsOpenHitOn(state, character);
+        if (ownHit)
         {
             state.Finalized = true;
             ProcessHit(state, true);
-            {
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("HitState.OnNativeDeath:137", Number2,
-                        $"HitState.OnNativeDeath: returns (line 137) - inputs (character={character})");
-                }
-
-                return;
-            }
         }
 
-        if (!BossConfig.ClientOn || !BossConfig.On)
+        bool reported = creature && !ownHit && BossConfig.ClientOn && BossConfig.On && IsOwnBoss(character) &&
+                        ReportOwnBoss(character);
+        if (RuleLog.IsOn())
         {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("HitState.OnNativeDeath:141", Number2,
-                    $"HitState.OnNativeDeath: returns (line 141) - inputs (character={character})");
-            }
+            ModLog.Every("HitState.OnNativeDeath", Number2,
+                $"HitState.OnNativeDeath(character={character}): own hit={ownHit}, reported={reported}");
+        }
+    }
 
-            return;
+    /// <summary>Expected outcome: true when the hit that is worked on right now is the one that killed it.</summary>
+    private static bool IsOpenHitOn(HitState state, Character character)
+    {
+        bool open = state != null && !state.Finalized && ReferenceEquals(state.Boss, character) &&
+                    state.Frame == Time.frameCount;
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("HitState.IsOpenHitOn", Number2, $"HitState.IsOpenHitOn(character={character}): {open}");
         }
 
-        bool isBoss;
+        return open;
+    }
+
+    /// <summary>Expected outcome: true for a boss this game owns; false when it cannot be asked any more.</summary>
+    private static bool IsOwnBoss(Character character)
+    {
+        bool own;
         try
         {
-            isBoss = character.IsBoss() && character.IsOwner();
+            own = character.IsBoss() && character.IsOwner();
         }
         catch (Exception caught)
         {
-            if (RuleLog.IsOn())
-            {
-                RuleLog.Verbose($"BossKillTracker.145: caught {caught.GetType().FullName}: {caught.Message}");
-            }
-
-            {
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("HitState.OnNativeDeath:145", Number2,
-                        $"HitState.OnNativeDeath: returns (line 145) - inputs (character={character})");
-                }
-
-                return;
-            }
+            RuleLog.Verbose($"BossKillTracker.IsOwnBoss: caught {caught.GetType().FullName}: {caught.Message}");
+            own = false;
         }
 
-        if (!isBoss)
+        if (RuleLog.IsOn())
         {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("HitState.OnNativeDeath:148", Number2,
-                    $"HitState.OnNativeDeath: returns (line 148) - inputs (character={character})");
-            }
-
-            return;
+            ModLog.Every("HitState.IsOwnBoss", Number2, $"HitState.IsOwnBoss(character={character}): returns {own}");
         }
 
+        return own;
+    }
+
+    /// <summary>Expected outcome: true when the boss has an identity and its death was reported.</summary>
+    private static bool ReportOwnBoss(Character character)
+    {
         string key;
         long user;
         long id;
         string prefab;
-        if (!BossIdentity.TryGetIdentity(character, out key, out user, out id, out prefab))
+        bool known = BossIdentity.TryGetIdentity(character, out key, out user, out id, out prefab);
+        if (known)
         {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("HitState.OnNativeDeath:155", Number2,
-                    $"HitState.OnNativeDeath: returns (line 155) - inputs (character={character})");
-            }
-
-            return;
+            ReportDeath(character, key, user, id, prefab);
         }
 
-        ReportDeath(character, key, user, id, prefab);
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("HitState.ReportOwnBoss", Number2,
+                $"HitState.ReportOwnBoss(character={character}): returns {known} (key={key})");
+        }
+
+        return known;
     }
 
     /// <summary>
@@ -220,52 +199,52 @@ internal static partial class BossKillTracker
     /// <param name="dying">True when called from the OnDeath patch, i.e. the boss is certainly dying.</param>
     private static void ProcessHit(HitState state, bool dying)
     {
-        if (RuleLog.IsOn())
-        {
-            ModLog.Every("HitState.ProcessHit", Number2, $"HitState.ProcessHit(state={state}, dying={dying})");
-        }
-
-        Character boss = state.Boss;
-
         string key;
         long user;
         long id;
         string prefab;
-        if (!BossIdentity.TryGetIdentity(boss, out key, out user, out id, out prefab))
+        bool known = BossIdentity.TryGetIdentity(state.Boss, out key, out user, out id, out prefab);
+        if (known)
         {
-            if (RuleLog.IsOn())
+            float healthAfter = state.Boss.GetHealth();
+            ClientCaptureService capture = ValheimDiscordRelayPlugin.CaptureService;
+            if (capture != null)
             {
-                ModLog.Every("HitState.ProcessHit:175", Number2,
-                    $"HitState.ProcessHit: returns (line 175) - inputs (state={state}, dying={dying})");
+                capture.NoteBossEngaged();
             }
 
-            return;
+            string player = BossIdentity.ResolvePlayerAttacker(state.Hit);
+            float dealt = Mathf.Max(0f, state.HealthBefore - Mathf.Max(0f, healthAfter));
+            if (player != null && dealt > 0f)
+            {
+                AddDamage(key, user, id, prefab, player, dealt);
+            }
+
+            NoteAttackerOf(state, key, player, dealt > 0f || dying);
+            if (dying || healthAfter <= 0f)
+            {
+                ReportDeath(state.Boss, key, user, id, prefab);
+            }
         }
 
-        float healthAfter = boss.GetHealth();
-
-        ClientCaptureService capture = ValheimDiscordRelayPlugin.CaptureService;
-        if (capture != null)
+        if (RuleLog.IsOn())
         {
-            capture.NoteBossEngaged();
+            ModLog.Every("HitState.ProcessHit", Number2,
+                $"HitState.ProcessHit(state={state}, dying={dying}): known={known}, key={key}");
         }
+    }
 
-        string player = BossIdentity.ResolvePlayerAttacker(state.Hit);
-        float dealt = Mathf.Max(0f, state.HealthBefore - Mathf.Max(0f, healthAfter));
-
-        if (player != null && dealt > 0f)
-        {
-            AddDamage(key, user, id, prefab, player, dealt);
-        }
-
-        if (player != null && (dealt > 0f || dying))
+    private static void NoteAttackerOf(HitState state, string key, string player, bool counts)
+    {
+        if (player != null && counts)
         {
             NoteLastAttacker(key, player, state.Hit);
         }
 
-        if (dying || healthAfter <= 0f)
+        if (RuleLog.IsOn())
         {
-            ReportDeath(boss, key, user, id, prefab);
+            ModLog.Every("HitState.NoteAttackerOf", Number2,
+                $"HitState.NoteAttackerOf(key={key}, player={player}, counts={counts})");
         }
     }
 

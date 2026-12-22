@@ -50,43 +50,41 @@ internal sealed partial class ClientCaptureService
     /// <summary>Every reason a boss video cannot be made; the first one that applies wins.</summary>
     private bool CanStartBossVideo(string bossName, long remoteOwner)
     {
-        bool ok = true;
-
-        if (!BossConfig.ClientOn || !BossConfig.On || !BossConfig.VideoEnabled.Value)
-        {
-            ok = false;
-        }
-        else if (ZNet.instance != null && ZNet.instance.IsDedicated())
-        {
-            ok = false;
-        }
-        else if (string.IsNullOrWhiteSpace(BossConfig.WebhookUrl.Value))
-        {
-            WarnBossWebhookEmpty(remoteOwner);
-            ok = false;
-        }
-        else if (remoteOwner != 0 && !CanRecordAsLastAttacker(bossName))
-        {
-            ok = false;
-        }
-        else if (_bossRecording || _bossProcessing)
+        bool dedicated = ZNet.instance != null && ZNet.instance.IsDedicated();
+        bool wanted = BossConfig.ClientOn && BossConfig.On && BossConfig.VideoEnabled.Value && !dedicated;
+        bool ok = wanted && HasBossWebhook(remoteOwner) &&
+                  (remoteOwner == 0 || CanRecordAsLastAttacker(bossName));
+        if (ok && (_bossRecording || _bossProcessing))
         {
             DebugLog("Boss video already in progress; skipping video for '" + bossName + "'.");
             ok = false;
-        }
-        else
-        {
-            // nothing else to do for this case
         }
 
         if (RuleLog.IsOn())
         {
             ModLog.Every("ClientCaptureService.CanStartBossVideo", Number2,
-                $"ClientCaptureService.CanStartBossVideo: returns {ok} (line 60) - inputs (bossName={bossName}, " +
-                $"remoteOwner={remoteOwner})");
+                $"ClientCaptureService.CanStartBossVideo: returns {ok} - inputs (bossName={bossName}, " +
+                $"remoteOwner={remoteOwner}, wanted={wanted})");
         }
 
         return ok;
+    }
+
+    private bool HasBossWebhook(long remoteOwner)
+    {
+        bool set = !string.IsNullOrWhiteSpace(BossConfig.WebhookUrl.Value);
+        if (!set)
+        {
+            WarnBossWebhookEmpty(remoteOwner);
+        }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ClientCaptureService.HasBossWebhook", Number2,
+                $"ClientCaptureService.HasBossWebhook(remoteOwner={remoteOwner}): returns {set}");
+        }
+
+        return set;
     }
 
     private void WarnBossWebhookEmpty(long remoteOwner)

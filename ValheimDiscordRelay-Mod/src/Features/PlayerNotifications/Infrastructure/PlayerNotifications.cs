@@ -133,61 +133,42 @@ internal static class PlayerNotifications
     /// <param name="peer">The peer that is being disconnected.</param>
     internal static void OnPeerDisconnected(ZNetPeer peer)
     {
+        try
+        {
+            OnlinePlayer player;
+            if (peer != null && IsServingThisWorld() && Online.TryGetValue(peer.m_uid, out player))
+            {
+                Online.Remove(peer.m_uid);
+                AnnounceLeave(player.Name);
+            }
+        }
+        catch (Exception ex)
+        {
+            RuleLog.Verbose($"PlayerNotifications.OnPeerDisconnected: caught {ex.GetType().FullName}: {ex.Message}");
+            RelayDiagnostics.Error("[PlayerNotifications] Disconnect handling failed.", ex);
+        }
+
         if (RuleLog.IsOn())
         {
             ModLog.Every("OnlinePlayer.OnPeerDisconnected", Number2, $"OnlinePlayer.OnPeerDisconnected(peer={peer})");
         }
+    }
 
-        try
+    /// <summary>
+    ///     Expected outcome: true on the server while its world is open. Everybody vanishing because the world is
+    ///     closing is not a wave of players leaving.
+    /// </summary>
+    private static bool IsServingThisWorld()
+    {
+        ZNet znet = ZNet.instance;
+        bool serving = znet != null && znet.IsServer() && !_shuttingDown && ReferenceEquals(znet, _znet);
+        if (RuleLog.IsOn())
         {
-            ZNet znet = ZNet.instance;
-            if (peer == null || znet == null || !znet.IsServer())
-            {
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("OnlinePlayer.OnPeerDisconnected:103", Number2,
-                        $"OnlinePlayer.OnPeerDisconnected: returns (line 103) - inputs (peer={peer})");
-                }
-
-                return;
-            }
-
-            // Everybody vanishing because the world is closing is not a wave of players leaving.
-            if (_shuttingDown || !ReferenceEquals(znet, _znet))
-            {
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("OnlinePlayer.OnPeerDisconnected:107", Number2,
-                        $"OnlinePlayer.OnPeerDisconnected: returns (line 107) - inputs (peer={peer})");
-                }
-
-                return;
-            }
-
-            OnlinePlayer player;
-            if (!Online.TryGetValue(peer.m_uid, out player))
-            {
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("OnlinePlayer.OnPeerDisconnected:111", Number2,
-                        $"OnlinePlayer.OnPeerDisconnected: returns (line 111) - inputs (peer={peer})");
-                }
-
-                return;
-            }
-
-            Online.Remove(peer.m_uid);
-            AnnounceLeave(player.Name);
+            ModLog.Every("OnlinePlayer.IsServingThisWorld", Number2,
+                $"OnlinePlayer.IsServingThisWorld: returns {serving} (closing={_shuttingDown})");
         }
-        catch (Exception ex)
-        {
-            if (RuleLog.IsOn())
-            {
-                RuleLog.Verbose($"PlayerNotifications.116: caught {ex.GetType().FullName}: {ex.Message}");
-            }
 
-            RelayDiagnostics.Error("[PlayerNotifications] Disconnect handling failed.", ex);
-        }
+        return serving;
     }
 
     /// <summary>
@@ -293,60 +274,14 @@ internal static class PlayerNotifications
 
     private static void Poll(ZNet znet)
     {
-        if (RuleLog.IsOn())
-        {
-            ModLog.Every("OnlinePlayer.Poll", Number2, $"OnlinePlayer.Poll(znet={znet})");
-        }
-
         var connected = new HashSet<long>();
-        var arrived = new List<OnlinePlayer>();
-
-        foreach (ZNetPeer peer in znet.GetPeers())
-        {
-            // A peer that is still handshaking has no uid / name yet; it is picked up on a later poll.
-            if (peer == null || peer.m_uid == 0L)
-            {
-                continue;
-            }
-
-            string name = CleanName(peer.m_playerName);
-            if (name == null)
-            {
-                continue;
-            }
-
-            connected.Add(peer.m_uid);
-
-            if (!Online.ContainsKey(peer.m_uid))
-            {
-                arrived.Add(new OnlinePlayer { Uid = peer.m_uid, Name = name });
-            }
-        }
-
-        List<OnlinePlayer> departed = null;
-        foreach (KeyValuePair<long, OnlinePlayer> pair in Online)
-        {
-            if (connected.Contains(pair.Key))
-            {
-                continue;
-            }
-
-            if (departed == null)
-            {
-                departed = new List<OnlinePlayer>();
-            }
-
-            departed.Add(pair.Value);
-        }
+        List<OnlinePlayer> arrived = Arrivals(znet, connected);
 
         // Leaves first, so the population shown in each message follows the real order of events.
-        if (departed != null)
+        foreach (OnlinePlayer player in Departures(connected))
         {
-            foreach (OnlinePlayer player in departed)
-            {
-                Online.Remove(player.Uid);
-                AnnounceLeave(player.Name);
-            }
+            Online.Remove(player.Uid);
+            AnnounceLeave(player.Name);
         }
 
         foreach (OnlinePlayer player in arrived)
@@ -355,17 +290,81 @@ internal static class PlayerNotifications
             AnnounceJoin(player.Name);
         }
 
-        // A world hosted from Valheim's own menu: the host is not a network peer, so they are noticed through their own
-        // character instead. They count towards the population but their "leave" is the server going down.
-        if (!_hostOnline && !znet.IsDedicated() && Player.m_localPlayer != null)
+        NoticeHost(znet);
+        if (RuleLog.IsOn())
         {
-            string hostName = CleanName(Player.m_localPlayer.GetPlayerName());
-            if (hostName != null)
+            ModLog.Every("OnlinePlayer.Poll", Number2,
+                $"OnlinePlayer.Poll(znet={znet}): {connected.Count} connected, {arrived.Count} new");
+        }
+    }
+
+    /// <summary>
+    ///     Fills <paramref name="connected" /> with every player that is here. Expected outcome: those that were not
+    ///     known yet.
+    /// </summary>
+    private static List<OnlinePlayer> Arrivals(ZNet znet, HashSet<long> connected)
+    {
+        var arrived = new List<OnlinePlayer>();
+        foreach (ZNetPeer peer in znet.GetPeers())
+        {
+            // A peer that is still handshaking has no uid / name yet; it is picked up on a later poll.
+            string name = peer == null || peer.m_uid == 0L ? null : CleanName(peer.m_playerName);
+            if (name != null)
             {
-                _hostOnline = true;
-                _hostName = hostName;
-                AnnounceJoin(hostName);
+                connected.Add(peer.m_uid);
+                if (!Online.ContainsKey(peer.m_uid))
+                {
+                    arrived.Add(new OnlinePlayer { Uid = peer.m_uid, Name = name });
+                }
             }
+        }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("OnlinePlayer.Arrivals", Number2, $"OnlinePlayer.Arrivals: returns {arrived.Count} new");
+        }
+
+        return arrived;
+    }
+
+    /// <summary>Expected outcome: the known players that are not connected any more.</summary>
+    private static List<OnlinePlayer> Departures(HashSet<long> connected)
+    {
+        var departed = new List<OnlinePlayer>();
+        foreach (KeyValuePair<long, OnlinePlayer> pair in Online)
+        {
+            if (!connected.Contains(pair.Key))
+            {
+                departed.Add(pair.Value);
+            }
+        }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("OnlinePlayer.Departures", Number2, $"OnlinePlayer.Departures: returns {departed.Count} gone");
+        }
+
+        return departed;
+    }
+
+    /// <summary>
+    ///     A world hosted from Valheim's own menu: the host is not a network peer, so they are noticed through their own
+    ///     character instead. They count towards the population but their "leave" is the server going down.
+    /// </summary>
+    private static void NoticeHost(ZNet znet)
+    {
+        bool look = !_hostOnline && !znet.IsDedicated() && Player.m_localPlayer != null;
+        string hostName = look ? CleanName(Player.m_localPlayer.GetPlayerName()) : null;
+        if (hostName != null)
+        {
+            _hostOnline = true;
+            _hostName = hostName;
+            AnnounceJoin(hostName);
+        }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("OnlinePlayer.NoticeHost", Number2, $"OnlinePlayer.NoticeHost(znet={znet}): host={_hostName}");
         }
     }
 

@@ -201,77 +201,49 @@ internal static class BossVideoRpc
     /// </summary>
     private static void OnRequest(long sender, ZPackage package)
     {
+        try
+        {
+            if (package.ReadInt() == RelayProtocol.ProtocolVersion)
+            {
+                int kind = package.ReadInt();
+                string key = RelayProtocol.ReadSafeString(package, MaxKeyChars);
+                string prefab = RelayProtocol.ReadSafeString(package, MaxNameChars);
+                string hoverName = RelayProtocol.ReadSafeString(package, MaxNameChars);
+                if (key.Length > 0 && sender != 0)
+                {
+                    Answer(sender, kind, key, prefab, hoverName);
+                }
+            }
+        }
+        catch (Exception ex)
+        {
+            RuleLog.Verbose($"BossVideoRpc.OnRequest: caught {ex.GetType().FullName}: {ex.Message}");
+            RelayDiagnostics.Error("Failed to process a boss video request.", ex);
+        }
+
         if (RuleLog.IsOn())
         {
             ModLog.Verbose($"BossVideoRpc.OnRequest(sender={sender}, package={package})");
         }
+    }
 
-        try
+    /// <summary>A valid request: a cancel is noted, a request gets its answer, anything else is ignored.</summary>
+    private static void Answer(long sender, int kind, string key, string prefab, string hoverName)
+    {
+        if (kind == KindCancel)
         {
-            if (package.ReadInt() != RelayProtocol.ProtocolVersion)
-            {
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Verbose(
-                        $"BossVideoRpc.OnRequest: returns (line 129) - inputs (sender={sender}, package={package})");
-                }
+            BossKillTracker.MarkRemoteCancelled(key);
+        }
 
-                return;
-            }
-
-            int kind = package.ReadInt();
-            string key = RelayProtocol.ReadSafeString(package, MaxKeyChars);
-            string prefab = RelayProtocol.ReadSafeString(package, MaxNameChars);
-            string hoverName = RelayProtocol.ReadSafeString(package, MaxNameChars);
-
-            if (key.Length == 0 || sender == 0)
-            {
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Verbose(
-                        $"BossVideoRpc.OnRequest: returns (line 137) - inputs (sender={sender}, package={package})");
-                }
-
-                return;
-            }
-
-            if (kind == KindCancel)
-            {
-                BossKillTracker.MarkRemoteCancelled(key);
-                {
-                    if (RuleLog.IsOn())
-                    {
-                        ModLog.Verbose(
-                            $"BossVideoRpc.OnRequest: returns (line 142) - inputs (sender={sender}, " +
-                            $"package={package})");
-                    }
-
-                    return;
-                }
-            }
-
-            if (kind != KindRequest)
-            {
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Verbose(
-                        $"BossVideoRpc.OnRequest: returns (line 146) - inputs (sender={sender}, package={package})");
-                }
-
-                return;
-            }
-
+        if (kind == KindRequest)
+        {
             bool accepted = TryAccept(sender, key, prefab, hoverName);
             SendReply(sender, key, accepted ? StatusAccepted : StatusDeclined);
         }
-        catch (Exception ex)
-        {
-            if (RuleLog.IsOn())
-            {
-                RuleLog.Verbose($"BossVideoRpc.151: caught {ex.GetType().FullName}: {ex.Message}");
-            }
 
-            RelayDiagnostics.Error("Failed to process a boss video request.", ex);
+        if (RuleLog.IsOn())
+        {
+            ModLog.Verbose($"BossVideoRpc.Answer(sender={sender}, kind={kind}, key={key}, prefab={prefab})");
         }
     }
 

@@ -20,93 +20,53 @@ public sealed partial class ReportWindow
     private static bool HotkeyPressed()
     {
         ConfigEntry<KeyboardShortcut> entry = ReportConfig.WindowKey;
-        if (entry == null)
+        bool pressed = entry != null && entry.Value.MainKey != KeyCode.None && CompletedNow(entry.Value) && !Typing();
+        if (RuleLog.IsOn())
         {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("ReportWindow.HotkeyPressed:23", Number2,
-                    $"ReportWindow.HotkeyPressed: returns false (line 23) - when entry == null: entry={entry}");
-            }
-
-            return false;
+            ModLog.Every("ReportWindow.HotkeyPressed", Number2,
+                $"ReportWindow.HotkeyPressed: returns {pressed} (key={entry?.Value})");
         }
 
-        KeyboardShortcut shortcut = entry.Value;
-        KeyCode mainKey = shortcut.MainKey;
-        if (mainKey == KeyCode.None)
+        return pressed;
+    }
+
+    /// <summary>
+    ///     The shortcut is complete on the frame its last key goes down; the order of the keys does not matter.
+    /// </summary>
+    private static bool CompletedNow(KeyboardShortcut shortcut)
+    {
+        bool allHeld = Input.GetKey(shortcut.MainKey);
+        bool anyWentDown = Input.GetKeyDown(shortcut.MainKey);
+        if (allHeld)
         {
-            if (RuleLog.IsOn())
+            foreach (KeyCode modifier in shortcut.Modifiers)
             {
-                ModLog.Every("ReportWindow.HotkeyPressed:28", Number2,
-                    $"ReportWindow.HotkeyPressed: returns false (line 28) - when mainKey == KeyCode.None: " +
-                    $"mainKey={mainKey}, KeyCode.None={KeyCode.None}");
-            }
-
-            return false;
-        }
-
-        // The shortcut is complete on the frame its last key goes down; the order of the keys does not matter.
-        bool allHeld = Input.GetKey(mainKey);
-        bool anyWentDown = Input.GetKeyDown(mainKey);
-
-        foreach (KeyCode modifier in shortcut.Modifiers)
-        {
-            if (!Input.GetKey(modifier))
-            {
-                allHeld = false;
-            }
-
-            if (Input.GetKeyDown(modifier))
-            {
-                anyWentDown = true;
+                allHeld &= Input.GetKey(modifier);
+                anyWentDown |= Input.GetKeyDown(modifier);
             }
         }
 
-        if (!allHeld || !anyWentDown)
+        bool completed = allHeld && anyWentDown;
+        if (RuleLog.IsOn())
         {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("ReportWindow.HotkeyPressed:44", Number2,
-                    $"ReportWindow.HotkeyPressed: returns false (line 44) - when !allHeld || !anyWentDown: " +
-                    $"allHeld={allHeld}, anyWentDown={anyWentDown}");
-            }
-
-            return false;
+            ModLog.Every("ReportWindow.CompletedNow", Number2,
+                $"ReportWindow.CompletedNow(shortcut={shortcut}): returns {completed}");
         }
 
-        // Keys typed into the chat or the console are not hotkeys.
-        if (Chat.instance != null && Chat.instance.HasFocus())
-        {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("ReportWindow.HotkeyPressed:48", Number2,
-                    $"ReportWindow.HotkeyPressed: returns false (line 48) - when Chat.instance != null && " +
-                    $"Chat.instance.HasFocus(): Chat.instance={Chat.instance}");
-            }
+        return completed;
+    }
 
-            return false;
+    /// <summary>Keys typed into the chat or the console are not hotkeys.</summary>
+    private static bool Typing()
+    {
+        bool chat = Chat.instance != null && Chat.instance.HasFocus();
+        bool typing = chat || Console.IsVisible() || TextInput.IsVisible();
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ReportWindow.Typing", Number2, $"ReportWindow.Typing: returns {typing} (chat={chat})");
         }
 
-        if (Console.IsVisible() || TextInput.IsVisible())
-        {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("ReportWindow.HotkeyPressed:51", Number2,
-                    $"ReportWindow.HotkeyPressed: returns false (line 51) - returns {false}");
-            }
-
-            return false;
-        }
-
-        {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("ReportWindow.HotkeyPressed:53", Number2,
-                    $"ReportWindow.HotkeyPressed: returns true (line 53) - returns {true}");
-            }
-
-            return true;
-        }
+        return typing;
     }
 
     /// <summary>
