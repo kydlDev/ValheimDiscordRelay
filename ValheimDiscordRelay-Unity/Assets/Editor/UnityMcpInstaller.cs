@@ -86,7 +86,7 @@ namespace ValheimDiscordRelay.EditorTools
                 string reason = _request.Error != null ? _request.Error.message : "unknown error";
                 Debug.LogWarning($"[UnityMcpInstaller] Install failed: {reason}. Is Git installed and on PATH? " +
                     $"Retrying next Editor start, or add it manually: Package Manager > + > Add package from git URL " +
-                        $"> {PackageUrl}");
+                    $"> {PackageUrl}");
             }
 
             _request = null;

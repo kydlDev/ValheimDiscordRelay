@@ -175,12 +175,10 @@ namespace ValheimDiscordRelay.Ui
                 int h = Mathf.RoundToInt(r.height * scale);
                 if (w < 16 || h < 16) { UiLog.Verbose("ModelViewportView: frame " + r.width + "x" + r.height + " UI " +
                     "px is too small (hidden tab?), no texture"); return; }
-                UiLog.Verbose("ModelViewportView: " +
-                    "frame" +
-                        " " + r.width.ToString("0", CultureInfo.InvariantCulture) + "x" +
+                UiLog.Verbose("ModelViewportView: frame " + r.width.ToString("0", CultureInfo.InvariantCulture) + "x" +
                         r.height.ToString("0", CultureInfo.InvariantCulture)
-                    + " UI px x " + scale.ToString("0.###", CultureInfo.InvariantCulture) + " = " + w + "x" + h + " s" +
-                        "creen px");
+                    + " UI px x " + scale.ToString("0.###", CultureInfo.InvariantCulture) + " = " + w + "x" + h + " " +
+                        "screen px");
                 if (_scene.Resize(w, h)) _image.image = _scene.Texture;
                 Draw("resized");
             }

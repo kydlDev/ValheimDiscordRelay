@@ -19,10 +19,8 @@ internal static class ViewerMath
 
     /// Camera distance from the model's centre at zoom 1 for a box of half width `halfWidth` (across the view), half
     /// height `halfHeight` (up the view) and bounding-sphere `radius`, with a vertical field of view and the viewport's
-    /// aspect (width /
-    /// height);
-    /// `margin` = extra room (0.08 = 8 %). Expected outcome: a distance > 0 (bad input: the result for a 0.5 m model in
-    /// a square 30 degree view).
+    /// aspect (width / height); `margin` = extra room (0.08 = 8 %). Expected outcome: a distance > 0 (bad input: the
+    /// result for a 0.5 m model in a square 30 degree view).
     internal static float FitDistance(float halfWidth, float halfHeight, float radius, float verticalFovDeg,
         float aspect, float margin)
     {
@@ -91,9 +89,8 @@ internal static class ViewerMath
         return (float)y;
     }
 
-    /// Magnification after `steps` zoom steps (positive = closer) of `factor` each, kept within min..max (min <
-    /// =
-    /// max is enforced ) .
+    /// Magnification after `steps` zoom steps (positive = closer) of `factor` each, kept within min..max (min &lt;= max
+    /// is enforced).
     internal static float StepZoom(float zoom, float steps, float factor, float min, float max)
     {
         if (!(min > 0f))

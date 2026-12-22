@@ -147,8 +147,8 @@ namespace ValheimDiscordRelay.Ui
             // y or z can face the camera after turning: keep the bigger
             _halfHeight = Mathf.Max(placed.extents.y, placed.extents.z);
             _radius = placed.extents.magnitude;
-            Log("ModelViewerRig: showing '" + modelId + "': " + renderers + " renderer(s), size " + V(raw.size) + " m" +
-                ", longest axis " + axis
+            Log("ModelViewerRig: showing '" + modelId + "': " + renderers + " renderer(s), size " + V(raw.size) + " " +
+                "m, longest axis " + axis
                 + " laid across, centre offset " + V(placed.center - _pivot.transform.position) + " m, half " +
                     "width " + F(_halfWidth) + " / height " + F(_halfHeight)
                 + " / radius " + F(_radius) + " m");
