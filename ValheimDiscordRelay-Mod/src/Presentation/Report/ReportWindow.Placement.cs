@@ -159,91 +159,47 @@ public sealed partial class ReportWindow
     /// </summary>
     private float ContentHeight()
     {
-        if (_data == null)
+        float height = _data == null ? 0f : ListHeightOfTab();
+        if (RuleLog.IsOn())
         {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("ReportWindow.ContentHeight:120", Number2,
-                    $"ReportWindow.ContentHeight: returns 0f (line 120) - when _data == null: _data={_data}");
-            }
-
-            return 0f;
+            ModLog.Every("ReportWindow.ContentHeight", Number2,
+                $"ReportWindow.ContentHeight: tab={_tab}: returns {height}");
         }
 
+        return height;
+    }
+
+    private float ListHeightOfTab()
+    {
+        float height;
         switch (_tab)
         {
             case TabBosses:
-            {
-                float contentHeight = _bossRows.Count * BossRowHeight;
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("ReportWindow.ContentHeight:125", Number2,
-                        $"ReportWindow.ContentHeight: returns {contentHeight} (line 125)");
-                }
-
-                return contentHeight;
-            }
-
+                height = _bossRows.Count * BossRowHeight;
+                break;
             case TabMobsKilled:
-            {
-                float contentHeightResult = MobsKilledContentHeight();
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("ReportWindow.ContentHeight:128", Number2,
-                        $"ReportWindow.ContentHeight: returns {contentHeightResult} (line 128)");
-                }
-
-                return contentHeightResult;
-            }
-
+                height = MobsKilledContentHeight();
+                break;
             case TabKillerMobs:
-            {
-                float contentHeightValue = KillerMobsContentHeight();
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("ReportWindow.ContentHeight:131", Number2,
-                        $"ReportWindow.ContentHeight: returns {contentHeightValue} (line 131)");
-                }
-
-                return contentHeightValue;
-            }
-
+                height = KillerMobsContentHeight();
+                break;
             case TabDeathCauses:
-            {
-                float contentHeight2 = DeathCausesContentHeight();
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("ReportWindow.ContentHeight:134", Number2,
-                        $"ReportWindow.ContentHeight: returns {contentHeight2} (line 134)");
-                }
-
-                return contentHeight2;
-            }
-
+                height = DeathCausesContentHeight();
+                break;
             case TabHighestHits:
-            {
-                float contentHeight3 = _hitRows.Count * RowHeight;
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("ReportWindow.ContentHeight:137", Number2,
-                        $"ReportWindow.ContentHeight: returns {contentHeight3} (line 137)");
-                }
-
-                return contentHeight3;
-            }
-
+                height = _hitRows.Count * RowHeight;
+                break;
             default:
-            {
-                float contentHeight4 = _rows.Count * RowHeight + (_data.HiddenPlayers > 0 ? RowHeight : 0f);
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("ReportWindow.ContentHeight:140", Number2,
-                        $"ReportWindow.ContentHeight: returns {contentHeight4} (line 140)");
-                }
-
-                return contentHeight4;
-            }
+                height = _rows.Count * RowHeight + (_data.HiddenPlayers > 0 ? RowHeight : 0f);
+                break;
         }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ReportWindow.ListHeightOfTab", Number2, $"ReportWindow.ListHeightOfTab: tab={_tab}: returns {height}");
+        }
+
+        return height;
     }
 
     /// <summary>

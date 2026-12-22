@@ -319,39 +319,29 @@ public sealed partial class ReportWindow
         /// </summary>
         private void Refresh()
         {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("ScrollPane.Refresh", Number2,
-                    $"ScrollPane.Refresh: _viewport={_viewport}, _offset={_offset}");
-            }
-
             float viewHeight = _viewport.layout.height;
             float contentHeight = Content.layout.height;
             bool known = !float.IsNaN(viewHeight) && !float.IsNaN(contentHeight) && viewHeight > 0f;
-
             float max = known ? Mathf.Max(0f, contentHeight - viewHeight) : float.MaxValue;
-            if (_offset > max)
-            {
-                _offset = max;
-            }
-
+            _offset = Mathf.Min(_offset, max);
             Content.style.top = -_offset;
 
-            if (!known || max <= Number0p5)
+            bool scrolls = known && max > Number0p5;
+            _thumb.style.display = scrolls ? DisplayStyle.Flex : DisplayStyle.None;
+            if (scrolls)
             {
-                _thumb.style.display = DisplayStyle.None;
-                {
-                    if (RuleLog.IsOn())
-                    {
-                        ModLog.Every("ScrollPane.Refresh:237", Number2,
-                            $"ScrollPane.Refresh: returns (line 237) - when !known || max <= 0.5f: known={known}, " +
-                            $"max={max}");
-                    }
-
-                    return;
-                }
+                PlaceThumb(viewHeight, contentHeight, max);
             }
 
+            if (RuleLog.IsOn())
+            {
+                ModLog.Every("ScrollPane.Refresh", Number2,
+                    $"ScrollPane.Refresh: scrolls={scrolls}, offset={_offset}, max={max}");
+            }
+        }
+
+        private void PlaceThumb(float viewHeight, float contentHeight, float max)
+        {
             float trackHeight = _track.layout.height;
             if (float.IsNaN(trackHeight) || trackHeight <= 0f)
             {
@@ -359,10 +349,13 @@ public sealed partial class ReportWindow
             }
 
             float thumbHeight = Mathf.Clamp(trackHeight * viewHeight / contentHeight, MinThumb, trackHeight);
-
-            _thumb.style.display = DisplayStyle.Flex;
             _thumb.style.height = thumbHeight;
             _thumb.style.top = (trackHeight - thumbHeight) * (_offset / max);
+            if (RuleLog.IsOn())
+            {
+                ModLog.Every("ScrollPane.PlaceThumb", Number2,
+                    $"ScrollPane.PlaceThumb: track={trackHeight}, thumb={thumbHeight}");
+            }
         }
     }
 }

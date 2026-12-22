@@ -71,94 +71,115 @@ public sealed partial class ReportWindow
     /// </summary>
     private void UpdateChrome()
     {
-        if (RuleLog.IsOn())
-        {
-            ModLog.Every("ReportWindow.UpdateChrome", Number2,
-                $"ReportWindow.UpdateChrome: _data={_data}, _emptyBody={_emptyBody}");
-        }
-
         bool hasData = _data != null;
-
         SetDisplay(_emptyBody, !hasData);
         SetDisplay(_reportBody, hasData);
-
-        if (!hasData)
+        if (hasData)
         {
-            string emptyText = _message;
-            if (_awaiting)
-            {
-                emptyText = "Loading the weekly report...";
-            }
-            else if (string.IsNullOrEmpty(_message))
-            {
-                emptyText = "No data yet.";
-            }
-            else
-            {
-                // the server's message stays
-            }
-
-            _emptyLabel.text = emptyText;
+            UpdateTiles();
+            UpdateTabs();
         }
         else
         {
-            _subtitleLabel.text = _subtitleText;
-            _nextReportLabel.text = _nextReportText;
-
-            _tileValues[0].text = _tileJoined;
-            _tileValues[1].text = _tileKills;
-            _tileValues[Number22Int].text = _tileDeaths;
-            _tileValues[Number3].text = _tileBosses;
-            _tileValues[Number4Int].text = _tileTopValue;
-            _tileCaptions[Number4Int].text = _tileTopCaption;
-
-            _tabButtons[TabPlayers].Element.text = _tabPlayersLabel;
-            _tabButtons[TabBosses].Element.text = _tabBossesLabel;
-
-            for (int i = 0; i < TabCount; i++)
-            {
-                bool active = _tab == i;
-                if (_tabStyledActive[i] != active)
-                {
-                    _tabButtons[i].Element.EnableInClassList("vdr-tab-active", active);
-                    _tabStyledActive[i] = active;
-                    SkinElement(_tabButtons[i].Element);
-                }
-            }
-
-            _legendLabel.text = LegendFor(_tab);
+            string message = string.IsNullOrEmpty(_message) ? "No data yet." : _message;
+            _emptyLabel.text = _awaiting ? "Loading the weekly report..." : message;
         }
 
-        // Footer: when something went wrong with the last refresh say so instead of the usual two lines.
+        UpdateFooter(hasData);
+        if (_refreshButton.SetEnabled(!_awaiting && Time.unscaledTime - _lastRequestTime >= RefreshCooldownSeconds))
+        {
+            SkinElement(_refreshButton.Element);
+        }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ReportWindow.UpdateChrome", Number2,
+                $"ReportWindow.UpdateChrome: hasData={hasData}, awaiting={_awaiting}");
+        }
+    }
+
+    private void UpdateTiles()
+    {
+        _subtitleLabel.text = _subtitleText;
+        _nextReportLabel.text = _nextReportText;
+
+        _tileValues[0].text = _tileJoined;
+        _tileValues[1].text = _tileKills;
+        _tileValues[Number22Int].text = _tileDeaths;
+        _tileValues[Number3].text = _tileBosses;
+        _tileValues[Number4Int].text = _tileTopValue;
+        _tileCaptions[Number4Int].text = _tileTopCaption;
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ReportWindow.UpdateTiles", Number2,
+                $"ReportWindow.UpdateTiles: joined={_tileJoined}, kills={_tileKills}, deaths={_tileDeaths}");
+        }
+    }
+
+    private void UpdateTabs()
+    {
+        _tabButtons[TabPlayers].Element.text = _tabPlayersLabel;
+        _tabButtons[TabBosses].Element.text = _tabBossesLabel;
+        for (int i = 0; i < TabCount; i++)
+        {
+            bool active = _tab == i;
+            if (_tabStyledActive[i] != active)
+            {
+                _tabButtons[i].Element.EnableInClassList("vdr-tab-active", active);
+                _tabStyledActive[i] = active;
+                SkinElement(_tabButtons[i].Element);
+            }
+        }
+
+        _legendLabel.text = LegendFor(_tab);
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ReportWindow.UpdateTabs", Number2, $"ReportWindow.UpdateTabs: tab={_tab}");
+        }
+    }
+
+    /// <summary>When something went wrong with the last refresh, the footer says so instead of its two lines.</summary>
+    private void UpdateFooter(bool hasData)
+    {
         bool showWarn = hasData && !string.IsNullOrEmpty(_message) && !_awaiting;
         SetDisplay(_warnLabel, showWarn);
         SetDisplay(_footerInfo, !showWarn);
-
         if (showWarn)
         {
             _warnLabel.text = _message;
         }
         else
         {
-            bool optedOut = ReportConfig.ClientEnabled != null && !ReportConfig.ClientEnabled.Value;
-
-            _statusLabel.text = _awaiting ? Loc.T("vdr_refreshing") : _updatedText;
-            _hintLabel.text = optedOut
-                ? "You opted out of the report: your kills and deaths are not counted."
-                : "Mob kills and damage are counted for players running the mod.";
-
-            if (_keysRow != null)
-            {
-                // Modern style: key hints instead of the standing note; the opt-out note still replaces them.
-                SetDisplay(_hintLabel, optedOut);
-                SetDisplay(_keysRow, !optedOut);
-                UpdateToggleKeyHint();
-            }
+            UpdateFooterInfo();
         }
 
-        if (_refreshButton.SetEnabled(!_awaiting && Time.unscaledTime - _lastRequestTime >= RefreshCooldownSeconds))
+        if (RuleLog.IsOn())
         {
-            SkinElement(_refreshButton.Element);
+            ModLog.Every("ReportWindow.UpdateFooter", Number2,
+                $"ReportWindow.UpdateFooter: showWarn={showWarn}, message={_message}");
+        }
+    }
+
+    private void UpdateFooterInfo()
+    {
+        bool optedOut = ReportConfig.ClientEnabled != null && !ReportConfig.ClientEnabled.Value;
+        _statusLabel.text = _awaiting ? Loc.T("vdr_refreshing") : _updatedText;
+        _hintLabel.text = optedOut
+            ? "You opted out of the report: your kills and deaths are not counted."
+            : "Mob kills and damage are counted for players running the mod.";
+
+        if (_keysRow != null)
+        {
+            // Modern style: key hints instead of the standing note; the opt-out note still replaces them.
+            SetDisplay(_hintLabel, optedOut);
+            SetDisplay(_keysRow, !optedOut);
+            UpdateToggleKeyHint();
+        }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ReportWindow.UpdateFooterInfo", Number2,
+                $"ReportWindow.UpdateFooterInfo: optedOut={optedOut}, status={_statusLabel.text}");
         }
     }
 

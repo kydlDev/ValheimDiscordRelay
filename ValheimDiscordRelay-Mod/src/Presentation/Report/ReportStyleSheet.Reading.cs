@@ -19,87 +19,88 @@ internal sealed partial class ReportStyleSheet
     /// </summary>
     internal void AddSource(string text, string source)
     {
+        if (!string.IsNullOrEmpty(text))
+        {
+            _warnings = 0;
+            List<Block> blocks = SplitBlocks(StripComments(text), source);
+
+            // Variables first, so a rule may use one defined further down the file.
+            blocks.FindAll(block => IsRoot(block.Selector)).ForEach(AddVariables);
+            blocks.FindAll(block => !IsRoot(block.Selector)).ForEach(block => AddRules(block, source));
+            _sorted = false;
+        }
+
         if (RuleLog.IsOn())
         {
             ModLog.Every("ReportStyleSheet.AddSource", Number2,
-                $"ReportStyleSheet.AddSource(text={text}, source={source})");
+                $"ReportStyleSheet.AddSource: source={source}, {_rules.Count} rule(s), {_warnings} warning(s)");
         }
+    }
 
-        if (string.IsNullOrEmpty(text))
+    private void AddVariables(Block block)
+    {
+        List<int> ignoredLines;
+        foreach (KeyValuePair<string, string> pair in SplitDeclarations(block, out ignoredLines))
         {
-            if (RuleLog.IsOn())
+            if (pair.Key.StartsWith("--", StringComparison.Ordinal))
             {
-                ModLog.Every("ReportStyleSheet.AddSource:26", Number2,
-                    $"ReportStyleSheet.AddSource: returns (line 26) - inputs (text={text}, source={source})");
-            }
-
-            return;
-        }
-
-        _warnings = 0;
-
-        string clean = StripComments(text);
-        List<Block> blocks = SplitBlocks(clean, source);
-
-        // Variables first, so a rule may use one defined further down the file.
-        foreach (Block block in blocks)
-        {
-            if (!IsRoot(block.Selector))
-            {
-                continue;
-            }
-
-            List<int> ignoredLines;
-            foreach (KeyValuePair<string, string> pair in SplitDeclarations(block, out ignoredLines))
-            {
-                if (pair.Key.StartsWith("--", StringComparison.Ordinal))
-                {
-                    _variables[pair.Key] = pair.Value;
-                }
+                _variables[pair.Key] = pair.Value;
             }
         }
 
-        foreach (Block block in blocks)
+        if (RuleLog.IsOn())
         {
-            if (IsRoot(block.Selector))
-            {
-                continue;
-            }
+            ModLog.Every("ReportStyleSheet.AddVariables", Number2,
+                $"ReportStyleSheet.AddVariables: line={block.Line}, {_variables.Count} variable(s)");
+        }
+    }
 
-            if (block.Selector.StartsWith("@", StringComparison.Ordinal))
-            {
-                Warn(source, block.Line, "@rules are not supported; the block is skipped.");
-                continue;
-            }
-
+    private void AddRules(Block block, string source)
+    {
+        if (block.Selector.StartsWith("@", StringComparison.Ordinal))
+        {
+            Warn(source, block.Line, "@rules are not supported; the block is skipped.");
+        }
+        else
+        {
             List<Declaration> declarations = ReadDeclarations(block, source);
-            if (declarations.Count == 0)
+            string[] selectors = declarations.Count == 0 ? Array.Empty<string>() : block.Selector.Split(',');
+            foreach (string part in selectors)
             {
-                continue;
-            }
-
-            foreach (string part in block.Selector.Split(','))
-            {
-                string selectorText = part.Trim();
-                string problem;
-                Selector selector = ParseSelector(selectorText, out problem);
-
-                if (selector == null)
-                {
-                    Warn(source, block.Line, "Selector '" + selectorText + "' skipped: " + problem);
-                    continue;
-                }
-
-                var rule = new Rule();
-                rule.Selector = selector;
-                rule.Order = _order++;
-                rule.HasPseudo = selector.Parts[selector.Parts.Count - 1].Pseudos.Count > 0;
-                rule.Declarations.AddRange(declarations);
-                _rules.Add(rule);
+                AddRule(part.Trim(), declarations, block, source);
             }
         }
 
-        _sorted = false;
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ReportStyleSheet.AddRules", Number2,
+                $"ReportStyleSheet.AddRules: selector={block.Selector}, {_rules.Count} rule(s)");
+        }
+    }
+
+    private void AddRule(string selectorText, List<Declaration> declarations, Block block, string source)
+    {
+        string problem;
+        Selector selector = ParseSelector(selectorText, out problem);
+        if (selector == null)
+        {
+            Warn(source, block.Line, "Selector '" + selectorText + "' skipped: " + problem);
+        }
+        else
+        {
+            var rule = new Rule();
+            rule.Selector = selector;
+            rule.Order = _order++;
+            rule.HasPseudo = selector.Parts[selector.Parts.Count - 1].Pseudos.Count > 0;
+            rule.Declarations.AddRange(declarations);
+            _rules.Add(rule);
+        }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ReportStyleSheet.AddRule", Number2,
+                $"ReportStyleSheet.AddRule: selector={selectorText}, problem={problem}");
+        }
     }
 
     private static bool IsRoot(string selector)
@@ -153,45 +154,45 @@ internal sealed partial class ReportStyleSheet
     /// <summary>Replaces comments with spaces, keeping the line breaks so line numbers stay right.</summary>
     private static string StripComments(string text)
     {
-        if (RuleLog.IsOn())
-        {
-            ModLog.Every("ReportStyleSheet.StripComments", Number2, $"ReportStyleSheet.StripComments(text={text})");
-        }
-
         var builder = new StringBuilder(text.Length);
         int i = 0;
-
         while (i < text.Length)
         {
-            if (i + 1 < text.Length && text[i] == '/' && text[i + 1] == '*')
-            {
-                int end = text.IndexOf("*/", i + 2, StringComparison.Ordinal);
-                int stop = end < 0 ? text.Length : end + 2;
-
-                for (int k = i; k < stop; k++)
-                {
-                    builder.Append(text[k] == '\n' ? '\n' : ' ');
-                }
-
-                i = stop;
-            }
-            else
-            {
-                builder.Append(text[i]);
-                i++;
-            }
+            int open = text.IndexOf("/*", i, StringComparison.Ordinal);
+            int plainEnd = open < 0 ? text.Length : open;
+            builder.Append(text, i, plainEnd - i);
+            i = open < 0 ? text.Length : BlankComment(builder, text, open);
         }
 
+        string clean = builder.ToString();
+        if (RuleLog.IsOn())
         {
-            string toString = builder.ToString();
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("ReportStyleSheet.StripComments:130", Number2,
-                    $"ReportStyleSheet.StripComments: returns {toString} (line 130)");
-            }
-
-            return toString;
+            ModLog.Every("ReportStyleSheet.StripComments", Number2, $"ReportStyleSheet.StripComments: returns {clean}");
         }
+
+        return clean;
+    }
+
+    /// <summary>
+    ///     Writes blanks for the comment at <paramref name="open" /> and keeps its line breaks. Expected outcome: the
+    ///     place right after it.
+    /// </summary>
+    private static int BlankComment(StringBuilder builder, string text, int open)
+    {
+        int end = text.IndexOf("*/", open + 2, StringComparison.Ordinal);
+        int stop = end < 0 ? text.Length : end + 2;
+        for (int k = open; k < stop; k++)
+        {
+            builder.Append(text[k] == '\n' ? '\n' : ' ');
+        }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ReportStyleSheet.BlankComment", Number2,
+                $"ReportStyleSheet.BlankComment: open={open}: returns {stop}");
+        }
+
+        return stop;
     }
 
     private static int CountLines(string text, int upTo)

@@ -12,6 +12,28 @@ namespace ValheimDiscordRelay.Presentation.Report;
 
 internal sealed partial class ReportStyleSheet
 {
+    /// <summary>The short names for four sides, and the property of each side (top, right, bottom, left).</summary>
+    private static readonly Dictionary<string, string[]> BoxSides = new(StringComparer.Ordinal)
+    {
+        { "margin", new[] { "marginTop", "marginRight", "marginBottom", "marginLeft" } },
+        { "padding", new[] { "paddingTop", "paddingRight", "paddingBottom", "paddingLeft" } },
+        {
+            "border-width",
+            new[] { "borderTopWidth", "borderRightWidth", "borderBottomWidth", "borderLeftWidth" }
+        },
+        {
+            "border-color",
+            new[] { "borderTopColor", "borderRightColor", "borderBottomColor", "borderLeftColor" }
+        },
+        {
+            "border-radius",
+            new[]
+            {
+                "borderTopLeftRadius", "borderTopRightRadius", "borderBottomRightRadius", "borderBottomLeftRadius"
+            }
+        }
+    };
+
     private const int Number4 = 4;
 
     // ---------------------------------------------------------------- values
@@ -92,99 +114,17 @@ internal sealed partial class ReportStyleSheet
 
     private bool ParseDeclaration(string name, string value, List<Declaration> output, out string problem)
     {
+        string[] sides;
+        bool parsed = BoxSides.TryGetValue(name, out sides)
+            ? ExpandBox(sides, value, output, out problem)
+            : ParseSingle(MapName(name), value, output, out problem);
         if (RuleLog.IsOn())
         {
             ModLog.Every("ReportStyleSheet.ParseDeclaration", Number2,
-                $"ReportStyleSheet.ParseDeclaration(name={name}, value={value}, output={output})");
+                $"ReportStyleSheet.ParseDeclaration: name={name}, value={value}: returns {parsed}");
         }
 
-        switch (name)
-        {
-            case "margin":
-            {
-                bool expandBox = ExpandBox(new[] { "marginTop", "marginRight", "marginBottom", "marginLeft" }, value,
-                    output, out problem);
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("ReportStyleSheet.ParseDeclaration:65", Number2,
-                        $"ReportStyleSheet.ParseDeclaration: returns {expandBox} (line 65)");
-                }
-
-                return expandBox;
-            }
-
-            case "padding":
-            {
-                bool parseDeclaration =
-                    ExpandBox(new[] { "paddingTop", "paddingRight", "paddingBottom", "paddingLeft" }, value, output,
-                        out problem);
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("ReportStyleSheet.ParseDeclaration:68", Number2,
-                        $"ReportStyleSheet.ParseDeclaration: returns {parseDeclaration} (line 68)");
-                }
-
-                return parseDeclaration;
-            }
-
-            case "border-width":
-            {
-                bool parseDeclarationResult =
-                    ExpandBox(new[] { "borderTopWidth", "borderRightWidth", "borderBottomWidth", "borderLeftWidth" },
-                        value, output, out problem);
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("ReportStyleSheet.ParseDeclaration:71", Number2,
-                        $"ReportStyleSheet.ParseDeclaration: returns {parseDeclarationResult} (line 71)");
-                }
-
-                return parseDeclarationResult;
-            }
-
-            case "border-color":
-            {
-                bool expandBoxResult =
-                    ExpandBox(new[] { "borderTopColor", "borderRightColor", "borderBottomColor", "borderLeftColor" },
-                        value, output, out problem);
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("ReportStyleSheet.ParseDeclaration:74", Number2,
-                        $"ReportStyleSheet.ParseDeclaration: returns {expandBoxResult} (line 74)");
-                }
-
-                return expandBoxResult;
-            }
-
-            case "border-radius":
-            {
-                bool expandBoxValue =
-                    ExpandBox(
-                        new[]
-                        {
-                            "borderTopLeftRadius", "borderTopRightRadius", "borderBottomRightRadius",
-                            "borderBottomLeftRadius"
-                        }, value, output, out problem);
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("ReportStyleSheet.ParseDeclaration:77", Number2,
-                        $"ReportStyleSheet.ParseDeclaration: returns {expandBoxValue} (line 77)");
-                }
-
-                return expandBoxValue;
-            }
-
-            default:
-            {
-                bool parseSingle = ParseSingle(MapName(name), value, output, out problem);
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("ReportStyleSheet.ParseDeclaration:80", Number2,
-                        $"ReportStyleSheet.ParseDeclaration: returns {parseSingle} (line 80)");
-                }
-
-                return parseSingle;
-            }
-        }
+        return parsed;
     }
 
     /// <summary>
@@ -193,63 +133,46 @@ internal sealed partial class ReportStyleSheet
     /// </summary>
     private bool ExpandBox(string[] properties, string value, List<Declaration> output, out string problem)
     {
+        List<string> tokens = Tokenize(value);
+        bool valid = tokens.Count >= 1 && tokens.Count <= Number4;
+        problem = valid ? null : "expected one to four values.";
+
+        string[] values = valid ? FourValues(tokens) : Array.Empty<string>();
+        var parsed = new List<Declaration>();
+        for (int i = 0; valid && i < values.Length; i++)
+        {
+            valid = ParseSingle(properties[i], values[i], parsed, out problem);
+        }
+
+        if (valid)
+        {
+            output.AddRange(parsed);
+        }
+
         if (RuleLog.IsOn())
         {
             ModLog.Every("ReportStyleSheet.ExpandBox", Number2,
-                $"ReportStyleSheet.ExpandBox(properties={properties}, value={value}, output={output})");
+                $"ReportStyleSheet.ExpandBox: value={value}, problem={problem}: returns {valid}");
         }
 
-        List<string> tokens = Tokenize(value);
-        problem = null;
+        return valid;
+    }
 
-        if (tokens.Count < 1 || tokens.Count > 4)
-        {
-            problem = "expected one to four values.";
-            {
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("ReportStyleSheet.ExpandBox:94", Number2,
-                        $"ReportStyleSheet.ExpandBox: returns false (line 94) - inputs (properties={properties}, " +
-                        $"value={value}, output={output})");
-                }
-
-                return false;
-            }
-        }
-
+    /// <summary>One to four values as top, right, bottom and left, like in CSS.</summary>
+    private static string[] FourValues(List<string> tokens)
+    {
         string top = tokens[0];
         string right = tokens.Count > 1 ? tokens[1] : top;
         string bottom = tokens.Count > 2 ? tokens[2] : top;
         string left = tokens.Count > 3 ? tokens[3] : right;
         string[] values = { top, right, bottom, left };
-
-        var parsed = new List<Declaration>();
-        for (int i = 0; i < Number4; i++)
+        if (RuleLog.IsOn())
         {
-            if (!ParseSingle(properties[i], values[i], parsed, out problem))
-            {
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("ReportStyleSheet.ExpandBox:107", Number2,
-                        $"ReportStyleSheet.ExpandBox: returns false (line 107) - inputs (properties={properties}, " +
-                        $"value={value}, output={output})");
-                }
-
-                return false;
-            }
+            ModLog.Every("ReportStyleSheet.FourValues", Number2,
+                $"ReportStyleSheet.FourValues: returns {top} {right} {bottom} {left}");
         }
 
-        output.AddRange(parsed);
-        {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("ReportStyleSheet.ExpandBox:111", Number2,
-                    $"ReportStyleSheet.ExpandBox: returns true (line 111) - inputs (properties={properties}, " +
-                    $"value={value}, output={output})");
-            }
-
-            return true;
-        }
+        return values;
     }
 
     private bool ParseSingle(string property, string value, List<Declaration> output, out string problem)

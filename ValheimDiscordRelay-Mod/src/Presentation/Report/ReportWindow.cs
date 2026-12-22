@@ -302,7 +302,7 @@ public sealed partial class ReportWindow : MonoBehaviour
             ModLog.Verbose($"ReportWindow.Awake: _instance={_instance}");
         }
 
-        _instance = this;
+        SetInstance(this);
     }
 
     private void Update()
@@ -310,63 +310,97 @@ public sealed partial class ReportWindow : MonoBehaviour
         try
         {
             ZNet znet = ZNet.instance;
-            if (znet != null && znet.IsDedicated())
+            if (znet == null || !znet.IsDedicated())
             {
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("ReportWindow.Update:345", Number2,
-                        $"ReportWindow.Update: returns (line 345) - when znet != null && znet.IsDedicated(): " +
-                        $"znet={znet}");
-                }
-
-                return;
-            }
-
-            if (_open)
-            {
-                if (!CanStayOpen())
-                {
-                    SetOpen(false);
-                }
-                else
-                {
-                    TickOpen();
-                    UpdateUi();
-                    _failures = 0;
-                }
-            }
-
-            if (HotkeyPressed() || ReportConfig.WindowPad.Down())
-            {
-                if (_open)
-                {
-                    SetOpen(false);
-                }
-                else
-                {
-                    TryOpen();
-                }
+                TickWindow();
+                ToggleOnKey();
             }
         }
         catch (Exception ex)
         {
-            if (RuleLog.IsOn())
-            {
-                RuleLog.Verbose($"ReportWindow.368: caught {ex.GetType().FullName}: {ex.Message}");
-            }
-
+            RuleLog.Verbose($"ReportWindow.Update: caught {ex.GetType().FullName}: {ex.Message}");
             ReportFailure(ex);
+            CountFailure();
+        }
 
-            // A window that keeps failing would flood the log every frame: give up on it.
-            if (_open)
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ReportWindow.Update", Number2, $"ReportWindow.Update: open={_open}, failures={_failures}");
+        }
+    }
+
+    private void TickWindow()
+    {
+        if (_open && CanStayOpen())
+        {
+            TickOpen();
+            UpdateUi();
+            _failures = 0;
+        }
+        else if (_open)
+        {
+            SetOpen(false);
+        }
+        else
+        {
+            // closed: nothing to draw
+        }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ReportWindow.TickWindow", Number2, $"ReportWindow.TickWindow: open={_open}");
+        }
+    }
+
+    private void ToggleOnKey()
+    {
+        bool pressed = HotkeyPressed() || ReportConfig.WindowPad.Down();
+        if (pressed && _open)
+        {
+            SetOpen(false);
+        }
+        else if (pressed)
+        {
+            TryOpen();
+        }
+        else
+        {
+            // no key this frame
+        }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ReportWindow.ToggleOnKey", Number2,
+                $"ReportWindow.ToggleOnKey: pressed={pressed}, open={_open}");
+        }
+    }
+
+    /// <summary>A window that keeps failing would flood the log every frame: give up on it.</summary>
+    private void CountFailure()
+    {
+        if (_open)
+        {
+            _failures++;
+            if (_failures >= Number3)
             {
-                _failures++;
-                if (_failures >= Number3)
-                {
-                    _failures = 0;
-                    SetOpen(false);
-                }
+                _failures = 0;
+                SetOpen(false);
             }
+        }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ReportWindow.CountFailure", Number2,
+                $"ReportWindow.CountFailure: failures={_failures}, open={_open}");
+        }
+    }
+
+    private static void SetInstance(ReportWindow window)
+    {
+        _instance = window;
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ReportWindow.SetInstance", Number2, $"ReportWindow.SetInstance: window={window}");
         }
     }
 
@@ -379,7 +413,7 @@ public sealed partial class ReportWindow : MonoBehaviour
 
         if (ReferenceEquals(_instance, this))
         {
-            _instance = null;
+            SetInstance(null);
         }
 
         _open = false;

@@ -119,22 +119,10 @@ internal static class ReportFonts
 
             foreach (KeyValuePair<string, string> pair in AssetNames)
             {
-                for (int i = 0; i < all.Length; i++)
+                Font font = FindDynamic(all, pair.Value);
+                if (font != null)
                 {
-                    if (all[i] != null && string.Equals(all[i].name, pair.Value, StringComparison.Ordinal))
-                    {
-                        // UI Toolkit builds its glyph atlas from a font file, so only dynamic (TrueType) fonts can be
-                        // used.
-                        if (!all[i].dynamic)
-                        {
-                            RelayDiagnostics.Warning("[Report] The font '" + pair.Value +
-                                                     "' is not a dynamic font and is not used.");
-                            continue;
-                        }
-
-                        Cache[pair.Key] = all[i];
-                        break;
-                    }
+                    Cache[pair.Key] = font;
                 }
             }
 
@@ -154,5 +142,28 @@ internal static class ReportFonts
 
             RelayDiagnostics.Warning("[Report] Valheim's fonts could not be looked up: " + ex.Message);
         }
+    }
+
+    /// <summary>
+    ///     UI Toolkit builds its glyph atlas from a font file, so only dynamic (TrueType) fonts can be used. Expected
+    ///     outcome: the first usable font of that name, or null.
+    /// </summary>
+    private static Font FindDynamic(Font[] all, string assetName)
+    {
+        Font[] named = Array.FindAll(all,
+            font => font != null && string.Equals(font.name, assetName, StringComparison.Ordinal));
+        Font found = Array.Find(named, font => font.dynamic);
+        if (found == null && named.Length > 0)
+        {
+            RelayDiagnostics.Warning("[Report] The font '" + assetName + "' is not a dynamic font and is not used.");
+        }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ReportFonts.FindDynamic", Number2,
+                $"ReportFonts.FindDynamic: name={assetName}, {named.Length} found: returns {found}");
+        }
+
+        return found;
     }
 }

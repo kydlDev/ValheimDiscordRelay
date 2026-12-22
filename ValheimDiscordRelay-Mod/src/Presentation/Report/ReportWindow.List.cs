@@ -39,45 +39,8 @@ public sealed partial class ReportWindow
         SetDisplay(_tableHeader, !rankings);
         _listHost.style.marginTop = rankings ? HeaderGap : 0f;
 
-        bool hasRows = false;
         string emptyText = string.Empty;
-
-        if (_data != null)
-        {
-            switch (_tab)
-            {
-                case TabBosses:
-                    hasRows = BuildBossesTab();
-                    emptyText = "No bosses have been defeated this week.";
-                    break;
-
-                case TabMobsKilled:
-                    hasRows = BuildMobsKilled();
-                    emptyText = "No mobs have been killed this week.";
-                    break;
-
-                case TabKillerMobs:
-                    hasRows = BuildKillerMobs();
-                    emptyText = "No player has been killed by a mob this week.";
-                    break;
-
-                case TabDeathCauses:
-                    hasRows = BuildDeathCauses();
-                    emptyText = "No player has died this week.";
-                    break;
-
-                case TabHighestHits:
-                    hasRows = BuildHighestHits();
-                    emptyText = "No single-hit damage has been recorded this week.";
-                    break;
-
-                default:
-                    hasRows = BuildPlayersTab();
-                    emptyText = "No players have been active this week.";
-                    break;
-            }
-        }
-
+        bool hasRows = _data != null && BuildTab(out emptyText);
         SetDisplay(_scroll, hasRows);
         SetDisplay(_listMessage, !hasRows && _data != null);
         _listMessage.text = emptyText;
@@ -86,6 +49,51 @@ public sealed partial class ReportWindow
         // The new elements get their look from the style sheet.
         SkinTree(_tableHeader);
         SkinTree(_scroll.Content);
+    }
+
+    /// <summary>Fills the list of the current tab. Expected outcome: true when it has rows.</summary>
+    private bool BuildTab(out string emptyText)
+    {
+        bool hasRows;
+        switch (_tab)
+        {
+            case TabBosses:
+                hasRows = BuildBossesTab();
+                emptyText = "No bosses have been defeated this week.";
+                break;
+
+            case TabMobsKilled:
+                hasRows = BuildMobsKilled();
+                emptyText = "No mobs have been killed this week.";
+                break;
+
+            case TabKillerMobs:
+                hasRows = BuildKillerMobs();
+                emptyText = "No player has been killed by a mob this week.";
+                break;
+
+            case TabDeathCauses:
+                hasRows = BuildDeathCauses();
+                emptyText = "No player has died this week.";
+                break;
+
+            case TabHighestHits:
+                hasRows = BuildHighestHits();
+                emptyText = "No single-hit damage has been recorded this week.";
+                break;
+
+            default:
+                hasRows = BuildPlayersTab();
+                emptyText = "No players have been active this week.";
+                break;
+        }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ReportWindow.BuildTab", Number2, $"ReportWindow.BuildTab: tab={_tab}: returns {hasRows}");
+        }
+
+        return hasRows;
     }
 
     private bool BuildPlayersTab()
@@ -196,52 +204,44 @@ public sealed partial class ReportWindow
         _tableHeader.Add(RowCell(Loc.T("vdr_col_kills"), "vdr-head-cell", true, ColBossKillsWidth, false, null));
         _tableHeader.Add(RowCell(Loc.T("vdr_col_when"), "vdr-head-cell", false, ColWhenWidth, false, null));
 
-        int count = _bossRows.Count;
-        if (count == 0)
-        {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("ReportWindow.BuildBossesTab:154", Number2,
-                    $"ReportWindow.BuildBossesTab: returns false (line 154) - when count == 0: count={count}");
-            }
-
-            return false;
-        }
-
         bool details = _data != null && _data.HasBossDetails;
-
-        for (int i = 0; i < count; i++)
+        for (int i = 0; i < _bossRows.Count; i++)
         {
-            ReportBossKill kill = _bossRows[i];
-
-            // As tall as its tallest cell: a long name or a long weapon wraps onto a second line.
-            VisualElement row = MakeFlexRow((i & 1) == 0 ? "vdr-row-alt" : null);
-
-            string killer = string.IsNullOrEmpty(kill.Killer) ? "-" : kill.Killer;
-            bool killerIsYou = IsYou(kill.Killer);
-
-            string hit = details ? FormatBossHit(kill) : "-";
-            string kills = details ? kill.PlayerKills.ToString("N0", Inv) : "-";
-
-            row.Add(WrappedCell(kill.Boss, "vdr-cell", null));
-            row.Add(WrappedFixedCell(killer, "vdr-cell", false, ColKillerWidth, killerIsYou ? "vdr-you" : null));
-            row.Add(WrappedFixedCell(hit, "vdr-cell", false, ColBossHitWidth, null));
-            row.Add(WrappedFixedCell(kills, "vdr-cell", true, ColBossKillsWidth,
-                details && kill.PlayerKills > 0 ? "vdr-death" : null));
-            row.Add(WrappedFixedCell(kill.TimeUtc.ToLocalTime().ToString("ddd d MMM HH:mm", Inv), "vdr-cell", false,
-                ColWhenWidth, null));
-            _scroll.Content.Add(row);
+            _scroll.Content.Add(MakeBossRow(i, _bossRows[i], details));
         }
 
+        bool hasRows = _bossRows.Count > 0;
+        if (RuleLog.IsOn())
         {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("ReportWindow.BuildBossesTab:179", Number2,
-                    $"ReportWindow.BuildBossesTab: returns true (line 179) - returns {true}");
-            }
-
-            return true;
+            ModLog.Every("ReportWindow.BuildBossesTab", Number2,
+                $"ReportWindow.BuildBossesTab: {_bossRows.Count} row(s): returns {hasRows}");
         }
+
+        return hasRows;
+    }
+
+    /// <summary>As tall as its tallest cell: a long name or a long weapon wraps onto a second line.</summary>
+    private VisualElement MakeBossRow(int index, ReportBossKill kill, bool details)
+    {
+        VisualElement row = MakeFlexRow((index & 1) == 0 ? "vdr-row-alt" : null);
+        string killer = string.IsNullOrEmpty(kill.Killer) ? "-" : kill.Killer;
+        string hit = details ? FormatBossHit(kill) : "-";
+        string kills = details ? kill.PlayerKills.ToString("N0", Inv) : "-";
+
+        row.Add(WrappedCell(kill.Boss, "vdr-cell", null));
+        row.Add(WrappedFixedCell(killer, "vdr-cell", false, ColKillerWidth, IsYou(kill.Killer) ? "vdr-you" : null));
+        row.Add(WrappedFixedCell(hit, "vdr-cell", false, ColBossHitWidth, null));
+        row.Add(WrappedFixedCell(kills, "vdr-cell", true, ColBossKillsWidth,
+            details && kill.PlayerKills > 0 ? "vdr-death" : null));
+        row.Add(WrappedFixedCell(kill.TimeUtc.ToLocalTime().ToString("ddd d MMM HH:mm", Inv), "vdr-cell", false,
+            ColWhenWidth, null));
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ReportWindow.MakeBossRow", Number2,
+                $"ReportWindow.MakeBossRow: index={index}, boss={kill.Boss}: returns {row}");
+        }
+
+        return row;
     }
 
     /// <summary>
@@ -249,72 +249,23 @@ public sealed partial class ReportWindow
     /// </summary>
     private static string FormatBossHit(ReportBossKill kill)
     {
+        string text = "-";
+        if (kill.HighestHit > 0.0)
+        {
+            string by = string.IsNullOrEmpty(kill.HighestHitBy) ? string.Empty : " \u2014 " + kill.HighestHitBy;
+            string weapon = string.IsNullOrEmpty(kill.HighestHitWeapon)
+                ? string.Empty
+                : " (" + kill.HighestHitWeapon + ")";
+            text = Math.Round(kill.HighestHit).ToString("N0", Inv) + by + weapon;
+        }
+
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportWindow.FormatBossHit", Number2, $"ReportWindow.FormatBossHit(kill={kill})");
+            ModLog.Every("ReportWindow.FormatBossHit", Number2,
+                $"ReportWindow.FormatBossHit: kill={kill}: returns {text}");
         }
 
-        if (kill.HighestHit <= 0.0)
-        {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("ReportWindow.FormatBossHit:187", Number2,
-                    $"ReportWindow.FormatBossHit: returns \"-\" (line 187) - inputs (kill={kill})");
-            }
-
-            return "-";
-        }
-
-        string text = Math.Round(kill.HighestHit).ToString("N0", Inv);
-        bool hasPlayer = !string.IsNullOrEmpty(kill.HighestHitBy);
-        bool hasWeapon = !string.IsNullOrEmpty(kill.HighestHitWeapon);
-
-        if (hasPlayer && hasWeapon)
-        {
-            string formatBossHit = text + " \u2014 " + kill.HighestHitBy + " (" + kill.HighestHitWeapon + ")";
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("ReportWindow.FormatBossHit:194", Number2,
-                    $"ReportWindow.FormatBossHit: returns {formatBossHit} (line 194)");
-            }
-
-            return formatBossHit;
-        }
-
-        if (hasPlayer)
-        {
-            string formatBossHitResult = text + " \u2014 " + kill.HighestHitBy;
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("ReportWindow.FormatBossHit:197", Number2,
-                    $"ReportWindow.FormatBossHit: returns {formatBossHitResult} (line 197)");
-            }
-
-            return formatBossHitResult;
-        }
-
-        if (hasWeapon)
-        {
-            string formatBossHitValue = text + " (" + kill.HighestHitWeapon + ")";
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("ReportWindow.FormatBossHit:200", Number2,
-                    $"ReportWindow.FormatBossHit: returns {formatBossHitValue} (line 200)");
-            }
-
-            return formatBossHitValue;
-        }
-
-        {
-            string formatBossHit2 = text;
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("ReportWindow.FormatBossHit:202", Number2,
-                    $"ReportWindow.FormatBossHit: returns {formatBossHit2} (line 202)");
-            }
-
-            return formatBossHit2;
-        }
+        return text;
     }
 
     /// <summary>

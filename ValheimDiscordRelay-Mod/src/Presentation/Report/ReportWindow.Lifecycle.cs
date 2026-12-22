@@ -157,66 +157,57 @@ public sealed partial class ReportWindow
 
     private void SetOpen(bool open)
     {
+        if (open != _open)
+        {
+            // [Weekly Report] Client - Window Style changed since the window was built: build it again.
+            if (open && _window != null && _builtStyle != CurrentStyle())
+            {
+                DestroyUi();
+            }
+
+            if (open && !EnsureUi())
+            {
+                Notify(Loc.T("vdr_report_failed"));
+            }
+            else
+            {
+                ApplyOpen(open);
+            }
+        }
+
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportWindow.SetOpen", Number2, $"ReportWindow.SetOpen(open={open})");
+            ModLog.Every("ReportWindow.SetOpen", Number2, $"ReportWindow.SetOpen: asked={open}, open={_open}");
         }
+    }
 
-        if (open == _open)
-        {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("ReportWindow.SetOpen:96", Number2,
-                    $"ReportWindow.SetOpen: returns (line 96) - inputs (open={open})");
-            }
-
-            return;
-        }
-
-        // [Weekly Report] Client - Window Style changed since the window was built: build it again for the new style.
-        if (open && _window != null && _builtStyle != CurrentStyle())
-        {
-            DestroyUi();
-        }
-
-        if (open && !EnsureUi())
-        {
-            Notify(Loc.T("vdr_report_failed"));
-            {
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("ReportWindow.SetOpen:105", Number2,
-                        $"ReportWindow.SetOpen: returns (line 105) - inputs (open={open})");
-                }
-
-                return;
-            }
-        }
-
+    private void ApplyOpen(bool open)
+    {
         _open = open;
         _resizing = false;
         _dragging = false;
-
-        if (!open)
+        _awaiting = open && _awaiting;
+        if (open)
         {
-            _awaiting = false;
-
-            if (_window != null)
-            {
-                _window.style.display = DisplayStyle.None;
-            }
-
-            {
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("ReportWindow.SetOpen:119", Number2,
-                        $"ReportWindow.SetOpen: returns (line 119) - inputs (open={open})");
-                }
-
-                return;
-            }
+            ShowWindow();
+        }
+        else if (_window != null)
+        {
+            _window.style.display = DisplayStyle.None;
+        }
+        else
+        {
+            // no window was built yet
         }
 
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ReportWindow.ApplyOpen", Number2, $"ReportWindow.ApplyOpen: open={open}");
+        }
+    }
+
+    private void ShowWindow()
+    {
         _message = null;
 
         PositionWindow();
@@ -229,6 +220,11 @@ public sealed partial class ReportWindow
         _window.style.display = DisplayStyle.Flex;
         _listDirty = true;
         UpdateUi();
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ReportWindow.ShowWindow", Number2, $"ReportWindow.ShowWindow: awaiting={_awaiting}");
+        }
     }
 
     /// <summary>
@@ -293,64 +289,33 @@ public sealed partial class ReportWindow
 
     private void OnData(ReportWindowData data)
     {
+        // Only an answer to a recent request counts.
+        bool expected = _open && Time.unscaledTime - _lastRequestTime <= AcceptReplyWithinSeconds;
+        if (expected)
+        {
+            _awaiting = false;
+            if (data == null)
+            {
+                ClearData(BadReplyText);
+            }
+            else if (data.Status != ReportProtocol.SnapshotStatusOk)
+            {
+                ClearData(StatusText(data.Status));
+            }
+            else
+            {
+                ShowData(data);
+            }
+        }
+
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportWindow.OnData", Number2, $"ReportWindow.OnData(data={data})");
+            ModLog.Every("ReportWindow.OnData", Number2, $"ReportWindow.OnData: data={data}, expected={expected}");
         }
+    }
 
-        if (!_open)
-        {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("ReportWindow.OnData:181", Number2,
-                    $"ReportWindow.OnData: returns (line 181) - inputs (data={data})");
-            }
-
-            return;
-        }
-
-        // Only an answer to a recent request counts.
-        if (Time.unscaledTime - _lastRequestTime > AcceptReplyWithinSeconds)
-        {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("ReportWindow.OnData:185", Number2,
-                    $"ReportWindow.OnData: returns (line 185) - inputs (data={data})");
-            }
-
-            return;
-        }
-
-        _awaiting = false;
-
-        if (data == null)
-        {
-            ClearData(BadReplyText);
-            {
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("ReportWindow.OnData:192", Number2,
-                        $"ReportWindow.OnData: returns (line 192) - inputs (data={data})");
-                }
-
-                return;
-            }
-        }
-
-        if (data.Status != ReportProtocol.SnapshotStatusOk)
-        {
-            ClearData(StatusText(data.Status));
-            {
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("ReportWindow.OnData:198", Number2,
-                        $"ReportWindow.OnData: returns (line 198) - inputs (data={data})");
-                }
-
-                return;
-            }
-        }
-
+    private void ShowData(ReportWindowData data)
+    {
         _data = data;
         _message = null;
         _updatedText = Loc.T("vdr_updated", KyClock.Now.ToString("HH:mm:ss", Inv));
@@ -378,6 +343,12 @@ public sealed partial class ReportWindow
         RebuildRows();
         UpdateHeaderLabels();
         RebuildTexts();
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ReportWindow.ShowData", Number2,
+                $"ReportWindow.ShowData: players={data.JoinedTotal}, kills={data.KillsTotal}");
+        }
     }
 
     private void ClearData(string entry)
