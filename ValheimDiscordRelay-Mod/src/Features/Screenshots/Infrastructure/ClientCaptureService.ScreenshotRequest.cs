@@ -239,7 +239,7 @@ internal sealed partial class ClientCaptureService
     /// <summary>The other hand's key for a left or right modifier; any other key is its own.</summary>
     private static KeyCode OtherSide(KeyCode key)
     {
-        KeyCode other = key;
+        KeyCode other;
 
         switch (key)
         {
@@ -260,6 +260,9 @@ internal sealed partial class ClientCaptureService
                 break;
             case KeyCode.RightShift:
                 other = KeyCode.LeftShift;
+                break;
+            default:
+                other = key; // every other key has no second side
                 break;
         }
 

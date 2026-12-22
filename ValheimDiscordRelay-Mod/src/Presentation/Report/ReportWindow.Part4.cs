@@ -150,6 +150,10 @@ public sealed partial class ReportWindow
         {
             style = "vdr-row-alt";
         }
+        else
+        {
+            // every second row keeps the plain background
+        }
 
         if (RuleLog.IsOn())
         {

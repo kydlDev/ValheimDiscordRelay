@@ -21,6 +21,8 @@ namespace ValheimDiscordRelay.Shared.Capture;
 /// </summary>
 internal sealed partial class ClientCaptureService
 {
+    private const int LastCaptureFromEnd = 2; // the last strategy is the fallback, the one before it the last capture
+
     private const int Number1024 = 1024;
 
     /// <summary>A readback normally completes within a few frames; give up on one that takes this long.</summary>
@@ -138,7 +140,7 @@ internal sealed partial class ClientCaptureService
             : "Valheim Player";
         run.Order = BuildScreenshotStrategyOrder();
         run.GoodStrategy = run.Order[0];
-        run.LastCaptureIndex = run.Order.Length - 2;
+        run.LastCaptureIndex = run.Order.Length - LastCaptureFromEnd;
         run.Context = DescribeScreenshotContext();
         run.FreshTextures = run.Order[0] != ScreenshotStrategy.Synchronous &&
                             (_screenshotPipeline == null || !_screenshotPipeline.HasLiveTextures);

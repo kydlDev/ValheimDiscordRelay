@@ -157,6 +157,10 @@ public sealed partial class ReportWindow
         {
             nameState = "vdr-online";
         }
+        else
+        {
+            // an offline player: the plain name style
+        }
 
         row.Add(WrappedCell(label, "vdr-cell", nameState));
         row.Add(RowCell(player.MobKills.ToString("N0", Inv), "vdr-cell", true, ColMobsWidth, false, null));

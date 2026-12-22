@@ -9,13 +9,15 @@ namespace ValheimDiscordRelay.Features.Clips.Domain;
 /// <summary>
 ///     How fast the footage of one clip was really captured, compared with the frame rate the player asked for.
 /// </summary>
-internal readonly struct CaptureRate
+internal readonly record struct CaptureRate
 {
+    private const double LogEverySeconds = 2d;
+
     internal CaptureRate(int frameCount, double spanSeconds, int targetFps)
     {
         if (RuleLog.IsOn())
         {
-            RuleLog.Every("CaptureRate.CaptureRate", 2d,
+            RuleLog.Every("CaptureRate.CaptureRate", LogEverySeconds,
                 $"CaptureRate.CaptureRate(frameCount={frameCount}, spanSeconds={spanSeconds}, targetFps={targetFps})");
         }
 
@@ -43,7 +45,7 @@ internal readonly struct CaptureRate
     {
         if (RuleLog.IsOn())
         {
-            RuleLog.Every("CaptureRate.ToString", 2d,
+            RuleLog.Every("CaptureRate.ToString", LogEverySeconds,
                 $"CaptureRate.ToString: {FrameCount} frame(s) over {SpanSeconds} s");
         }
 

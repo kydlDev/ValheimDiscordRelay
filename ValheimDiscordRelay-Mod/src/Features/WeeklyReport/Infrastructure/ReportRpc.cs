@@ -460,7 +460,7 @@ internal static class ReportRpc
     }
 
     /// <summary>The three texts every event report carries; what each one means depends on the kind of event.</summary>
-    private readonly struct EventText
+    private readonly record struct EventText
     {
         internal EventText(string key, string bossName, string killer)
         {

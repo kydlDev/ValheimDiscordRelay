@@ -93,6 +93,10 @@ public sealed partial class ReportWindow
             {
                 emptyText = "No data yet.";
             }
+            else
+            {
+                // the server's message stays
+            }
 
             _emptyLabel.text = emptyText;
         }

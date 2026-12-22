@@ -144,8 +144,8 @@ internal static class RelayUsernames
         else
         {
             string s = value.Replace("\r", " ").Replace("\n", " ");
-            s = s.Replace("@everyone", "@​everyone")
-                .Replace("@here", "@​here");
+            s = s.Replace("@everyone", "@\u200Beveryone")
+                .Replace("@here", "@\u200Bhere");
             sanitized = s.Trim();
         }
 

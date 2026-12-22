@@ -11,6 +11,9 @@ namespace ValheimDiscordRelay.Shared.Video;
 
 internal static class WebPFrameFiles
 {
+    private static readonly byte[] PngSignature = { 0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A };
+    private static readonly byte[] JpgSignature = { 0xFF, 0xD8, 0xFF };
+
     private const int Number2 = 2;
 
     internal static void ValidateFrames(IReadOnlyList<StagedFrame> frames)
@@ -65,6 +68,22 @@ internal static class WebPFrameFiles
                string.Equals(extension, ".png", StringComparison.OrdinalIgnoreCase);
     }
 
+    private static bool StartsWith(byte[] header, byte[] signature)
+    {
+        bool same = header.Length >= signature.Length;
+        for (int i = 0; i < signature.Length && same; i++)
+        {
+            same = header[i] == signature[i];
+        }
+
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Verbose($"WebPFrameFiles.StartsWith(signature of {signature.Length} bytes): returns {same}");
+        }
+
+        return same;
+    }
+
     private static bool HasValidImageSignature(string path)
     {
         if (RuleLog.IsOn())
@@ -72,7 +91,7 @@ internal static class WebPFrameFiles
             RuleLog.Verbose($"WebPFrameFiles.HasValidImageSignature(path={path})");
         }
 
-        byte[] header = new byte[8];
+        byte[] header = new byte[PngSignature.Length];
         using (FileStream stream = File.OpenRead(path))
         {
             int total = 0;
@@ -94,11 +113,8 @@ internal static class WebPFrameFiles
             }
         }
 
-        bool png = header[0] == 0x89 && header[1] == 0x50 && header[2] == 0x4E &&
-                   header[3] == 0x47 && header[4] == 0x0D && header[5] == 0x0A &&
-                   header[6] == 0x1A && header[7] == 0x0A;
-
-        bool jpg = header[0] == 0xFF && header[1] == 0xD8 && header[2] == 0xFF;
+        bool png = StartsWith(header, PngSignature);
+        bool jpg = StartsWith(header, JpgSignature);
         {
             bool hasValidImageSignature = png || jpg;
             if (RuleLog.IsOn())

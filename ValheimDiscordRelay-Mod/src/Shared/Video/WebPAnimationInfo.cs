@@ -3,6 +3,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Text;
 using ValheimDiscordRelay.Core;
 
 namespace ValheimDiscordRelay.Shared.Video;
@@ -14,13 +15,8 @@ namespace ValheimDiscordRelay.Shared.Video;
 /// </summary>
 internal static class WebPAnimationInfo
 {
-    private const int Number8 = 8;
-
-    private const int Number11 = 11;
-    private const int Number2 = 2;
-
-    private const int Number9 = 9;
-    private const int Number3 = 3;
+    private const int TagBytes = 4;
+    private const int FormatOffset = 8;
 
     private const int RiffHeaderBytes = 12;
     private const int ChunkHeaderBytes = 8;
@@ -112,8 +108,14 @@ internal static class WebPAnimationInfo
             RuleLog.Verbose($"WebPAnimationInfo.IsRiffWebP(header={header})");
         }
 
-        return header[0] == 'R' && header[1] == 'I' && header[Number2] == 'F' && header[Number3] == 'F' &&
-               header[Number8] == 'W' && header[Number9] == 'E' && header[10] == 'B' && header[Number11] == 'P';
+        bool isRiffWebP = Encoding.ASCII.GetString(header, 0, TagBytes) == "RIFF" &&
+                          Encoding.ASCII.GetString(header, FormatOffset, TagBytes) == "WEBP";
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Verbose($"WebPAnimationInfo.IsRiffWebP: returns {isRiffWebP}");
+        }
+
+        return isRiffWebP;
     }
 
     private static bool IsFrameChunk(byte[] chunkHeader)

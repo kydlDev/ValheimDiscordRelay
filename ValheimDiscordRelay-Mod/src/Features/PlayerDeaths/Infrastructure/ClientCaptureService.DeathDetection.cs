@@ -136,9 +136,9 @@ internal sealed partial class ClientCaptureService
     /// </param>
     internal void CheckLocalPlayerDeath(Player player, bool fromOnDeathSignal = false)
     {
-        bool handle = !SessionLifecycle.IsTearingDown &&
-                      player != null && player == Player.m_localPlayer && !_deathEventHandledForCurrentPlayer &&
-                      HealthIsZero(player) && DeathHitHasSettled(fromOnDeathSignal);
+        bool ownPlayer = player != null && player == Player.m_localPlayer;
+        bool open = ownPlayer && !SessionLifecycle.IsTearingDown && !_deathEventHandledForCurrentPlayer;
+        bool handle = open && HealthIsZero(player) && DeathHitHasSettled(fromOnDeathSignal);
 
         if (handle)
         {

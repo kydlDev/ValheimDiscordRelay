@@ -105,7 +105,7 @@ internal static class FrameMeasure
     /// <summary>
     ///     Brightness summary of a sampled frame, used to recognise a capture that came back black.
     /// </summary>
-    internal struct FrameStats
+    internal record struct FrameStats
     {
         private const double Number2 = 2d;
 

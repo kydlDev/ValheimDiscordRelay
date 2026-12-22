@@ -9,8 +9,11 @@ namespace ValheimDiscordRelay.Features.Clips.Domain;
 ///     What a recorded video will look like when played: how fast its footage was captured, and how long it plays
 ///     compared with how long the footage really lasted. Pure logic: no game or engine types, unit tested.
 /// </summary>
-internal readonly struct PlaybackReport
+internal readonly record struct PlaybackReport
 {
+    private const double LogEverySeconds = 2d;
+    private const double MsPerSecond = 1000d;
+
     /// <summary>
     ///     Creates a report.
     /// </summary>
@@ -20,7 +23,7 @@ internal readonly struct PlaybackReport
     {
         if (RuleLog.IsOn())
         {
-            RuleLog.Every("PlaybackReport.PlaybackReport", 2d,
+            RuleLog.Every("PlaybackReport.PlaybackReport", LogEverySeconds,
                 $"PlaybackReport.PlaybackReport(rate={rate}, playbackMs={playbackMs})");
         }
 
@@ -38,7 +41,7 @@ internal readonly struct PlaybackReport
     ///     Playing time divided by the length of the footage. 1 means the video plays in real time, below 1 means it
     ///     plays too fast. 0 when the footage has no length.
     /// </summary>
-    internal double PlaybackToFootageRatio => Rate.SpanSeconds <= 0d ? 0d : PlaybackMs / 1000d / Rate.SpanSeconds;
+    internal double PlaybackToFootageRatio => Rate.SpanSeconds <= 0d ? 0d : PlaybackMs / MsPerSecond / Rate.SpanSeconds;
 
     /// <summary>
     ///     True when the video plays in real time, give or take a share of its length.

@@ -8,13 +8,15 @@ namespace ValheimDiscordRelay.Features.Clips.Domain;
 /// <summary>
 ///     One frame of a clip after it was written to disk for the encoder: the file and how long it is shown.
 /// </summary>
-internal readonly struct StagedFrame
+internal readonly record struct StagedFrame
 {
+    private const double LogEverySeconds = 2d;
+
     internal StagedFrame(string filePath, int durationMs)
     {
         if (RuleLog.IsOn())
         {
-            RuleLog.Every("StagedFrame.StagedFrame", 2d,
+            RuleLog.Every("StagedFrame.StagedFrame", LogEverySeconds,
                 $"StagedFrame.StagedFrame(filePath={filePath}, durationMs={durationMs})");
         }
 
@@ -43,14 +45,14 @@ internal readonly struct StagedFrame
     {
         if (RuleLog.IsOn())
         {
-            RuleLog.Every("StagedFrame.WithAddedDuration", 2d, $"StagedFrame.WithAddedDuration(extraMs={extraMs})");
+            RuleLog.Every("StagedFrame.WithAddedDuration", LogEverySeconds, $"StagedFrame.WithAddedDuration(extraMs={extraMs})");
         }
 
         {
             var withAddedDuration = new StagedFrame(FilePath, DurationMs + Math.Max(0, extraMs));
             if (RuleLog.IsOn())
             {
-                RuleLog.Every("StagedFrame.WithAddedDuration:36", 2d,
+                RuleLog.Every("StagedFrame.WithAddedDuration:36", LogEverySeconds,
                     $"StagedFrame.WithAddedDuration: returns {withAddedDuration} (line 36)");
             }
 

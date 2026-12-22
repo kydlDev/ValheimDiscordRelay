@@ -276,6 +276,10 @@ internal static partial class ServerRelay
             // One player cannot flood the queue and push everybody else's messages out of it.
             ReadChatPackage(sender, package, peer);
         }
+        else
+        {
+            // not the server, or the player sends too fast (the limiter wrote that): nothing to relay
+        }
 
         if (RuleLog.IsOn())
         {
@@ -296,6 +300,10 @@ internal static partial class ServerRelay
         else if (!string.IsNullOrWhiteSpace(text))
         {
             QueueChat((Talker.Type)rawType, text, peer.m_playerName, GetPlatformId(peer));
+        }
+        else
+        {
+            // an empty line: nothing to relay
         }
 
         if (RuleLog.IsOn())

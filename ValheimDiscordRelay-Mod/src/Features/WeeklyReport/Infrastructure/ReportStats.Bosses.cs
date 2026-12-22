@@ -237,8 +237,10 @@ internal static partial class ReportStats
 
         string key = (instanceKey ?? string.Empty).Trim();
 
-        if (Collecting() && !double.IsNaN(damage) && !double.IsInfinity(damage) && damage > 0.0 &&
-            key.Length > 0 && key.Length <= ReportProtocol.MaxNameChars)
+        bool realDamage = damage > 0.0 && !double.IsInfinity(damage); // NaN is never above 0
+        bool realKey = key.Length > 0 && key.Length <= ReportProtocol.MaxNameChars;
+
+        if (realDamage && realKey && Collecting())
         {
             double capped = Math.Min(damage, MaxDamagePerEntry);
             string by = NormalizeName(playerName) ?? string.Empty;

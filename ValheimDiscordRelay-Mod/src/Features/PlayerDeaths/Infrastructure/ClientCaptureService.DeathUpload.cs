@@ -19,6 +19,8 @@ namespace ValheimDiscordRelay.Shared.Capture;
 /// </summary>
 internal sealed partial class ClientCaptureService
 {
+    private const int MaxPlayerInFileName = 40;
+
     private const long MaxDeathWebpBytes = 20L * 1024L * 1024L;
 
     private void ProcessDeathVideo(string player, string deathMessage, List<StagedFrame> frames)
@@ -62,7 +64,7 @@ internal sealed partial class ClientCaptureService
         job.Player = player;
         job.DeathText = deathMessage;
         job.Frames = frames;
-        job.AttachmentName = ClientTextUtils.SafeFileNamePart(player, "player", 40) + "-death-" + stamp + ".webp";
+        job.AttachmentName = ClientTextUtils.SafeFileNamePart(player, "player", MaxPlayerInFileName) + "-death-" + stamp + ".webp";
 
         try
         {

@@ -140,6 +140,10 @@ internal static partial class EnglishNames
             {
                 hasInnerCapital = true;
             }
+            else
+            {
+                // a plain letter or digit decides nothing
+            }
         }
 
         bool scanned = decided ?? hasInnerCapital;
