@@ -123,12 +123,6 @@ internal static partial class ReportEmbedBuilder
     /// </summary>
     private static string RenderRow(Column[] columns, string[] cells)
     {
-        if (RuleLog.IsOn())
-        {
-            ModLog.Every("ReportEmbedBuilder.RenderRow", Number2,
-                $"ReportEmbedBuilder.RenderRow(columns={columns}, cells={cells})");
-        }
-
         var wrapped = new List<string>[columns.Length];
         int height = 1;
         for (int c = 0; c < columns.Length; c++)
@@ -137,39 +131,40 @@ internal static partial class ReportEmbedBuilder
             height = Math.Max(height, wrapped[c].Count);
         }
 
-        var sb = new StringBuilder();
+        string[] lines = new string[height];
         for (int line = 0; line < height; line++)
         {
-            if (line > 0)
-            {
-                sb.Append('\n');
-            }
-
-            var text = new StringBuilder();
-            for (int c = 0; c < columns.Length; c++)
-            {
-                if (c > 0)
-                {
-                    text.Append("  ");
-                }
-
-                string part = line < wrapped[c].Count ? wrapped[c][line] : string.Empty;
-                text.Append(columns[c].Right ? part.PadLeft(columns[c].Width) : part.PadRight(columns[c].Width));
-            }
-
-            sb.Append(text.ToString().TrimEnd());
+            lines[line] = RenderLine(columns, wrapped, line);
         }
 
+        string row = string.Join("\n", lines);
+        if (RuleLog.IsOn())
         {
-            string toString = sb.ToString();
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("ReportEmbedBuilder.RenderRow:106", Number2,
-                    $"ReportEmbedBuilder.RenderRow: returns {toString} (line 106)");
-            }
-
-            return toString;
+            ModLog.Every("ReportEmbedBuilder.RenderRow", Number2,
+                $"ReportEmbedBuilder.RenderRow: cells={cells.Length}: returns {row}");
         }
+
+        return row;
+    }
+
+    /// <summary>Expected outcome: one text line of a table row, each part padded to the width of its column.</summary>
+    private static string RenderLine(Column[] columns, List<string>[] wrapped, int line)
+    {
+        string[] parts = new string[columns.Length];
+        for (int c = 0; c < columns.Length; c++)
+        {
+            string part = line < wrapped[c].Count ? wrapped[c][line] : string.Empty;
+            parts[c] = columns[c].Right ? part.PadLeft(columns[c].Width) : part.PadRight(columns[c].Width);
+        }
+
+        string text = string.Join("  ", parts).TrimEnd();
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ReportEmbedBuilder.RenderLine", Number2,
+                $"ReportEmbedBuilder.RenderLine: line={line}: returns {text}");
+        }
+
+        return text;
     }
 
     /// <summary>
@@ -179,80 +174,50 @@ internal static partial class ReportEmbedBuilder
     /// </summary>
     internal static List<string> WrapCell(string text, int width)
     {
-        if (RuleLog.IsOn())
-        {
-            ModLog.Every("ReportEmbedBuilder.WrapCell", Number2,
-                $"ReportEmbedBuilder.WrapCell(text={text}, width={width})");
-        }
-
         var lines = new List<string>();
-        width = Math.Max(1, width);
-
-        string[] words = TableText(text).Split(' ');
         var line = new StringBuilder();
-
-        foreach (string raw in words)
+        foreach (string word in TableText(text).Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries))
         {
-            string word = raw;
-            if (word.Length == 0)
-            {
-                continue;
-            }
-
-            while (word.Length > width)
-            {
-                if (line.Length > 0)
-                {
-                    lines.Add(line.ToString());
-                    line.Length = 0;
-                }
-
-                int cut = width;
-                // Never split a surrogate pair (an emoji, say) in two.
-                if (cut > 1 && char.IsHighSurrogate(word[cut - 1]))
-                {
-                    cut--;
-                }
-
-                lines.Add(word.Substring(0, cut));
-                word = word.Substring(cut);
-            }
-
-            if (line.Length == 0)
-            {
-                line.Append(word);
-            }
-            else if (line.Length + 1 + word.Length <= width)
-            {
-                line.Append(' ').Append(word);
-            }
-            else
-            {
-                lines.Add(line.ToString());
-                line.Length = 0;
-                line.Append(word);
-            }
+            AddWord(lines, line, word, Math.Max(1, width));
         }
 
-        if (line.Length > 0)
+        if (line.Length > 0 || lines.Count == 0)
         {
             lines.Add(line.ToString());
         }
 
-        if (lines.Count == 0)
+        if (RuleLog.IsOn())
         {
-            lines.Add(string.Empty);
+            ModLog.Every("ReportEmbedBuilder.WrapCell", Number2,
+                $"ReportEmbedBuilder.WrapCell: text={text}, width={width}: returns {lines.Count} line(s)");
         }
 
-        {
-            List<string> wrapCell = lines;
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("ReportEmbedBuilder.WrapCell:167", Number2,
-                    $"ReportEmbedBuilder.WrapCell: returns {wrapCell} (line 167)");
-            }
+        return lines;
+    }
 
-            return wrapCell;
+    /// <summary>Adds a word to the open line, or starts a new one; a word longer than a line is cut in pieces.</summary>
+    private static void AddWord(List<string> lines, StringBuilder line, string word, int width)
+    {
+        if (line.Length > 0 && line.Length + 1 + word.Length > width)
+        {
+            lines.Add(line.ToString());
+            line.Length = 0;
+        }
+
+        string rest = word;
+        while (rest.Length > width)
+        {
+            // Never split a surrogate pair (an emoji, say) in two.
+            int cut = width > 1 && char.IsHighSurrogate(rest[width - 1]) ? width - 1 : width;
+            lines.Add(rest.Substring(0, cut));
+            rest = rest.Substring(cut);
+        }
+
+        line.Append(line.Length > 0 ? " " : string.Empty).Append(rest);
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ReportEmbedBuilder.AddWord", Number2,
+                $"ReportEmbedBuilder.AddWord: word={word}, width={width}: open line {line}");
         }
     }
 

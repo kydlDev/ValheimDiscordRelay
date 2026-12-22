@@ -244,59 +244,69 @@ internal static partial class AdminSettingsChannel
     {
         try
         {
-            if (_registeredRpc == null || ZRoutedRpc.instance != _registeredRpc || ZNet.instance == null)
+            if (_registeredRpc != null && ZRoutedRpc.instance == _registeredRpc && ZNet.instance != null)
             {
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("AdminSettingsChannel.Tick:124", Number2,
-                        $"AdminSettingsChannel.Tick: returns (line 220) - when _registeredRpc == null || " +
-                        $"ZRoutedRpc.instance != _registeredRpc || ZNet.instance: " +
-                        $"_registeredRpc={_registeredRpc}, ZRoutedRpc.instance={ZRoutedRpc.instance}, " +
-                        $"ZNet.instance={ZNet.instance}");
-                }
-
-                return;
-            }
-
-            List<ConfigEntryBase> changed = TakeDirty();
-            if (IsServer)
-            {
-                if (changed.Count > 0)
-                {
-                    PushToAdmins();
-                }
-
-                {
-                    if (RuleLog.IsOn())
-                    {
-                        ModLog.Every("AdminSettingsChannel.Tick:131", Number2,
-                            $"AdminSettingsChannel.Tick: returns (line 241) - when IsServer: IsServer={IsServer}");
-                    }
-
-                    return;
-                }
-            }
-
-            if (!_asked && CanEdit && !ZNet.instance.IsDedicated())
-            {
-                _asked = true;
-                long server = ServerUid();
-                if (server != 0L)
-                {
-                    ZRoutedRpc.instance.InvokeRoutedRPC(server, GetRpc, Header());
-                }
-
-                ModLog.Verbose($"AdminSettingsChannel: asked the server (peer {server}) for the server-only settings");
-            }
-
-            if (changed.Count > 0 && CanEdit)
-            {
-                ZRoutedRpc.instance.InvokeRoutedRPC(ServerUid(), SetRpc, Pack(changed));
+                Exchange(TakeDirty());
             }
         }
         catch (Exception ex)
         {
             ModLog.Error("AdminSettingsChannel: tick failed. " + ex);
+        }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("AdminSettingsChannel.Tick", Number2,
+                $"AdminSettingsChannel.Tick: registered={_registeredRpc != null}, asked={_asked}");
+        }
+    }
+
+    /// <summary>
+    ///     The server sends changed settings to its admins; an admin asks once for the current ones and sends his own
+    ///     changes.
+    /// </summary>
+    private static void Exchange(List<ConfigEntryBase> changed)
+    {
+        if (IsServer)
+        {
+            if (changed.Count > 0)
+            {
+                PushToAdmins();
+            }
+        }
+        else if (CanEdit)
+        {
+            AskOnce();
+            if (changed.Count > 0)
+            {
+                ZRoutedRpc.instance.InvokeRoutedRPC(ServerUid(), SetRpc, Pack(changed));
+            }
+        }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("AdminSettingsChannel.Exchange", Number2,
+                $"AdminSettingsChannel.Exchange: server={IsServer}, {changed.Count} change(s)");
+        }
+    }
+
+    private static void AskOnce()
+    {
+        if (!_asked && !ZNet.instance.IsDedicated())
+        {
+            _asked = true;
+            long server = ServerUid();
+            if (server != 0L)
+            {
+                ZRoutedRpc.instance.InvokeRoutedRPC(server, GetRpc, Header());
+            }
+
+            ModLog.Verbose($"AdminSettingsChannel: asked the server (peer {server}) for the server-only settings");
+        }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("AdminSettingsChannel.AskOnce", Number2, $"AdminSettingsChannel.AskOnce: asked={_asked}");
         }
     }
 

@@ -35,70 +35,75 @@ internal static class WebPAnimationInfo
     /// <returns>The durations, or an empty array when the stream is not an animated WebP.</returns>
     internal static int[] ReadFrameDurationsMs(Stream stream)
     {
-        if (RuleLog.IsOn())
-        {
-            RuleLog.Verbose($"WebPAnimationInfo.ReadFrameDurationsMs(stream={stream})");
-        }
-
         if (stream == null)
         {
             throw new ArgumentNullException(nameof(stream));
         }
 
         stream.Seek(0, SeekOrigin.Begin);
-
-        byte[] riffHeader = new byte[RiffHeaderBytes];
-        if (!TryReadExactly(stream, riffHeader) || !IsRiffWebP(riffHeader))
-        {
-            int[] readFrameDurationsMs = Array.Empty<int>();
-            if (RuleLog.IsOn())
-            {
-                RuleLog.Verbose($"WebPAnimationInfo.ReadFrameDurationsMs: returns {readFrameDurationsMs} (line 38)");
-            }
-
-            return readFrameDurationsMs;
-        }
-
-        long end = Math.Min(WebPAnimationMerger.ReadUInt32(riffHeader, 4) + 8L, stream.Length);
-        long position = RiffHeaderBytes;
-
         var durations = new List<int>();
+        byte[] riffHeader = new byte[RiffHeaderBytes];
+        if (TryReadExactly(stream, riffHeader) && IsRiffWebP(riffHeader))
+        {
+            long end = Math.Min(WebPAnimationMerger.ReadUInt32(riffHeader, 4) + 8L, stream.Length);
+            long position = RiffHeaderBytes;
+            while (position >= 0 && position + ChunkHeaderBytes <= end)
+            {
+                position = ReadChunk(stream, position, durations);
+            }
+        }
+
+        int[] result = durations.ToArray();
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Verbose($"WebPAnimationInfo.ReadFrameDurationsMs: returns {result.Length} duration(s)");
+        }
+
+        return result;
+    }
+
+    /// <summary>
+    ///     Reads the chunk at <paramref name="position" /> and adds its duration when it is a frame. Expected outcome:
+    ///     the position of the next chunk, or -1 when the file ends in the middle of this one.
+    /// </summary>
+    private static long ReadChunk(Stream stream, long position, List<int> durations)
+    {
         byte[] chunkHeader = new byte[ChunkHeaderBytes];
-        byte[] framePrefix = new byte[FramePrefixBytes];
-
-        while (position + ChunkHeaderBytes <= end)
+        long next = -1L;
+        stream.Seek(position, SeekOrigin.Begin);
+        if (TryReadExactly(stream, chunkHeader))
         {
-            stream.Seek(position, SeekOrigin.Begin);
-            if (!TryReadExactly(stream, chunkHeader))
-            {
-                break;
-            }
-
             long size = WebPAnimationMerger.ReadUInt32(chunkHeader, 4);
-
-            if (IsFrameChunk(chunkHeader))
+            if (!IsFrameChunk(chunkHeader) || AddDuration(stream, size, durations))
             {
-                if (size < FramePrefixBytes || !TryReadExactly(stream, framePrefix))
-                {
-                    break;
-                }
-
-                durations.Add(WebPAnimationMerger.ReadUInt24(framePrefix, FrameDurationOffset));
+                // A chunk with an odd size is followed by one pad byte.
+                next = position + ChunkHeaderBytes + size + (size & 1);
             }
-
-            // A chunk with an odd size is followed by one pad byte.
-            position += ChunkHeaderBytes + size + (size & 1);
         }
 
+        if (RuleLog.IsOn())
         {
-            int[] toArray = durations.ToArray();
-            if (RuleLog.IsOn())
-            {
-                RuleLog.Verbose($"WebPAnimationInfo.ReadFrameDurationsMs: returns {toArray} (line 67)");
-            }
-
-            return toArray;
+            RuleLog.Verbose($"WebPAnimationInfo.ReadChunk: position={position}: returns {next}");
         }
+
+        return next;
+    }
+
+    private static bool AddDuration(Stream stream, long size, List<int> durations)
+    {
+        byte[] framePrefix = new byte[FramePrefixBytes];
+        bool complete = size >= FramePrefixBytes && TryReadExactly(stream, framePrefix);
+        if (complete)
+        {
+            durations.Add(WebPAnimationMerger.ReadUInt24(framePrefix, FrameDurationOffset));
+        }
+
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Verbose($"WebPAnimationInfo.AddDuration: size={size}: returns {complete}");
+        }
+
+        return complete;
     }
 
     private static bool IsRiffWebP(byte[] header)

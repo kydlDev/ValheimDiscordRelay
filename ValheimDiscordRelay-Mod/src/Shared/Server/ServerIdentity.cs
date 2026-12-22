@@ -95,92 +95,78 @@ internal static class ServerIdentity
     /// <returns>True if this startup should be announced as a restart.</returns>
     internal static bool ConsumeCleanShutdownMarker()
     {
+        bool restart = false;
         try
         {
-            if (string.IsNullOrWhiteSpace(ServerRelay._restartMarkerPath) ||
-                !File.Exists(ServerRelay._restartMarkerPath))
-            {
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("ServerIdentity.ConsumeCleanShutdownMarker:381", Number2,
-                        $"ServerIdentity.ConsumeCleanShutdownMarker: returns false (line 381) - when " +
-                        $"string.IsNullOrWhiteSpace(ServerRelay._restartMarkerPath) || " +
-                        $"!File.Exists(ServerRelay._restartMarkerPath: " +
-                        $"ServerRelay._restartMarkerPath={ServerRelay._restartMarkerPath}");
-                }
+            string path = ServerRelay._restartMarkerPath;
+            restart = !string.IsNullOrWhiteSpace(path) && File.Exists(path) && IsRecentShutdown(TakeText(path));
+        }
+        catch (Exception ex)
+        {
+            RuleLog.Verbose(
+                $"ServerIdentity.ConsumeCleanShutdownMarker: caught {ex.GetType().FullName}: {ex.Message}");
+            RelayDiagnostics.Warning("Could not inspect clean-shutdown marker: " + ex.Message);
+        }
 
-                return false;
-            }
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ServerIdentity.ConsumeCleanShutdownMarker", Number2,
+                $"ServerIdentity.ConsumeCleanShutdownMarker: returns {restart}");
+        }
 
-            string text = null;
-            try
-            {
-                text = File.ReadAllText(ServerRelay._restartMarkerPath);
-            }
-            finally
-            {
-                File.Delete(ServerRelay._restartMarkerPath);
-            }
+        return restart;
+    }
 
-            DateTimeOffset shutdownUtc;
-            if (!DateTimeOffset.TryParse(
-                    text == null ? null : text.Trim(),
-                    CultureInfo.InvariantCulture,
-                    DateTimeStyles.AssumeUniversal |
-                    DateTimeStyles.AdjustToUniversal,
-                    out shutdownUtc))
-            {
-                RelayDiagnostics.Warning(
-                    "Clean-shutdown marker had no readable timestamp; reporting a normal startup.");
-                {
-                    if (RuleLog.IsOn())
-                    {
-                        ModLog.Every("ServerIdentity.ConsumeCleanShutdownMarker:402", Number2,
-                            $"ServerIdentity.ConsumeCleanShutdownMarker: returns false (line 402) - returns {false}");
-                    }
+    /// <summary>Expected outcome: the text of the file, which is deleted even when it cannot be read.</summary>
+    private static string TakeText(string path)
+    {
+        string text = null;
+        try
+        {
+            text = File.ReadAllText(path);
+        }
+        finally
+        {
+            File.Delete(path);
+        }
 
-                    return false;
-                }
-            }
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ServerIdentity.TakeText", Number2, $"ServerIdentity.TakeText: path={path}: returns {text}");
+        }
 
+        return text;
+    }
+
+    /// <summary>Expected outcome: true when the time in the marker lies inside the restart window.</summary>
+    private static bool IsRecentShutdown(string marker)
+    {
+        bool isRestart = false;
+        DateTimeOffset shutdownUtc;
+        if (DateTimeOffset.TryParse(marker?.Trim(), CultureInfo.InvariantCulture,
+                DateTimeStyles.AssumeUniversal | DateTimeStyles.AdjustToUniversal, out shutdownUtc))
+        {
             double downSeconds = (KyClock.UtcNow - shutdownUtc).TotalSeconds;
             int windowSeconds = ServerConfig.ServerRestartWindowSeconds.Value;
-            bool isRestart = downSeconds >= 0 && downSeconds <= windowSeconds;
-
+            isRestart = downSeconds >= 0 && downSeconds <= windowSeconds;
             RelayDiagnostics.Info(
                 "Server startup " + downSeconds.ToString("F0", CultureInfo.InvariantCulture) +
                 "s after last clean shutdown (restart window " + windowSeconds + "s): " +
                 (isRestart ? "restart" : "normal startup") + ".");
-
-            {
-                bool consumeCleanShutdownMarker = isRestart;
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("ServerIdentity.ConsumeCleanShutdownMarker:414", Number2,
-                        $"ServerIdentity.ConsumeCleanShutdownMarker: returns {consumeCleanShutdownMarker} (line 414)");
-                }
-
-                return consumeCleanShutdownMarker;
-            }
         }
-        catch (Exception ex)
+        else
         {
-            if (RuleLog.IsOn())
-            {
-                RuleLog.Verbose($"ServerIdentity.416: caught {ex.GetType().FullName}: {ex.Message}");
-            }
-
-            RelayDiagnostics.Warning("Could not inspect clean-shutdown marker: " + ex.Message);
-            {
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("ServerIdentity.ConsumeCleanShutdownMarker:419", Number2,
-                        $"ServerIdentity.ConsumeCleanShutdownMarker: returns false (line 419) - returns {false}");
-                }
-
-                return false;
-            }
+            RelayDiagnostics.Warning(
+                "Clean-shutdown marker had no readable timestamp; reporting a normal startup.");
         }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ServerIdentity.IsRecentShutdown", Number2,
+                $"ServerIdentity.IsRecentShutdown: marker={marker}: returns {isRestart}");
+        }
+
+        return isRestart;
     }
 
     internal static void WriteCleanShutdownMarker()

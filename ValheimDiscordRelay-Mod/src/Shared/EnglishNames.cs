@@ -312,88 +312,29 @@ internal static partial class EnglishNames
     /// </param>
     internal static string CreatureToEnglish(string name, string prefabName)
     {
+        string text = BossCatalog.StripTags(BossCatalog.CleanPrefabName(name));
+        string english;
+        if (text.Length == 0)
+        {
+            english = string.Empty;
+        }
+        else if (IsKey(text))
+        {
+            english = TryGameEnglish(text) ?? FromCreatureTable(BossCatalog.CleanPrefabName(prefabName)) ??
+                FromWords(text, false);
+        }
+        else
+        {
+            english = FromCreatureTable(text) ?? (LooksLikePrefabName(text) ? FromWords(text, false) : text);
+        }
+
         if (RuleLog.IsOn())
         {
             ModLog.Every("EnglishNames.CreatureToEnglish", Number2,
-                $"EnglishNames.CreatureToEnglish(name={name}, prefabName={prefabName})");
+                $"EnglishNames.CreatureToEnglish: name={name}, prefabName={prefabName}: returns {english}");
         }
 
-        string text = BossCatalog.StripTags(BossCatalog.CleanPrefabName(name));
-        if (text.Length == 0)
-        {
-            string creatureToEnglish = string.Empty;
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("EnglishNames.CreatureToEnglish:204", Number2,
-                    $"EnglishNames.CreatureToEnglish: returns {creatureToEnglish} (line 204)");
-            }
-
-            return creatureToEnglish;
-        }
-
-        if (IsKey(text))
-        {
-            string english = TryGameEnglish(text);
-            if (english != null)
-            {
-                string creatureToEnglishResult = english;
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("EnglishNames.CreatureToEnglish:210", Number2,
-                        $"EnglishNames.CreatureToEnglish: returns {creatureToEnglishResult} (line 210)");
-                }
-
-                return creatureToEnglishResult;
-            }
-
-            string known = FromCreatureTable(BossCatalog.CleanPrefabName(prefabName));
-            {
-                string creatureToEnglishValue = known ?? FromWords(text, false);
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("EnglishNames.CreatureToEnglish:213", Number2,
-                        $"EnglishNames.CreatureToEnglish: returns {creatureToEnglishValue} (line 213)");
-                }
-
-                return creatureToEnglishValue;
-            }
-        }
-
-        string fromTable = FromCreatureTable(text);
-        if (fromTable != null)
-        {
-            string creatureToEnglish2 = fromTable;
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("EnglishNames.CreatureToEnglish:218", Number2,
-                    $"EnglishNames.CreatureToEnglish: returns {creatureToEnglish2} (line 218)");
-            }
-
-            return creatureToEnglish2;
-        }
-
-        if (LooksLikePrefabName(text))
-        {
-            string fromWords = FromWords(text, false);
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("EnglishNames.CreatureToEnglish:221", Number2,
-                    $"EnglishNames.CreatureToEnglish: returns {fromWords} (line 221)");
-            }
-
-            return fromWords;
-        }
-
-        {
-            string creatureToEnglish3 = text;
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("EnglishNames.CreatureToEnglish:223", Number2,
-                    $"EnglishNames.CreatureToEnglish: returns {creatureToEnglish3} (line 223)");
-            }
-
-            return creatureToEnglish3;
-        }
+        return english;
     }
 
     private static string FromCreatureTable(string prefab)

@@ -48,12 +48,6 @@ internal static partial class ReportEmbedBuilder
 
     private static TabContent BuildHighestHitsTab(ReportSnapshot snapshot)
     {
-        if (RuleLog.IsOn())
-        {
-            ModLog.Every("ReportEmbedBuilder.BuildHighestHitsTab", Number2,
-                $"ReportEmbedBuilder.BuildHighestHitsTab(snapshot={snapshot})");
-        }
-
         var tab = new TabContent
         {
             Name = "Highest hits",
@@ -61,100 +55,91 @@ internal static partial class ReportEmbedBuilder
             Legend = "Each player's biggest single hit of the week"
         };
 
-        var rows = new List<ReportPlayer>();
-        foreach (ReportPlayer player in snapshot.Players)
-        {
-            if (player.HighestHitDamage > 0.0)
-            {
-                rows.Add(player);
-            }
-        }
-
+        List<ReportPlayer> rows = snapshot.Players.FindAll(player => player.HighestHitDamage > 0.0);
+        rows.Sort(CompareHighestHits);
         if (rows.Count == 0)
         {
             tab.Note = "No single-hit damage recorded.";
-            {
-                TabContent buildHighestHitsTab = tab;
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("ReportEmbedBuilder.BuildHighestHitsTab:331", Number2,
-                        $"ReportEmbedBuilder.BuildHighestHitsTab: returns {buildHighestHitsTab} (line 331)");
-                }
-
-                return buildHighestHitsTab;
-            }
         }
-
-        rows.Sort((a, b) =>
-        {
-            int damage = b.HighestHitDamage.CompareTo(a.HighestHitDamage);
-            {
-                int buildHighestHitsTabResult =
-                    damage != 0 ? damage : string.Compare(a.Name, b.Name, StringComparison.OrdinalIgnoreCase);
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("ReportEmbedBuilder.BuildHighestHitsTab:337", Number2,
-                        $"ReportEmbedBuilder.BuildHighestHitsTab: returns {buildHighestHitsTabResult} (line 337)");
-                }
-
-                return buildHighestHitsTabResult;
-            }
-        });
 
         // One line per player; as many lines per field as fit, the next field continues the list.
         var value = new StringBuilder();
-        bool firstField = true;
-
         foreach (ReportPlayer player in rows)
         {
-            string line = "**" + BossCatalog.EscapeDiscordMarkdown(player.Name) + "** — " +
-                          Number(Math.Round(player.HighestHitDamage)) +
-                          " damage with " + BossCatalog.EscapeDiscordMarkdown(
-                              string.IsNullOrEmpty(player.HighestHitWeapon)
-                                  ? "Unknown weapon"
-                                  : player.HighestHitWeapon) +
-                          " on " + BossCatalog.EscapeDiscordMarkdown(string.IsNullOrEmpty(player.HighestHitEnemy)
-                              ? "Unknown enemy"
-                              : player.HighestHitEnemy);
-
-            if (line.Length > FieldValueBudget)
-            {
-                line = line.Substring(0, FieldValueBudget - 1) + "…";
-            }
-
+            string line = HighestHitLine(player);
             if (value.Length > 0 && value.Length + 1 + line.Length > FieldValueBudget)
             {
-                tab.Fields.Add(new EmbedField(
-                    firstField ? "Highest single hit — per player" : "Highest single hit — per player (cont.)",
-                    value.ToString(), false));
-                firstField = false;
-                value.Length = 0;
+                AddHighestHitsField(tab, value);
             }
 
-            if (value.Length > 0)
-            {
-                value.Append('\n');
-            }
-
-            value.Append(line);
+            value.Append(value.Length > 0 ? "\n" : string.Empty).Append(line);
         }
 
         if (value.Length > 0)
         {
-            tab.Fields.Add(new EmbedField(
-                firstField ? "Highest single hit — per player" : "Highest single hit — per player (cont.)",
-                value.ToString(), false));
+            AddHighestHitsField(tab, value);
         }
 
+        if (RuleLog.IsOn())
         {
-            TabContent buildHighestHitsTabValue = tab;
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("ReportEmbedBuilder.BuildHighestHitsTab:370", Number2,
-                    $"ReportEmbedBuilder.BuildHighestHitsTab: returns {buildHighestHitsTabValue} (line 370)");
-            }
+            ModLog.Every("ReportEmbedBuilder.BuildHighestHitsTab", Number2,
+                $"ReportEmbedBuilder.BuildHighestHitsTab: {rows.Count} row(s): returns {tab}");
+        }
 
-            return buildHighestHitsTabValue;
+        return tab;
+    }
+
+    /// <summary>The biggest hit first; players with the same number by name.</summary>
+    private static int CompareHighestHits(ReportPlayer a, ReportPlayer b)
+    {
+        int order = b.HighestHitDamage.CompareTo(a.HighestHitDamage);
+        if (order == 0)
+        {
+            order = string.Compare(a.Name, b.Name, StringComparison.OrdinalIgnoreCase);
+        }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ReportEmbedBuilder.CompareHighestHits", Number2,
+                $"ReportEmbedBuilder.CompareHighestHits: {a.Name} and {b.Name}: returns {order}");
+        }
+
+        return order;
+    }
+
+    private static string HighestHitLine(ReportPlayer player)
+    {
+        string weapon = string.IsNullOrEmpty(player.HighestHitWeapon) ? "Unknown weapon" : player.HighestHitWeapon;
+        string enemy = string.IsNullOrEmpty(player.HighestHitEnemy) ? "Unknown enemy" : player.HighestHitEnemy;
+        string line = "**" + BossCatalog.EscapeDiscordMarkdown(player.Name) + "** - " +
+                      Number(Math.Round(player.HighestHitDamage)) + " damage with " +
+                      BossCatalog.EscapeDiscordMarkdown(weapon) + " on " + BossCatalog.EscapeDiscordMarkdown(enemy);
+        if (line.Length > FieldValueBudget)
+        {
+            line = line.Substring(0, FieldValueBudget - 1) + ".";
+        }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ReportEmbedBuilder.HighestHitLine", Number2,
+                $"ReportEmbedBuilder.HighestHitLine: returns {line}");
+        }
+
+        return line;
+    }
+
+    /// <summary>Puts the collected lines into the next field of the tab and empties them.</summary>
+    private static void AddHighestHitsField(TabContent tab, StringBuilder value)
+    {
+        string title = tab.Fields.Count == 0
+            ? "Highest single hit - per player"
+            : "Highest single hit - per player (cont.)";
+        tab.Fields.Add(new EmbedField(title, value.ToString(), false));
+        value.Length = 0;
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ReportEmbedBuilder.AddHighestHitsField", Number2,
+                $"ReportEmbedBuilder.AddHighestHitsField: title={title}, fields={tab.Fields.Count}");
         }
     }
 }

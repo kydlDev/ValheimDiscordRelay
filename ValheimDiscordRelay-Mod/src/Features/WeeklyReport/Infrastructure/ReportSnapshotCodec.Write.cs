@@ -15,27 +15,63 @@ internal static partial class ReportSnapshotCodec
 
     internal static void Write(ZPackage package, ReportWindowData data)
     {
+        package.Write(ReportProtocol.ProtocolVersion);
+        package.Write(data.Status);
+        bool usable = data.Status == ReportProtocol.SnapshotStatusOk;
+        if (usable)
+        {
+            WriteTotals(package, data);
+            WritePlayers(package, data.Players);
+            WriteCounts(package, data.MobKillsByType);
+            WriteCounts(package, data.DeathsByMob);
+            WriteCounts(package, data.DeathCauses);
+            WriteBossKills(package, data.BossKills);
+
+            // Everything below is an extension block: older builds stop reading before it.
+            WriteBossExtension(package, data);
+            WriteMobHitExtension(package, data);
+
+            // Third extension block: who died to each of the top mobs most often.
+            package.Write(ReportProtocol.SnapshotKillerMobExtensionVersion);
+            WriteTexts(package, data.MobMostDeaths);
+            WriteDeathCauseExtension(package, data);
+        }
+
         if (RuleLog.IsOn())
         {
             ModLog.Every("ReportSnapshotCodec.Write", Number2,
-                $"ReportSnapshotCodec.Write(package={package}, data={data})");
+                $"ReportSnapshotCodec.Write: package={package}, data={data}, usable={usable}");
         }
+    }
 
-        package.Write(ReportProtocol.ProtocolVersion);
-        package.Write(data.Status);
-
-        if (data.Status != ReportProtocol.SnapshotStatusOk)
+    private static void WriteText(ZPackage package, string entry)
+    {
+        package.Write(entry ?? string.Empty);
+        if (RuleLog.IsOn())
         {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("ReportSnapshotCodec.Write:21", Number2,
-                    $"ReportSnapshotCodec.Write: returns (line 21) - inputs (package={package}, data={data})");
-            }
+            ModLog.Every("ReportSnapshotCodec.WriteText", Number2, $"ReportSnapshotCodec.WriteText: entry={entry}");
+        }
+    }
 
-            return;
+    private static void WriteTexts(ZPackage package, Dictionary<string, string> texts)
+    {
+        package.Write(texts.Count);
+        foreach (KeyValuePair<string, string> entry in texts)
+        {
+            WriteText(package, entry.Key);
+            WriteText(package, entry.Value);
         }
 
-        package.Write(data.ServerName ?? string.Empty);
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ReportSnapshotCodec.WriteTexts", Number2,
+                $"ReportSnapshotCodec.WriteTexts: {texts.Count} entries");
+        }
+    }
+
+    private static void WriteTotals(ZPackage package, ReportWindowData data)
+    {
+        WriteText(package, data.ServerName);
         package.Write(data.StartUtc.Ticks);
         package.Write(data.EndUtc.Ticks);
         package.Write(data.NextDueUtc.Ticks);
@@ -46,38 +82,59 @@ internal static partial class ReportSnapshotCodec
         package.Write(data.BossTotal);
         package.Write(data.HiddenPlayers);
 
-        package.Write(data.TopDamageName ?? string.Empty);
+        WriteText(package, data.TopDamageName);
         package.Write(data.TopDamage);
-
-        package.Write(data.Players.Count);
-        foreach (ReportPlayer player in data.Players)
+        if (RuleLog.IsOn())
         {
-            package.Write(player.Name ?? string.Empty);
+            ModLog.Every("ReportSnapshotCodec.WriteTotals", Number2,
+                $"ReportSnapshotCodec.WriteTotals: server={data.ServerName}, kills={data.KillsTotal}");
+        }
+    }
+
+    private static void WritePlayers(ZPackage package, List<ReportPlayer> players)
+    {
+        package.Write(players.Count);
+        foreach (ReportPlayer player in players)
+        {
+            WriteText(package, player.Name);
             package.Write(player.Joined);
             package.Write(player.MobKills);
             package.Write(player.Deaths);
             package.Write(player.Damage);
             package.Write(player.HighestHitDamage);
-            package.Write(player.HighestHitWeapon ?? string.Empty);
-            package.Write(player.HighestHitEnemy ?? string.Empty);
+            WriteText(package, player.HighestHitWeapon);
+            WriteText(package, player.HighestHitEnemy);
             WriteCounts(package, player.MobKillsByType);
             WriteCounts(package, player.DeathsByMob);
             WriteCounts(package, player.DeathCauses);
         }
 
-        WriteCounts(package, data.MobKillsByType);
-        WriteCounts(package, data.DeathsByMob);
-        WriteCounts(package, data.DeathCauses);
-
-        package.Write(data.BossKills.Count);
-        foreach (ReportBossKill kill in data.BossKills)
+        if (RuleLog.IsOn())
         {
-            package.Write(kill.Boss ?? string.Empty);
-            package.Write(kill.Killer ?? string.Empty);
+            ModLog.Every("ReportSnapshotCodec.WritePlayers", Number2,
+                $"ReportSnapshotCodec.WritePlayers: {players.Count} player(s)");
+        }
+    }
+
+    private static void WriteBossKills(ZPackage package, List<ReportBossKill> kills)
+    {
+        package.Write(kills.Count);
+        foreach (ReportBossKill kill in kills)
+        {
+            WriteText(package, kill.Boss);
+            WriteText(package, kill.Killer);
             package.Write(kill.TimeUtc.Ticks);
         }
 
-        // Everything below is the extension block: older builds stop reading before it.
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ReportSnapshotCodec.WriteBossKills", Number2,
+                $"ReportSnapshotCodec.WriteBossKills: {kills.Count} kill(s)");
+        }
+    }
+
+    private static void WriteBossExtension(ZPackage package, ReportWindowData data)
+    {
         package.Write(ReportProtocol.SnapshotExtensionVersion);
         foreach (ReportPlayer player in data.Players)
         {
@@ -88,18 +145,27 @@ internal static partial class ReportSnapshotCodec
         {
             package.Write(kill.PlayerKills);
             package.Write(kill.HighestHit);
-            package.Write(kill.HighestHitBy ?? string.Empty);
-            package.Write(kill.HighestHitWeapon ?? string.Empty);
+            WriteText(package, kill.HighestHitBy);
+            WriteText(package, kill.HighestHitWeapon);
         }
 
-        // Second extension block: the best hit per kind of mob.
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ReportSnapshotCodec.WriteBossExtension", Number2,
+                $"ReportSnapshotCodec.WriteBossExtension: {data.BossKills.Count} kill(s)");
+        }
+    }
+
+    /// <summary>Second extension block: the best hit per kind of mob.</summary>
+    private static void WriteMobHitExtension(ZPackage package, ReportWindowData data)
+    {
         package.Write(ReportProtocol.SnapshotMobHitExtensionVersion);
         foreach (ReportPlayer player in data.Players)
         {
             package.Write(player.MobBestHits.Count);
             foreach (KeyValuePair<string, double> hit in player.MobBestHits)
             {
-                package.Write(hit.Key ?? string.Empty);
+                WriteText(package, hit.Key);
                 package.Write(hit.Value);
             }
         }
@@ -107,21 +173,23 @@ internal static partial class ReportSnapshotCodec
         package.Write(data.MobBestHits.Count);
         foreach (KeyValuePair<string, ReportMobHit> hit in data.MobBestHits)
         {
-            package.Write(hit.Key ?? string.Empty);
+            WriteText(package, hit.Key);
             package.Write(hit.Value.Damage);
-            package.Write(hit.Value.By ?? string.Empty);
+            WriteText(package, hit.Value.By);
         }
 
-        // Third extension block: who died to each of the top mobs most often.
-        package.Write(ReportProtocol.SnapshotKillerMobExtensionVersion);
-        package.Write(data.MobMostDeaths.Count);
-        foreach (KeyValuePair<string, string> entry in data.MobMostDeaths)
+        if (RuleLog.IsOn())
         {
-            package.Write(entry.Key ?? string.Empty);
-            package.Write(entry.Value ?? string.Empty);
+            ModLog.Every("ReportSnapshotCodec.WriteMobHitExtension", Number2,
+                $"ReportSnapshotCodec.WriteMobHitExtension: {data.MobBestHits.Count} mob(s)");
         }
+    }
 
-        // Fourth extension block: the finishing hit of the top causes of death, and who died of each most often.
+    /// <summary>
+    ///     Fourth extension block: the finishing hit of the top causes of death, and who died of each most often.
+    /// </summary>
+    private static void WriteDeathCauseExtension(ZPackage package, ReportWindowData data)
+    {
         package.Write(ReportProtocol.SnapshotDeathCauseExtensionVersion);
         foreach (ReportPlayer player in data.Players)
         {
@@ -129,12 +197,11 @@ internal static partial class ReportSnapshotCodec
         }
 
         WriteDeathHits(package, data.DeathCauseHits);
-
-        package.Write(data.DeathCauseMostBy.Count);
-        foreach (KeyValuePair<string, string> entry in data.DeathCauseMostBy)
+        WriteTexts(package, data.DeathCauseMostBy);
+        if (RuleLog.IsOn())
         {
-            package.Write(entry.Key ?? string.Empty);
-            package.Write(entry.Value ?? string.Empty);
+            ModLog.Every("ReportSnapshotCodec.WriteDeathCauseExtension", Number2,
+                $"ReportSnapshotCodec.WriteDeathCauseExtension: {data.DeathCauseHits.Count} cause(s)");
         }
     }
 
