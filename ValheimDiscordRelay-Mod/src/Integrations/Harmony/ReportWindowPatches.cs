@@ -1,7 +1,6 @@
 // ReportWindowPatches.cs - Registers the snapshot reply handler once the game (and with it the routed-RPC object ...
 
 using System;
-using System.Diagnostics.CodeAnalysis;
 using HarmonyLib;
 using KydlCore.Common;
 using UnityEngine;

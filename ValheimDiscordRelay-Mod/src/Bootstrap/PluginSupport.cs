@@ -43,9 +43,9 @@ internal static class PluginSupport
     }
 
     /// <summary>
-    ///     Applies the required patches, creates the report window and applies the optional ones. The optional
-    ///     patches are applied one at a time: they only matter while the window is open, so none of them may stop the
-    ///     plugin loading.
+    ///     Applies the required patches, creates the report window and applies the optional ones. The optional patches
+    ///     are applied one at a time: they only matter while the window is open, so none of them may stop the plugin
+    ///     loading.
     /// </summary>
     internal static void ApplyPatches(Harmony harmony, GameObject host)
     {

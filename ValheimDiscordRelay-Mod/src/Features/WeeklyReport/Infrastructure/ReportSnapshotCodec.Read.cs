@@ -2,7 +2,6 @@
 
 using System;
 using System.Collections.Generic;
-using System.Diagnostics.CodeAnalysis;
 using KydlCore.Common;
 using ValheimDiscordRelay.Core;
 using ValheimDiscordRelay.Presentation.Report;
@@ -183,18 +182,6 @@ internal static partial class ReportSnapshotCodec
             ModLog.Every("ReportSnapshotCodec.ReadExtensions", Number2,
                 $"ReportSnapshotCodec.ReadExtensions: allBlocks={all}");
         }
-    }
-
-    /// <summary>The per-boss numbers of the first extension block, held until the whole block has been read.</summary>
-    private sealed class BossDetails
-    {
-        internal int[] PlayersKilled { get; set; }
-
-        internal double[] HighestHit { get; set; }
-
-        internal string[] HitBy { get; set; }
-
-        internal string[] HitWeapon { get; set; }
     }
 
     /// <summary>
@@ -437,5 +424,17 @@ internal static partial class ReportSnapshotCodec
         }
 
         return ok;
+    }
+
+    /// <summary>The per-boss numbers of the first extension block, held until the whole block has been read.</summary>
+    private sealed class BossDetails
+    {
+        internal int[] PlayersKilled { get; set; }
+
+        internal double[] HighestHit { get; set; }
+
+        internal string[] HitBy { get; set; }
+
+        internal string[] HitWeapon { get; set; }
     }
 }

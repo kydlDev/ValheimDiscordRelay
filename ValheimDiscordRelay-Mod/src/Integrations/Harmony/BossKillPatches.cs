@@ -1,7 +1,6 @@
 // BossKillPatches.cs - Measures how much of the boss's health each hit removes (the real amount after ...
 
 using System;
-using System.Diagnostics.CodeAnalysis;
 using HarmonyLib;
 using KydlCore.Common;
 using ValheimDiscordRelay.Core;

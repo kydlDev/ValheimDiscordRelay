@@ -1,7 +1,6 @@
 // DeathCauseNames.cs - How a death cause is named and quoted (split out of DeathMessageBuilder, release gate G04)
 
 using System.Collections.Generic;
-using System.Diagnostics.CodeAnalysis;
 using KydlCore.Common;
 using ValheimDiscordRelay.Core;
 using ValheimDiscordRelay.Features.PlayerDeaths.Domain;
@@ -12,7 +11,7 @@ namespace ValheimDiscordRelay.Features.PlayerDeaths.Infrastructure;
 internal static partial class DeathCauseNames
 {
     private static readonly Dictionary<HitData.HitType, DeathQuoteKind> QuoteKinds =
-        new Dictionary<HitData.HitType, DeathQuoteKind>
+        new()
         {
             { HitData.HitType.Tree, DeathQuoteKind.Tree },
             { HitData.HitType.Cart, DeathQuoteKind.Cart },
@@ -29,7 +28,7 @@ internal static partial class DeathCauseNames
         };
 
     /// <summary>The environmental hit types whose death is worded by DescribeCause.</summary>
-    private static readonly HashSet<HitData.HitType> EnvironmentalTypes = new HashSet<HitData.HitType>
+    private static readonly HashSet<HitData.HitType> EnvironmentalTypes = new()
     {
         HitData.HitType.Burning,
         HitData.HitType.Freezing,

@@ -1,7 +1,6 @@
 // ScreenshotHubPage.cs - The "Take a screenshot now" panel at the TOP of the mod's "Screenshots" tab in the KY ...
 
 using System;
-using System.Diagnostics.CodeAnalysis;
 using BepInEx.Configuration;
 using KydlCore.Common;
 using KydlCore.Features.Hub.Contracts;

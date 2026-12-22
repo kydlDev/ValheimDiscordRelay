@@ -1,7 +1,6 @@
 // ReportWindow.Footer.cs - Report Window
 
 using System;
-using System.Diagnostics.CodeAnalysis;
 using KydlCore.Common;
 using UnityEngine.UIElements;
 using ValheimDiscordRelay.Core;
@@ -132,15 +131,15 @@ public sealed partial class ReportWindow
 
     /// <summary>
     ///     Modern style: a key cap (the key's name in a small rounded box) followed by what it does. Returns the group
-    ///     so the caller can hide it; when <paramref name="keyIsConfigured" /> is true the key cap's text is set every
+    ///     so the caller can hide it; when <paramref name="keyIsConfigured" /> is true the key cap's entry is set every
     ///     frame from the window key setting (see UpdateChrome).
     /// </summary>
-    private VisualElement AddKeyHint(VisualElement row, string key, string text, bool keyIsConfigured)
+    private VisualElement AddKeyHint(VisualElement row, string key, string entry, bool keyIsConfigured)
     {
         if (RuleLog.IsOn())
         {
             ModLog.Every("ReportWindow.AddKeyHint", Number2,
-                $"ReportWindow.AddKeyHint(row={row}, key={key}, text={text}, keyIsConfigured={keyIsConfigured})");
+                $"ReportWindow.AddKeyHint(row={row}, key={key}, entry={entry}, keyIsConfigured={keyIsConfigured})");
         }
 
         var group = new VisualElement();
@@ -154,7 +153,7 @@ public sealed partial class ReportWindow
         cap.style.height = Number16;
         group.Add(cap);
 
-        Label caption = MakeLabel(text, "vdr-key-text");
+        Label caption = MakeLabel(entry, "vdr-key-entry");
         caption.style.marginLeft = Number5;
         caption.style.height = Number16;
         group.Add(caption);

@@ -270,7 +270,7 @@ internal sealed partial class ClientCaptureService
     /// </summary>
     private static void EncodeOpaque(Texture2D captured, Color32[] pixels, ScreenshotAttempt attempt)
     {
-        Texture2D opaque = new Texture2D(captured.width, captured.height, TextureFormat.RGB24, false);
+        var opaque = new Texture2D(captured.width, captured.height, TextureFormat.RGB24, false);
         try
         {
             opaque.SetPixels32(pixels);
@@ -377,7 +377,7 @@ internal sealed partial class ClientCaptureService
     /// <summary>Decodes the buffered JPEG and uses it as the screenshot unless it is black itself.</summary>
     private static void DecodeBufferedFrame(ScreenshotAttempt attempt, FrameEntry newest)
     {
-        Texture2D decoded = new Texture2D(2, 2, TextureFormat.RGB24, false);
+        var decoded = new Texture2D(2, 2, TextureFormat.RGB24, false);
         try
         {
             if (!ImageConversionCompat.LoadImage(decoded, newest.Data, false))

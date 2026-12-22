@@ -2,7 +2,6 @@
 // ...
 
 using System;
-using System.Diagnostics.CodeAnalysis;
 using System.Threading;
 using KydlCore.Common;
 using ValheimDiscordRelay.Configuration;
@@ -157,8 +156,8 @@ internal sealed partial class ClientCaptureService
         }
         else
         {
-            // A worker already delivered the message (or is sending it right now). Give it a moment so the process
-            // does not exit in the middle of that send.
+            // A worker already delivered the message (or is sending it right now). Give it a moment so the process does
+            // not exit in the middle of that send.
             SpinWait.SpinUntil(() => !_deathProcessing, QuitWorkerWaitMilliseconds);
         }
 

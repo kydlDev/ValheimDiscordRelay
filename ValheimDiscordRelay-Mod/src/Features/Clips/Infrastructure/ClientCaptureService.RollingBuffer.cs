@@ -3,7 +3,6 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
-using System.Diagnostics.CodeAnalysis;
 using KydlCore.Common;
 using UnityEngine;
 using ValheimDiscordRelay.Configuration;

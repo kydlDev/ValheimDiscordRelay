@@ -2,7 +2,6 @@
 // automatic ...
 
 using System.Collections;
-using System.Diagnostics.CodeAnalysis;
 using KydlCore.Common;
 using UnityEngine;
 using ValheimDiscordRelay.Configuration;
@@ -62,27 +61,6 @@ internal sealed partial class ClientCaptureService
     ///     later strategy rescues a black frame.
     /// </summary>
     private ScreenshotStrategy _screenshotStrategy = ScreenshotStrategy.Native;
-
-    // --------------------------------------------------------------------------------------------------------- The
-    // screenshot itself
-    // ---------------------------------------------------------------------------------------------------------
-
-    /// <summary>What one screenshot request has worked out and gathered so far.</summary>
-    private sealed class ScreenshotRun
-    {
-        internal ScreenshotAttempt Accepted;
-        internal ScreenshotAttempt BlackFallback;
-        internal string Context;
-        internal bool FreshTextures;
-        internal int GoodIndex = -1;
-        internal ScreenshotStrategy GoodStrategy;
-
-        // The last attempt is the buffered-frame fallback, which never encodes a black image; so the last real
-        // capture is the one that keeps its (black) result in case nothing better turns up.
-        internal int LastCaptureIndex;
-        internal ScreenshotStrategy[] Order;
-        internal string PlayerName;
-    }
 
     private IEnumerator CaptureManualScreenshot()
     {
@@ -289,9 +267,9 @@ internal sealed partial class ClientCaptureService
         ScreenshotAttempt accepted = run.Accepted;
         ScreenshotStrategy goodStrategy = run.GoodStrategy;
 
-        // One context line per screenshot, whatever the outcome: whether a player existed, whether the game was
-        // loading or teleporting, and what the capture texture looked like. This is what tells a screen that was
-        // genuinely black (loading screen, menu) apart from a capture that really failed.
+        // One context line per screenshot, whatever the outcome: whether a player existed, whether the game was loading
+        // or teleporting, and what the capture texture looked like. This is what tells a screen that was genuinely
+        // black (loading screen, menu) apart from a capture that really failed.
         RelayDiagnostics.Info("Screenshot context: " + run.Context + ", freshTextures=" + run.FreshTextures + ", " +
                               (_screenshotPipeline != null
                                   ? _screenshotPipeline.DescribeTextures()
@@ -338,6 +316,27 @@ internal sealed partial class ClientCaptureService
             ModLog.Every("ClientCaptureService.LogScreenshotOutcome", Number2,
                 $"ClientCaptureService.LogScreenshotOutcome: strategy={goodStrategy}, goodIndex={run.GoodIndex}");
         }
+    }
+
+    // --------------------------------------------------------------------------------------------------------- The
+    // screenshot itself
+    // ---------------------------------------------------------------------------------------------------------
+
+    /// <summary>What one screenshot request has worked out and gathered so far.</summary>
+    private sealed class ScreenshotRun
+    {
+        internal ScreenshotAttempt Accepted;
+        internal ScreenshotAttempt BlackFallback;
+        internal string Context;
+        internal bool FreshTextures;
+        internal int GoodIndex = -1;
+        internal ScreenshotStrategy GoodStrategy;
+
+        // The last attempt is the buffered-frame fallback, which never encodes a black image; so the last real capture
+        // is the one that keeps its (black) result in case nothing better turns up.
+        internal int LastCaptureIndex;
+        internal ScreenshotStrategy[] Order;
+        internal string PlayerName;
     }
 
     /// <summary>

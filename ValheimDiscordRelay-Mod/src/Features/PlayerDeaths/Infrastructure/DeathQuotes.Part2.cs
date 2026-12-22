@@ -1,6 +1,5 @@
 // DeathQuotes.Part2.cs - more members of DeathQuotes (class split: no class over 500 lines)
 
-using System.Diagnostics.CodeAnalysis;
 using KydlCore.Common;
 using ValheimDiscordRelay.Core;
 

@@ -2,7 +2,6 @@
 
 using System;
 using System.Collections.Generic;
-using System.Diagnostics.CodeAnalysis;
 using KydlCore.Common;
 using UnityEngine;
 using ValheimDiscordRelay.Core;
@@ -155,8 +154,8 @@ public sealed partial class ReportWindow
         }
         else
         {
-            // A server of an older build does not send the counts: work them out from the boss list that came with
-            // the reply (the newest 50 boss kills).
+            // A server of an older build does not send the counts: work them out from the boss list that came with the
+            // reply (the newest 50 boss kills).
             foreach (ReportBossKill kill in data.BossKills)
             {
                 if (!string.IsNullOrEmpty(kill.Killer))

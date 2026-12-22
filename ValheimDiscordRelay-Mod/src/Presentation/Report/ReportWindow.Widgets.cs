@@ -1,7 +1,6 @@
 // ReportWindow.Widgets.cs - A UI Toolkit Button. Its colours (normal, :hover, :active, :disabled) come from the ...
 
 using System;
-using System.Diagnostics.CodeAnalysis;
 using KydlCore.Common;
 using UnityEngine;
 using UnityEngine.UIElements;

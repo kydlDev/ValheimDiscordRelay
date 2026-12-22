@@ -1,7 +1,6 @@
 // ServerRelay.cs - Server-side relay orchestration: RPC registration, chat relay and lifecycle ...
 
 using System;
-using System.Diagnostics.CodeAnalysis;
 using System.IO;
 using BepInEx;
 using KydlCore.Common;
@@ -271,7 +270,8 @@ internal static partial class ServerRelay
         {
             RelayDiagnostics.Warning("Rejected chat relay from unknown peer " + sender + ".");
         }
-        else if (peer != null && ChatRateLimiter.Allow(sender, peer.m_playerName, KyClock.UtcNow, RelayDiagnostics.Warning))
+        else if (peer != null &&
+                 ChatRateLimiter.Allow(sender, peer.m_playerName, KyClock.UtcNow, RelayDiagnostics.Warning))
         {
             // One player cannot flood the queue and push everybody else's messages out of it.
             ReadChatPackage(sender, package, peer);

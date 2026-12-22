@@ -2,7 +2,6 @@
 
 using System;
 using System.Collections.Generic;
-using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using System.IO;
 using System.Text;
@@ -108,7 +107,9 @@ internal static partial class WebPTool
         return encoded;
     }
 
-    /// <summary>Is there an encoder, at least one frame and an output path? The first missing one is reported.</summary>
+    /// <summary>
+    ///     Is there an encoder, at least one frame and an output path? The first missing one is reported.
+    /// </summary>
     private static bool InputIsUsable(List<StagedFrame> frames, string output)
     {
         string problem = null;
@@ -249,9 +250,9 @@ internal static partial class WebPTool
         bool encoded = false;
         bool singlePiece = true;
 
-        // One encoder process per chunk of consecutive frames, never more than WebPProcessRunner.MaxEncoderThreads
-        // at once (that budget is shared by every encode in the game, see EncoderSlots), and never so many that a
-        // chunk gets too short to be worth its own key frame.
+        // One encoder process per chunk of consecutive frames, never more than WebPProcessRunner.MaxEncoderThreads at
+        // once (that budget is shared by every encode in the game, see EncoderSlots), and never so many that a chunk
+        // gets too short to be worth its own key frame.
         int chunkCount = Math.Max(1,
             Math.Min(WebPProcessRunner.MaxEncoderThreads, frames.Count / MinFramesPerChunk));
 
@@ -383,9 +384,9 @@ internal static partial class WebPTool
     }
 
     /// <summary>
-    ///     Starts one encoder thread per chunk of consecutive frames and waits for all of them. Every worker is
-    ///     bounded by the per-process timeout, and returns at once when the game is quitting. The part files that were
-    ///     made are added to <paramref name="parts" />.
+    ///     Starts one encoder thread per chunk of consecutive frames and waits for all of them. Every worker is bounded
+    ///     by the per-process timeout, and returns at once when the game is quitting. The part files that were made are
+    ///     added to <paramref name="parts" />.
     /// </summary>
     private static bool[] RunChunkEncoders(List<StagedFrame> frames, string output, string frameDirectory,
         int chunkCount, EncodeSettings settings, List<string> parts)

@@ -1,7 +1,6 @@
 // BossVideoJob.cs - Everything one boss-death video needs: where it goes, what it is called and the ...
 
 using System.Collections.Generic;
-using System.Diagnostics.CodeAnalysis;
 using ValheimDiscordRelay.Features.Clips.Domain;
 
 namespace ValheimDiscordRelay.Features.BossDeath.Infrastructure;

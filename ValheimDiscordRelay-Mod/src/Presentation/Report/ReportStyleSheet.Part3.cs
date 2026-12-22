@@ -1,7 +1,6 @@
 // ReportStyleSheet.Part3.cs - more members of ReportStyleSheet (class split: no class over 500 lines)
 
 using System;
-using System.Diagnostics.CodeAnalysis;
 using KydlCore.Common;
 using ValheimDiscordRelay.Core;
 
@@ -12,6 +11,8 @@ internal sealed partial class ReportStyleSheet
     private const int SpecificityClassWeight = 100;
     private const int Number10000 = 10000;
     private const int Number8 = 8;
+
+    private static readonly string[] SupportedPseudos = { "hover", "active", "disabled", "enabled" };
 
     /// <summary>
     ///     Substitutes var(--name) and var(--name, fallback). Null when a variable is unknown or the text is broken.
@@ -148,8 +149,6 @@ internal sealed partial class ReportStyleSheet
             return isLetterOrDigit;
         }
     }
-
-    private static readonly string[] SupportedPseudos = { "hover", "active", "disabled", "enabled" };
 
     private static Selector ParseSelector(string text, out string problem)
     {

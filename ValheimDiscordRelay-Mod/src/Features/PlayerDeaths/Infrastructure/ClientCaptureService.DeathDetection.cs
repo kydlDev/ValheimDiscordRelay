@@ -2,7 +2,6 @@
 
 using System;
 using System.Collections;
-using System.Diagnostics.CodeAnalysis;
 using KydlCore.Common;
 using UnityEngine;
 using ValheimDiscordRelay.Bootstrap;
@@ -16,7 +15,6 @@ namespace ValheimDiscordRelay.Shared.Capture;
 /// </summary>
 internal sealed partial class ClientCaptureService
 {
-
     /// <summary>
     ///     How long the in-game death shout is held back. The recorder keeps at most 4 seconds after the death ([Player
     ///     Deaths] Client - Video Post Duration is clamped to 2-4), so a shout sent 5 seconds after the death can never
@@ -232,8 +230,8 @@ internal sealed partial class ClientCaptureService
     }
 
     /// <summary>
-    ///     While the session is tearing down: true when a new player appeared and the session state was reset, so
-    ///     the normal lifecycle may go on.
+    ///     While the session is tearing down: true when a new player appeared and the session state was reset, so the
+    ///     normal lifecycle may go on.
     /// </summary>
     private bool LeaveTeardown(Player current)
     {

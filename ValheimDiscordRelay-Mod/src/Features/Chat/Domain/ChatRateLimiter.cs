@@ -3,7 +3,6 @@
 using System;
 using System.Collections.Generic;
 using ValheimDiscordRelay.Core;
-using ValheimDiscordRelay.Shared;
 
 namespace ValheimDiscordRelay.Features.Chat.Domain;
 
@@ -36,7 +35,9 @@ internal static class ChatRateLimiter
     }
 
     /// <summary>
-    ///     Token-bucket limit per connected player (RPC path only; the host's own chat is not limited), with the clock and the warning sink passed in (the caller reads KyClock, the domain stays free of the game and of KydlCore). Dropped lines are logged at most once every 30 seconds per player.
+    ///     Token-bucket limit per connected player (RPC path only; the host's own chat is not limited), with the clock
+    ///     and the warning sink passed in (the caller reads KyClock, the domain stays free of the game and of
+    ///     KydlCore). Dropped lines are logged at most once every 30 seconds per player.
     /// </summary>
     internal static bool Allow(long sender, string playerName, DateTimeOffset now, Action<string> warn)
     {

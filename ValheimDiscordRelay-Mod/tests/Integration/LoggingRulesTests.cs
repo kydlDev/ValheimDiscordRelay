@@ -2,7 +2,6 @@
 
 using System;
 using System.Collections.Generic;
-using System.Diagnostics.CodeAnalysis;
 using System.IO;
 using System.Linq;
 using System.Text.RegularExpressions;
@@ -201,7 +200,9 @@ public class LoggingRulesTests
     /// </summary>
     private static bool HasValue(string message)
     {
-        if (!message.StartsWith("\"", StringComparison.Ordinal) && !message.StartsWith("$\"", StringComparison.Ordinal) && !message.StartsWith("@\"", StringComparison.Ordinal))
+        if (!message.StartsWith("\"", StringComparison.Ordinal) &&
+            !message.StartsWith("$\"", StringComparison.Ordinal) &&
+            !message.StartsWith("@\"", StringComparison.Ordinal))
         {
             return message.Length > 0;
         }

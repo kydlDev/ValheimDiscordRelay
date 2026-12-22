@@ -1,11 +1,11 @@
 // ArchitectureRulesTests.cs - The KydlDev spec / Architecture V2 rules, checked on the sources (MIGRATION_DECISIONS ...
 
+using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Reflection;
 using System.Text.RegularExpressions;
-using System;
 
 namespace ValheimDiscordRelay.Tests.Integration;
 
@@ -105,7 +105,8 @@ public class ArchitectureRulesTests
     {
         string harmonyDir = Path.Combine(Src, "Integrations", "Harmony") + Path.DirectorySeparatorChar;
         var outside = Directory.GetFiles(Src, "*.cs", SearchOption.AllDirectories)
-            .Where(f => !f.StartsWith(harmonyDir, StringComparison.Ordinal) && Regex.IsMatch(LineComment.Replace(File.ReadAllText(f), ""),
+            .Where(f => !f.StartsWith(harmonyDir, StringComparison.Ordinal) && Regex.IsMatch(
+                LineComment.Replace(File.ReadAllText(f), ""),
                 @"\[HarmonyPatch\b|\.Patch\("))
             .Select(Path.GetFileName).ToList();
         Assert.That(outside, Is.Empty, "MIGRATION_DECISIONS A5: Harmony patches go into src/Integrations/Harmony");
@@ -157,7 +158,11 @@ public class ArchitectureRulesTests
         }
 
         var other = refs.Where(r =>
-            !allowed.Any(a => r == a || r.StartsWith(a.EndsWith(".", StringComparison.Ordinal) || a.EndsWith("_", StringComparison.Ordinal) ? a : a + ".")) &&
+            !allowed.Any(a =>
+                r == a || r.StartsWith(a.EndsWith(".", StringComparison.Ordinal) ||
+                                       a.EndsWith("_", StringComparison.Ordinal)
+                    ? a
+                    : a + ".")) &&
             !KydlDevMod(r)).ToList();
         Assert.That(other, Is.Empty,
             "references outside the allowed list: " + string.Join(", ", other) + " (all: " + string.Join(", ", refs) +

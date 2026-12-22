@@ -1,7 +1,6 @@
 // ReportWindow.Lifecycle.cs - Report Window
 
 using System;
-using System.Diagnostics.CodeAnalysis;
 using BepInEx.Configuration;
 using KydlCore.Common;
 using UnityEngine;
@@ -421,15 +420,15 @@ public sealed partial class ReportWindow
         RebuildTexts();
     }
 
-    private void ClearData(string message)
+    private void ClearData(string entry)
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportWindow.ClearData", Number2, $"ReportWindow.ClearData(message={message})");
+            ModLog.Every("ReportWindow.ClearData", Number2, $"ReportWindow.ClearData(entry={entry})");
         }
 
         _data = null;
-        _message = message;
+        _message = entry;
         _rows.Clear();
         _bossRows.Clear();
         _hitRows.Clear();

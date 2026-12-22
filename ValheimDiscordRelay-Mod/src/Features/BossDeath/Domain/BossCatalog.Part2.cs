@@ -1,6 +1,5 @@
 // BossCatalog.Part2.cs - more members of BossCatalog (class split: no class over 500 lines)
 
-using System.Diagnostics.CodeAnalysis;
 using System.Text;
 using ValheimDiscordRelay.Core;
 

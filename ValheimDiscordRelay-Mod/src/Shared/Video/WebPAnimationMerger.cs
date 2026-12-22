@@ -32,30 +32,6 @@ internal static class WebPAnimationMerger
 
     private const byte AnimationFlag = 0x02;
 
-    /// <summary>What the parts said so far: the loop settings, the canvas and the frame chunks collected.</summary>
-    private sealed class MergeState
-    {
-        internal byte[] Anim { get; set; }
-
-        internal byte Flags { get; set; }
-
-        internal int CanvasWidth { get; set; }
-
-        internal int CanvasHeight { get; set; }
-
-        internal long RiffPayload { get; set; }
-
-        internal List<byte[]> Frames { get; } = new List<byte[]>();
-    }
-
-    /// <summary>What one part held: whether it had the VP8X header and how many frames.</summary>
-    private sealed class PartScan
-    {
-        internal bool SawHeader { get; set; }
-
-        internal int Frames { get; set; }
-    }
-
     internal static bool TryMerge(IList<string> parts, string output, out string error)
     {
         bool ok;
@@ -90,7 +66,7 @@ internal static class WebPAnimationMerger
     private static string MergeAll(IList<string> parts, string output)
     {
         string error = parts == null || parts.Count == 0 ? "no parts were supplied" : null;
-        MergeState state = new MergeState();
+        var state = new MergeState();
         for (int p = 0; error == null && p < parts.Count; p++)
         {
             error = ReadPart(File.ReadAllBytes(parts[p]), p, state);
@@ -177,7 +153,7 @@ internal static class WebPAnimationMerger
 
     private static string TagAt(byte[] data, int offset)
     {
-        string tag = new string(new[]
+        string tag = new(new[]
         {
             (char)data[offset], (char)data[offset + 1], (char)data[offset + Number2], (char)data[offset + 3]
         });
@@ -195,7 +171,7 @@ internal static class WebPAnimationMerger
         long end = Math.Min(ReadUInt32(data, Number4) + 8L, data.Length);
         long pos = Number12;
         string error = null;
-        PartScan scan = new PartScan();
+        var scan = new PartScan();
 
         while (error == null && pos + Number8 <= end)
         {
@@ -245,9 +221,6 @@ internal static class WebPAnimationMerger
             case "ANMF":
                 AddFrame(data, pos, size, state);
                 scan.Frames++;
-                break;
-            default:
-                // nothing else to do for this case
                 break;
         }
 
@@ -449,5 +422,29 @@ internal static class WebPAnimationMerger
         {
             RuleLog.Verbose($"WebPAnimationMerger.WriteUInt24: offset={offset}, value={value}");
         }
+    }
+
+    /// <summary>What the parts said so far: the loop settings, the canvas and the frame chunks collected.</summary>
+    private sealed class MergeState
+    {
+        internal byte[] Anim { get; set; }
+
+        internal byte Flags { get; set; }
+
+        internal int CanvasWidth { get; set; }
+
+        internal int CanvasHeight { get; set; }
+
+        internal long RiffPayload { get; set; }
+
+        internal List<byte[]> Frames { get; } = new();
+    }
+
+    /// <summary>What one part held: whether it had the VP8X header and how many frames.</summary>
+    private sealed class PartScan
+    {
+        internal bool SawHeader { get; set; }
+
+        internal int Frames { get; set; }
     }
 }

@@ -1,7 +1,6 @@
 // ReportTracker.Part2.cs - Part 2 of ReportTracker (split out so the class stays under the size limit)
 
 using System;
-using System.Diagnostics.CodeAnalysis;
 using KydlCore.Common;
 using UnityEngine;
 using ValheimDiscordRelay.Configuration;

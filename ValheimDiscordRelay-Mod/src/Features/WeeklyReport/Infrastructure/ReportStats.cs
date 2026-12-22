@@ -2,7 +2,6 @@
 
 using System;
 using System.Collections.Generic;
-using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using System.IO;
 using BepInEx;
@@ -81,9 +80,9 @@ internal static partial class ReportStats
     private static DateTimeOffset _periodStartUtc = KyClock.UtcNow;
 
     /// <summary>
-    ///     The period start of the report Discord has accepted (DateTimeOffset.MinValue: none). Saved at once when Discord
-    ///     answers, so a server that stops between Discord's answer and the start of the new period does not post the
-    ///     same week again after the restart (see MarkReportDelivered and Initialize).
+    ///     The period start of the report Discord has accepted (DateTimeOffset.MinValue: none). Saved at once when
+    ///     Discord answers, so a server that stops between Discord's answer and the start of the new period does not
+    ///     post the same week again after the restart (see MarkReportDelivered and Initialize).
     /// </summary>
     private static DateTimeOffset _deliveredPeriodStartUtc = DateTimeOffset.MinValue;
 

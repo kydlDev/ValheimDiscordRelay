@@ -72,17 +72,17 @@ public sealed partial class ReportWindow
     }
 
     /// <summary>
-    ///     A text label with the given style classes. Only the behaviour is set here (one line, cut with "..." when too
+    ///     A entry label with the given style classes. Only the behaviour is set here (one line, cut with "..." when too
     ///     long, not clickable); how it looks is up to the style sheet.
     /// </summary>
-    private static Label MakeLabel(string text, params string[] classes)
+    private static Label MakeLabel(string entry, params string[] classes)
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportWindow.MakeLabel", Number2, $"ReportWindow.MakeLabel(text={text})");
+            ModLog.Every("ReportWindow.MakeLabel", Number2, $"ReportWindow.MakeLabel(entry={entry})");
         }
 
-        var label = new Label(text);
+        var label = new Label(entry);
         ResetBox(label);
 
         foreach (string cssClass in classes)

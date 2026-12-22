@@ -1,7 +1,6 @@
 // ReportWindow.Part3.cs - more members of ReportWindow (class split: no class over 500 lines)
 
 using System;
-using System.Diagnostics.CodeAnalysis;
 using KydlCore.Common;
 using UnityEngine;
 using ValheimDiscordRelay.Core;

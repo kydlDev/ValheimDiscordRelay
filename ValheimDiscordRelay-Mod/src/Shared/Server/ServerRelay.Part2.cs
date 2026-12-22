@@ -1,7 +1,6 @@
 // ServerRelay.Part2.cs - more members of ServerRelay (class split: no class over 500 lines)
 
 using System;
-using System.Diagnostics.CodeAnalysis;
 using KydlCore.Common;
 using ValheimDiscordRelay.Configuration;
 using ValheimDiscordRelay.Core;
@@ -85,8 +84,8 @@ internal static partial class ServerRelay
 
         if (!string.IsNullOrWhiteSpace(url))
         {
-            // The server name is always bold (markdown characters inside the name are escaped so they cannot break
-            // the bold).
+            // The server name is always bold (markdown characters inside the name are escaped so they cannot break the
+            // bold).
             string boldName = ServerIdentity.BoldServerName(ServerIdentity.GetServerDisplayName());
             string message = LifecycleMessage(eventName, boldName);
 

@@ -82,8 +82,8 @@ internal static partial class ReportSnapshotCodec
 
     /// <summary>
     ///     Death causes: the biggest finishing hit of each cause in the combined top five (the highest of every
-    ///     player's), and who died of that cause most often. Worked out over EVERY player of the snapshot, not only
-    ///     the rows kept for the window.
+    ///     player's), and who died of that cause most often. Worked out over EVERY player of the snapshot, not only the
+    ///     rows kept for the window.
     /// </summary>
     private static void AddDeathCauseDetails(ReportSnapshot snapshot, ReportWindowData data)
     {
@@ -134,9 +134,9 @@ internal static partial class ReportSnapshotCodec
     }
 
     /// <summary>
-    ///     Who died to each of the mobs in the combined "killed players" top five most often (bosses included, they
-    ///     are mobs in DeathsByMob like any other). Worked out over EVERY player of the snapshot, not only the rows
-    ///     kept for the window.
+    ///     Who died to each of the mobs in the combined "killed players" top five most often (bosses included, they are
+    ///     mobs in DeathsByMob like any other). Worked out over EVERY player of the snapshot, not only the rows kept
+    ///     for the window.
     /// </summary>
     private static void AddKillerMobDetails(ReportSnapshot snapshot, ReportWindowData data)
     {

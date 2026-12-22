@@ -1,7 +1,6 @@
 // ReportWindow.Panel.cs - Report Window
 
 using System;
-using System.Diagnostics.CodeAnalysis;
 using System.IO;
 using BepInEx.Configuration;
 using KydlCore.Common;

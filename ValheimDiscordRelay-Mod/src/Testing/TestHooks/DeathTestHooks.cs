@@ -1,9 +1,8 @@
 // DeathTestHooks.cs - Hooks of the death TestLab suites: they kill the local player (or a boss) through the ...
 
-using System.Collections.Generic;
-using System.Diagnostics.CodeAnalysis;
-using System.Globalization;
 using System;
+using System.Collections.Generic;
+using System.Globalization;
 using KydlCore.Common;
 using UnityEngine;
 using ValheimDiscordRelay.Core;
@@ -238,7 +237,8 @@ internal static class DeathTestHooks
         }
 
         float since = Time.unscaledTime - _struckAt;
-        string line = "[Test] no local player " + since.ToString("0", CultureInfo.InvariantCulture) + " s after the strike; spawn point " +
+        string line = "[Test] no local player " + since.ToString("0", CultureInfo.InvariantCulture) +
+                      " s after the strike; spawn point " +
                       spawn.ToString("F0", CultureInfo.InvariantCulture) + ", area ready "
                       + ZNetScene.instance.IsAreaReady(spawn) + "; " + zdos.Count +
                       " saved object(s) around it, without an instance: " +

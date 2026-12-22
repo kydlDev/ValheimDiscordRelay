@@ -1,9 +1,8 @@
 // RelayProtocol.cs - Relay Protocol
 
-using System.Diagnostics.CodeAnalysis;
+using System;
 using System.Globalization;
 using System.Text;
-using System;
 using KydlCore.Common;
 using ValheimDiscordRelay.Core;
 
@@ -88,6 +87,8 @@ internal static class DiscordFormatting
 {
     private const double Number2 = 2d;
 
+    private const char FirstPrintableChar = (char)0x20;
+
     internal static string BuildContent(RelayMessage message, string shoutAnsi, string normalAnsi, int maxContentChars)
     {
         if (RuleLog.IsOn())
@@ -127,8 +128,6 @@ internal static class DiscordFormatting
             return buildContent;
         }
     }
-
-    private const char FirstPrintableChar = (char)0x20;
 
     internal static string JsonEscape(string value)
     {

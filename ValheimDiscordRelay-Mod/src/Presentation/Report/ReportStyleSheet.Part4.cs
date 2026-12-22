@@ -1,6 +1,5 @@
 // ReportStyleSheet.Part4.cs - more members of ReportStyleSheet (class split: no class over 500 lines)
 
-using System.Diagnostics.CodeAnalysis;
 using KydlCore.Common;
 using UnityEngine.UIElements;
 using ValheimDiscordRelay.Core;

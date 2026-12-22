@@ -4,7 +4,6 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
-using System.Diagnostics.CodeAnalysis;
 using System.Threading;
 using BepInEx.Configuration;
 using KydlCore.Common;
@@ -68,14 +67,14 @@ internal sealed partial class ClientCaptureService
     /// <summary>True while a clip is being recorded, staged, encoded or sent.</summary>
     internal bool ClipBusy => _clipRecording || _clipProcessing;
 
-    private static void ClipLog(string message)
+    private static void ClipLog(string line)
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ClientCaptureService.ClipLog", Number2, $"ClientCaptureService.ClipLog(message={message})");
+            ModLog.Every("ClientCaptureService.ClipLog", Number2, $"ClientCaptureService.ClipLog(line={line})");
         }
 
-        RelayDiagnostics.Debug("[Clip] " + message);
+        RelayDiagnostics.Debug("[Clip] " + line);
     }
 
     // --------------------------------------------------------------------------------------------------------- Hotkey

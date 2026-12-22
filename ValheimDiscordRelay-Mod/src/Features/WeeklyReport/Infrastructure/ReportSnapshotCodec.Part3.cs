@@ -2,7 +2,6 @@
 
 using System;
 using System.Collections.Generic;
-using System.Diagnostics.CodeAnalysis;
 using KydlCore.Common;
 using ValheimDiscordRelay.Core;
 using ValheimDiscordRelay.Presentation.Report;
@@ -167,8 +166,8 @@ internal static partial class ReportSnapshotCodec
     }
 
     /// <summary>
-    ///     Reads the finishing hits of every player, the combined ones and the "most by" pairs. False when any count
-    ///     in it is not believable (nothing should be applied then).
+    ///     Reads the finishing hits of every player, the combined ones and the "most by" pairs. False when any count in
+    ///     it is not believable (nothing should be applied then).
     /// </summary>
     private static bool TryReadDeathCauseBlock(
         ZPackage package,

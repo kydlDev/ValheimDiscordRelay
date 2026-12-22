@@ -1,7 +1,6 @@
 // BossIdentity.cs - Which bosses are tracked and who they are (split out of BossKillTracker, release gate G04)
 
 using System;
-using System.Diagnostics.CodeAnalysis;
 using KydlCore.Common;
 using ValheimDiscordRelay.Configuration;
 using ValheimDiscordRelay.Core;

@@ -1,19 +1,17 @@
 // ClientCaptureService.DeathVideo.cs - Turns the staged frames from a death into a WebP upload, with a text-only
 // fallback
 
-using System.Collections.Generic;
+using System;
 using System.Collections;
-using System.Diagnostics.CodeAnalysis;
+using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 using System.Threading;
-using System;
 using KydlCore.Common;
 using UnityEngine;
 using ValheimDiscordRelay.Configuration;
 using ValheimDiscordRelay.Core;
 using ValheimDiscordRelay.Features.Clips.Domain;
-using ValheimDiscordRelay.Shared.Video;
 
 namespace ValheimDiscordRelay.Shared.Capture;
 

@@ -1,7 +1,6 @@
 // ServerIdentity.cs - Server name and clean-shutdown marker of the relay (split out of ServerRelay, release ...
 
 using System;
-using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using System.IO;
 using System.Reflection;
@@ -197,7 +196,8 @@ internal static class ServerIdentity
         {
             if (!string.IsNullOrWhiteSpace(ServerRelay._restartMarkerPath))
             {
-                File.WriteAllText(ServerRelay._restartMarkerPath, KyClock.UtcNow.ToString("O", CultureInfo.InvariantCulture));
+                File.WriteAllText(ServerRelay._restartMarkerPath,
+                    KyClock.UtcNow.ToString("O", CultureInfo.InvariantCulture));
             }
         }
         catch (Exception ex)

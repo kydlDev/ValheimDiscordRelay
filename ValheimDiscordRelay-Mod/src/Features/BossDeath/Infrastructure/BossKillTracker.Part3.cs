@@ -2,7 +2,6 @@
 
 using System;
 using System.Collections.Generic;
-using System.Diagnostics.CodeAnalysis;
 using KydlCore.Common;
 using UnityEngine;
 using ValheimDiscordRelay.Bootstrap;
@@ -241,7 +240,9 @@ internal static partial class BossKillTracker
         }
     }
 
-    /// <summary>Expected outcome: the catalog name of the boss, else the name the game shows, else the fallback.</summary>
+    /// <summary>
+    ///     Expected outcome: the catalog name of the boss, else the name the game shows, else the fallback.
+    /// </summary>
     internal static string DisplayNameOf(BossInfo info, string hoverName, string fallback)
     {
         string shown;

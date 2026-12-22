@@ -1,7 +1,6 @@
 // PlayerNotificationConfig.cs - All [Player Notifications] settings, bound once into these fields by Init(). Every ...
 
 using System;
-using System.Diagnostics.CodeAnalysis;
 using BepInEx.Configuration;
 using KydlCore.Common;
 using ValheimDiscordRelay.Core;
@@ -26,12 +25,12 @@ internal static class PlayerNotificationConfig
     /// <summary>Name shown as the sender of every join/leave message.</summary>
     internal const string WebhookName = "Player notifications";
 
+    private static string _lastBadAvatarWarned;
+
     internal static ConfigEntry<bool> Enabled { get; set; }
     internal static ConfigEntry<string> WebhookUrl { get; set; }
     internal static ConfigEntry<string> ArrivalAvatarUrl { get; set; }
     internal static ConfigEntry<string> LeaveAvatarUrl { get; set; }
-
-    private static string _lastBadAvatarWarned;
 
     /// <summary>Join/leave messages are on: the mod is on and [Player Notifications] Enable is on.</summary>
     internal static bool On => ModSettings.On && Enabled != null && Enabled.Value;

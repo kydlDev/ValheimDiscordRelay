@@ -2,7 +2,6 @@
 // the HUD / ...
 
 using System.Collections;
-using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using BepInEx.Configuration;
 using KydlCore.Common;
@@ -261,9 +260,6 @@ internal sealed partial class ClientCaptureService
                 break;
             case KeyCode.RightShift:
                 other = KeyCode.LeftShift;
-                break;
-            default:
-                // every other key is its own other side
                 break;
         }
 

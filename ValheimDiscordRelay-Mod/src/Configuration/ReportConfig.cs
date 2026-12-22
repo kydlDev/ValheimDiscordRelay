@@ -1,7 +1,6 @@
 // ReportConfig.cs - The two looks of the in-game report window (see ReportDefaultStyle and ReportModernStyle)
 
 using System;
-using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using BepInEx.Configuration;
 using KydlCore.Common;
@@ -42,6 +41,8 @@ internal static class ReportConfig
     /// <summary>Name shown as the sender of the report.</summary>
     internal const string WebhookName = "Weekly report";
 
+    private static string _lastBadTimeWarned;
+
     internal static ConfigEntry<bool> Enabled { get; set; }
     internal static ConfigEntry<bool> ClientEnabled { get; set; }
     internal static ConfigEntry<string> WebhookUrl { get; set; }
@@ -58,8 +59,6 @@ internal static class ReportConfig
     internal static ConfigEntry<ReportWindowStyle> WindowStyle { get; set; }
     internal static ConfigEntry<float> WindowWidth { get; set; }
     internal static ConfigEntry<float> WindowHeight { get; set; }
-
-    private static string _lastBadTimeWarned;
 
     /// <summary>The weekly report is on: the mod is on and [Weekly Report] Enable is on.</summary>
     internal static bool On => ModSettings.On && Enabled != null && Enabled.Value;

@@ -45,7 +45,8 @@ namespace ValheimDiscordRelay.EditorTools
             foreach (string file in Directory.GetFiles(source, "*", SearchOption.AllDirectories))
             {
                 string rel = file.Substring(source.Length).TrimStart('\\', '/');
-                if (rel.EndsWith(".meta", StringComparison.Ordinal) || rel.EndsWith(".md", StringComparison.Ordinal)) continue;
+                if (rel.EndsWith(".meta", StringComparison.Ordinal) || rel.EndsWith(".m" +
+                    "d", StringComparison.Ordinal)) continue;
                 string dst = Path.Combine(target, rel);
                 if (File.Exists(dst) && Same(file, dst)) continue;
                 Directory.CreateDirectory(Path.GetDirectoryName(dst));

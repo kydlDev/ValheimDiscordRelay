@@ -1,23 +1,13 @@
 // Plugin.cs - The ONE plugin of the mod: wires up the config, the server relay, the capture service ...
 
 using System;
-using System.Collections.Generic;
-using System.Diagnostics.CodeAnalysis;
-using System.Globalization;
-using System.IO;
 using BepInEx;
-using BepInEx.Configuration;
 using HarmonyLib;
-using KydlCore.Bootstrap;
 using KydlCore.Common;
 using UnityEngine;
 using ValheimDiscordRelay.Configuration;
 using ValheimDiscordRelay.Core;
-using ValheimDiscordRelay.Features.BossDeath.Infrastructure;
-using ValheimDiscordRelay.Features.PlayerNotifications.Infrastructure;
 using ValheimDiscordRelay.Features.WeeklyReport.Infrastructure;
-using ValheimDiscordRelay.Integrations.Harmony;
-using ValheimDiscordRelay.Presentation.Report;
 using ValheimDiscordRelay.Shared.Server;
 using ClientCaptureService = ValheimDiscordRelay.Shared.Capture.ClientCaptureService;
 
@@ -51,12 +41,12 @@ public sealed class ValheimDiscordRelayPlugin : BaseUnityPlugin, IDisposable
     /// </summary>
     internal const string BuildTag = "kydlcore-1";
 
-    internal static ClientCaptureService CaptureService { get; set; }
-    internal static bool SuppressChatRelay { get; set; }
-
     private Harmony _harmony;
     private ModInstaller _installer;
     private bool _refreshQueued;
+
+    internal static ClientCaptureService CaptureService { get; set; }
+    internal static bool SuppressChatRelay { get; set; }
 
     private void Awake()
     {
@@ -138,6 +128,21 @@ public sealed class ValheimDiscordRelayPlugin : BaseUnityPlugin, IDisposable
         Dispose();
     }
 
+    /// <summary>
+    ///     Unity message, sent to every MonoBehaviour when the application quits. Together with Application.quitting
+    ///     (the handler ignores the second call) so the quit is caught whichever fires first.
+    /// </summary>
+    private void OnApplicationQuit()
+    {
+        if (RuleLog.IsOn())
+        {
+            ModLog.Verbose(
+                $"ValheimDiscordRelayPlugin.OnApplicationQuit: capture service present={CaptureService != null}");
+        }
+
+        HandleApplicationQuit();
+    }
+
     /// <summary>Takes this mod's Harmony patches off again (what disposing a Harmony instance does).</summary>
     public void Dispose()
     {
@@ -152,21 +157,6 @@ public sealed class ValheimDiscordRelayPlugin : BaseUnityPlugin, IDisposable
         {
             ModLog.Verbose($"ValheimDiscordRelayPlugin.Dispose: harmony={harmony}");
         }
-    }
-
-    /// <summary>
-    ///     Unity message, sent to every MonoBehaviour when the application quits. Together with Application.quitting
-    ///     (the handler ignores the second call) so the quit is caught whichever fires first.
-    /// </summary>
-    private void OnApplicationQuit()
-    {
-        if (RuleLog.IsOn())
-        {
-            ModLog.Verbose(
-                $"ValheimDiscordRelayPlugin.OnApplicationQuit: capture service present={CaptureService != null}");
-        }
-
-        HandleApplicationQuit();
     }
 
     /// <summary>"build &lt;tag&gt;, dll written &lt;UTC time&gt;" for the startup log lines.</summary>

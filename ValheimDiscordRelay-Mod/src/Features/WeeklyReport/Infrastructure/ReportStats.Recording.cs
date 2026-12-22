@@ -1,7 +1,6 @@
 // ReportStats.Recording.cs - Report Stats
 
 using System;
-using System.Diagnostics.CodeAnalysis;
 using KydlCore.Common;
 using ValheimDiscordRelay.Core;
 using ValheimDiscordRelay.Shared;

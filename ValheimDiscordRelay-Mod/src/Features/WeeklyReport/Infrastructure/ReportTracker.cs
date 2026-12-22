@@ -2,7 +2,6 @@
 
 using System;
 using System.Collections.Generic;
-using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using KydlCore.Common;
 using UnityEngine;
@@ -437,8 +436,8 @@ internal static partial class ReportTracker
         }
         else
         {
-            // The last field is the killer's object key for a boss death (empty otherwise); a server of an older
-            // build ignores it.
+            // The last field is the killer's object key for a boss death (empty otherwise); a server of an older build
+            // ignores it.
             SendEvent(ReportProtocol.EventPlayerDeath, killerPrefab ?? string.Empty, cause,
                 killerObjectKey ?? string.Empty);
 

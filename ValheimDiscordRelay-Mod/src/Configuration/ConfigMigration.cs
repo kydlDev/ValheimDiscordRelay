@@ -1,7 +1,6 @@
 // ConfigMigration.cs - Reads values from the settings of older versions (split out of ModSettings, release ...
 
 using System.Collections;
-using System.Diagnostics.CodeAnalysis;
 using System.Reflection;
 using BepInEx.Configuration;
 using KydlCore.Common;

@@ -3,7 +3,6 @@
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
-using System.Diagnostics.CodeAnalysis;
 using System.IO;
 using System.Threading;
 using ValheimDiscordRelay.Core;
@@ -255,13 +254,6 @@ internal static class WebPProcessRunner
         return failure;
     }
 
-    /// <summary>What one reader thread got from one of the encoder's output streams.</summary>
-    private sealed class StreamText
-    {
-        internal string Text = string.Empty;
-        internal Exception Failure;
-    }
-
     private static Thread StartReader(Func<string> read, StreamText result)
     {
         var thread = new Thread(() =>
@@ -469,5 +461,12 @@ internal static class WebPProcessRunner
                 }
             }
         }
+    }
+
+    /// <summary>What one reader thread got from one of the encoder's output streams.</summary>
+    private sealed class StreamText
+    {
+        internal Exception Failure;
+        internal string Text = string.Empty;
     }
 }

@@ -3,7 +3,6 @@
 
 using System;
 using System.Collections.Generic;
-using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using System.IO;
 using System.Net;
@@ -85,7 +84,7 @@ internal sealed partial class ClientCaptureService
             throw new InvalidOperationException("Webhook URL is empty.");
         }
 
-        Uri uri = new Uri(webhook);
+        var uri = new Uri(webhook);
         if (RuleLog.IsOn())
         {
             ModLog.Every("ClientCaptureService.WebhookUri", Number2,
@@ -215,22 +214,6 @@ internal sealed partial class ClientCaptureService
         }
     }
 
-    /// <summary>How one upload attempt ended.</summary>
-    private enum UploadOutcome
-    {
-        /// <summary>The upload went through.</summary>
-        Done,
-
-        /// <summary>It failed and will not be tried again.</summary>
-        Failed,
-
-        /// <summary>Discord refused the file as too large (HTTP 413).</summary>
-        TooLarge,
-
-        /// <summary>It failed with a temporary problem; try again.</summary>
-        Retry
-    }
-
     /// <summary>
     ///     Runs a file upload and retries the SAME file when the failure is temporary, so a network or rate-limit
     ///     problem no longer causes a pointless lower-quality re-encode. Retried: HTTP 429 (waits Retry-After), HTTP
@@ -331,7 +314,7 @@ internal sealed partial class ClientCaptureService
     private static int RetryDelayMs(Exception ex, out bool tooLarge)
     {
         var web = ex as WebException;
-        var response = web == null ? null : web.Response as HttpWebResponse;
+        HttpWebResponse response = web == null ? null : web.Response as HttpWebResponse;
         int status = response != null ? (int)response.StatusCode : 0;
         tooLarge = web != null && status == Number413;
         int delayMs = web != null && !tooLarge ? DelayFor(web, response, status) : 0;
@@ -448,5 +431,21 @@ internal sealed partial class ClientCaptureService
             RelayDiagnostics.Info("Sent a " + (string.IsNullOrEmpty(username) ? "" : username + " ") +
                                   "message to Discord.");
         }
+    }
+
+    /// <summary>How one upload attempt ended.</summary>
+    private enum UploadOutcome
+    {
+        /// <summary>The upload went through.</summary>
+        Done,
+
+        /// <summary>It failed and will not be tried again.</summary>
+        Failed,
+
+        /// <summary>Discord refused the file as too large (HTTP 413).</summary>
+        TooLarge,
+
+        /// <summary>It failed with a temporary problem; try again.</summary>
+        Retry
     }
 }

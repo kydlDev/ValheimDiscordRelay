@@ -1,6 +1,5 @@
 // ReportTracker.Part3.cs - more members of ReportTracker (class split: no class over 500 lines)
 
-using System.Diagnostics.CodeAnalysis;
 using KydlCore.Common;
 using ValheimDiscordRelay.Core;
 using ValheimDiscordRelay.Features.BossDeath.Domain;

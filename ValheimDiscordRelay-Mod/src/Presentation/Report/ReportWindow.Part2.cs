@@ -1,7 +1,6 @@
 // ReportWindow.Part2.cs - more members of ReportWindow (class split: no class over 500 lines)
 
 using System;
-using System.Diagnostics.CodeAnalysis;
 using System.IO;
 using System.Text;
 using KydlCore.Common;

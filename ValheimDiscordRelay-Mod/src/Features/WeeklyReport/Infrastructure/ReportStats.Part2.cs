@@ -1,7 +1,6 @@
 // ReportStats.Part2.cs - more members of ReportStats (class split: no class over 500 lines)
 
 using System;
-using System.Diagnostics.CodeAnalysis;
 using KydlCore.Common;
 using ValheimDiscordRelay.Core;
 using ValheimDiscordRelay.Shared;

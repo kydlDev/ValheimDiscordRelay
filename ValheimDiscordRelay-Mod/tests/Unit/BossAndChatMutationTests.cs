@@ -2,7 +2,6 @@
 // ...
 
 using System;
-using System.Diagnostics.CodeAnalysis;
 using ValheimDiscordRelay.Features.BossDeath.Domain;
 using ValheimDiscordRelay.Features.Chat.Domain;
 

@@ -1,7 +1,6 @@
 // DeathMessageBuilder.Part2.cs - more members of DeathMessageBuilder (class split: no class over 500 lines)
 
 using System;
-using System.Diagnostics.CodeAnalysis;
 using System.Reflection;
 using KydlCore.Common;
 using ValheimDiscordRelay.Core;

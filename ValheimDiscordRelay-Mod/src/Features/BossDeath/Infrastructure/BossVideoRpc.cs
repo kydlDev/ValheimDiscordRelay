@@ -1,7 +1,6 @@
 // BossVideoRpc.cs - Wire code for [Boss Death] Server - Video Source = Last Attacker. The boss video is ...
 
 using System;
-using System.Diagnostics.CodeAnalysis;
 using KydlCore.Common;
 using ValheimDiscordRelay.Bootstrap;
 using ValheimDiscordRelay.Configuration;
@@ -23,7 +22,6 @@ namespace ValheimDiscordRelay.Features.BossDeath.Infrastructure;
 ///     blindly: unknown protocol versions are dropped, and a reply only counts when it comes from the player that was
 ///     asked.
 /// </summary>
-
 internal static class BossVideoRpc
 {
     private const double Number2 = 2d;

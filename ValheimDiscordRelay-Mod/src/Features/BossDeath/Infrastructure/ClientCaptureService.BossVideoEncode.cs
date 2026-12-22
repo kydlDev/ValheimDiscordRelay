@@ -1,9 +1,9 @@
 // ClientCaptureService.BossVideoEncode.cs - Client Capture Service
 
+using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
-using System;
 using KydlCore.Common;
 using ValheimDiscordRelay.Core;
 using ValheimDiscordRelay.Features.BossDeath.Infrastructure;
@@ -196,8 +196,8 @@ internal sealed partial class ClientCaptureService
         }
         else
         {
-            // The video is encoded and about to upload: let the boss announcement go out now, so both land in
-            // Discord together. (Safe to call again on a retry; the tracker ignores repeats.)
+            // The video is encoded and about to upload: let the boss announcement go out now, so both land in Discord
+            // together. (Safe to call again on a retry; the tracker ignores repeats.)
             BossKillTracker.ReleaseDeath(job.AnnounceKey, job.RemoteOwner);
             result = UploadBossFile(job, output, attempt);
         }

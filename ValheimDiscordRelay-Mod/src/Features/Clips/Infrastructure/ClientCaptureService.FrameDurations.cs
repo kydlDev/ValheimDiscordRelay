@@ -2,7 +2,6 @@
 // the ...
 
 using System.Collections.Generic;
-using System.Diagnostics.CodeAnalysis;
 using KydlCore.Common;
 using ValheimDiscordRelay.Core;
 using ValheimDiscordRelay.Features.Clips.Domain;
@@ -23,6 +22,7 @@ internal sealed partial class ClientCaptureService
     ///     Largest difference, in seconds, between the footage a clip was meant to hold and what the buffer delivered.
     /// </summary>
     private const double FootageLengthToleranceSeconds = 1.0;
+
     private const double MillisecondsPerSecond = 1000d;
 
     /// <summary>

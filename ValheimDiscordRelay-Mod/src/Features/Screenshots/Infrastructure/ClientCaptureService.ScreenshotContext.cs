@@ -2,7 +2,6 @@
 // local player, is ...
 
 using System;
-using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using System.Reflection;
 using HarmonyLib;
@@ -174,7 +173,7 @@ internal sealed partial class ClientCaptureService
 
     private static GameObject GameObjectOf(object screen)
     {
-        GameObject go = screen as GameObject;
+        var go = screen as GameObject;
 
         if (go == null)
         {

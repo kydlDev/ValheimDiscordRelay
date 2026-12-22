@@ -133,8 +133,8 @@ internal static class ViewerMath
         z = (float)(-flat * Math.Cos(yaw));
     }
 
-    /// The camera's right axis (a unit vector in world space) for a yaw, as Orbit places the camera: the camera looks at
-    /// the model, so right stays level. Yaw 0 = right (1, 0, 0).
+    /// The camera's right axis (a unit vector in world space) for a yaw, as Orbit places the camera: the camera looks
+    /// at the model, so right stays level. Yaw 0 = right (1, 0, 0).
     internal static void CameraRight(float yawDeg, out float rx, out float ry, out float rz)
     {
         double yaw = yawDeg * Rad;
@@ -154,6 +154,7 @@ internal static class ViewerMath
         uy = (float)Math.Cos(pitch);
         uz = (float)(sp * Math.Cos(yaw));
     }
+
     /// A vector scaled down so its length is at most `limit` (the direction is kept). Returns whether it had to be
     /// shortened.
     internal static bool ClampLength(ref float x, ref float y, ref float z, float limit)

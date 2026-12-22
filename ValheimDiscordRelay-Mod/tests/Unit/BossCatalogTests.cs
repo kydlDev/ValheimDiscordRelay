@@ -1,6 +1,5 @@
 // BossCatalogTests.cs - The boss list, the multi-phase boss rules and the text helpers of the boss announcements
 
-using System.Diagnostics.CodeAnalysis;
 using ValheimDiscordRelay.Features.BossDeath.Domain;
 
 namespace ValheimDiscordRelay.Tests.Unit;

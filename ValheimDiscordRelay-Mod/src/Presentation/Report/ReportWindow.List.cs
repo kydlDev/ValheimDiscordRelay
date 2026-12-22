@@ -1,7 +1,6 @@
 // ReportWindow.List.cs - Rebuilds the column header and the rows of the current tab. Runs only when something ...
 
 using System;
-using System.Diagnostics.CodeAnalysis;
 using KydlCore.Common;
 using UnityEngine.UIElements;
 using ValheimDiscordRelay.Core;

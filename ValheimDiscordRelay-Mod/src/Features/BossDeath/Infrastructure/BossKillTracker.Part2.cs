@@ -1,7 +1,6 @@
 // BossKillTracker.Part2.cs - more members of BossKillTracker (class split: no class over 500 lines)
 
 using System.Collections.Generic;
-using System.Diagnostics.CodeAnalysis;
 using KydlCore.Common;
 using UnityEngine;
 using ValheimDiscordRelay.Configuration;

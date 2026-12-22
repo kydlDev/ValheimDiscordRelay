@@ -1,9 +1,8 @@
 // ClientCaptureService.ScreenshotUpload.cs - Client Capture Service
 
-using System.Diagnostics.CodeAnalysis;
+using System;
 using System.Globalization;
 using System.Threading;
-using System;
 using KydlCore.Common;
 using UnityEngine;
 using ValheimDiscordRelay.Core;
@@ -58,7 +57,8 @@ internal sealed partial class ClientCaptureService
                 $"filenameSuffix={filenameSuffix})");
         }
 
-        string filename = "valheim-screenshot-" + KyClock.Now.ToString("yyyyMMdd-HHmmss", CultureInfo.InvariantCulture) + filenameSuffix + "." +
+        string filename = "valheim-screenshot-" +
+                          KyClock.Now.ToString("yyyyMMdd-HHmmss", CultureInfo.InvariantCulture) + filenameSuffix + "." +
                           extension;
 
         ThreadPool.QueueUserWorkItem(delegate

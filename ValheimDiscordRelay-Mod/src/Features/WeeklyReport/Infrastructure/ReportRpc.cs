@@ -2,7 +2,6 @@
 
 using System;
 using System.Collections.Generic;
-using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using KydlCore.Common;
 using ValheimDiscordRelay.Configuration;
@@ -355,28 +354,6 @@ internal static class ReportRpc
         }
     }
 
-    /// <summary>The three texts every event report carries; what each one means depends on the kind of event.</summary>
-    private readonly struct EventText
-    {
-        internal EventText(string key, string bossName, string killer)
-        {
-            Key = key;
-            BossName = bossName;
-            Killer = killer;
-
-            if (RuleLog.IsOn())
-            {
-                ModLog.Verbose($"ReportRpc.EventText: key={key}, bossName={bossName}, killer={killer}");
-            }
-        }
-
-        internal string Key { get; }
-
-        internal string BossName { get; }
-
-        internal string Killer { get; }
-    }
-
     private static void RecordEvent(long sender, int kind, string peerName, EventText text, float hitDamage)
     {
         if (kind == ReportProtocol.EventPlayerDeath)
@@ -423,8 +400,8 @@ internal static class ReportRpc
     }
 
     /// <summary>
-    ///     The player a hit belongs to. The creature is measured by the game that owns it, which is not always the
-    ///     game of the player who landed the hit (two players fighting the same creature: only one of them owns it).
+    ///     The player a hit belongs to. The creature is measured by the game that owns it, which is not always the game
+    ///     of the player who landed the hit (two players fighting the same creature: only one of them owns it).
     ///     So the hit belongs to the player named in the payload, like the damage and kills of the activity batches;
     ///     the sender's own name is only the fallback when the payload has none.
     /// </summary>
@@ -441,8 +418,8 @@ internal static class ReportRpc
     }
 
     /// <summary>
-    ///     The dying player is the sender, so their own connected character name is used, not anything they typed.
-    ///     key is the killer's prefab name (empty for the environment), bossName the cause of death in English.
+    ///     The dying player is the sender, so their own connected character name is used, not anything they typed. key
+    ///     is the killer's prefab name (empty for the environment), bossName the cause of death in English.
     /// </summary>
     private static void RecordDeathEvent(string peerName, EventText text)
     {
@@ -452,8 +429,7 @@ internal static class ReportRpc
         RelayDiagnostics.Info("[Report] Death received from '" + peerName + "': cause='" + text.BossName +
                               "', killer prefab='" + text.Key + "'.");
 
-        // killer is the killer's object key when a boss did it (empty from an older game, and for every other
-        // death).
+        // killer is the killer's object key when a boss did it (empty from an older game, and for every other death).
         if (!string.IsNullOrWhiteSpace(text.Killer))
         {
             ReportStats.RecordBossPlayerKill(text.Key, text.Killer);
@@ -481,5 +457,27 @@ internal static class ReportRpc
         {
             ModLog.Verbose($"ReportRpc.RecordDeathHitEvent: peerName={peerName}, damage={hitDamage}, type={text.Key}");
         }
+    }
+
+    /// <summary>The three texts every event report carries; what each one means depends on the kind of event.</summary>
+    private readonly struct EventText
+    {
+        internal EventText(string key, string bossName, string killer)
+        {
+            Key = key;
+            BossName = bossName;
+            Killer = killer;
+
+            if (RuleLog.IsOn())
+            {
+                ModLog.Verbose($"ReportRpc.EventText: key={key}, bossName={bossName}, killer={killer}");
+            }
+        }
+
+        internal string Key { get; }
+
+        internal string BossName { get; }
+
+        internal string Killer { get; }
     }
 }

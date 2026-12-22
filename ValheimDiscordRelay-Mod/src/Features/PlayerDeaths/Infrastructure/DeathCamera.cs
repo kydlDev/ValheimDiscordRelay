@@ -1,8 +1,7 @@
 // DeathCamera.cs - A short cinematic camera move for the seconds after the local player dies, so the ...
 
-using System.Diagnostics.CodeAnalysis;
-using System.Globalization;
 using System;
+using System.Globalization;
 using KydlCore.Common;
 using UnityEngine;
 using ValheimDiscordRelay.Configuration;

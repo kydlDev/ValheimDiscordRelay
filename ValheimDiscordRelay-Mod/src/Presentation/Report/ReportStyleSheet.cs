@@ -2,7 +2,6 @@
 
 using System;
 using System.Collections.Generic;
-using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using System.Reflection;
 using System.Runtime.CompilerServices;
@@ -448,10 +447,10 @@ internal sealed partial class ReportStyleSheet
 
     private sealed class Block
     {
-        internal string Selector;
         internal string Body;
-        internal int Line;
         internal int BodyLine;
+        internal int Line;
+        internal string Selector;
     }
 
     /// <summary>

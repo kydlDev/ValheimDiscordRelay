@@ -1,10 +1,10 @@
 // ServerOnlySettingsTests.cs - Secrecy contract of the single config: a webhook URL that only the server uses must ...
 
+using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text.RegularExpressions;
-using System;
 
 namespace ValheimDiscordRelay.Tests.Integration;
 
@@ -71,7 +71,8 @@ public class ServerOnlySettingsTests
         int urls = 0;
         foreach (string id in Binds().Keys)
         {
-            if (id.EndsWith("/Server - Webhook URL", StringComparison.Ordinal) || id.EndsWith("Normal Webhook URL", StringComparison.Ordinal) ||
+            if (id.EndsWith("/Server - Webhook URL", StringComparison.Ordinal) ||
+                id.EndsWith("Normal Webhook URL", StringComparison.Ordinal) ||
                 id.EndsWith("Shout Webhook URL", StringComparison.Ordinal))
             {
                 urls++;

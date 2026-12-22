@@ -2,7 +2,6 @@
 // this ...
 
 using System;
-using System.Diagnostics.CodeAnalysis;
 using HarmonyLib;
 using KydlCore.Common;
 using ValheimDiscordRelay.Core;

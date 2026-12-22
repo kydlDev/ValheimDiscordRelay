@@ -12,29 +12,29 @@ namespace ValheimDiscordRelay.Shared;
 /// </summary>
 internal static class RelayDiagnostics
 {
-    internal static void Debug(string message)
+    internal static void Debug(string line)
     {
-        ModLog.Verbose(message);
+        ModLog.Verbose(line);
     }
 
-    internal static void Info(string message)
+    internal static void Info(string line)
     {
-        ModLog.Info(message);
+        ModLog.Info(line);
     }
 
-    internal static void Warning(string message)
+    internal static void Warning(string line)
     {
-        ModLog.Warn(message);
+        ModLog.Warn(line);
     }
 
-    internal static void Error(string message)
+    internal static void Error(string line)
     {
-        ModLog.Error(message);
+        ModLog.Error(line);
     }
 
-    internal static void Error(string message, Exception ex)
+    internal static void Error(string line, Exception ex)
     {
-        ModLog.Error(message + Environment.NewLine + ex);
+        ModLog.Error(line + Environment.NewLine + ex);
     }
 
     /// <summary>

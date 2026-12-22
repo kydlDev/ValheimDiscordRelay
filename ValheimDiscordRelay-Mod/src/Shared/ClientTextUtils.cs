@@ -1,7 +1,6 @@
 // ClientTextUtils.cs - Small, generic text helpers shared by chat relay, screenshots and death videos
 
 using System;
-using System.Diagnostics.CodeAnalysis;
 using System.IO;
 using System.Text;
 using KydlCore.Common;

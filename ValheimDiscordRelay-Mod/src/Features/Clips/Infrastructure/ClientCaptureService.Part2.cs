@@ -1,11 +1,11 @@
 // ClientCaptureService.Part2.cs - more members of ClientCaptureService (class split: no class over 500 lines)
 
+using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 using System.Net;
 using System.Threading;
-using System;
 using KydlCore.Common;
 using ValheimDiscordRelay.Configuration;
 using ValheimDiscordRelay.Core;
@@ -322,15 +322,15 @@ internal sealed partial class ClientCaptureService
         }
     }
 
-    private void SetClipNotice(string text)
+    private void SetClipNotice(string entry)
     {
         if (RuleLog.IsOn())
         {
             ModLog.Every("ClientCaptureService.SetClipNotice", Number2,
-                $"ClientCaptureService.SetClipNotice(text={text})");
+                $"ClientCaptureService.SetClipNotice(entry={entry})");
         }
 
-        Interlocked.Exchange(ref _pendingClipNotice, text);
+        Interlocked.Exchange(ref _pendingClipNotice, entry);
     }
 
     private void ShowPendingClipNotice()

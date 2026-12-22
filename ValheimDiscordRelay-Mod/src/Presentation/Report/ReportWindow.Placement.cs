@@ -1,7 +1,6 @@
 // ReportWindow.Placement.cs - Opening: the size is the one the player left the window at (or the compact default), ...
 
 using System;
-using System.Diagnostics.CodeAnalysis;
 using BepInEx.Configuration;
 using KydlCore.Common;
 using UnityEngine;

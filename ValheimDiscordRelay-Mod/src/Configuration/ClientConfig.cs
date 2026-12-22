@@ -1,6 +1,5 @@
 // ClientConfig.cs - The settings that are read by the player's game, bound once into these fields: the ...
 
-using System.Diagnostics.CodeAnalysis;
 using BepInEx.Configuration;
 using KydlCore.Common;
 using ValheimDiscordRelay.Core;
@@ -46,6 +45,7 @@ internal static class ClientConfig
 
     /// Gamepad combos (KydlCore D-177) for the three screenshot kinds.
     internal static KyPadCombo ScreenshotPad { get; set; }
+
     internal static KyPadCombo ScreenshotHudPad { get; set; }
     internal static KyPadCombo ScreenshotBarePad { get; set; }
 

@@ -1,7 +1,6 @@
 // ModTestHooks.cs - KydlCore D-084: hooks for DrakesTestLab suites ...
 
 using System;
-using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using System.Threading;
 using BepInEx;

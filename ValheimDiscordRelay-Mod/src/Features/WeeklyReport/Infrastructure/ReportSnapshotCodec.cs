@@ -2,8 +2,6 @@
 
 using System;
 using System.Collections.Generic;
-using System.Diagnostics.CodeAnalysis;
-using System.Globalization;
 using KydlCore.Common;
 using ValheimDiscordRelay.Configuration;
 using ValheimDiscordRelay.Core;
@@ -209,8 +207,8 @@ internal static partial class ReportSnapshotCodec
             rows.RemoveRange(ReportProtocol.MaxSnapshotPlayers, data.HiddenPlayers);
         }
 
-        // The window gets its own copy of each row, with the ranking tables cut to the top entries (the snapshot
-        // itself is left as it is).
+        // The window gets its own copy of each row, with the ranking tables cut to the top entries (the snapshot itself
+        // is left as it is).
         foreach (ReportPlayer player in rows)
         {
             data.Players.Add(CopyRow(player));

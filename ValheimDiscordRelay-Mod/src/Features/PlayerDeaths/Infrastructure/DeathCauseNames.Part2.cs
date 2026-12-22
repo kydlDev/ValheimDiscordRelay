@@ -1,7 +1,6 @@
 // DeathCauseNames.Part2.cs - more members of DeathCauseNames (class split: no class over 500 lines)
 
 using System.Collections.Generic;
-using System.Diagnostics.CodeAnalysis;
 using KydlCore.Common;
 using ValheimDiscordRelay.Core;
 
@@ -12,7 +11,7 @@ internal static partial class DeathCauseNames
     private const double Number2 = 2d;
 
     private static readonly Dictionary<HitData.HitType, string> CauseNames =
-        new Dictionary<HitData.HitType, string>
+        new()
         {
             { HitData.HitType.Drowning, "Drowning" },
             { HitData.HitType.Burning, "Burning" },
@@ -39,7 +38,7 @@ internal static partial class DeathCauseNames
         };
 
     private static readonly Dictionary<HitData.HitType, string> CausePhrases =
-        new Dictionary<HitData.HitType, string>
+        new()
         {
             { HitData.HitType.Burning, "burning" },
             { HitData.HitType.Freezing, "freezing" },

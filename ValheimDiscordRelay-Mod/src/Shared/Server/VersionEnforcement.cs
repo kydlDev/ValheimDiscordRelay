@@ -1,7 +1,6 @@
 // VersionEnforcement.cs - Makes a server refuse players whose copy of this mod is not exactly the server's ...
 
 using System;
-using System.Diagnostics.CodeAnalysis;
 using KydlCore.Common;
 using ValheimDiscordRelay.Bootstrap;
 using ValheimDiscordRelay.Configuration;
@@ -10,15 +9,15 @@ using ValheimDiscordRelay.Core;
 namespace ValheimDiscordRelay.Shared.Server;
 
 /// <summary>
-///     Makes a server refuse players who do not have the mod at all (the version rule itself, equal versions whenever both
-///     sides have the mod, is always on in KydlCore's ServerSync and is not decided here). The check itself is ServerSync's version handshake (Common/ServerSync/ConfigSync.cs): every
-///     game announces its version to the server when it connects (SyncedConfig: AnnounceVersion), and a server with
-///     RequireExactVersion on disconnects a player who announced nothing or another version, before the player gets
-///     into the world. The player sees Valheim's "Incompatible version" message and the server's log says who was
-///     refused and why. What this class decides is when the server is strict: only while this game is a server (a
-///     dedicated server, or a world hosted from the game's menu) and [Admin] Server - Require Same Version is on. A
-///     game that connects to somebody else's server is never strict, so a player who has the mod can still join servers
-///     that do not have it.
+///     Makes a server refuse players who do not have the mod at all (the version rule itself, equal versions whenever
+///     both sides have the mod, is always on in KydlCore's ServerSync and is not decided here). The check itself is
+///     ServerSync's version handshake (Common/ServerSync/ConfigSync.cs): every game announces its version to the server
+///     when it connects (SyncedConfig: AnnounceVersion), and a server with RequireExactVersion on disconnects a player
+///     who announced nothing or another version, before the player gets into the world. The player sees Valheim's
+///     "Incompatible version" message and the server's log says who was refused and why. What this class decides is
+///     when the server is strict: only while this game is a server (a dedicated server, or a world hosted from the
+///     game's menu) and [Admin] Server - Require Same Version is on. A game that connects to somebody else's server is
+///     never strict, so a player who has the mod can still join servers that do not have it.
 /// </summary>
 internal static class VersionEnforcement
 {

@@ -1,7 +1,6 @@
 // DeathMessageBuilder.cs - The two renderings of one death message: plain/rich text for in-game chat, and Discord ...
 
 using System;
-using System.Diagnostics.CodeAnalysis;
 using System.Reflection;
 using HarmonyLib;
 using KydlCore.Common;

@@ -1,7 +1,6 @@
 // StagedFrame.cs - One frame of a clip after it was written to disk for the encoder: the file and how ...
 
 using System;
-using System.Diagnostics.CodeAnalysis;
 using ValheimDiscordRelay.Core;
 
 namespace ValheimDiscordRelay.Features.Clips.Domain;

@@ -1,12 +1,11 @@
 // ReportDeathCauseTests.cs - Port of the legacy offline harness (T-011): the weekly report's death-cause tracking, ...
 
-using System.Collections.Generic;
+using System;
 using System.Collections;
-using System.Diagnostics.CodeAnalysis;
+using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 using System.Reflection;
-using System;
 using BepInEx;
 using BepInEx.Configuration;
 
@@ -73,7 +72,8 @@ public class ReportDeathCauseTests
         _snapshotAfterLoad = ModAssembly.Call(Stats, "Snapshot");
 
         // snapshot -> wire -> window data
-        object data = ModAssembly.Call(Codec, "FromSnapshot", _snapshotAfterLoad, "Test", DateTimeOffset.UtcNow.AddDays(1));
+        object data = ModAssembly.Call(Codec, "FromSnapshot", _snapshotAfterLoad, "Test",
+            DateTimeOffset.UtcNow.AddDays(1));
         Type zPackage = GameType("ZPackage");
         object pkg = Activator.CreateInstance(zPackage);
         ModAssembly.Call(Codec, "Write", pkg, data);

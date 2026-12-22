@@ -1,11 +1,10 @@
 // InGameTests.cs - In-game tests run by the user's Kydl.GameProbe (dev tool, never a dependency: it finds ...
 
-using System.Diagnostics.CodeAnalysis;
+using System;
 using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Text;
-using System;
 using BepInEx;
 using BepInEx.Bootstrap;
 using BepInEx.Configuration;
@@ -46,7 +45,8 @@ internal static class InGameTests
         }
 
         var keys = info.Plugin.Config.Keys.ToList();
-        bool file = info.Plugin.Config.ConfigFilePath.EndsWith(ValheimDiscordRelayPlugin.ModGuid + ".cfg", StringComparison.Ordinal);
+        bool file = info.Plugin.Config.ConfigFilePath.EndsWith(ValheimDiscordRelayPlugin.ModGuid + ".cfg",
+            StringComparison.Ordinal);
         return file && keys.Count >= Number60 && ModSettings.EnableMod != null
             ? "PASS: " + keys.Count + " entries in " + Path.GetFileName(info.Plugin.Config.ConfigFilePath)
             : "FAIL: " + keys.Count + " entries (want >= 60) in " + info.Plugin.Config.ConfigFilePath;

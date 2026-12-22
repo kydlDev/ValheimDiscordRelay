@@ -2,7 +2,6 @@
 
 using System;
 using System.Collections.Generic;
-using System.Diagnostics.CodeAnalysis;
 using KydlCore.Common;
 using UnityEngine;
 using UnityEngine.UIElements;
@@ -175,15 +174,15 @@ public sealed partial class ReportWindow
         return width;
     }
 
-    private void AddEmptyRow(VisualElement content, string text)
+    private void AddEmptyRow(VisualElement content, string entry)
     {
         VisualElement none = MakeFlexRow(null);
-        none.Add(WrappedCell(text, "vdr-cell", null));
+        none.Add(WrappedCell(entry, "vdr-cell", null));
         content.Add(none);
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportWindow.AddEmptyRow", Number2, $"ReportWindow.AddEmptyRow: text={text}");
+            ModLog.Every("ReportWindow.AddEmptyRow", Number2, $"ReportWindow.AddEmptyRow: entry={entry}");
         }
     }
 

@@ -1,6 +1,5 @@
 // ModSettings.cs - The ONE config of the mod (PROJECT_RULES 11), bound once by into ONE file,
 
-using System.Diagnostics.CodeAnalysis;
 using BepInEx.Configuration;
 using KydlCore.Common;
 using UnityEngine;
@@ -31,13 +30,16 @@ internal static partial class ModSettings
     private const int Number100 = 100;
     private const int Number1800 = 1800;
 
+    /// <summary>The situation the mod's own keys act in (screenshots, clip, report window).</summary>
+    private const string KeySituation = "playing";
+
+    private static bool _bound;
+
     /// <summary>The config file of the plugin (every entry below is bound into it).</summary>
     internal static ConfigFile File { get; set; }
 
     internal static ConfigEntry<bool> EnableMod { get; set; }
     internal static ConfigEntry<bool> DebugLog { get; set; }
-
-    private static bool _bound;
 
     /// <summary>
     ///     Is the mod switched on ([General] EnableMod)? Off = inert: nothing is relayed, recorded, uploaded or
@@ -46,9 +48,6 @@ internal static partial class ModSettings
     internal static bool On => EnableMod == null || EnableMod.Value;
 
     internal static bool Verbose => DebugLog != null && DebugLog.Value;
-
-    /// <summary>The situation the mod's own keys act in (screenshots, clip, report window).</summary>
-    private const string KeySituation = "playing";
 
     /// <summary>
     ///     Binds every entry, once, in the order the sections appear in the file and on the Settings tab.
@@ -79,7 +78,8 @@ internal static partial class ModSettings
             "have the server save it).");
         AdminConfig.RequireSameVersion = AdminOnly.Bind("General", "Server - Require Same Version", true,
             new ConfigDescription(
-                "A player with another version of this mod than the server is ALWAYS refused (this cannot be switched " +
+                "A player with another version of this mod than the server is ALWAYS refused (this cannot be " +
+                "switched " +
                 "off). " +
                 "When true, the server also refuses players without the mod. They see Valheim's " +
                 "\"Incompatible version\" message; " +
@@ -111,8 +111,9 @@ internal static partial class ModSettings
     }
 
     /// <summary>
-    ///     The mod reads its own shortcut settings (screenshots, clip, report window); this tells KydlCore where they act, so
-    ///     the key conflict window does not warn about a key of another mod that only acts in a different situation.
+    ///     The mod reads its own shortcut settings (screenshots, clip, report window); this tells KydlCore where they
+    ///     act, so the key conflict window does not warn about a key of another mod that only acts in a different
+    ///     situation.
     /// </summary>
     private static void DeclareKeyContexts()
     {

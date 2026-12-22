@@ -1,6 +1,5 @@
 // ClipConfig.cs - All [Clips] settings, bound once into these fields by Init(). A clip is a short WebP ...
 
-using System.Diagnostics.CodeAnalysis;
 using BepInEx.Configuration;
 using KydlCore.Common;
 using UnityEngine;

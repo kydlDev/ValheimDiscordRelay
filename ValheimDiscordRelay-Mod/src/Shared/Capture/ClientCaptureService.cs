@@ -1,7 +1,6 @@
 // ClientCaptureService.cs - GPU-side capture pipeline for the rolling death-video / boss-video frame buffer. ...
 
 using System;
-using System.Diagnostics.CodeAnalysis;
 using System.IO;
 using System.Threading;
 using BepInEx;
@@ -417,14 +416,14 @@ internal sealed partial class ClientCaptureService : IDisposable
     /// <summary>
     ///     Logs a death-video trace line at DEBUG severity via RelayDiagnostics.
     /// </summary>
-    /// <param name="message">The message to log.</param>
-    private void DebugLog(string message)
+    /// <param name="line">The line to log.</param>
+    private void DebugLog(string line)
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ClientCaptureService.DebugLog", Number2, $"ClientCaptureService.DebugLog(message={message})");
+            ModLog.Every("ClientCaptureService.DebugLog", Number2, $"ClientCaptureService.DebugLog(line={line})");
         }
 
-        RelayDiagnostics.Debug("[DeathVideo] " + message);
+        RelayDiagnostics.Debug("[DeathVideo] " + line);
     }
 }

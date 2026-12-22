@@ -1,11 +1,11 @@
 // ClientCaptureService.DeathUpload.cs - the encode-and-upload steps of a death video (class split: no class over
 // 500 lines)
 
+using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 using System.Threading;
-using System;
 using KydlCore.Common;
 using ValheimDiscordRelay.Configuration;
 using ValheimDiscordRelay.Core;
@@ -19,36 +19,6 @@ namespace ValheimDiscordRelay.Shared.Capture;
 /// </summary>
 internal sealed partial class ClientCaptureService
 {
-    /// <summary>What a death-video upload job needs; one object so the steps stay short.</summary>
-    private sealed class DeathUpload
-    {
-        internal string Player { get; set; }
-
-        internal string DeathText { get; set; }
-
-        internal List<StagedFrame> Frames { get; set; }
-
-        internal string Output { get; set; }
-
-        internal string AttachmentName { get; set; }
-    }
-
-    /// <summary>How one encode-and-upload attempt ended.</summary>
-    private enum DeathAttempt
-    {
-        /// <summary>The upload went through.</summary>
-        Uploaded,
-
-        /// <summary>Try a smaller encode.</summary>
-        TryNext,
-
-        /// <summary>Stop: another encode would not help.</summary>
-        Stop,
-
-        /// <summary>Stop: the boss owner took its own video, so this one is not needed.</summary>
-        Cancelled
-    }
-
     private const long MaxDeathWebpBytes = 20L * 1024L * 1024L;
 
     private void ProcessDeathVideo(string player, string deathMessage, List<StagedFrame> frames)
@@ -328,5 +298,35 @@ internal sealed partial class ClientCaptureService
         }
 
         return own;
+    }
+
+    /// <summary>What a death-video upload job needs; one object so the steps stay short.</summary>
+    private sealed class DeathUpload
+    {
+        internal string Player { get; set; }
+
+        internal string DeathText { get; set; }
+
+        internal List<StagedFrame> Frames { get; set; }
+
+        internal string Output { get; set; }
+
+        internal string AttachmentName { get; set; }
+    }
+
+    /// <summary>How one encode-and-upload attempt ended.</summary>
+    private enum DeathAttempt
+    {
+        /// <summary>The upload went through.</summary>
+        Uploaded,
+
+        /// <summary>Try a smaller encode.</summary>
+        TryNext,
+
+        /// <summary>Stop: another encode would not help.</summary>
+        Stop,
+
+        /// <summary>Stop: the boss owner took its own video, so this one is not needed.</summary>
+        Cancelled
     }
 }

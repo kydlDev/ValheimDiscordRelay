@@ -1,7 +1,6 @@
 // ReportPatches.cs - Measures the health each hit removes from a creature, and who hit it. ...
 
 using System;
-using System.Diagnostics.CodeAnalysis;
 using HarmonyLib;
 using KydlCore.Common;
 using ValheimDiscordRelay.Core;

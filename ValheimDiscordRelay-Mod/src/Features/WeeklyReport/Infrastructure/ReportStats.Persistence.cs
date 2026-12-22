@@ -21,46 +21,11 @@ internal static partial class ReportStats
     private const int Number8 = 8;
     private const int Number7 = 7;
 
-    // ---------------------------------------------------------------- persistence (plain tab-separated text)
-    //
-    //   line 1: header start <UTC time, round-trip format> reported <UTC time, same as start> (present only when
-    //   Discord accepted the report of that period; builds before this line existed ignore it) player
-    //   <name> <1 if joined, else 0> <mob kills> <deaths> <damage> hit <n> <highest hit damage>
-    //   <weapon> <enemy> mobkill <n> <mob> <count> mobdeath <n> <mob> <count> deathcause <n> <cause> <count> mobhit
-    //   <n> <mob> <highest hit on that mob> (builds before this line existed ignore it) deathhit
-    //   <n> <cause> <highest finishing hit> <its damage type, may be empty> (builds before this line existed ignore it)
-    //   boss <boss name> <killer> <UTC time> <instance key> <players it killed> <highest hit> <hit by> <hit weapon>
-    //             (the last five only in files of this build and later; older builds read the first four and ignore the
-    //             rest)
-    //   bossfight <instance key> <players it killed> <highest hit> <hit by> <hit weapon> <UTC time of the last news>
-    //             (a boss that was fought but not killed yet; builds before this line existed ignore it)
-    //   bosskey <boss object key> <UTC time it was counted> (oldest first; builds before this line existed ignore it)
-    //
-    // Names are URL-escaped, so they can never contain a tab or a line break.
-
-    /// <summary>The state of one load: what the header lines said.</summary>
-    private sealed class LoadState
-    {
-        internal bool HaveStart { get; set; }
-
-        internal DateTimeOffset Start { get; set; } = KyClock.UtcNow;
-
-        internal DateTimeOffset Reported { get; set; } = DateTimeOffset.MinValue;
-    }
-
-    /// <summary>How one kind of line is read: the fewest tab-separated parts it needs and the reader.</summary>
-    private sealed class LineHandler
-    {
-        internal int MinParts { get; set; }
-
-        internal Action<string[], LoadState> Run { get; set; }
-    }
-
     private static readonly Dictionary<string, LineHandler> LineHandlers = BuildHandlers();
 
     private static Dictionary<string, LineHandler> BuildHandlers()
     {
-        Dictionary<string, LineHandler> handlers = new Dictionary<string, LineHandler>();
+        var handlers = new Dictionary<string, LineHandler>();
         Register(handlers, "start", Number2Int, LoadStart);
         Register(handlers, "reported", Number2Int, LoadReported);
         Register(handlers, "player", Number6, LoadPlayer);
@@ -84,7 +49,7 @@ internal static partial class ReportStats
     private static void Register(Dictionary<string, LineHandler> handlers, string kind, int minParts,
         Action<string[], LoadState> run)
     {
-        LineHandler handler = new LineHandler();
+        var handler = new LineHandler();
         handler.MinParts = minParts;
         handler.Run = run;
         handlers[kind] = handler;
@@ -129,7 +94,7 @@ internal static partial class ReportStats
         string[] lines;
         if (TryReadDataLines(out lines))
         {
-            LoadState state = new LoadState();
+            var state = new LoadState();
             ClearAll();
             for (int i = 1; i < lines.Length; i++)
             {
@@ -315,7 +280,7 @@ internal static partial class ReportStats
         ReportPlayer player = name == null ? null : GetOrAddLocked(name);
         if (RuleLog.IsOn())
         {
-            ModLog.Verbose($"ReportStats.PlayerFor: returns {(player != null)} for name={name}");
+            ModLog.Verbose($"ReportStats.PlayerFor: returns {player != null} for name={name}");
         }
 
         return player;
@@ -400,5 +365,40 @@ internal static partial class ReportStats
         }
 
         return usable;
+    }
+
+    // ---------------------------------------------------------------- persistence (plain tab-separated text)
+    //
+    //   line 1: header start <UTC time, round-trip format> reported <UTC time, same as start> (present only when
+    //   Discord accepted the report of that period; builds before this line existed ignore it) player
+    //   <name> <1 if joined, else 0> <mob kills> <deaths> <damage> hit <n> <highest hit damage>
+    //   <weapon> <enemy> mobkill <n> <mob> <count> mobdeath <n> <mob> <count> deathcause <n> <cause> <count> mobhit
+    //   <n> <mob> <highest hit on that mob> (builds before this line existed ignore it) deathhit
+    //   <n> <cause> <highest finishing hit> <its damage type, may be empty> (builds before this line existed ignore it)
+    //   boss <boss name> <killer> <UTC time> <instance key> <players it killed> <highest hit> <hit by> <hit weapon>
+    //             (the last five only in files of this build and later; older builds read the first four and ignore the
+    //             rest)
+    //   bossfight <instance key> <players it killed> <highest hit> <hit by> <hit weapon> <UTC time of the last news>
+    //             (a boss that was fought but not killed yet; builds before this line existed ignore it)
+    //   bosskey <boss object key> <UTC time it was counted> (oldest first; builds before this line existed ignore it)
+    //
+    // Names are URL-escaped, so they can never contain a tab or a line break.
+
+    /// <summary>The state of one load: what the header lines said.</summary>
+    private sealed class LoadState
+    {
+        internal bool HaveStart { get; set; }
+
+        internal DateTimeOffset Start { get; set; } = KyClock.UtcNow;
+
+        internal DateTimeOffset Reported { get; set; } = DateTimeOffset.MinValue;
+    }
+
+    /// <summary>How one kind of line is read: the fewest tab-separated parts it needs and the reader.</summary>
+    private sealed class LineHandler
+    {
+        internal int MinParts { get; set; }
+
+        internal Action<string[], LoadState> Run { get; set; }
     }
 }

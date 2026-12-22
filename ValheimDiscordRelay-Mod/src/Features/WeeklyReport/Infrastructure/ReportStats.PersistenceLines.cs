@@ -2,11 +2,8 @@
 // lines)
 
 using System;
-using System.Collections.Generic;
-using System.Globalization;
 using KydlCore.Common;
 using ValheimDiscordRelay.Core;
-using ValheimDiscordRelay.Shared;
 
 namespace ValheimDiscordRelay.Features.WeeklyReport.Infrastructure;
 
@@ -180,8 +177,8 @@ internal static partial class ReportStats
                 TimeUtc = when
             };
 
-            // Fields 4-8 exist in files written by this build and later; a file from an earlier build has only
-            // the first four and loads with the per-boss numbers unknown (0 / empty).
+            // Fields 4-8 exist in files written by this build and later; a file from an earlier build has only the
+            // first four and loads with the per-boss numbers unknown (0 / empty).
             if (parts.Length >= 9)
             {
                 FillBossKill(kill, parts);

@@ -1,7 +1,6 @@
 // DeathQuoteLists.cs - Which quote list belongs to which kind of death
 
 using System;
-using System.Diagnostics.CodeAnalysis;
 using ValheimDiscordRelay.Core;
 
 namespace ValheimDiscordRelay.Features.PlayerDeaths.Domain;

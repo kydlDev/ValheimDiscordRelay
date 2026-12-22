@@ -1,7 +1,6 @@
 // WebhookWorker.Part2.cs - more members of WebhookWorker (class split: no class over 500 lines)
 
 using System;
-using System.Diagnostics.CodeAnalysis;
 using System.IO;
 using System.Net;
 using System.Text;
@@ -25,14 +24,6 @@ internal sealed partial class WebhookWorker
     private const int Number429 = 429;
     private const int Number200 = 200;
     private const int Number1000 = 1000;
-
-    /// <summary>What a delivery attempt decided about the next one.</summary>
-    private enum RetryStep
-    {
-        Sent,
-        GiveUp,
-        TryAgain
-    }
 
     /// <returns>True only when Discord confirmed the message with a 2xx answer.</returns>
     private bool SendWithRetries(WebhookItem item)
@@ -293,8 +284,8 @@ internal sealed partial class WebhookWorker
     {
         SendOutcome outcome;
 
-        // HTTP 400 on a chat line: Discord refuses sender names that contain "discord" or "clyde". Resend once
-        // under a neutral name with the player name in the text, instead of losing the message.
+        // HTTP 400 on a chat line: Discord refuses sender names that contain "discord" or "clyde". Resend once under a
+        // neutral name with the player name in the text, instead of losing the message.
         string fallbackName = null;
         string fallbackContent = null;
         bool fallback = status == Number400 && item.PayloadJson == null && !item.NameFallbackUsed;
@@ -330,5 +321,13 @@ internal sealed partial class WebhookWorker
         }
 
         return outcome;
+    }
+
+    /// <summary>What a delivery attempt decided about the next one.</summary>
+    private enum RetryStep
+    {
+        Sent,
+        GiveUp,
+        TryAgain
     }
 }

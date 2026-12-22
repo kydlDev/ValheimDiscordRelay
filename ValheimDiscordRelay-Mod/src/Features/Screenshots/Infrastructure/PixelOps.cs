@@ -1,7 +1,6 @@
 // PixelOps.cs - Pixel and texture helpers of the screenshot capture (split out of ...
 
 using System;
-using System.Diagnostics.CodeAnalysis;
 using KydlCore.Common;
 using UnityEngine;
 using ValheimDiscordRelay.Core;

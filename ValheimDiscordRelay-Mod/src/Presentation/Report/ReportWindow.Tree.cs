@@ -1,6 +1,5 @@
 // ReportWindow.Tree.cs - Report Window
 
-using System.Diagnostics.CodeAnalysis;
 using KydlCore.Common;
 using UnityEngine.UIElements;
 using ValheimDiscordRelay.Core;
@@ -9,7 +8,6 @@ namespace ValheimDiscordRelay.Presentation.Report;
 
 public sealed partial class ReportWindow
 {
-
     private const float Number3Float = 3f;
     private const float Number28 = 28f;
     private const float Number20 = 20f;

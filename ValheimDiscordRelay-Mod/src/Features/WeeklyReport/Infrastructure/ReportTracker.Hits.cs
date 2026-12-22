@@ -1,7 +1,6 @@
 // ReportTracker.Hits.cs - Report Tracker
 
 using System;
-using System.Diagnostics.CodeAnalysis;
 using KydlCore.Common;
 using ValheimDiscordRelay.Core;
 using ValheimDiscordRelay.Features.BossDeath.Domain;

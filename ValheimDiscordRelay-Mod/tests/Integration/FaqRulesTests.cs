@@ -1,8 +1,8 @@
 // FaqRulesTests.cs - PROJECT_RULES 41 (user, 2026-11-26): every mod ships at least 10 FAQ files in faq\ ...
 
+using System;
 using System.IO;
 using System.Linq;
-using System;
 
 namespace ValheimDiscordRelay.Tests.Integration;
 

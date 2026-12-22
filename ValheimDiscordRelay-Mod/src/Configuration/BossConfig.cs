@@ -1,7 +1,6 @@
 // BossConfig.cs - All [Boss Death] settings, bound once into these fields by Init(). "Server - ..." ...
 
 using System;
-using System.Diagnostics.CodeAnalysis;
 using BepInEx.Configuration;
 using KydlCore.Common;
 using ValheimDiscordRelay.Core;

@@ -2,9 +2,9 @@
 
 using BepInEx.Configuration;
 using KydlCore.Common;
+using KydlCore.ServerSync;
 using ValheimDiscordRelay.Bootstrap;
 using ValheimDiscordRelay.Core;
-using KydlCore.ServerSync;
 
 namespace ValheimDiscordRelay.Configuration;
 
@@ -21,11 +21,11 @@ internal static class SyncedConfig
     // new builds would stop talking.
     internal const string SyncName = ValheimDiscordRelayPlugin.ModGuid;
 
-    // Registered through KydlCore's KyNetwork (the ServerSync inside KydlCore; the version rule below is this mod's own).
-    // ClientOnly: ModRequired stays false, so a player who HAS this mod can join a server that does not have it. The
-    // server decides instead, with RequireExactVersion (switched on by Server.VersionEnforcement when this game is a
-    // server and [Admin] Server - Require Same Version is on). The equal-versions rule of
-    // KyNetwork stays on: when both sides have the mod, the versions must be the same (never switchable).
+    // Registered through KydlCore's KyNetwork (the ServerSync inside KydlCore; the version rule below is this mod's
+    // own). ClientOnly: ModRequired stays false, so a player who HAS this mod can join a server that does not have it.
+    // The server decides instead, with RequireExactVersion (switched on by Server.VersionEnforcement when this game is
+    // a server and [Admin] Server - Require Same Version is on). The equal-versions rule of KyNetwork stays on: when
+    // both sides have the mod, the versions must be the same (never switchable).
     internal static readonly ConfigSync Sync = CreateSync();
 
     private static ConfigSync CreateSync()

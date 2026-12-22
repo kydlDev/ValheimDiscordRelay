@@ -2,7 +2,6 @@
 
 using System;
 using System.Collections.Generic;
-using System.Diagnostics.CodeAnalysis;
 using System.Text;
 using KydlCore.Common;
 using ValheimDiscordRelay.Core;
@@ -122,12 +121,12 @@ internal sealed partial class ReportStyleSheet
         }
     }
 
-    private void Warn(string source, int line, string message)
+    private void Warn(string source, int line, string problem)
     {
         if (RuleLog.IsOn())
         {
             ModLog.Every("ReportStyleSheet.Warn", Number2,
-                $"ReportStyleSheet.Warn(source={source}, line={line}, message={message})");
+                $"ReportStyleSheet.Warn(source={source}, line={line}, problem={problem})");
         }
 
         _warnings++;
@@ -138,7 +137,7 @@ internal sealed partial class ReportStyleSheet
             {
                 ModLog.Every("ReportStyleSheet.Warn:98", Number2,
                     $"ReportStyleSheet.Warn: returns (line 98) - inputs (source={source}, line={line}, " +
-                    $"message={message})");
+                    $"problem={problem})");
             }
 
             return;
@@ -147,7 +146,7 @@ internal sealed partial class ReportStyleSheet
         string suffix = _warnings == MaxWarningsPerSource
             ? " (further warnings for this file are not shown)"
             : string.Empty;
-        RelayDiagnostics.Warning("[Report] Style sheet " + source + ", line " + line.ToString(Inv) + ": " + message +
+        RelayDiagnostics.Warning("[Report] Style sheet " + source + ", line " + line.ToString(Inv) + ": " + problem +
                                  suffix);
     }
 

@@ -1,6 +1,5 @@
 // ServerConfig.cs - The "Server - ..." settings of [Chat] and all of [Server Notifications], bound once ...
 
-using System.Diagnostics.CodeAnalysis;
 using BepInEx.Configuration;
 
 namespace ValheimDiscordRelay.Configuration;

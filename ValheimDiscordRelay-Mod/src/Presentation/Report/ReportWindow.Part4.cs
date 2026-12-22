@@ -135,7 +135,10 @@ public sealed partial class ReportWindow
             return makeSortHeader;
         }
     }
-    /// <summary>Expected outcome: the style class of a list row: yours is highlighted, every other row alternates.</summary>
+
+    /// <summary>
+    ///     Expected outcome: the style class of a list row: yours is highlighted, every other row alternates.
+    /// </summary>
     private static string RowStyleFor(bool isYou, int index)
     {
         string style = null;
@@ -155,5 +158,4 @@ public sealed partial class ReportWindow
 
         return style;
     }
-
 }
