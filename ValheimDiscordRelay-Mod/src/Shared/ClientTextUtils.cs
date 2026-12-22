@@ -176,59 +176,47 @@ internal static class ClientTextUtils
     /// <param name="maxChars">The most characters to keep.</param>
     internal static string SafeFileNamePart(string value, string fallback, int maxChars)
     {
-        if (RuleLog.IsOn())
-        {
-            ModLog.Every("ClientTextUtils.SafeFileNamePart", Number2,
-                $"ClientTextUtils.SafeFileNamePart(value={value}, fallback={fallback}, maxChars={maxChars})");
-        }
-
-        if (string.IsNullOrWhiteSpace(value))
-        {
-            string safeFileNamePart = fallback;
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("ClientTextUtils.SafeFileNamePart:83", Number2,
-                    $"ClientTextUtils.SafeFileNamePart: returns {safeFileNamePart} (line 83)");
-            }
-
-            return safeFileNamePart;
-        }
-
-        value = value.Trim();
-
-        // The platform's list, plus the Windows set on every platform (a game run through Proton/Wine uses Windows
-        // rules).
-        char[] invalid = Path.GetInvalidFileNameChars();
-        const string windowsInvalid = "\\/:*?\"<>|";
-
-        var sb = new StringBuilder(Math.Min(value.Length, Math.Max(1, maxChars)));
-        foreach (char c in value)
-        {
-            if (sb.Length >= maxChars)
-            {
-                break;
-            }
-
-            bool bad = char.IsControl(c) || windowsInvalid.IndexOf(c) >= 0 || Array.IndexOf(invalid, c) >= 0;
-            sb.Append(bad ? '_' : c);
-        }
+        string text = value?.Trim() ?? string.Empty;
+        int length = Math.Min(text.Length, Math.Max(0, maxChars));
 
         // Do not leave half of a surrogate pair (an emoji, say) at the cut.
-        if (sb.Length > 0 && char.IsHighSurrogate(sb[sb.Length - 1]))
+        if (length > 0 && char.IsHighSurrogate(text[length - 1]))
         {
-            sb.Length--;
+            length--;
+        }
+
+        var sb = new StringBuilder(length);
+        foreach (char c in text.Substring(0, length))
+        {
+            sb.Append(IsBadInFileName(c) ? '_' : c);
         }
 
         string result = sb.ToString().Trim().TrimEnd('.', ' ');
+        string safe = result.Trim('_').Length == 0 ? fallback : result;
+        if (RuleLog.IsOn())
         {
-            string safeFileNamePartResult = result.Trim('_').Length == 0 ? fallback : result;
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("ClientTextUtils.SafeFileNamePart:106", Number2,
-                    $"ClientTextUtils.SafeFileNamePart: returns {safeFileNamePartResult} (line 106)");
-            }
-
-            return safeFileNamePartResult;
+            ModLog.Every("ClientTextUtils.SafeFileNamePart", Number2,
+                $"ClientTextUtils.SafeFileNamePart: value={value}, maxChars={maxChars}: returns {safe}");
         }
+
+        return safe;
+    }
+
+    /// <summary>
+    ///     The platform's list, plus the Windows set on every platform (a game run through Proton/Wine uses Windows
+    ///     rules).
+    /// </summary>
+    private static bool IsBadInFileName(char c)
+    {
+        const string windowsInvalid = "\\/:*?\"<>|";
+        bool bad = char.IsControl(c) || windowsInvalid.IndexOf(c) >= 0 ||
+                   Array.IndexOf(Path.GetInvalidFileNameChars(), c) >= 0;
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ClientTextUtils.IsBadInFileName", Number2,
+                $"ClientTextUtils.IsBadInFileName: char={(int)c}: returns {bad}");
+        }
+
+        return bad;
     }
 }

@@ -96,144 +96,70 @@ internal static class ChatSendTextPatch
     /// <param name="text">The chat message text.</param>
     internal static void Prefix(Talker.Type type, string text)
     {
-        if (RuleLog.IsOn())
-        {
-            ModLog.Every("ChatSendTextPatch.Prefix", Number2, $"ChatSendTextPatch.Prefix(type={type}, text={text})");
-        }
-
         try
         {
-            if (ValheimDiscordRelayPlugin.SuppressChatRelay)
+            ZNet znet = ZNet.instance;
+            bool relay = znet != null && IsRelayed(type, text);
+            if (relay && znet.IsServer())
             {
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("ChatSendTextPatch.Prefix:65", Number2,
-                        $"ChatSendTextPatch.Prefix: returns (line 65) - inputs (type={type}, text={text})");
-                }
-
-                return;
-            }
-
-            if (!ClientConfig.ChatOn)
-            {
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("ChatSendTextPatch.Prefix:68", Number2,
-                        $"ChatSendTextPatch.Prefix: returns (line 68) - inputs (type={type}, text={text})");
-                }
-
-                return;
-            }
-
-            if (!RelayProtocol.IsRelayedType(type))
-            {
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("ChatSendTextPatch.Prefix:71", Number2,
-                        $"ChatSendTextPatch.Prefix: returns (line 71) - inputs (type={type}, text={text})");
-                }
-
-                return;
-            }
-
-            if (string.IsNullOrEmpty(text))
-            {
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("ChatSendTextPatch.Prefix:74", Number2,
-                        $"ChatSendTextPatch.Prefix: returns (line 74) - inputs (type={type}, text={text})");
-                }
-
-                return;
-            }
-
-            // Valheim's own arrival shout: with Player Notifications on, ignore it (the server announces the join
-            // itself). With it off, fall through and relay it as a normal shout.
-            if (PlayerNotificationConfig.On && ArrivalTextDetector.IsPlayerArrivedShout(type, text))
-            {
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("ChatSendTextPatch.Prefix:79", Number2,
-                        $"ChatSendTextPatch.Prefix: returns (line 79) - inputs (type={type}, text={text})");
-                }
-
-                return;
-            }
-
-            if (ZNet.instance == null)
-            {
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("ChatSendTextPatch.Prefix:82", Number2,
-                        $"ChatSendTextPatch.Prefix: returns (line 82) - inputs (type={type}, text={text})");
-                }
-
-                return;
-            }
-
-            // A world hosted from Valheim's own menu: this game is the server, so there is no server peer to send an
-            // RPC to (and the host is not in the peer list). Hand the message straight to the relay.
-            if (ZNet.instance.IsServer())
-            {
+                // A world hosted from Valheim's own menu: this game is the server, so there is no server peer to send
+                // an RPC to (and the host is not in the peer list). Hand the message straight to the relay.
                 ServerRelay.RelayHostChat(type, text);
-                {
-                    if (RuleLog.IsOn())
-                    {
-                        ModLog.Every("ChatSendTextPatch.Prefix:89", Number2,
-                            $"ChatSendTextPatch.Prefix: returns (line 89) - inputs (type={type}, text={text})");
-                    }
-
-                    return;
-                }
             }
 
-            if (ZRoutedRpc.instance == null)
+            if (relay && !znet.IsServer())
             {
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("ChatSendTextPatch.Prefix:93", Number2,
-                        $"ChatSendTextPatch.Prefix: returns (line 93) - inputs (type={type}, text={text})");
-                }
-
-                return;
+                SendToServer(znet.GetServerPeer(), type, text);
             }
-
-            ZNetPeer serverPeer = ZNet.instance.GetServerPeer();
-            if (serverPeer == null)
-            {
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("ChatSendTextPatch.Prefix:97", Number2,
-                        $"ChatSendTextPatch.Prefix: returns (line 97) - inputs (type={type}, text={text})");
-                }
-
-                return;
-            }
-
-            string safeText = text;
-            int max = ClientConfig.ChatMaxMessageLength.Value;
-            if (safeText.Length > max)
-            {
-                safeText = safeText.Substring(0, max);
-            }
-
-            var package = new ZPackage();
-            package.Write(RelayProtocol.ProtocolVersion);
-            package.Write((int)type);
-            package.Write(safeText);
-
-            ZRoutedRpc.instance.InvokeRoutedRPC(
-                serverPeer.m_uid,
-                RelayProtocol.RpcName, package);
         }
         catch (Exception ex)
         {
-            if (RuleLog.IsOn())
-            {
-                RuleLog.Verbose($"ChatRelayPatches.115: caught {ex.GetType().FullName}: {ex.Message}");
-            }
-
+            RuleLog.Verbose($"ChatSendTextPatch.Prefix: caught {ex.GetType().FullName}: {ex.Message}");
             RelayDiagnostics.Error("Could not relay chat message.", ex);
+        }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ChatSendTextPatch.Prefix", Number2,
+                $"ChatSendTextPatch.Prefix: type={type}, {text?.Length ?? 0} character(s)");
+        }
+    }
+
+    /// <summary>
+    ///     Expected outcome: true for a chat line the settings relay. Valheim's own arrival shout is ignored with
+    ///     Player Notifications on (the server announces the join itself); with it off it is relayed as a normal shout.
+    /// </summary>
+    private static bool IsRelayed(Talker.Type type, string text)
+    {
+        bool wanted = !ValheimDiscordRelayPlugin.SuppressChatRelay && ClientConfig.ChatOn &&
+                      RelayProtocol.IsRelayedType(type) && !string.IsNullOrEmpty(text);
+        bool arrival = wanted && PlayerNotificationConfig.On && ArrivalTextDetector.IsPlayerArrivedShout(type, text);
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ChatSendTextPatch.IsRelayed", Number2,
+                $"ChatSendTextPatch.IsRelayed: type={type}: wanted={wanted}, arrival={arrival}");
+        }
+
+        return wanted && !arrival;
+    }
+
+    private static void SendToServer(ZNetPeer serverPeer, Talker.Type type, string text)
+    {
+        bool canSend = serverPeer != null && ZRoutedRpc.instance != null;
+        if (canSend)
+        {
+            int max = ClientConfig.ChatMaxMessageLength.Value;
+            var package = new ZPackage();
+            package.Write(RelayProtocol.ProtocolVersion);
+            package.Write((int)type);
+            package.Write(text.Length > max ? text.Substring(0, max) : text);
+            ZRoutedRpc.instance.InvokeRoutedRPC(serverPeer.m_uid, RelayProtocol.RpcName, package);
+        }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ChatSendTextPatch.SendToServer", Number2,
+                $"ChatSendTextPatch.SendToServer: type={type}, sent={canSend}");
         }
     }
 }

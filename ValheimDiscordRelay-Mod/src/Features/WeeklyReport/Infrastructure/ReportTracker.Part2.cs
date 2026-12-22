@@ -144,28 +144,9 @@ internal static partial class ReportTracker
     /// <param name="dying">True when called from the OnDeath patch, i.e. the creature is certainly dying.</param>
     private static void Process(HitState state, bool dying)
     {
-        if (RuleLog.IsOn())
-        {
-            ModLog.Every("ReportTracker.Process", Number2, $"ReportTracker.Process(state={state}, dying={dying})");
-        }
-
         try
         {
-            float healthAfter = 0f;
-            try
-            {
-                healthAfter = state.Target.GetHealth();
-            }
-            catch (Exception caught)
-            {
-                if (RuleLog.IsOn())
-                {
-                    RuleLog.Verbose($"ReportTracker.Part2.99: caught {caught.GetType().FullName}: {caught.Message}");
-                }
-
-                healthAfter = 0f;
-            }
-
+            float healthAfter = HealthOf(state);
             float dealt = Mathf.Max(0f, state.HealthBefore - Mathf.Max(0f, healthAfter));
             bool died = dying || healthAfter <= 0f;
 
@@ -173,62 +154,110 @@ internal static partial class ReportTracker
             // removed. A killing blow can only remove what the creature had left (a 200 damage hit on a creature with
             // 30 health left removes 30), so for a kill the full damage of the hit counts, like the damage number the
             // player sees. Total Damage keeps counting the health really removed.
-            float hitSize = dealt;
-            if (died)
-            {
-                hitSize = Mathf.Max(dealt, FullHitDamage(state));
-            }
+            float hitSize = died ? Mathf.Max(dealt, FullHitDamage(state)) : dealt;
 
             // Before the kill is reported: the server then has the boss's best hit when it records the kill.
-            if (state.IsBoss && hitSize > 0f)
+            if (hitSize > 0f)
             {
-                ReportBossHit(state, hitSize);
-            }
-            else if (!state.IsBoss && hitSize > 0f)
-            {
-                ReportMobHit(state, hitSize);
-            }
-            else
-            {
-                // nothing else to do for this case
+                ReportHit(state, hitSize);
             }
 
-            int mobKills = 0;
             if (died)
             {
-                if (state.IsBoss)
-                {
-                    ReportBossKill(state);
-                }
-                else
-                {
-                    mobKills = 1;
-                    ReportMobKill(state.Attacker, state.Prefab, state.Enemy);
-                }
+                ReportKill(state);
             }
 
             if (hitSize > 0f)
             {
-                if (IsServerProcess())
-                {
-                    ReportStats.RecordHighestHit(state.Attacker, hitSize, state.Weapon, state.Enemy);
-                }
-                else
-                {
-                    QueueHighestHit(state.Attacker, hitSize, state.Weapon, state.Enemy);
-                }
+                ReportBestHit(state, hitSize);
             }
 
-            AddActivity(state.Attacker, dealt, mobKills);
+            AddActivity(state.Attacker, dealt, died && !state.IsBoss ? 1 : 0);
         }
         catch (Exception ex)
         {
-            if (RuleLog.IsOn())
-            {
-                RuleLog.Verbose($"ReportTracker.Part2.140: caught {ex.GetType().FullName}: {ex.Message}");
-            }
-
+            RuleLog.Verbose($"ReportTracker.Process: caught {ex.GetType().FullName}: {ex.Message}");
             RelayDiagnostics.Error("[Report] Could not track damage.", ex);
+        }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ReportTracker.Process", Number2, $"ReportTracker.Process: state={state}, dying={dying}");
+        }
+    }
+
+    /// <summary>Expected outcome: the creature's health; 0 when it is gone already.</summary>
+    private static float HealthOf(HitState state)
+    {
+        float health;
+        try
+        {
+            health = state.Target.GetHealth();
+        }
+        catch (Exception caught)
+        {
+            RuleLog.Verbose($"ReportTracker.HealthOf: caught {caught.GetType().FullName}: {caught.Message}");
+            health = 0f;
+        }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ReportTracker.HealthOf", Number2, $"ReportTracker.HealthOf: state={state}: returns {health}");
+        }
+
+        return health;
+    }
+
+    private static void ReportHit(HitState state, float hitSize)
+    {
+        if (state.IsBoss)
+        {
+            ReportBossHit(state, hitSize);
+        }
+        else
+        {
+            ReportMobHit(state, hitSize);
+        }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ReportTracker.ReportHit", Number2, $"ReportTracker.ReportHit: state={state}, size={hitSize}");
+        }
+    }
+
+    private static void ReportKill(HitState state)
+    {
+        if (state.IsBoss)
+        {
+            ReportBossKill(state);
+        }
+        else
+        {
+            ReportMobKill(state.Attacker, state.Prefab, state.Enemy);
+        }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ReportTracker.ReportKill", Number2,
+                $"ReportTracker.ReportKill: state={state}, boss={state.IsBoss}");
+        }
+    }
+
+    private static void ReportBestHit(HitState state, float hitSize)
+    {
+        if (IsServerProcess())
+        {
+            ReportStats.RecordHighestHit(state.Attacker, hitSize, state.Weapon, state.Enemy);
+        }
+        else
+        {
+            QueueHighestHit(state.Attacker, hitSize, state.Weapon, state.Enemy);
+        }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ReportTracker.ReportBestHit", Number2,
+                $"ReportTracker.ReportBestHit: attacker={state.Attacker}, size={hitSize}");
         }
     }
 
@@ -353,70 +382,53 @@ internal static partial class ReportTracker
     /// </summary>
     private static void QueueHighestHit(string player, float damage, string weapon, string enemy)
     {
+        PendingHit pending = BeatsSentHit(player, damage) ? PendingHitOf(player) : null;
+        bool queued = pending != null && damage > pending.Damage;
+        if (queued)
+        {
+            pending.Damage = damage;
+            pending.Weapon = weapon;
+            pending.Enemy = enemy;
+        }
+
         if (RuleLog.IsOn())
         {
             ModLog.Every("ReportTracker.QueueHighestHit", Number2,
-                $"ReportTracker.QueueHighestHit(player={player}, damage={damage}, weapon={weapon}, enemy={enemy})");
+                $"ReportTracker.QueueHighestHit: player={player}, damage={damage}, weapon={weapon}, enemy={enemy}: {queued}");
         }
+    }
 
-        if (string.IsNullOrEmpty(player) || damage <= 0f || float.IsNaN(damage) || float.IsInfinity(damage))
-        {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("ReportTracker.QueueHighestHit:205", Number2,
-                    $"ReportTracker.QueueHighestHit: returns (line 205) - inputs (player={player}, damage={damage}, " +
-                    $"weapon={weapon}, enemy={enemy})");
-            }
-
-            return;
-        }
-
+    /// <summary>Expected outcome: true for a real hit that is bigger than the best one already sent.</summary>
+    private static bool BeatsSentHit(string player, float damage)
+    {
+        bool real = !string.IsNullOrEmpty(player) && damage > 0f && !float.IsInfinity(damage); // NaN is never above 0
         float sentBest;
-        if (SentBestHit.TryGetValue(player, out sentBest) && damage <= sentBest)
+        bool beats = real && (!SentBestHit.TryGetValue(player, out sentBest) || damage > sentBest);
+        if (RuleLog.IsOn())
         {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("ReportTracker.QueueHighestHit:209", Number2,
-                    $"ReportTracker.QueueHighestHit: returns (line 209) - inputs (player={player}, damage={damage}, " +
-                    $"weapon={weapon}, enemy={enemy})");
-            }
-
-            return;
+            ModLog.Every("ReportTracker.BeatsSentHit", Number2,
+                $"ReportTracker.BeatsSentHit: player={player}, damage={damage}: returns {beats}");
         }
 
+        return beats;
+    }
+
+    /// <summary>Expected outcome: the waiting hit of the player, or null when too many players wait already.</summary>
+    private static PendingHit PendingHitOf(string player)
+    {
         PendingHit pending;
-        if (!PendingHits.TryGetValue(player, out pending))
+        if (!PendingHits.TryGetValue(player, out pending) && PendingHits.Count < MaxPendingPlayers)
         {
-            if (PendingHits.Count >= MaxPendingPlayers)
-            {
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("ReportTracker.QueueHighestHit:215", Number2,
-                        $"ReportTracker.QueueHighestHit: returns (line 215) - inputs (player={player}, " +
-                        $"damage={damage}, weapon={weapon}, enemy={enemy})");
-                }
-
-                return;
-            }
-
             pending = new PendingHit();
             PendingHits[player] = pending;
         }
 
-        if (damage <= pending.Damage)
+        if (RuleLog.IsOn())
         {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("ReportTracker.QueueHighestHit:222", Number2,
-                    $"ReportTracker.QueueHighestHit: returns (line 222) - inputs (player={player}, damage={damage}, " +
-                    $"weapon={weapon}, enemy={enemy})");
-            }
-
-            return;
+            ModLog.Every("ReportTracker.PendingHitOf", Number2,
+                $"ReportTracker.PendingHitOf: player={player}: returns {pending} ({PendingHits.Count} waiting)");
         }
 
-        pending.Damage = damage;
-        pending.Weapon = weapon;
-        pending.Enemy = enemy;
+        return pending;
     }
 }

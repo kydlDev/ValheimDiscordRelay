@@ -403,56 +403,72 @@ internal static partial class ReportTracker
 
     private static void ReportLocalDeath(DeathReport death)
     {
-        string playerName = death.PlayerName;
-        string killerNameKey = death.KillerNameKey;
-
         // A death by a player has no mob or boss behind it.
         string killerPrefab = death.KilledByPlayer ? null : death.KillerPrefab;
         string killerObjectKey = death.KilledByPlayer ? null : death.KillerObjectKey;
-        float finishingDamage = death.FinishingDamage;
-
         string killerName = string.IsNullOrWhiteSpace(killerPrefab)
             ? string.Empty
-            : EnglishNames.CreatureFromGame(killerNameKey, killerPrefab);
+            : EnglishNames.CreatureFromGame(death.KillerNameKey, killerPrefab);
         string cause = death.KilledByPlayer
             ? PlayerKillCause
-            : ResolveDeathCause(killerName, death.DeathText, death.EnvironmentCause, playerName);
+            : ResolveDeathCause(killerName, death.DeathText, death.EnvironmentCause, death.PlayerName);
 
-        RelayDiagnostics.Info("[Report] Death reported: player='" + playerName + "', cause='" + cause +
-                              "', killer prefab='" + (killerPrefab ?? string.Empty) +
-                              "', finishing hit=" + DescribeFinishingHit(finishingDamage, death.FinishingType) + ".");
-
+        RelayDiagnostics.Info("[Report] Death reported: player='" + death.PlayerName + "', cause='" + cause +
+                              "', killer prefab='" + (killerPrefab ?? string.Empty) + "', finishing hit=" +
+                              DescribeFinishingHit(death.FinishingDamage, death.FinishingType) + ".");
         if (IsServerProcess())
         {
-            ReportStats.RecordDeath(playerName);
-            ReportStats.RecordMobDeath(playerName, killerPrefab, killerName);
-            ReportStats.RecordDeathCause(playerName, cause, killerPrefab);
-            ReportStats.RecordDeathHit(playerName, cause, killerPrefab, finishingDamage, death.FinishingType);
-
-            if (!string.IsNullOrWhiteSpace(killerObjectKey))
-            {
-                ReportStats.RecordBossPlayerKill(killerPrefab, killerObjectKey);
-            }
+            RecordDeath(death, cause, killerPrefab, killerName, killerObjectKey);
         }
         else
         {
-            // The last field is the killer's object key for a boss death (empty otherwise); a server of an older build
-            // ignores it.
-            SendEvent(ReportProtocol.EventPlayerDeath, killerPrefab ?? string.Empty, cause,
-                killerObjectKey ?? string.Empty);
-
-            // The finishing hit of that death, as its own event (a server of an older build ignores it). The cause is
-            // sent exactly as above, so the server files the hit under the same cause.
-            if (finishingDamage > 0f)
-            {
-                SendDeathHit(cause, death.FinishingType, finishingDamage, killerPrefab);
-            }
+            SendDeath(death, cause, killerPrefab, killerObjectKey);
         }
 
         if (RuleLog.IsOn())
         {
             ModLog.Every("ReportTracker.ReportLocalDeath", Number2,
-                $"ReportTracker.ReportLocalDeath: player={playerName}, cause={cause}, killer={killerPrefab}");
+                $"ReportTracker.ReportLocalDeath: player={death.PlayerName}, cause={cause}, killer={killerPrefab}");
+        }
+    }
+
+    private static void RecordDeath(DeathReport death, string cause, string killerPrefab, string killerName,
+        string killerObjectKey)
+    {
+        ReportStats.RecordDeath(death.PlayerName);
+        ReportStats.RecordMobDeath(death.PlayerName, killerPrefab, killerName);
+        ReportStats.RecordDeathCause(death.PlayerName, cause, killerPrefab);
+        ReportStats.RecordDeathHit(death.PlayerName, cause, killerPrefab, death.FinishingDamage, death.FinishingType);
+        if (!string.IsNullOrWhiteSpace(killerObjectKey))
+        {
+            ReportStats.RecordBossPlayerKill(killerPrefab, killerObjectKey);
+        }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ReportTracker.RecordDeath", Number2,
+                $"ReportTracker.RecordDeath: player={death.PlayerName}, cause={cause}, boss key={killerObjectKey}");
+        }
+    }
+
+    private static void SendDeath(DeathReport death, string cause, string killerPrefab, string killerObjectKey)
+    {
+        // The last field is the killer's object key for a boss death (empty otherwise); a server of an older build
+        // ignores it.
+        SendEvent(ReportProtocol.EventPlayerDeath, killerPrefab ?? string.Empty, cause,
+            killerObjectKey ?? string.Empty);
+
+        // The finishing hit of that death, as its own event (a server of an older build ignores it). The cause is sent
+        // exactly as above, so the server files the hit under the same cause.
+        if (death.FinishingDamage > 0f)
+        {
+            SendDeathHit(cause, death.FinishingType, death.FinishingDamage, killerPrefab);
+        }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ReportTracker.SendDeath", Number2,
+                $"ReportTracker.SendDeath: cause={cause}, killer={killerPrefab}, hit={death.FinishingDamage}");
         }
     }
 

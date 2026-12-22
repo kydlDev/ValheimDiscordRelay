@@ -11,66 +11,63 @@ internal static partial class DeathQuotes
 
     private static string Fill(string template, string player, AttackerInfo attacker, string cause, bool discord)
     {
+        string filled = Token.Replace(template, match => ValueOf(match.Groups[1].Value, player, attacker, cause,
+            StartsSentence(template, match.Index), discord));
         if (RuleLog.IsOn())
         {
             ModLog.Every("DeathQuotes.Fill", Number2,
-                $"DeathQuotes.Fill(template={template}, player={player}, attacker={attacker}, cause={cause}, " +
-                $"discord={discord})");
+                $"DeathQuotes.Fill: template={template}, discord={discord}: returns {filled}");
         }
 
-        return Token.Replace(template, match =>
+        return filled;
+    }
+
+    /// <summary>Expected outcome: the text for one placeholder of a quote.</summary>
+    private static string ValueOf(string token, string player, AttackerInfo attacker, string cause,
+        bool startsSentence, bool discord)
+    {
+        string value;
+        switch (token)
         {
-            switch (match.Groups[1].Value)
-            {
-                case "Player.name":
-                {
-                    string fill = player;
-                    if (RuleLog.IsOn())
-                    {
-                        ModLog.Every("DeathQuotes.Fill:320", Number2, $"DeathQuotes.Fill: returns {fill} (line 320)");
-                    }
+            case "Player.name":
+                value = player;
+                break;
+            case "Creature.name":
+                value = ColoredName(attacker, startsSentence, discord);
+                break;
+            case "level":
+                value = Level(attacker, discord);
+                break;
+            case "star":
+                value = discord ? "\u2B50" : "star";
+                break;
+            default:
+                value = string.IsNullOrWhiteSpace(cause) ? "the elements" : cause;
+                break;
+        }
 
-                    return fill;
-                }
-                case "Creature.name":
-                    string name = CreatureName(attacker, StartsSentence(template, match.Index));
-                    return discord && IsColoredBoss(attacker)
-                        ? DeathMessageBuilder.AnsiColorStart + name + DeathMessageBuilder.AnsiReset
-                        : name;
-                case "level":
-                {
-                    string fillResult = Level(attacker, discord);
-                    if (RuleLog.IsOn())
-                    {
-                        ModLog.Every("DeathQuotes.Fill:327", Number2,
-                            $"DeathQuotes.Fill: returns {fillResult} (line 327)");
-                    }
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("DeathQuotes.ValueOf", Number2, $"DeathQuotes.ValueOf: token={token}: returns {value}");
+        }
 
-                    return fillResult;
-                }
-                case "star":
-                {
-                    string fillValue = discord ? "\u2B50" : "star";
-                    if (RuleLog.IsOn())
-                    {
-                        ModLog.Every("DeathQuotes.Fill:329", Number2,
-                            $"DeathQuotes.Fill: returns {fillValue} (line 329)");
-                    }
+        return value;
+    }
 
-                    return fillValue;
-                }
-                default:
-                {
-                    string fill2 = string.IsNullOrWhiteSpace(cause) ? "the elements" : cause;
-                    if (RuleLog.IsOn())
-                    {
-                        ModLog.Every("DeathQuotes.Fill:331", Number2, $"DeathQuotes.Fill: returns {fill2} (line 331)");
-                    }
+    private static string ColoredName(AttackerInfo attacker, bool startsSentence, bool discord)
+    {
+        string name = CreatureName(attacker, startsSentence);
+        if (discord && IsColoredBoss(attacker))
+        {
+            name = DeathMessageBuilder.AnsiColorStart + name + DeathMessageBuilder.AnsiReset;
+        }
 
-                    return fill2;
-                }
-            }
-        });
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("DeathQuotes.ColoredName", Number2, $"DeathQuotes.ColoredName: returns {name}");
+        }
+
+        return name;
     }
 
     /// <summary>

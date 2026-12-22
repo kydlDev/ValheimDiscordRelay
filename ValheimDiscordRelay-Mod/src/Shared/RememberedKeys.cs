@@ -144,66 +144,23 @@ internal sealed class RememberedKeys
     /// </returns>
     internal bool TryLoad(string key, string timeText)
     {
-        if (RuleLog.IsOn())
-        {
-            ModLog.Verbose($"RememberedKeys.TryLoad(key={key}, timeText={timeText})");
-        }
-
-        if (string.IsNullOrEmpty(key) || key.Length > MaxKeyChars)
-        {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Verbose(
-                    $"RememberedKeys.TryLoad: returns false (line 89) - inputs (key={key}, timeText={timeText})");
-            }
-
-            return false;
-        }
-
         DateTimeOffset when;
-        if (!DateTimeOffset.TryParse(
-                timeText == null ? null : timeText.Trim(),
-                CultureInfo.InvariantCulture,
-                DateTimeStyles.AssumeUniversal | DateTimeStyles.AdjustToUniversal,
-                out when))
-        {
-            {
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Verbose(
-                        $"RememberedKeys.TryLoad: returns false (line 98) - inputs (key={key}, timeText={timeText})");
-                }
-
-                return false;
-            }
-        }
-
+        bool readable = DateTimeOffset.TryParse(timeText?.Trim(), CultureInfo.InvariantCulture,
+            DateTimeStyles.AssumeUniversal | DateTimeStyles.AdjustToUniversal, out when);
+        bool usable = readable && !string.IsNullOrEmpty(key) && key.Length <= MaxKeyChars;
         DateTimeOffset now = KyClock.UtcNow;
         if (when > now)
         {
             when = now; // the clock went back: count the entry as added now
         }
 
-        if (now - when > _maxAge)
+        bool loaded = usable && now - when <= _maxAge && Add(key, when);
+        if (RuleLog.IsOn())
         {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Verbose(
-                    $"RememberedKeys.TryLoad: returns false (line 106) - inputs (key={key}, timeText={timeText})");
-            }
-
-            return false;
+            ModLog.Verbose($"RememberedKeys.TryLoad(key={key}, timeText={timeText}): returns {loaded}");
         }
 
-        {
-            bool add = Add(key, when);
-            if (RuleLog.IsOn())
-            {
-                ModLog.Verbose($"RememberedKeys.TryLoad: returns {add} (line 108)");
-            }
-
-            return add;
-        }
+        return loaded;
     }
 
     /// <summary>The text written to disk for a time, read back by <see cref="TryLoad" />.</summary>

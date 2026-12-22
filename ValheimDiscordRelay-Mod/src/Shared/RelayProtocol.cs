@@ -166,47 +166,22 @@ internal static class DiscordFormatting
         }
     }
 
+    /// <summary>The characters JSON writes as a backslash and a letter, and that letter at the same place.</summary>
+    private const string EscapedChars = "\\\"\b\f\n\r\t";
+
+    private const string EscapeLetters = "\\\"bfnrt";
+
     /// <summary>Appends one character, as a JSON escape when the character needs one.</summary>
     private static void AppendEscaped(StringBuilder sb, char c)
     {
-        string escape;
-        switch (c)
+        int known = EscapedChars.IndexOf(c);
+        string escape = known >= 0 ? "\\" + EscapeLetters[known] : null;
+        if (escape == null && c < FirstPrintableChar)
         {
-            case '\\':
-                escape = "\\\\";
-                break;
-            case '"':
-                escape = "\\\"";
-                break;
-            case '\b':
-                escape = "\\b";
-                break;
-            case '\f':
-                escape = "\\f";
-                break;
-            case '\n':
-                escape = "\\n";
-                break;
-            case '\r':
-                escape = "\\r";
-                break;
-            case '\t':
-                escape = "\\t";
-                break;
-            default:
-                escape = c < FirstPrintableChar ? "\\u" + ((int)c).ToString("x4", CultureInfo.InvariantCulture) : null;
-                break;
+            escape = "\\u" + ((int)c).ToString("x4", CultureInfo.InvariantCulture);
         }
 
-        if (escape != null)
-        {
-            sb.Append(escape);
-        }
-        else
-        {
-            sb.Append(c);
-        }
-
+        sb.Append(escape ?? c.ToString());
         if (RuleLog.IsOn())
         {
             ModLog.Every("DiscordFormatting.AppendEscaped", Number2,

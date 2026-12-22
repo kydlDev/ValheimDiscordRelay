@@ -125,184 +125,92 @@ internal sealed class AttackerInfo
     /// <returns>The snapshot, or null if the character has no usable name.</returns>
     internal static AttackerInfo FromCharacter(Character attacker, ZDOID attackerId)
     {
+        string raw = attacker == null ? null : Ask("name", attacker.GetHoverName, null);
+        string plain = string.IsNullOrWhiteSpace(raw) ? null : StripTags(raw);
+        AttackerInfo info = null;
+        if (!string.IsNullOrWhiteSpace(plain))
+        {
+            info = new AttackerInfo();
+            info.Name = plain;
+            info.AttackerId = attackerId;
+            info.CapturedAt = Time.unscaledTime;
+            info.IsPlayer = attacker is Player;
+            info.ReadColor(raw);
+            info.ReadBody(attacker);
+        }
+
         if (RuleLog.IsOn())
         {
             ModLog.Every("AttackerInfo.FromCharacter", Number2,
-                $"AttackerInfo.FromCharacter(attacker={attacker}, attackerId={attackerId})");
+                $"AttackerInfo.FromCharacter: attacker={attacker}, attackerId={attackerId}: returns {info}");
         }
 
-        if (attacker == null)
-        {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("AttackerInfo.FromCharacter:111", Number2,
-                    $"AttackerInfo.FromCharacter: returns null (line 111) - inputs (attacker={attacker}, " +
-                    $"attackerId={attackerId})");
-            }
+        return info;
+    }
 
-            return null;
-        }
-
-        string raw;
-        try
-        {
-            raw = attacker.GetHoverName();
-        }
-        catch (Exception ex)
-        {
-            if (RuleLog.IsOn())
-            {
-                RuleLog.Verbose($"AttackerInfo.119: caught {ex.GetType().FullName}: {ex.Message}");
-            }
-
-            RelayDiagnostics.Debug("Could not read attacker name: " + ex.Message);
-            {
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("AttackerInfo.FromCharacter:121", Number2,
-                        $"AttackerInfo.FromCharacter: returns null (line 121) - inputs (attacker={attacker}, " +
-                        $"attackerId={attackerId})");
-                }
-
-                return null;
-            }
-        }
-
-        if (string.IsNullOrWhiteSpace(raw))
-        {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("AttackerInfo.FromCharacter:125", Number2,
-                    $"AttackerInfo.FromCharacter: returns null (line 125) - inputs (attacker={attacker}, " +
-                    $"attackerId={attackerId})");
-            }
-
-            return null;
-        }
-
-        string plain = StripTags(raw);
-        if (string.IsNullOrWhiteSpace(plain))
-        {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("AttackerInfo.FromCharacter:129", Number2,
-                    $"AttackerInfo.FromCharacter: returns null (line 129) - inputs (attacker={attacker}, " +
-                    $"attackerId={attackerId})");
-            }
-
-            return null;
-        }
-
-        var info = new AttackerInfo();
-        info.Name = plain;
-        info.AttackerId = attackerId;
-        info.CapturedAt = Time.unscaledTime;
-        info.IsPlayer = attacker is Player;
-
-        try
-        {
-            info.Position = attacker.GetCenterPoint();
-            info.HasPosition = true;
-        }
-        catch (Exception ex)
-        {
-            if (RuleLog.IsOn())
-            {
-                RuleLog.Verbose($"AttackerInfo.144: caught {ex.GetType().FullName}: {ex.Message}");
-            }
-
-            RelayDiagnostics.Debug("Could not read attacker position: " + ex.Message);
-        }
-
-        Match color = ColorOpenTag.Match(raw);
+    private void ReadColor(string rawName)
+    {
+        Match color = ColorOpenTag.Match(rawName);
         if (color.Success)
         {
-            info.HasColorTag = true;
-            info.ColorValue = color.Groups[1].Value.Trim();
+            HasColorTag = true;
+            ColorValue = color.Groups[1].Value.Trim();
         }
 
-        try
+        if (RuleLog.IsOn())
         {
-            info.Level = Mathf.Max(1, attacker.GetLevel());
+            ModLog.Every("AttackerInfo.ReadColor", Number2, $"AttackerInfo.ReadColor: color={ColorValue}");
         }
-        catch (Exception caught)
-        {
-            if (RuleLog.IsOn())
-            {
-                RuleLog.Verbose($"AttackerInfo.161: caught {caught.GetType().FullName}: {caught.Message}");
-            }
+    }
 
-            info.Level = 1;
-        }
-
-        try
-        {
-            info.IsBoss = attacker.IsBoss();
-        }
-        catch (Exception caught)
-        {
-            if (RuleLog.IsOn())
-            {
-                RuleLog.Verbose($"AttackerInfo.171: caught {caught.GetType().FullName}: {caught.Message}");
-            }
-
-            info.IsBoss = false;
-        }
-
-        info.IsGameBoss = info.IsBoss && !info.IsPlayer;
+    /// <summary>What the game knows about the creature; each part that cannot be read any more keeps its default.</summary>
+    private void ReadBody(Character attacker)
+    {
+        Vector3? center = Ask<Vector3?>("position", () => attacker.GetCenterPoint(), null);
+        HasPosition = center.HasValue;
+        Position = center ?? Position;
+        Level = Ask("level", () => Mathf.Max(1, attacker.GetLevel()), 1);
+        IsBoss = Ask("boss flag", attacker.IsBoss, false);
+        IsGameBoss = IsBoss && !IsPlayer;
 
         // Enemies whose display name carries a colour tag are special/boss-like: treat them as bosses.
-        if (info.HasColorTag)
+        IsBoss |= HasColorTag;
+        PrefabName = Ask("prefab name",
+            () => attacker.gameObject == null ? PrefabName : BossCatalog.CleanPrefabName(attacker.gameObject.name),
+            PrefabName);
+        NameKey = IsPlayer ? NameKey : Ask("name key", () => attacker.m_name, NameKey);
+        IsAnimal = !IsPlayer && !IsBoss && DeathQuotes.IsAnimalPrefab(PrefabName);
+        if (RuleLog.IsOn())
         {
-            info.IsBoss = true;
+            ModLog.Every("AttackerInfo.ReadBody", Number2,
+                $"AttackerInfo.ReadBody: prefab={PrefabName}, level={Level}, boss={IsBoss}, animal={IsAnimal}");
         }
+    }
 
+    /// <summary>
+    ///     Reads one value of a creature that may be gone already. Expected outcome: the value, or
+    ///     <paramref name="fallback" /> when the game throws.
+    /// </summary>
+    private static T Ask<T>(string what, Func<T> read, T fallback)
+    {
+        T value;
         try
         {
-            if (attacker.gameObject != null)
-            {
-                info.PrefabName = BossCatalog.CleanPrefabName(attacker.gameObject.name);
-            }
+            value = read();
         }
         catch (Exception ex)
         {
-            if (RuleLog.IsOn())
-            {
-                RuleLog.Verbose($"AttackerInfo.188: caught {ex.GetType().FullName}: {ex.Message}");
-            }
-
-            RelayDiagnostics.Debug("Could not read attacker prefab name: " + ex.Message);
+            RuleLog.Verbose($"AttackerInfo.Ask: caught {ex.GetType().FullName}: {ex.Message}");
+            RelayDiagnostics.Debug("Could not read attacker " + what + ": " + ex.Message);
+            value = fallback;
         }
 
-        if (!info.IsPlayer)
+        if (RuleLog.IsOn())
         {
-            try
-            {
-                info.NameKey = attacker.m_name;
-            }
-            catch (Exception ex)
-            {
-                if (RuleLog.IsOn())
-                {
-                    RuleLog.Verbose($"AttackerInfo.200: caught {ex.GetType().FullName}: {ex.Message}");
-                }
-
-                RelayDiagnostics.Debug("Could not read attacker name key: " + ex.Message);
-            }
+            ModLog.Every("AttackerInfo.Ask", Number2, $"AttackerInfo.Ask: {what}: returns {value}");
         }
 
-        info.IsAnimal = !info.IsPlayer && !info.IsBoss && DeathQuotes.IsAnimalPrefab(info.PrefabName);
-
-        {
-            AttackerInfo fromCharacter = info;
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("AttackerInfo.FromCharacter:202", Number2,
-                    $"AttackerInfo.FromCharacter: returns {fromCharacter} (line 202)");
-            }
-
-            return fromCharacter;
-        }
+        return value;
     }
 
     /// <summary>Repeats <paramref name="glyph" /> once per star.</summary>

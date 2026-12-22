@@ -1,5 +1,6 @@
 // ReportTracker.Part3.cs - more members of ReportTracker (class split: no class over 500 lines)
 
+using System;
 using KydlCore.Common;
 using ValheimDiscordRelay.Core;
 using ValheimDiscordRelay.Features.BossDeath.Domain;
@@ -8,6 +9,15 @@ namespace ValheimDiscordRelay.Features.WeeklyReport.Infrastructure;
 
 internal static partial class ReportTracker
 {
+    /// <summary>A word of the death message and the cause it means; the first match counts.</summary>
+    private static readonly string[][] CauseWords =
+    {
+        new[] { "drown", "Drowning" }, new[] { "tree", "Falling tree" }, new[] { "fall", "Fall damage" },
+        new[] { "fell", "Fall damage" }, new[] { "poison", "Poison" }, new[] { "burn", "Burning" },
+        new[] { "fire", "Burning" }, new[] { "smoke", "Smoke" }, new[] { "freez", "Freezing" },
+        new[] { "frost", "Freezing" }, new[] { "starv", "Starvation" }, new[] { "impact", "Impact damage" }
+    };
+
     /// <summary>
     ///     The cause of death for the report: the killer's name (already English, or a key for the server to finish),
     ///     or for a death without a killer the environmental cause the game's hit type gave ("Drowning", "Fall
@@ -18,39 +28,25 @@ internal static partial class ReportTracker
     private static string ResolveDeathCause(string killerName, string deathText, string environmentCause,
         string playerName)
     {
+        string mob = BossCatalog.StripTags(killerName ?? string.Empty).Trim();
+        string environment = BossCatalog.StripTags(environmentCause ?? string.Empty).Trim();
+        string named = mob.Length > 0 ? mob : environment;
+        string cause = named.Length > 0 ? BossCatalog.CapitalizeFirst(named) : CauseInText(deathText, playerName);
         if (RuleLog.IsOn())
         {
             ModLog.Every("ReportTracker.ResolveDeathCause", Number2,
-                $"ReportTracker.ResolveDeathCause(killerName={killerName}, deathText={deathText}, " +
-                $"environmentCause={environmentCause}, playerName={playerName})");
+                $"ReportTracker.ResolveDeathCause: killer={killerName}, environment={environmentCause}: returns {cause}");
         }
 
-        string mob = BossCatalog.StripTags(killerName ?? string.Empty).Trim();
-        if (mob.Length > 0)
-        {
-            string resolveDeathCause = BossCatalog.CapitalizeFirst(mob);
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("ReportTracker.ResolveDeathCause:269", Number2,
-                    $"ReportTracker.ResolveDeathCause: returns {resolveDeathCause} (line 269)");
-            }
+        return cause;
+    }
 
-            return resolveDeathCause;
-        }
-
-        string environment = BossCatalog.StripTags(environmentCause ?? string.Empty).Trim();
-        if (environment.Length > 0)
-        {
-            string resolveDeathCauseResult = BossCatalog.CapitalizeFirst(environment);
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("ReportTracker.ResolveDeathCause:273", Number2,
-                    $"ReportTracker.ResolveDeathCause: returns {resolveDeathCauseResult} (line 273)");
-            }
-
-            return resolveDeathCauseResult;
-        }
-
+    /// <summary>
+    ///     The first word of <see cref="CauseWords" /> in the death message (without the player's name, which may hold
+    ///     such a word).
+    /// </summary>
+    private static string CauseInText(string deathText, string playerName)
+    {
         string text = deathText ?? string.Empty;
         if (!string.IsNullOrWhiteSpace(playerName))
         {
@@ -58,134 +54,14 @@ internal static partial class ReportTracker
         }
 
         text = text.ToLowerInvariant();
-
-        if (text.Contains("drown"))
+        string[] found = Array.Find(CauseWords, entry => text.Contains(entry[0]));
+        string cause = found == null ? "Unknown / environment" : found[1];
+        if (RuleLog.IsOn())
         {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("ReportTracker.ResolveDeathCause:280", Number2,
-                    $"ReportTracker.ResolveDeathCause: returns \"Drowning\" (line 280) - inputs " +
-                    $"(killerName={killerName}, deathText={deathText}, environmentCause={environmentCause}, " +
-                    $"playerName={playerName})");
-            }
-
-            return "Drowning";
+            ModLog.Every("ReportTracker.CauseInText", Number2,
+                $"ReportTracker.CauseInText: text={text}: returns {cause}");
         }
 
-        if (text.Contains("tree"))
-        {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("ReportTracker.ResolveDeathCause:281", Number2,
-                    $"ReportTracker.ResolveDeathCause: returns \"Falling tree\" (line 281) - inputs " +
-                    $"(killerName={killerName}, deathText={deathText}, environmentCause={environmentCause}, " +
-                    $"playerName={playerName})");
-            }
-
-            return "Falling tree";
-        }
-
-        if (text.Contains("fall") || text.Contains("fell"))
-        {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("ReportTracker.ResolveDeathCause:282", Number2,
-                    $"ReportTracker.ResolveDeathCause: returns \"Fall damage\" (line 282) - inputs " +
-                    $"(killerName={killerName}, deathText={deathText}, environmentCause={environmentCause}, " +
-                    $"playerName={playerName})");
-            }
-
-            return "Fall damage";
-        }
-
-        if (text.Contains("poison"))
-        {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("ReportTracker.ResolveDeathCause:283", Number2,
-                    $"ReportTracker.ResolveDeathCause: returns \"Poison\" (line 283) - inputs " +
-                    $"(killerName={killerName}, deathText={deathText}, environmentCause={environmentCause}, " +
-                    $"playerName={playerName})");
-            }
-
-            return "Poison";
-        }
-
-        if (text.Contains("burn") || text.Contains("fire"))
-        {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("ReportTracker.ResolveDeathCause:284", Number2,
-                    $"ReportTracker.ResolveDeathCause: returns \"Burning\" (line 284) - inputs " +
-                    $"(killerName={killerName}, deathText={deathText}, environmentCause={environmentCause}, " +
-                    $"playerName={playerName})");
-            }
-
-            return "Burning";
-        }
-
-        if (text.Contains("smoke"))
-        {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("ReportTracker.ResolveDeathCause:285", Number2,
-                    $"ReportTracker.ResolveDeathCause: returns \"Smoke\" (line 285) - inputs " +
-                    $"(killerName={killerName}, deathText={deathText}, environmentCause={environmentCause}, " +
-                    $"playerName={playerName})");
-            }
-
-            return "Smoke";
-        }
-
-        if (text.Contains("freez") || text.Contains("frost"))
-        {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("ReportTracker.ResolveDeathCause:286", Number2,
-                    $"ReportTracker.ResolveDeathCause: returns \"Freezing\" (line 286) - inputs " +
-                    $"(killerName={killerName}, deathText={deathText}, environmentCause={environmentCause}, " +
-                    $"playerName={playerName})");
-            }
-
-            return "Freezing";
-        }
-
-        if (text.Contains("starv"))
-        {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("ReportTracker.ResolveDeathCause:287", Number2,
-                    $"ReportTracker.ResolveDeathCause: returns \"Starvation\" (line 287) - inputs " +
-                    $"(killerName={killerName}, deathText={deathText}, environmentCause={environmentCause}, " +
-                    $"playerName={playerName})");
-            }
-
-            return "Starvation";
-        }
-
-        if (text.Contains("impact"))
-        {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("ReportTracker.ResolveDeathCause:288", Number2,
-                    $"ReportTracker.ResolveDeathCause: returns \"Impact damage\" (line 288) - inputs " +
-                    $"(killerName={killerName}, deathText={deathText}, environmentCause={environmentCause}, " +
-                    $"playerName={playerName})");
-            }
-
-            return "Impact damage";
-        }
-
-        {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("ReportTracker.ResolveDeathCause:289", Number2,
-                    $"ReportTracker.ResolveDeathCause: returns \"Unknown / environment\" (line 289) - inputs " +
-                    $"(killerName={killerName}, deathText={deathText}, environmentCause={environmentCause}, " +
-                    $"playerName={playerName})");
-            }
-
-            return "Unknown / environment";
-        }
+        return cause;
     }
 }

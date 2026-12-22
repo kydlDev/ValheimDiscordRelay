@@ -69,94 +69,52 @@ internal static class ReportWindowRpc
     /// </summary>
     internal static bool RequestSnapshot()
     {
+        bool asked = false;
         try
         {
             ZNet znet = ZNet.instance;
-            if (znet == null)
-            {
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("ReportWindowRpc.RequestSnapshot:57", Number2,
-                        $"ReportWindowRpc.RequestSnapshot: returns false (line 57) - when znet == null: znet={znet}");
-                }
-
-                return false;
-            }
-
-            if (znet.IsServer())
+            if (znet != null && znet.IsServer())
             {
                 ReportWindow.Receive(ReportSnapshotCodec.BuildCurrent());
-                {
-                    if (RuleLog.IsOn())
-                    {
-                        ModLog.Every("ReportWindowRpc.RequestSnapshot:62", Number2,
-                            $"ReportWindowRpc.RequestSnapshot: returns true (line 62) - returns {true}");
-                    }
-
-                    return true;
-                }
+                asked = true;
             }
-
-            if (ZRoutedRpc.instance == null)
+            else
             {
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("ReportWindowRpc.RequestSnapshot:66", Number2,
-                        $"ReportWindowRpc.RequestSnapshot: returns false (line 66) - when ZRoutedRpc.instance == " +
-                        $"null: ZRoutedRpc.instance={ZRoutedRpc.instance}");
-                }
-
-                return false;
-            }
-
-            ZNetPeer serverPeer = znet.GetServerPeer();
-            if (serverPeer == null)
-            {
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("ReportWindowRpc.RequestSnapshot:70", Number2,
-                        $"ReportWindowRpc.RequestSnapshot: returns false (line 70) - when serverPeer == null: " +
-                        $"serverPeer={serverPeer}");
-                }
-
-                return false;
-            }
-
-            var package = new ZPackage();
-            package.Write(ReportProtocol.ProtocolVersion);
-
-            ZRoutedRpc.instance.InvokeRoutedRPC(
-                serverPeer.m_uid,
-                ReportProtocol.SnapshotRequestRpcName, package);
-
-            {
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("ReportWindowRpc.RequestSnapshot:80", Number2,
-                        $"ReportWindowRpc.RequestSnapshot: returns true (line 80) - returns {true}");
-                }
-
-                return true;
+                asked = AskServer(znet == null ? null : znet.GetServerPeer());
             }
         }
         catch (Exception ex)
         {
-            if (RuleLog.IsOn())
-            {
-                RuleLog.Verbose($"ReportWindowRpc.80: caught {ex.GetType().FullName}: {ex.Message}");
-            }
-
+            RuleLog.Verbose($"ReportWindowRpc.RequestSnapshot: caught {ex.GetType().FullName}: {ex.Message}");
             RelayDiagnostics.Error("[Report] Could not ask the server for the weekly report.", ex);
-            {
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("ReportWindowRpc.RequestSnapshot:85", Number2,
-                        $"ReportWindowRpc.RequestSnapshot: returns false (line 85) - returns {false}");
-                }
-
-                return false;
-            }
         }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ReportWindowRpc.RequestSnapshot", Number2,
+                $"ReportWindowRpc.RequestSnapshot: returns {asked}");
+        }
+
+        return asked;
+    }
+
+    private static bool AskServer(ZNetPeer serverPeer)
+    {
+        bool canAsk = serverPeer != null && ZRoutedRpc.instance != null;
+        if (canAsk)
+        {
+            var package = new ZPackage();
+            package.Write(ReportProtocol.ProtocolVersion);
+            ZRoutedRpc.instance.InvokeRoutedRPC(serverPeer.m_uid, ReportProtocol.SnapshotRequestRpcName, package);
+        }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ReportWindowRpc.AskServer", Number2,
+                $"ReportWindowRpc.AskServer: peer={serverPeer}: returns {canAsk}");
+        }
+
+        return canAsk;
     }
 
     /// <summary>
