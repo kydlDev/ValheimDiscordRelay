@@ -104,7 +104,7 @@ internal static partial class ReportEmbedBuilder
 
         for (int t = 0; t < tabs.Count && messages.Count < MaxMessages; t++)
         {
-            AddTabMessages(messages, snapshot, tabs[t], pagesOfTab[t], title, description, truncated);
+            AddTabMessages(messages, snapshot, tabs[t], pagesOfTab[t].ToArray(), title, description, truncated);
         }
 
         if (RuleLog.IsOn())
@@ -119,14 +119,14 @@ internal static partial class ReportEmbedBuilder
 
     /// <summary>One message per page of the tab, as long as the report has room for messages.</summary>
     private static void AddTabMessages(List<string> messages, ReportSnapshot snapshot, TabContent tab,
-        List<List<EmbedField>> pages, string title, string description, bool truncated)
+        List<EmbedField>[] pages, string title, string description, bool truncated)
     {
-        for (int p = 0; p < pages.Count && messages.Count < MaxMessages; p++)
+        for (int p = 0; p < pages.Length && messages.Count < MaxMessages; p++)
         {
             string footer = tab.Legend;
-            if (pages.Count > 1)
+            if (pages.Length > 1)
             {
-                footer += " · Page " + PageOf(p, pages.Count);
+                footer += " · Page " + PageOf(p, pages.Length);
             }
 
             if (truncated && messages.Count == MaxMessages - 1)
@@ -135,9 +135,9 @@ internal static partial class ReportEmbedBuilder
             }
 
             string pageTitle = title + " — " + tab.Name;
-            if (pages.Count > 1)
+            if (pages.Length > 1)
             {
-                pageTitle += " (" + PageOf(p, pages.Count) + ")";
+                pageTitle += " (" + PageOf(p, pages.Length) + ")";
             }
 
             string pageDescription = description;
@@ -152,7 +152,7 @@ internal static partial class ReportEmbedBuilder
         if (RuleLog.IsOn())
         {
             ModLog.Every("Column.AddTabMessages", Number23,
-                $"Column.AddTabMessages: tab={tab.Name}, pages={pages.Count}, messages={messages.Count}");
+                $"Column.AddTabMessages: tab={tab.Name}, pages={pages.Length}, messages={messages.Count}");
         }
     }
 

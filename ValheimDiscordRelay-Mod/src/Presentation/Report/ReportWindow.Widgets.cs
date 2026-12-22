@@ -97,12 +97,12 @@ public sealed partial class ReportWindow
     /// </summary>
     private sealed class ScrollPane : VisualElement
     {
-        private const float Number0p52 = 0.5f;
+        private const float HalfFraction = 0.5f;
 
-        private const double Number2 = 2d;
-        private const float Number0p5 = 0.5f;
+        private const double LogSeconds = 2d;
+        private const float HalfPixel = 0.5f;
         private const float Epsilon0p001 = 0.001f;
-        private const float Number22 = 2f;
+        private const float Twice = 2f;
 
         private const float WheelStep = 3f * RowHeight;
         private const float MinThumb = 24f;
@@ -124,7 +124,7 @@ public sealed partial class ReportWindow
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ScrollPane.ScrollPane", Number2,
+                ModLog.Every("ScrollPane.ScrollPane", LogSeconds,
                     $"ScrollPane.ScrollPane: _viewport={_viewport}, _track={_track}");
             }
 
@@ -158,8 +158,8 @@ public sealed partial class ReportWindow
             _thumb.AddToClassList("vdr-scroll-thumb");
             ResetBox(_thumb);
             _thumb.style.position = Position.Absolute;
-            _thumb.style.left = Number22;
-            _thumb.style.right = Number22;
+            _thumb.style.left = Twice;
+            _thumb.style.right = Twice;
             _thumb.style.top = 0f;
             _thumb.style.height = MinThumb;
             _thumb.style.display = DisplayStyle.None;
@@ -283,7 +283,7 @@ public sealed partial class ReportWindow
 
             float travel = _track.layout.height - _thumb.layout.height;
             float max = Content.layout.height - _viewport.layout.height;
-            if (float.IsNaN(travel) || float.IsNaN(max) || travel <= Number0p5 || max <= Number0p52)
+            if (float.IsNaN(travel) || float.IsNaN(max) || travel <= HalfPixel || max <= HalfFraction)
             {
                 if (RuleLog.IsOn())
                 {
@@ -326,7 +326,7 @@ public sealed partial class ReportWindow
             _offset = Mathf.Min(_offset, max);
             Content.style.top = -_offset;
 
-            bool scrolls = known && max > Number0p5;
+            bool scrolls = known && max > HalfPixel;
             _thumb.style.display = scrolls ? DisplayStyle.Flex : DisplayStyle.None;
             if (scrolls)
             {
@@ -335,7 +335,7 @@ public sealed partial class ReportWindow
 
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ScrollPane.Refresh", Number2,
+                ModLog.Every("ScrollPane.Refresh", LogSeconds,
                     $"ScrollPane.Refresh: scrolls={scrolls}, offset={_offset}, max={max}");
             }
         }
@@ -353,7 +353,7 @@ public sealed partial class ReportWindow
             _thumb.style.top = (trackHeight - thumbHeight) * (_offset / max);
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ScrollPane.PlaceThumb", Number2,
+                ModLog.Every("ScrollPane.PlaceThumb", LogSeconds,
                     $"ScrollPane.PlaceThumb: track={trackHeight}, thumb={thumbHeight}");
             }
         }

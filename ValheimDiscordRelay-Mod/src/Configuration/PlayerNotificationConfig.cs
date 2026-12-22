@@ -41,55 +41,41 @@ internal static class PlayerNotificationConfig
     ///     Anything that is not an http/https URL is ignored (with one warning) rather than sent to Discord.
     /// </summary>
     /// <param name="arrival">True for a join message, false for a leave message.</param>
-    internal static string GetAvatarUrl(bool arrival)
+    internal static string AvatarFor(bool arrival)
     {
+        ConfigEntry<string> entry = arrival ? ArrivalAvatarUrl : LeaveAvatarUrl;
+        string value = entry == null || entry.Value == null ? string.Empty : entry.Value.Trim();
+        bool usable = value.StartsWith("http://", StringComparison.OrdinalIgnoreCase) ||
+                      value.StartsWith("https://", StringComparison.OrdinalIgnoreCase);
+        if (value.Length > 0 && !usable)
+        {
+            WarnBadAvatar(entry.Definition.Key, value);
+        }
+
+        string avatar = usable ? value : null;
         if (RuleLog.IsOn())
         {
-            ModLog.Every("PlayerNotificationConfig.GetAvatarUrl", Number2,
-                $"PlayerNotificationConfig.GetAvatarUrl(arrival={arrival})");
+            ModLog.Every("PlayerNotificationConfig.AvatarFor", Number2,
+                $"PlayerNotificationConfig.AvatarFor: arrival={arrival}: returns {avatar}");
         }
 
-        ConfigEntry<string> entry = arrival ? ArrivalAvatarUrl : LeaveAvatarUrl;
-        if (entry == null || string.IsNullOrWhiteSpace(entry.Value))
-        {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("PlayerNotificationConfig.GetAvatarUrl:48", Number2,
-                    $"PlayerNotificationConfig.GetAvatarUrl: returns null (line 48) - inputs (arrival={arrival})");
-            }
+        return avatar;
+    }
 
-            return null;
-        }
-
-        string value = entry.Value.Trim();
-        if (value.StartsWith("http://", StringComparison.OrdinalIgnoreCase) ||
-            value.StartsWith("https://", StringComparison.OrdinalIgnoreCase))
-        {
-            string getAvatarUrl = value;
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("PlayerNotificationConfig.GetAvatarUrl:53", Number2,
-                    $"PlayerNotificationConfig.GetAvatarUrl: returns {getAvatarUrl} (line 53)");
-            }
-
-            return getAvatarUrl;
-        }
-
-        if (!string.Equals(_lastBadAvatarWarned, value, StringComparison.Ordinal))
+    private static void WarnBadAvatar(string key, string value)
+    {
+        bool isNew = !string.Equals(_lastBadAvatarWarned, value, StringComparison.Ordinal);
+        if (isNew)
         {
             _lastBadAvatarWarned = value;
-            RelayDiagnostics.Warning("[PlayerNotifications] " + entry.Definition.Key +
+            RelayDiagnostics.Warning("[PlayerNotifications] " + key +
                                      " is not an http/https URL; using the webhook's default icon.");
         }
 
+        if (RuleLog.IsOn())
         {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("PlayerNotificationConfig.GetAvatarUrl:61", Number2,
-                    $"PlayerNotificationConfig.GetAvatarUrl: returns null (line 61) - inputs (arrival={arrival})");
-            }
-
-            return null;
+            ModLog.Every("PlayerNotificationConfig.WarnBadAvatar", Number2,
+                $"PlayerNotificationConfig.WarnBadAvatar: key={key}, value={value}, new={isNew}");
         }
     }
 }

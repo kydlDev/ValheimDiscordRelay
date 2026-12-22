@@ -20,73 +20,25 @@ internal static class ReportEmbedText
     /// </summary>
     internal static string FormatBossHit(ReportBossKill kill)
     {
+        string text = "-";
+        if (kill.HighestHit > 0.0)
+        {
+            string by = string.IsNullOrEmpty(kill.HighestHitBy)
+                ? string.Empty
+                : " - " + BossCatalog.EscapeDiscordMarkdown(kill.HighestHitBy);
+            string weapon = string.IsNullOrEmpty(kill.HighestHitWeapon)
+                ? string.Empty
+                : " (" + BossCatalog.EscapeDiscordMarkdown(kill.HighestHitWeapon) + ")";
+            text = ReportEmbedBuilder.Number(Math.Round(kill.HighestHit)) + by + weapon;
+        }
+
         if (RuleLog.IsOn())
         {
-            ModLog.Every("Column.FormatBossHit", Number2, $"Column.FormatBossHit(kill={kill})");
+            ModLog.Every("ReportEmbedText.FormatBossHit", Number2,
+                $"ReportEmbedText.FormatBossHit: kill={kill}: returns {text}");
         }
 
-        if (kill.HighestHit <= 0.0)
-        {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("Column.FormatBossHit:365", Number2,
-                    $"Column.FormatBossHit: returns \"-\" (line 365) - inputs (kill={kill})");
-            }
-
-            return "-";
-        }
-
-        string text = ReportEmbedBuilder.Number(Math.Round(kill.HighestHit));
-        bool hasPlayer = !string.IsNullOrEmpty(kill.HighestHitBy);
-        bool hasWeapon = !string.IsNullOrEmpty(kill.HighestHitWeapon);
-
-        if (hasPlayer && hasWeapon)
-        {
-            string formatBossHit = text + " — " + BossCatalog.EscapeDiscordMarkdown(kill.HighestHitBy) + " (" +
-                                   BossCatalog.EscapeDiscordMarkdown(kill.HighestHitWeapon) + ")";
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("Column.FormatBossHit:372", Number2,
-                    $"Column.FormatBossHit: returns {formatBossHit} (line 372)");
-            }
-
-            return formatBossHit;
-        }
-
-        if (hasPlayer)
-        {
-            string formatBossHitResult = text + " — " + BossCatalog.EscapeDiscordMarkdown(kill.HighestHitBy);
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("Column.FormatBossHit:375", Number2,
-                    $"Column.FormatBossHit: returns {formatBossHitResult} (line 375)");
-            }
-
-            return formatBossHitResult;
-        }
-
-        if (hasWeapon)
-        {
-            string formatBossHitValue = text + " (" + BossCatalog.EscapeDiscordMarkdown(kill.HighestHitWeapon) + ")";
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("Column.FormatBossHit:378", Number2,
-                    $"Column.FormatBossHit: returns {formatBossHitValue} (line 378)");
-            }
-
-            return formatBossHitValue;
-        }
-
-        {
-            string formatBossHit2 = text;
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("Column.FormatBossHit:380", Number2,
-                    $"Column.FormatBossHit: returns {formatBossHit2} (line 380)");
-            }
-
-            return formatBossHit2;
-        }
+        return text;
     }
 
     /// <summary>A Discord timestamp: every reader sees it in their own time zone.</summary>
@@ -111,74 +63,52 @@ internal static class ReportEmbedText
 
     internal static string BuildBossesValue(ReportSnapshot snapshot)
     {
+        int total = snapshot.BossKills.Count;
+        string value = "0";
+        if (total > 0)
+        {
+            string list = BossList(snapshot.BossKills);
+            if (list.Length > ReportEmbedBuilder.MaxBossListChars)
+            {
+                list = list.Substring(0, ReportEmbedBuilder.MaxBossListChars - 1) + ".";
+            }
+
+            value = "**" + total.ToString(CultureInfo.InvariantCulture) + "**\n" + list;
+        }
+
         if (RuleLog.IsOn())
         {
-            ModLog.Every("Column.BuildBossesValue", Number2, $"Column.BuildBossesValue(snapshot={snapshot})");
+            ModLog.Every("ReportEmbedText.BuildBossesValue", Number2,
+                $"ReportEmbedText.BuildBossesValue: returns {value}");
         }
 
-        int total = snapshot.BossKills.Count;
-        if (total == 0)
-        {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("Column.BuildBossesValue:411", Number2,
-                    $"Column.BuildBossesValue: returns \"0\" (line 411) - inputs (snapshot={snapshot})");
-            }
+        return value;
+    }
 
-            return "0";
-        }
-
-        // Eikthyr, The Elder x2 ... in the order the bosses were first killed.
+    /// <summary>Eikthyr, The Elder x2 ... in the order the bosses were first killed.</summary>
+    private static string BossList(List<ReportBossKill> kills)
+    {
         var order = new List<string>();
         var counts = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
-
-        foreach (ReportBossKill kill in snapshot.BossKills)
+        foreach (ReportBossKill kill in kills)
         {
             int existing;
-            if (counts.TryGetValue(kill.Boss, out existing))
+            if (!counts.TryGetValue(kill.Boss, out existing))
             {
-                counts[kill.Boss] = existing + 1;
-            }
-            else
-            {
-                counts[kill.Boss] = 1;
                 order.Add(kill.Boss);
             }
+
+            counts[kill.Boss] = existing + 1;
         }
 
-        var names = new StringBuilder();
-        foreach (string boss in order)
+        string list = string.Join(", ", order.ConvertAll(boss => BossCatalog.EscapeDiscordMarkdown(boss) +
+            (counts[boss] > 1 ? " x" + counts[boss].ToString(CultureInfo.InvariantCulture) : string.Empty)));
+        if (RuleLog.IsOn())
         {
-            if (names.Length > 0)
-            {
-                names.Append(", ");
-            }
-
-            names.Append(BossCatalog.EscapeDiscordMarkdown(boss));
-
-            int count = counts[boss];
-            if (count > 1)
-            {
-                names.Append(" ×").Append(count.ToString(CultureInfo.InvariantCulture));
-            }
+            ModLog.Every("ReportEmbedText.BossList", Number2, $"ReportEmbedText.BossList: returns {list}");
         }
 
-        string list = names.ToString();
-        if (list.Length > ReportEmbedBuilder.MaxBossListChars)
-        {
-            list = list.Substring(0, ReportEmbedBuilder.MaxBossListChars - 1) + "…";
-        }
-
-        {
-            string buildBossesValue = "**" + total.ToString(CultureInfo.InvariantCulture) + "**\n" + list;
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("Column.BuildBossesValue:448", Number2,
-                    $"Column.BuildBossesValue: returns {buildBossesValue} (line 448)");
-            }
-
-            return buildBossesValue;
-        }
+        return list;
     }
 
     internal static string BuildTopDamageValue(ReportSnapshot snapshot)

@@ -450,7 +450,7 @@ internal static class PlayerNotifications
         string json = DiscordFormatting.BuildWebhookJson(
             PlayerNotificationConfig.WebhookName,
             content,
-            PlayerNotificationConfig.GetAvatarUrl(arrival));
+            PlayerNotificationConfig.AvatarFor(arrival));
 
         ServerRelay.EnqueueJson(url, json, label);
     }

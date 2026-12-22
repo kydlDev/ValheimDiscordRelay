@@ -9,9 +9,9 @@ namespace ValheimDiscordRelay.Features.BossDeath.Infrastructure;
 internal sealed class BossVideoJob
 {
     internal string BossName { get; set; }
-    internal string WebhookUrl { get; set; }
+    internal string Webhook { get; set; }
     internal string Username { get; set; }
-    internal string AvatarUrl { get; set; }
+    internal string Avatar { get; set; }
 
     /// <summary>The staged frames, each with the time it is shown.</summary>
     internal List<StagedFrame> Frames { get; set; }

@@ -8,6 +8,8 @@ namespace ValheimDiscordRelay.Presentation.Report;
 
 public sealed partial class ReportWindow
 {
+    private static readonly string CloseSign = "X";
+
     private const float Number3Float = 3f;
     private const float Number28 = 28f;
     private const float Number20 = 20f;
@@ -101,7 +103,7 @@ public sealed partial class ReportWindow
         bar.Add(title);
 
         var close = new Btn(delegate { Guard(OnCloseClicked); }, "vdr-btn", "vdr-btn-close");
-        close.Element.text = "X";
+        close.Element.text = CloseSign;
         close.Element.style.width = Number28;
         close.Element.style.height = Number26;
         close.Element.style.flexShrink = 0f;

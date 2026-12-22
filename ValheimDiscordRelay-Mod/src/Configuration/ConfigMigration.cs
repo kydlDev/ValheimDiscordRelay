@@ -3,6 +3,7 @@
 using System.Collections;
 using System.Reflection;
 using BepInEx.Configuration;
+using HarmonyLib;
 using KydlCore.Common;
 using ValheimDiscordRelay.Core;
 
@@ -24,8 +25,7 @@ internal static class ConfigMigration
 
         // OrphanedEntries is not a public member of every BepInEx 5 build (ConfigTools.DropRemoved reaches it the same
         // way)
-        PropertyInfo orphans = typeof(ConfigFile).GetProperty("OrphanedEntries",
-            BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
+        PropertyInfo orphans = AccessTools.Property(typeof(ConfigFile), "OrphanedEntries");
         IDictionary dict = orphans != null ? orphans.GetValue(c, null) as IDictionary : null;
         for (int i = 0; dict != null && i + 1 < sectionAndKey.Length; i += Number2)
         {

@@ -219,8 +219,8 @@ internal sealed partial class ClientCaptureService
         string fileName = Path.GetFileName(output);
 
         if (UploadWithRetry(
-                () => SendWebhookFile(WebhookUri(job.WebhookUrl), job.Username, fileName, "image/webp", fileBytes,
-                    null, job.AvatarUrl),
+                () => SendWebhookFile(WebhookUri(job.Webhook), job.Username, fileName, "image/webp", fileBytes,
+                    null, job.Avatar),
                 out tooLarge))
         {
             result = DeathAttempt.Uploaded;

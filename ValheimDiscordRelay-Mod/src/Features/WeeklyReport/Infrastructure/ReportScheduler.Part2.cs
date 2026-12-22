@@ -70,14 +70,14 @@ internal static partial class ReportScheduler
         }
     }
 
-    private static void SendTest(string url)
+    private static void SendTest(string webhook)
     {
         ReportSnapshot snapshot = ReportStats.Snapshot();
         List<string> messages = ReportEmbedBuilder.BuildMessages(snapshot, ServerIdentity.GetServerDisplayName(), true);
         ReportSchedule.LogReportSummary(snapshot, true, messages.Count);
         for (int i = 0; i < messages.Count; i++)
         {
-            ServerRelay.EnqueueJson(url, messages[i],
+            ServerRelay.EnqueueJson(webhook, messages[i],
                 "weekly report (test, message " + (i + 1) + " of " + messages.Count + ")",
                 exemptFromLimit: true);
         }
@@ -89,7 +89,7 @@ internal static partial class ReportScheduler
         }
     }
 
-    private static void SendReport(string url)
+    private static void SendReport(string webhook)
     {
         ReportSnapshot snapshot = ReportStats.Snapshot();
         List<string> messages;
@@ -110,7 +110,7 @@ internal static partial class ReportScheduler
         }
         else
         {
-            QueueParts(url, messages, delivered, new DeliveryBatch { Remaining = toSend }, deliveryId,
+            QueueParts(webhook, messages, delivered, new DeliveryBatch { Remaining = toSend }, deliveryId,
                 snapshot.StartUtc);
         }
 
@@ -152,7 +152,7 @@ internal static partial class ReportScheduler
         }
     }
 
-    private static void QueueParts(string url, List<string> messages, bool[] delivered, DeliveryBatch batch,
+    private static void QueueParts(string webhook, List<string> messages, bool[] delivered, DeliveryBatch batch,
         int deliveryId, DateTimeOffset periodStartUtc)
     {
         bool queuedAny = false;
@@ -161,7 +161,7 @@ internal static partial class ReportScheduler
         {
             int index = i;
             bool done = delivered[i]; // read once: the webhook thread sets it as soon as Discord has answered
-            bool queued = done || ServerRelay.EnqueueJson(url, messages[i],
+            bool queued = done || ServerRelay.EnqueueJson(webhook, messages[i],
                 "weekly report (message " + (i + 1) + " of " + messages.Count + ")",
                 accepted => { OnPartComplete(batch, delivered, index, accepted, deliveryId, periodStartUtc); },
                 true);

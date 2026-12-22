@@ -31,15 +31,9 @@ internal static class GameSessionShutdownPatch
                 $"GameSessionShutdownPatch.TargetMethods: scanning {typeof(Game).FullName} for Logout / Shutdown");
         }
 
-        const BindingFlags flags =
-            BindingFlags.Instance |
-            BindingFlags.Static |
-            BindingFlags.Public |
-            BindingFlags.NonPublic;
-
         foreach (string name in new[] { "Logout", "Shutdown" })
         {
-            foreach (MethodBase method in typeof(Game).GetMethods(flags))
+            foreach (MethodBase method in AccessTools.GetDeclaredMethods(typeof(Game)))
             {
                 if (method.Name == name)
                 {

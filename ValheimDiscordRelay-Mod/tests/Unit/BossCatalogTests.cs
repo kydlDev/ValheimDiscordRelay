@@ -187,14 +187,14 @@ public class BossCatalogTests
         "https://wsrv.nl/?url=https%3A%2F%2Fx.test%2Fa%20b.png&w=800&h=600&fit=contain&cbg=00000000&output=png")]
     public void CenteredPhotoUrl_GoesThroughTheImageProxy(string url, string expected)
     {
-        Assert.That(BossCatalog.CenteredPhotoUrl(url), Is.EqualTo(expected));
+        Assert.That(BossCatalog.CenteredPhoto(url), Is.EqualTo(expected));
     }
 
     [TestCase(null)]
     [TestCase("")]
     public void CenteredPhotoUrl_EmptyStaysEmpty(string url)
     {
-        Assert.That(BossCatalog.CenteredPhotoUrl(url), Is.EqualTo(url));
+        Assert.That(BossCatalog.CenteredPhoto(url), Is.EqualTo(url));
     }
 
     [TestCase(null, "")]

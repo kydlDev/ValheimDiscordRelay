@@ -51,7 +51,7 @@ internal sealed partial class ClientCaptureService
     private bool CanStartBossVideo(string bossName, long remoteOwner)
     {
         bool dedicated = ZNet.instance != null && ZNet.instance.IsDedicated();
-        bool wanted = BossConfig.ClientOn && BossConfig.On && BossConfig.VideoEnabled.Value && !dedicated;
+        bool wanted = !dedicated && VideoWanted();
         bool ok = wanted && HasBossWebhook(remoteOwner) &&
                   (remoteOwner == 0 || CanRecordAsLastAttacker(bossName));
         if (ok && (_bossRecording || _bossProcessing))
@@ -68,6 +68,17 @@ internal sealed partial class ClientCaptureService
         }
 
         return ok;
+    }
+
+    private static bool VideoWanted()
+    {
+        bool wanted = BossConfig.ClientOn && BossConfig.On && BossConfig.VideoEnabled.Value;
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ClientCaptureService.VideoWanted", Number2, $"ClientCaptureService.VideoWanted: {wanted}");
+        }
+
+        return wanted;
     }
 
     private bool HasBossWebhook(long remoteOwner)
@@ -251,9 +262,9 @@ internal sealed partial class ClientCaptureService
         var job = new BossVideoJob
         {
             BossName = bossName,
-            WebhookUrl = BossConfig.WebhookUrl.Value.Trim(),
+            Webhook = BossConfig.WebhookUrl.Value.Trim(),
             Username = ClientTextUtils.SanitizeUsername(BossConfig.WebhookUsername.Value),
-            AvatarUrl = avatar,
+            Avatar = avatar,
             AnnounceKey = announceKey,
             RemoteOwner = remoteOwner
         };

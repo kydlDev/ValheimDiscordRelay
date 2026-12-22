@@ -25,19 +25,19 @@ internal sealed class BossInfo
 
     internal readonly string Prefab;
 
-    internal BossInfo(string prefab, string displayName, string avatarUrl, string photoUrl)
+    internal BossInfo(string prefab, string displayName, string avatar, string photo)
     {
         if (RuleLog.IsOn())
         {
             RuleLog.Every("BossInfo.BossInfo", Number22,
-                $"BossInfo.BossInfo(prefab={prefab}, displayName={displayName}, avatarUrl={avatarUrl}, " +
-                $"photoUrl={photoUrl})");
+                $"BossInfo.BossInfo(prefab={prefab}, displayName={displayName}, avatar={avatar}, " +
+                $"photo={photo})");
         }
 
         Prefab = prefab;
         DisplayName = displayName;
-        AvatarUrl = avatarUrl;
-        PhotoUrl = photoUrl;
+        AvatarUrl = avatar;
+        PhotoUrl = photo;
     }
 }
 
@@ -115,43 +115,43 @@ internal static partial class BossCatalog
             "https://www.valheim.tools/renders/creatures/FrozenKing.png");
     }
 
-    private static void Add(string prefab, string displayName, string avatarUrl, string photoUrl)
+    private static void Add(string prefab, string displayName, string avatar, string photo)
     {
         if (RuleLog.IsOn())
         {
             RuleLog.Every("BossCatalog.Add", Number2,
-                $"BossCatalog.Add(prefab={prefab}, displayName={displayName}, avatarUrl={avatarUrl}, " +
-                $"photoUrl={photoUrl})");
+                $"BossCatalog.Add(prefab={prefab}, displayName={displayName}, avatar={avatar}, " +
+                $"photo={photo})");
         }
 
-        ByPrefab[prefab] = new BossInfo(prefab, displayName, avatarUrl, photoUrl);
+        ByPrefab[prefab] = new BossInfo(prefab, displayName, avatar, photo);
     }
 
     /// <summary>
     ///     Returns the URL to put in the embed's large image so the boss appears centred.
     /// </summary>
-    /// <param name="photoUrl">The boss's original render URL.</param>
-    internal static string CenteredPhotoUrl(string photoUrl)
+    /// <param name="photo">The boss's original render URL.</param>
+    internal static string CenteredPhoto(string photo)
     {
         if (RuleLog.IsOn())
         {
-            RuleLog.Every("BossCatalog.CenteredPhotoUrl", Number2,
-                $"BossCatalog.CenteredPhotoUrl(photoUrl={photoUrl})");
+            RuleLog.Every("BossCatalog.CenteredPhoto", Number2,
+                $"BossCatalog.CenteredPhoto(photo={photo})");
         }
 
-        if (!CenterPhoto || string.IsNullOrEmpty(photoUrl))
+        if (!CenterPhoto || string.IsNullOrEmpty(photo))
         {
-            string centeredPhotoUrl = photoUrl;
+            string centeredPhotoUrl = photo;
             if (RuleLog.IsOn())
             {
-                RuleLog.Every("BossCatalog.CenteredPhotoUrl:105", Number2,
-                    $"BossCatalog.CenteredPhotoUrl: returns {centeredPhotoUrl} (line 105)");
+                RuleLog.Every("BossCatalog.CenteredPhoto:105", Number2,
+                    $"BossCatalog.CenteredPhoto: returns {centeredPhotoUrl} (line 105)");
             }
 
             return centeredPhotoUrl;
         }
 
-        return "https://wsrv.nl/?url=" + Uri.EscapeDataString(photoUrl) + CenterPhotoOptions;
+        return "https://wsrv.nl/?url=" + Uri.EscapeDataString(photo) + CenterPhotoOptions;
     }
 
     /// <summary>

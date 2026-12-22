@@ -128,7 +128,7 @@ internal static partial class ServerRelay
         return notice;
     }
 
-    private static void QueueLifecycle(string url, string message, string eventName)
+    private static void QueueLifecycle(string webhook, string message, string eventName)
     {
         // null username = Discord uses the name set on the webhook itself.
         string username = ServerConfig.UseDiscordWebhookName.Value
@@ -136,7 +136,7 @@ internal static partial class ServerRelay
             : ServerConfig.ServerNotificationsWebhookName;
 
         _worker.EnqueueJson(
-            url,
+            webhook,
             DiscordFormatting.BuildWebhookJson(username, message),
             "server notification (" + eventName + ")");
 

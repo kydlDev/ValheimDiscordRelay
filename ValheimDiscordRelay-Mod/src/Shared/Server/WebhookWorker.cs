@@ -108,15 +108,15 @@ internal sealed partial class WebhookWorker
         }
     }
 
-    internal void Enqueue(string webhookUrl, string username, string content)
+    internal void Enqueue(string webhook, string username, string content)
     {
         if (RuleLog.IsOn())
         {
             ModLog.Every("Item.Enqueue", Number2,
-                $"Item.Enqueue(webhook set={webhookUrl != null}, username={username}, content={content})");
+                $"Item.Enqueue(webhook set={webhook != null}, username={username}, content={content})");
         }
 
-        if (string.IsNullOrWhiteSpace(webhookUrl))
+        if (string.IsNullOrWhiteSpace(webhook))
         {
             RelayDiagnostics.Warning("No webhook is configured for this chat type; message was not sent.");
             {
@@ -138,7 +138,7 @@ internal sealed partial class WebhookWorker
 
             _queue.Add(new WebhookItem
             {
-                WebhookUrl = webhookUrl,
+                WebhookUrl = webhook,
                 Username = username,
                 Content = content
             });
@@ -192,7 +192,7 @@ internal sealed partial class WebhookWorker
     /// <summary>
     ///     Queues a ready-made webhook JSON payload (for example one carrying an embed).
     /// </summary>
-    /// <param name="webhookUrl">The Discord webhook URL to post to.</param>
+    /// <param name="webhook">The Discord webhook URL to post to.</param>
     /// <param name="payloadJson">The complete JSON body.</param>
     /// <param name="label">Short description for log lines, e.g. "boss death (Eikthyr)".</param>
     /// <param name="onComplete">
@@ -203,17 +203,17 @@ internal sealed partial class WebhookWorker
     ///     at once). It does not count towards [Chat] Server - Queue Limit and is never evicted by it.
     /// </param>
     /// <returns>True if the payload was queued; false if no webhook URL was given.</returns>
-    internal bool EnqueueJson(string webhookUrl, string payloadJson, string label, Action<bool> onComplete = null,
+    internal bool EnqueueJson(string webhook, string payloadJson, string label, Action<bool> onComplete = null,
         bool exemptFromLimit = false)
     {
         if (RuleLog.IsOn())
         {
             ModLog.Every("Item.EnqueueJson", Number2,
-                $"Item.EnqueueJson(webhook set={webhookUrl != null}, payloadJson={payloadJson}, label={label}, " +
+                $"Item.EnqueueJson(webhook set={webhook != null}, payloadJson={payloadJson}, label={label}, " +
                 $"onComplete={onComplete}, exemptFromLimit={exemptFromLimit})");
         }
 
-        if (string.IsNullOrWhiteSpace(webhookUrl))
+        if (string.IsNullOrWhiteSpace(webhook))
         {
             RelayDiagnostics.Warning("No webhook is configured for " + label + "; message was not sent.");
             {
@@ -240,7 +240,7 @@ internal sealed partial class WebhookWorker
 
             _queue.Add(new WebhookItem
             {
-                WebhookUrl = webhookUrl,
+                WebhookUrl = webhook,
                 PayloadJson = payloadJson,
                 Label = label,
                 OnComplete = onComplete,

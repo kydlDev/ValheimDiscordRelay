@@ -16,76 +16,48 @@ internal static partial class ReportEmbedBuilder
 
     private static TabContent BuildBossesTab(ReportSnapshot snapshot)
     {
-        if (RuleLog.IsOn())
-        {
-            ModLog.Every("Column.BuildBossesTab", Number2, $"Column.BuildBossesTab(snapshot={snapshot})");
-        }
-
         var tab = new TabContent
         {
             Name = "Bosses",
             Color = ColorBosses,
-            Legend = "Kills = players that boss killed before it fell · Times are in your own time zone"
+            Legend = "Kills = players that boss killed before it fell \u00B7 Times are in your own time zone"
         };
-
-        if (snapshot.BossKills.Count == 0)
-        {
-            tab.Note = "No bosses were defeated this week.";
-            {
-                TabContent buildBossesTab = tab;
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("Column.BuildBossesTab:335", Number2,
-                        $"Column.BuildBossesTab: returns {buildBossesTab} (line 335)");
-                }
-
-                return buildBossesTab;
-            }
-        }
 
         // Newest first, like the window; the same boss killed twice is two entries.
         var kills = new List<ReportBossKill>(snapshot.BossKills);
-        kills.Sort((a, b) =>
+        kills.Sort((a, b) => b.TimeUtc.CompareTo(a.TimeUtc));
+        tab.Fields.AddRange(kills.ConvertAll(BossField));
+        if (kills.Count == 0)
         {
-            {
-                int buildBossesTabResult = b.TimeUtc.CompareTo(a.TimeUtc);
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("Column.BuildBossesTab:340", Number2,
-                        $"Column.BuildBossesTab: returns {buildBossesTabResult} (line 340)");
-                }
-
-                return buildBossesTabResult;
-            }
-        });
-
-        foreach (ReportBossKill kill in kills)
-        {
-            string killer = string.IsNullOrEmpty(kill.Killer) ? "-" : BossCatalog.EscapeDiscordMarkdown(kill.Killer);
-            bool details = kill.HighestHit > 0.0;
-
-            var value = new StringBuilder();
-            value.Append("**Killing blow:** ").Append(killer).Append('\n');
-            value.Append("**Highest hit received:** ").Append(ReportEmbedText.FormatBossHit(kill)).Append('\n');
-            value.Append("**Kills:** ").Append(details || kill.PlayerKills > 0 ? Number(kill.PlayerKills) : "-")
-                .Append('\n');
-            value.Append("**When:** ").Append(ReportEmbedText.FormatWhen(kill.TimeUtc));
-
-            tab.Fields.Add(new EmbedField(
-                BossCatalog.EscapeDiscordMarkdown(string.IsNullOrEmpty(kill.Boss) ? "Unknown boss" : kill.Boss),
-                value.ToString(), false));
+            tab.Note = "No bosses were defeated this week.";
         }
 
+        if (RuleLog.IsOn())
         {
-            TabContent buildBossesTabValue = tab;
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("Column.BuildBossesTab:357", Number2,
-                    $"Column.BuildBossesTab: returns {buildBossesTabValue} (line 357)");
-            }
-
-            return buildBossesTabValue;
+            ModLog.Every("ReportEmbedBuilder.BuildBossesTab", Number2,
+                $"ReportEmbedBuilder.BuildBossesTab: {kills.Count} kill(s): returns {tab}");
         }
+
+        return tab;
+    }
+
+    private static EmbedField BossField(ReportBossKill kill)
+    {
+        string boss = BossCatalog.EscapeDiscordMarkdown(string.IsNullOrEmpty(kill.Boss) ? "Unknown boss" : kill.Boss);
+        string killer = string.IsNullOrEmpty(kill.Killer) ? "-" : BossCatalog.EscapeDiscordMarkdown(kill.Killer);
+        bool counted = kill.HighestHit > 0.0 || kill.PlayerKills > 0;
+        string value = "**Killing blow:** " + killer +
+                       "\n**Highest hit received:** " + ReportEmbedText.FormatBossHit(kill) +
+                       "\n**Kills:** " + (counted ? Number(kill.PlayerKills) : "-") +
+                       "\n**When:** " + ReportEmbedText.FormatWhen(kill.TimeUtc);
+        var field = new EmbedField(boss, value, false);
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ReportEmbedBuilder.BossField", Number2,
+                $"ReportEmbedBuilder.BossField: boss={boss}: returns {value}");
+        }
+
+        return field;
     }
 
     private static string BuildDescription(ReportSnapshot snapshot, string serverName)

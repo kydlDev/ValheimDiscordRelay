@@ -180,15 +180,15 @@ public sealed partial class ReportWindow
     ///     A text cell that takes the rest of the row and wraps its text onto more lines instead of cutting it with
     ///     "...". The wrapping is behaviour, so it is set here and does not depend on the style sheet.
     /// </summary>
-    private static Label WrappedCell(string text, string baseClass, string state)
+    private static Label WrappedCell(string entry, string baseClass, string state)
     {
         if (RuleLog.IsOn())
         {
             ModLog.Every("ReportWindow.WrappedCell", Number2,
-                $"ReportWindow.WrappedCell(text={text}, baseClass={baseClass}, state={state})");
+                $"ReportWindow.WrappedCell(entry={entry}, baseClass={baseClass}, state={state})");
         }
 
-        Label cell = MakeLabel(text, baseClass, "vdr-wrap");
+        Label cell = MakeLabel(entry, baseClass, "vdr-wrap");
 
         if (!string.IsNullOrEmpty(state))
         {
@@ -218,16 +218,16 @@ public sealed partial class ReportWindow
     ///     Like WrappedCell, but never narrower than <paramref name="minWidth" />: the column that takes the rest of
     ///     the row, with a minimum worked out from the text it holds.
     /// </summary>
-    private static Label WrappedNameCell(string text, string baseClass, string state, float minWidth)
+    private static Label WrappedNameCell(string entry, string baseClass, string state, float minWidth)
     {
         if (RuleLog.IsOn())
         {
             ModLog.Every("ReportWindow.WrappedNameCell", Number2,
-                $"ReportWindow.WrappedNameCell(text={text}, baseClass={baseClass}, state={state}, " +
+                $"ReportWindow.WrappedNameCell(entry={entry}, baseClass={baseClass}, state={state}, " +
                 $"minWidth={minWidth})");
         }
 
-        Label cell = WrappedCell(text, baseClass, state);
+        Label cell = WrappedCell(entry, baseClass, state);
         cell.style.minWidth = minWidth;
         {
             Label wrappedNameCell = cell;
@@ -245,16 +245,16 @@ public sealed partial class ReportWindow
     ///     A text cell of a fixed width whose text wraps onto more lines instead of being cut with "...". The row it is
     ///     in must be a flex row (MakeFlexRow) so it grows with the cell.
     /// </summary>
-    private static Label WrappedFixedCell(string text, string baseClass, bool right, float width, string state)
+    private static Label WrappedFixedCell(string entry, string baseClass, bool right, float width, string state)
     {
         if (RuleLog.IsOn())
         {
             ModLog.Every("ReportWindow.WrappedFixedCell", Number2,
-                $"ReportWindow.WrappedFixedCell(text={text}, baseClass={baseClass}, right={right}, width={width}, " +
+                $"ReportWindow.WrappedFixedCell(entry={entry}, baseClass={baseClass}, right={right}, width={width}, " +
                 $"state={state})");
         }
 
-        Label cell = MakeLabel(text, baseClass, "vdr-wrap");
+        Label cell = MakeLabel(entry, baseClass, "vdr-wrap");
 
         if (right)
         {
@@ -352,17 +352,17 @@ public sealed partial class ReportWindow
     ///     One cell of a row. Width 0 means "takes the rest of the row" (and may shrink, so a long name is cut with
     ///     "..."). <paramref name="state" /> is an extra style class (vdr-you, vdr-online, vdr-death) or null.
     /// </summary>
-    private static Label RowCell(string text, string baseClass, bool right, float width, bool widthIsPercent,
+    private static Label RowCell(string entry, string baseClass, bool right, float width, bool widthIsPercent,
         string state)
     {
         if (RuleLog.IsOn())
         {
             ModLog.Every("ReportWindow.RowCell", Number2,
-                $"ReportWindow.RowCell(text={text}, baseClass={baseClass}, right={right}, width={width}, " +
+                $"ReportWindow.RowCell(entry={entry}, baseClass={baseClass}, right={right}, width={width}, " +
                 $"widthIsPercent={widthIsPercent}, state={state})");
         }
 
-        Label cell = MakeLabel(text, baseClass);
+        Label cell = MakeLabel(entry, baseClass);
 
         if (right)
         {

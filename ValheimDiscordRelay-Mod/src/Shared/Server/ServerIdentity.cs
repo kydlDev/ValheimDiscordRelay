@@ -4,6 +4,7 @@ using System;
 using System.Globalization;
 using System.IO;
 using System.Reflection;
+using HarmonyLib;
 using KydlCore.Common;
 using ValheimDiscordRelay.Configuration;
 using ValheimDiscordRelay.Core;
@@ -48,9 +49,7 @@ internal static class ServerIdentity
     {
         try
         {
-            FieldInfo field = typeof(ZNet).GetField(
-                "m_ServerName",
-                BindingFlags.Static | BindingFlags.NonPublic);
+            FieldInfo field = AccessTools.Field(typeof(ZNet), "m_ServerName");
 
             string name = field != null ? field.GetValue(null) as string : null;
             if (!string.IsNullOrWhiteSpace(name))

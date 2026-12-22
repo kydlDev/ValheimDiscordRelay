@@ -43,7 +43,7 @@ internal static partial class BossAnnouncer
         List<KeyValuePair<string, float>> players = wanted && !phase ? TakeDamageOf(key, prefab) : null;
         if (players != null)
         {
-            Announce(prefab, hoverName, players);
+            Announce(prefab, hoverName, players.ToArray());
         }
 
         if (RuleLog.IsOn())
@@ -107,7 +107,7 @@ internal static partial class BossAnnouncer
         }
     }
 
-    private static void Announce(string prefab, string hoverName, List<KeyValuePair<string, float>> players)
+    private static void Announce(string prefab, string hoverName, KeyValuePair<string, float>[] players)
     {
         string url = BossConfig.WebhookUrl.Value == null ? string.Empty : BossConfig.WebhookUrl.Value.Trim();
         if (url.Length == 0)
@@ -126,16 +126,16 @@ internal static partial class BossAnnouncer
                 RelayUsernames.LimitUsername(RelayUsernames.SanitizeUsername(BossConfig.WebhookUsername.Value));
             string json = DiscordFormatting.BuildEmbedWebhookJson(username, avatar, bossName + " has fallen!",
                 BuildDescription(bossName, players), avatar,
-                known ? BossCatalog.CenteredPhotoUrl(info.PhotoUrl) : null);
+                known ? BossCatalog.CenteredPhoto(info.PhotoUrl) : null);
             RelayDiagnostics.Info("Boss death: prefab='" + prefab + "', name='" + bossName + "', damage dealers=" +
-                                  players.Count + ".");
+                                  players.Length + ".");
             ServerRelay.EnqueueJson(url, json, "boss death (" + bossName + ")");
         }
 
         if (RuleLog.IsOn())
         {
             ModLog.Every("Fight.Announce", Number2,
-                $"Fight.Announce: prefab={prefab}, {players.Count} player(s), webhook set={url.Length > 0}");
+                $"Fight.Announce: prefab={prefab}, {players.Length} player(s), webhook set={url.Length > 0}");
         }
     }
 
@@ -180,65 +180,31 @@ internal static partial class BossAnnouncer
     ///     random solo quote with that player's damage. No recorded damage: plain fallback. The quotes themselves live
     ///     in BossQuotes.cs.
     /// </summary>
-    private static string BuildDescription(string bossName, List<KeyValuePair<string, float>> players)
+    private static string BuildDescription(string bossName, KeyValuePair<string, float>[] players)
     {
-        if (RuleLog.IsOn())
-        {
-            ModLog.Every("Fight.BuildDescription", Number2,
-                $"Fight.BuildDescription(bossName={bossName}, players={players})");
-        }
-
         string boss = BossCatalog.EscapeDiscordMarkdown(BossCatalog.CapitalizeFirst(bossName));
-
-        if (players.Count >= 2)
+        string description = boss + " has been defeated.";
+        if (players.Length > 0)
         {
             KeyValuePair<string, float> top = players[0];
-            for (int i = 1; i < players.Count; i++)
+            foreach (KeyValuePair<string, float> player in players)
             {
-                if (players[i].Value > top.Value)
-                {
-                    top = players[i];
-                }
+                top = player.Value > top.Value ? player : top;
             }
 
             string name = BossCatalog.EscapeDiscordMarkdown(BossCatalog.CapitalizeFirst(top.Key));
-            {
-                string pickParty = BossQuotes.PickParty(boss, name, FormatDamage(top.Value));
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("Fight.BuildDescription:354", Number2,
-                        $"Fight.BuildDescription: returns {pickParty} (line 354)");
-                }
-
-                return pickParty;
-            }
+            description = players.Length > 1
+                ? BossQuotes.PickParty(boss, name, FormatDamage(top.Value))
+                : BossQuotes.PickSolo(boss, name, FormatDamage(top.Value));
         }
 
-        if (players.Count == 1)
+        if (RuleLog.IsOn())
         {
-            string name = BossCatalog.EscapeDiscordMarkdown(BossCatalog.CapitalizeFirst(players[0].Key));
-            {
-                string pickSolo = BossQuotes.PickSolo(boss, name, FormatDamage(players[0].Value));
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("Fight.BuildDescription:360", Number2,
-                        $"Fight.BuildDescription: returns {pickSolo} (line 360)");
-                }
-
-                return pickSolo;
-            }
+            ModLog.Every("Fight.BuildDescription", Number2,
+                $"Fight.BuildDescription: boss={bossName}, {players.Length} player(s): returns {description}");
         }
 
-        {
-            string buildDescription = boss + " has been defeated.";
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("Fight.BuildDescription:363", Number2,
-                    $"Fight.BuildDescription: returns {buildDescription} (line 363)");
-            }
-
-            return buildDescription;
-        }
+        return description;
     }
 
     private static string FormatDamage(float damage)

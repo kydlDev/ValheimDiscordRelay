@@ -21,8 +21,8 @@ internal static partial class ReportEmbedBuilder
             Legend = "Highest hit received = the biggest single hit on that kind of mob"
         };
 
-        List<KeyValuePair<string, int>> serverTop = ReportEmbedText.TopFive(snapshot.MobKillsByType);
-        if (serverTop.Count == 0)
+        KeyValuePair<string, int>[] serverTop = ReportEmbedText.TopFive(snapshot.MobKillsByType).ToArray();
+        if (serverTop.Length == 0)
         {
             tab.Note = "No mobs have been killed yet.";
         }
@@ -49,7 +49,7 @@ internal static partial class ReportEmbedBuilder
     ///     Server table: the highest hit of every mob is the best of all players, and By who names that player.
     /// </summary>
     private static void AddMobsKilledServerTable(TabContent tab, ReportSnapshot snapshot,
-        List<KeyValuePair<string, int>> serverTop)
+        KeyValuePair<string, int>[] serverTop)
     {
         var serverCells = new List<string[]>();
         var mobNames = new List<string>();
@@ -203,8 +203,8 @@ internal static partial class ReportEmbedBuilder
             Legend = "Most deaths by whom = who died to that mob most (bosses included)"
         };
 
-        List<KeyValuePair<string, int>> serverTop = ReportEmbedText.TopFive(snapshot.DeathsByMob);
-        if (serverTop.Count == 0)
+        KeyValuePair<string, int>[] serverTop = ReportEmbedText.TopFive(snapshot.DeathsByMob).ToArray();
+        if (serverTop.Length == 0)
         {
             tab.Note = "No player has been killed by a mob yet.";
         }
@@ -228,7 +228,7 @@ internal static partial class ReportEmbedBuilder
     }
 
     private static void AddKillerMobsServerTable(TabContent tab, ReportSnapshot snapshot,
-        List<KeyValuePair<string, int>> serverTop)
+        KeyValuePair<string, int>[] serverTop)
     {
         var serverCells = new List<string[]>();
         var mobNames = new List<string>();
@@ -292,8 +292,8 @@ internal static partial class ReportEmbedBuilder
             Legend = "Finishing hit/damage = the hit that killed the player (the biggest one per cause)"
         };
 
-        List<KeyValuePair<string, int>> serverTop = ReportEmbedText.TopFive(snapshot.DeathCauses);
-        if (serverTop.Count == 0)
+        KeyValuePair<string, int>[] serverTop = ReportEmbedText.TopFive(snapshot.DeathCauses).ToArray();
+        if (serverTop.Length == 0)
         {
             tab.Note = "No player has died yet.";
         }
@@ -316,7 +316,7 @@ internal static partial class ReportEmbedBuilder
     }
 
     private static void AddDeathCausesServerTable(TabContent tab, ReportSnapshot snapshot,
-        List<KeyValuePair<string, int>> serverTop)
+        KeyValuePair<string, int>[] serverTop)
     {
         var serverCells = new List<string[]>();
         var causeNames = new List<string>();

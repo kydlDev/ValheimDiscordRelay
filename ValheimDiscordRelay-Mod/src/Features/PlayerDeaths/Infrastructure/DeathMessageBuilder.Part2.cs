@@ -2,6 +2,7 @@
 
 using System;
 using System.Reflection;
+using HarmonyLib;
 using KydlCore.Common;
 using ValheimDiscordRelay.Core;
 using ValheimDiscordRelay.Shared;
@@ -72,22 +73,7 @@ internal static partial class DeathMessageBuilder
 
         _lastHitFieldSearched = true;
 
-        const BindingFlags flags =
-            BindingFlags.Instance |
-            BindingFlags.NonPublic |
-            BindingFlags.Public |
-            BindingFlags.DeclaredOnly;
-
-        for (Type type = typeof(Player); type != null; type = type.BaseType)
-        {
-            FieldInfo field = type.GetField("m_lastHit", flags);
-            if (field != null)
-            {
-                _lastHitField = field;
-                break;
-            }
-        }
-
+        _lastHitField = AccessTools.Field(typeof(Player), "m_lastHit");
         if (_lastHitField == null)
         {
             RelayDiagnostics.Warning(

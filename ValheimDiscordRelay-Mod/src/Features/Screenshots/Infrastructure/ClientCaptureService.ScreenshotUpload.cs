@@ -46,13 +46,13 @@ internal sealed partial class ClientCaptureService
         }
     }
 
-    private static void QueueScreenshotUpload(string webhookUrl, string playerName, byte[] image, string extension,
+    private static void QueueScreenshotUpload(string webhook, string playerName, byte[] image, string extension,
         string contentType, string filenameSuffix)
     {
         if (RuleLog.IsOn())
         {
             ModLog.Every("ClientCaptureService.QueueScreenshotUpload", Number2,
-                $"ClientCaptureService.QueueScreenshotUpload(webhook set={webhookUrl.Length > 0}, " +
+                $"ClientCaptureService.QueueScreenshotUpload(webhook set={webhook.Length > 0}, " +
                 $"playerName={playerName}, " +
                 $"image={image}, extension={extension}, contentType={contentType}, " +
                 $"filenameSuffix={filenameSuffix})");
@@ -66,7 +66,7 @@ internal sealed partial class ClientCaptureService
         {
             try
             {
-                SendWebhookFile(WebhookUri(webhookUrl), playerName, filename, contentType, image);
+                SendWebhookFile(WebhookUri(webhook), playerName, filename, contentType, image);
             }
             catch (Exception ex)
             {
