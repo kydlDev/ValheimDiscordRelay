@@ -22,7 +22,8 @@ internal static partial class ReportStats
                     player.HighestHitDamage = Math.Min(damage, MaxDamagePerEntry);
                     // Always stored as an English name, whatever language or form (key, prefab name) the sender's game
                     // used.
-                    player.HighestHitWeapon = Shortened(NormalizeName(EnglishNames.ToEnglish(weapon)) ?? "Unknown weapon");
+                    player.HighestHitWeapon =
+                        Shortened(NormalizeName(EnglishNames.ToEnglish(weapon)) ?? "Unknown weapon");
                     // Same for the enemy: a name key or prefab name becomes the creature's English name.
                     player.HighestHitEnemy = Shortened(CreatureLabel(enemy, null, "Unknown enemy"));
                     _dirty = true;
@@ -151,7 +152,8 @@ internal static partial class ReportStats
         if (RuleLog.IsOn())
         {
             ModLog.Every("ReportStats.RecordMobHit", Number2,
-                $"ReportStats.RecordMobHit: player={clean}, prefab={mobPrefab}, name={mobName}, damage={damage}: {stored}");
+                $"ReportStats.RecordMobHit: player={clean}, prefab={mobPrefab}, name={mobName}, " +
+                $"damage={damage}: {stored}");
         }
     }
 

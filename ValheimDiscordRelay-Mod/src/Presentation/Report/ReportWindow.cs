@@ -329,6 +329,22 @@ public sealed partial class ReportWindow : MonoBehaviour
         }
     }
 
+    private void OnDestroy()
+    {
+        if (RuleLog.IsOn())
+        {
+            ModLog.Verbose($"ReportWindow.OnDestroy: _instance={_instance}, _open={_open}");
+        }
+
+        if (ReferenceEquals(_instance, this))
+        {
+            SetInstance(null);
+        }
+
+        _open = false;
+        DestroyUi();
+    }
+
     private void TickWindow()
     {
         if (_open && CanStayOpen())
@@ -402,22 +418,6 @@ public sealed partial class ReportWindow : MonoBehaviour
         {
             ModLog.Every("ReportWindow.SetInstance", Number2, $"ReportWindow.SetInstance: window={window}");
         }
-    }
-
-    private void OnDestroy()
-    {
-        if (RuleLog.IsOn())
-        {
-            ModLog.Verbose($"ReportWindow.OnDestroy: _instance={_instance}, _open={_open}");
-        }
-
-        if (ReferenceEquals(_instance, this))
-        {
-            SetInstance(null);
-        }
-
-        _open = false;
-        DestroyUi();
     }
 
     /// <summary>Adds the window to the plugin's GameObject. Called once from the plugin Awake().</summary>

@@ -89,6 +89,11 @@ internal static class DiscordFormatting
 
     private const char FirstPrintableChar = (char)0x20;
 
+    /// <summary>The characters JSON writes as a backslash and a letter, and that letter at the same place.</summary>
+    private const string EscapedChars = "\\\"\b\f\n\r\t";
+
+    private const string EscapeLetters = "\\\"bfnrt";
+
     internal static string BuildContent(RelayMessage message, string shoutAnsi, string normalAnsi, int maxContentChars)
     {
         if (RuleLog.IsOn())
@@ -165,11 +170,6 @@ internal static class DiscordFormatting
             return toString;
         }
     }
-
-    /// <summary>The characters JSON writes as a backslash and a letter, and that letter at the same place.</summary>
-    private const string EscapedChars = "\\\"\b\f\n\r\t";
-
-    private const string EscapeLetters = "\\\"bfnrt";
 
     /// <summary>Appends one character, as a JSON escape when the character needs one.</summary>
     private static void AppendEscaped(StringBuilder sb, char c)

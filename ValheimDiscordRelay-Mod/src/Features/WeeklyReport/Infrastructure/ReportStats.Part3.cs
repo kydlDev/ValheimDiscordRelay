@@ -139,9 +139,6 @@ internal static partial class ReportStats
         }
     }
 
-    /// <summary>One of the counters of a player (kills by mob, deaths by mob, causes of death).</summary>
-    private delegate Dictionary<string, int> CountsOf(ReportPlayer player);
-
     private static void AppendCountsLocked(StringBuilder sb, string kind, CountsOf countsOf)
     {
         foreach (ReportPlayer player in Players.Values)
@@ -222,4 +219,7 @@ internal static partial class ReportStats
             DateTimeStyles.AssumeUniversal | DateTimeStyles.AdjustToUniversal,
             out value);
     }
+
+    /// <summary>One of the counters of a player (kills by mob, deaths by mob, causes of death).</summary>
+    private delegate Dictionary<string, int> CountsOf(ReportPlayer player);
 }

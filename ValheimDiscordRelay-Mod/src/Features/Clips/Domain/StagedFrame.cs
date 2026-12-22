@@ -45,7 +45,8 @@ internal readonly record struct StagedFrame
     {
         if (RuleLog.IsOn())
         {
-            RuleLog.Every("StagedFrame.WithAddedDuration", LogEverySeconds, $"StagedFrame.WithAddedDuration(extraMs={extraMs})");
+            RuleLog.Every("StagedFrame.WithAddedDuration", LogEverySeconds,
+                $"StagedFrame.WithAddedDuration(extraMs={extraMs})");
         }
 
         {

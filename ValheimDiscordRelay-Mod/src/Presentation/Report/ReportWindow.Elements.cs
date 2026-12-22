@@ -72,8 +72,8 @@ public sealed partial class ReportWindow
     }
 
     /// <summary>
-    ///     A entry label with the given style classes. Only the behaviour is set here (one line, cut with "..." when too
-    ///     long, not clickable); how it looks is up to the style sheet.
+    ///     A entry label with the given style classes. Only the behaviour is set here (one line, cut with "..." when
+    ///     too long, not clickable); how it looks is up to the style sheet.
     /// </summary>
     private static Label MakeLabel(string entry, params string[] classes)
     {

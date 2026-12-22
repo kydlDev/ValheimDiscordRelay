@@ -196,7 +196,8 @@ public sealed partial class ReportWindow
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportWindow.ListHeightOfTab", Number2, $"ReportWindow.ListHeightOfTab: tab={_tab}: returns {height}");
+            ModLog.Every("ReportWindow.ListHeightOfTab", Number2,
+                $"ReportWindow.ListHeightOfTab: tab={_tab}: returns {height}");
         }
 
         return height;

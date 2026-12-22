@@ -163,7 +163,9 @@ internal sealed class AttackerInfo
         }
     }
 
-    /// <summary>What the game knows about the creature; each part that cannot be read any more keeps its default.</summary>
+    /// <summary>
+    ///     What the game knows about the creature; each part that cannot be read any more keeps its default.
+    /// </summary>
     private void ReadBody(Character attacker)
     {
         Vector3? center = Ask<Vector3?>("position", () => attacker.GetCenterPoint(), null);

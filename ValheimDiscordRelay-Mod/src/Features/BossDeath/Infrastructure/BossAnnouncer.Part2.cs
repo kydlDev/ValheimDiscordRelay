@@ -49,7 +49,8 @@ internal static partial class BossAnnouncer
         if (RuleLog.IsOn())
         {
             ModLog.Every("Fight.HandleDeath", Number2,
-                $"Fight.HandleDeath: key={key}, prefab={prefab}: wanted={wanted}, phase={phase}, first={players != null}");
+                $"Fight.HandleDeath: key={key}, prefab={prefab}: wanted={wanted}, phase={phase}, " +
+                $"first={players != null}");
         }
     }
 
@@ -139,7 +140,9 @@ internal static partial class BossAnnouncer
         }
     }
 
-    /// <summary>A boss that is not in the catalog: the name the game shows, else its prefab name, else "Boss".</summary>
+    /// <summary>
+    ///     A boss that is not in the catalog: the name the game shows, else its prefab name, else "Boss".
+    /// </summary>
     private static string NameOfUnknown(string prefab, string hoverName)
     {
         string fallback = BossCatalog.StripTags(hoverName);

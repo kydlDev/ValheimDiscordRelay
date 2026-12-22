@@ -275,7 +275,8 @@ public class LoggingRulesTests
     [Test]
     public void NoLogLine_WritesAWebhookAddress()
     {
-        var address = new Regex(@"\{(?:\w+\.)*(?:\w*[wW]ebhook(?:Url)?(?:\.Value)?|url)\}|\+\s*(?:\w*[wW]ebhookUrl|url)\b");
+        var address =
+            new Regex(@"\{(?:\w+\.)*(?:\w*[wW]ebhook(?:Url)?(?:\.Value)?|url)\}|\+\s*(?:\w*[wW]ebhookUrl|url)\b");
         var leaking = new List<string>();
         foreach (string f in SourceFiles())
         {

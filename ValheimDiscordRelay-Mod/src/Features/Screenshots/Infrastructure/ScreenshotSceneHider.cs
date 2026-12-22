@@ -100,7 +100,8 @@ internal sealed class ScreenshotSceneHider
         if (RuleLog.IsOn())
         {
             ModLog.Every("ScreenshotSceneHider.Restore", Number2,
-                $"ScreenshotSceneHider.Restore: active={Active}, hud={_hudChanged}, {_hiddenRenderers.Count} renderer(s)");
+                $"ScreenshotSceneHider.Restore: active={Active}, hud={_hudChanged}, {_hiddenRenderers.Count} " +
+                $"renderer(s)");
         }
 
         _hiddenRenderers.Clear();

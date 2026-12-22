@@ -64,7 +64,8 @@ internal sealed partial class ClientCaptureService
         job.Player = player;
         job.DeathText = deathMessage;
         job.Frames = frames;
-        job.AttachmentName = ClientTextUtils.SafeFileNamePart(player, "player", MaxPlayerInFileName) + "-death-" + stamp + ".webp";
+        job.AttachmentName = ClientTextUtils.SafeFileNamePart(player, "player", MaxPlayerInFileName) + "-death-" +
+                             stamp + ".webp";
 
         try
         {

@@ -195,7 +195,9 @@ internal static partial class ReportEmbedBuilder
         return lines;
     }
 
-    /// <summary>Adds a word to the open line, or starts a new one; a word longer than a line is cut in pieces.</summary>
+    /// <summary>
+    ///     Adds a word to the open line, or starts a new one; a word longer than a line is cut in pieces.
+    /// </summary>
     private static void AddWord(List<string> lines, StringBuilder line, string word, int width)
     {
         if (line.Length > 0 && line.Length + 1 + word.Length > width)

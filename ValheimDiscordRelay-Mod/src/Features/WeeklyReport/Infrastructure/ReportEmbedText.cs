@@ -3,7 +3,6 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
-using System.Text;
 using KydlCore.Common;
 using ValheimDiscordRelay.Core;
 using ValheimDiscordRelay.Features.BossDeath.Domain;
@@ -102,7 +101,10 @@ internal static class ReportEmbedText
         }
 
         string list = string.Join(", ", order.ConvertAll(boss => BossCatalog.EscapeDiscordMarkdown(boss) +
-            (counts[boss] > 1 ? " x" + counts[boss].ToString(CultureInfo.InvariantCulture) : string.Empty)));
+                                                                 (counts[boss] > 1
+                                                                     ? " x" + counts[boss]
+                                                                         .ToString(CultureInfo.InvariantCulture)
+                                                                     : string.Empty)));
         if (RuleLog.IsOn())
         {
             ModLog.Every("ReportEmbedText.BossList", Number2, $"ReportEmbedText.BossList: returns {list}");

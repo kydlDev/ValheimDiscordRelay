@@ -12,6 +12,8 @@ namespace ValheimDiscordRelay.Presentation.Report;
 
 internal sealed partial class ReportStyleSheet
 {
+    private const int Number4 = 4;
+
     /// <summary>The short names for four sides, and the property of each side (top, right, bottom, left).</summary>
     private static readonly Dictionary<string, string[]> BoxSides = new(StringComparer.Ordinal)
     {
@@ -33,8 +35,6 @@ internal sealed partial class ReportStyleSheet
             }
         }
     };
-
-    private const int Number4 = 4;
 
     // ---------------------------------------------------------------- values
 

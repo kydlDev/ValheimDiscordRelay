@@ -8,8 +8,6 @@ namespace ValheimDiscordRelay.Presentation.Report;
 
 public sealed partial class ReportWindow
 {
-    private static readonly string CloseSign = "X";
-
     private const float Number3Float = 3f;
     private const float Number28 = 28f;
     private const float Number20 = 20f;
@@ -17,6 +15,7 @@ public sealed partial class ReportWindow
     private const float Number50 = 50f;
     private const float Number26 = 26f;
     private const float Number42 = 4f;
+    private static readonly string CloseSign = "X";
 
     // ---------------------------------------------------------------- the element tree
 

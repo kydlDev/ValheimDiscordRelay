@@ -66,7 +66,9 @@ internal static partial class BossKillTracker
         return first;
     }
 
-    /// <summary>Expected outcome: the name the game shows; empty when the dying boss cannot be asked any more.</summary>
+    /// <summary>
+    ///     Expected outcome: the name the game shows; empty when the dying boss cannot be asked any more.
+    /// </summary>
     private static string HoverNameOf(Character boss)
     {
         string hoverName;

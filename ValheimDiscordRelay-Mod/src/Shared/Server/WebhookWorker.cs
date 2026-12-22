@@ -405,8 +405,8 @@ internal sealed partial class WebhookWorker
 
     private record struct SendOutcome
     {
-        internal bool Success;
-        internal bool StopRetrying;
         internal int? RetryDelayMs;
+        internal bool StopRetrying;
+        internal bool Success;
     }
 }

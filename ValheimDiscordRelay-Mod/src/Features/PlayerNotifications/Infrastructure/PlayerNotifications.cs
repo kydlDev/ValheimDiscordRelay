@@ -348,8 +348,8 @@ internal static class PlayerNotifications
     }
 
     /// <summary>
-    ///     A world hosted from Valheim's own menu: the host is not a network peer, so they are noticed through their own
-    ///     character instead. They count towards the population but their "leave" is the server going down.
+    ///     A world hosted from Valheim's own menu: the host is not a network peer, so they are noticed through their
+    ///     own character instead. They count towards the population but their "leave" is the server going down.
     /// </summary>
     private static void NoticeHost(ZNet znet)
     {

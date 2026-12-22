@@ -190,7 +190,9 @@ internal static partial class ReportScheduler
         }
     }
 
-    /// <summary>Every few seconds: the period starts fresh after a pause, a delivery is followed up, a due report goes out.</summary>
+    /// <summary>
+    ///     Every few seconds: the period starts fresh after a pause, a delivery is followed up, a due report goes out.
+    /// </summary>
     private static void CheckPeriod()
     {
         bool on = ReportConfig.On;
