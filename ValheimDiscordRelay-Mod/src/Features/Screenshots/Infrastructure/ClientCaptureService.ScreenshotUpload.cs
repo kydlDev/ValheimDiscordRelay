@@ -58,7 +58,7 @@ internal sealed partial class ClientCaptureService
                 $"filenameSuffix={filenameSuffix})");
         }
 
-        string filename = "valheim-screenshot-" + WallClock.Now.ToString("yyyyMMdd-HHmmss", CultureInfo.InvariantCulture) + filenameSuffix + "." +
+        string filename = "valheim-screenshot-" + KyClock.Now.ToString("yyyyMMdd-HHmmss", CultureInfo.InvariantCulture) + filenameSuffix + "." +
                           extension;
 
         ThreadPool.QueueUserWorkItem(delegate

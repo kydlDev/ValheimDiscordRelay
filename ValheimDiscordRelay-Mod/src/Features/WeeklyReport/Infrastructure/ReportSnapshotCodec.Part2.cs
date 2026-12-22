@@ -129,7 +129,7 @@ internal static partial class ReportSnapshotCodec
 
         if (ticks < DateTimeOffset.MinValue.Ticks || ticks > DateTimeOffset.MaxValue.Ticks)
         {
-            DateTimeOffset ticksToUtc = WallClock.UtcNow;
+            DateTimeOffset ticksToUtc = KyClock.UtcNow;
             if (RuleLog.IsOn())
             {
                 ModLog.Every("ReportSnapshotCodec.TicksToUtc:357", Number2,

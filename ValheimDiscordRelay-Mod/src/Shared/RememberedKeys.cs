@@ -77,7 +77,7 @@ internal sealed class RememberedKeys
         }
 
         {
-            bool add = Add(key, WallClock.UtcNow);
+            bool add = Add(key, KyClock.UtcNow);
             if (RuleLog.IsOn())
             {
                 ModLog.Every("RememberedKeys.Add:56", Number2, $"RememberedKeys.Add: returns {add} (line 56)");
@@ -179,7 +179,7 @@ internal sealed class RememberedKeys
             }
         }
 
-        DateTimeOffset now = WallClock.UtcNow;
+        DateTimeOffset now = KyClock.UtcNow;
         if (when > now)
         {
             when = now; // the clock went back: count the entry as added now

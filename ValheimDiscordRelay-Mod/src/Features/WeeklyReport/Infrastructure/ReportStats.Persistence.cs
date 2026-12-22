@@ -43,7 +43,7 @@ internal static partial class ReportStats
     {
         internal bool HaveStart { get; set; }
 
-        internal DateTimeOffset Start { get; set; } = WallClock.UtcNow;
+        internal DateTimeOffset Start { get; set; } = KyClock.UtcNow;
 
         internal DateTimeOffset Reported { get; set; } = DateTimeOffset.MinValue;
     }

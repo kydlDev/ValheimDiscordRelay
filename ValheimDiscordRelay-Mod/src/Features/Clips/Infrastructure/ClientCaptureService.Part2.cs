@@ -71,7 +71,7 @@ internal sealed partial class ClientCaptureService
             outputDirectory = _encodingRootDirectory;
         }
 
-        string stamp = WallClock.UtcNow.ToString("HHmmss", CultureInfo.InvariantCulture);
+        string stamp = KyClock.UtcNow.ToString("HHmmss", CultureInfo.InvariantCulture);
         string path = Path.Combine(outputDirectory, "clip-" + stamp + ".webp");
 
         if (RuleLog.IsOn())

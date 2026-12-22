@@ -9,14 +9,13 @@
     <RootNamespace>ValheimDiscordRelay.Benchmarks</RootNamespace>
   </PropertyGroup>
   <ItemGroup>
-    <!-- KydlCore.Core (shared pure contracts) -->
-    <Compile Include="$(MSBuildThisFileDirectory)..\..\..\..\KydlCore\KydlCore-Mod\src\Shared\Core\**\*.cs" Link="Kydl\Core\%(RecursiveDir)%(Filename)%(Extension)" />
     <Compile Include="$(MSBuildThisFileDirectory)..\..\..\..\KydlCore\KydlCore-Mod\src\Shared\Ui\ShownText.cs" Link="Kydl\Ui\ShownText.cs" />
     <Compile Include="..\..\src\Features\*\Domain\**\*.cs" Link="Mod\Domain\%(RecursiveDir)%(Filename)%(Extension)" />
     <Compile Include="..\..\src\Core\RuleLog.cs" Link="Mod\Core\RuleLog.cs" />
-    <Compile Include="..\..\src\Core\WallClock.cs" Link="Mod\Core\WallClock.cs" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="BenchmarkDotNet" Version="0.15.8" />
+    <!-- The shared pure contracts and KyClock (the wall clock of every KydlDev mod) come from the built KydlCore.dll, not from linked source (linking both makes CS0436) -->
+    <Reference Include="KydlCore"><HintPath>$(MSBuildThisFileDirectory)..\..\..\..\KydlCore\KydlCore-Mod\assets\KydlCore.dll</HintPath><Private>true</Private></Reference>
   </ItemGroup>
 </Project>

@@ -87,7 +87,7 @@ internal sealed partial class ClientCaptureService
         // move the file out of the staging folder), and the path is handed to the encoder on its command line. The name
         // Discord shows for the attachment is built from the player's name separately, with the unusable characters
         // replaced.
-        string stamp = WallClock.UtcNow.ToString("HHmmss", CultureInfo.InvariantCulture);
+        string stamp = KyClock.UtcNow.ToString("HHmmss", CultureInfo.InvariantCulture);
         var job = new DeathUpload();
         job.Player = player;
         job.DeathText = deathMessage;

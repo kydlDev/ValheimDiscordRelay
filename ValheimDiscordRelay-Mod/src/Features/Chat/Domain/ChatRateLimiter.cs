@@ -2,7 +2,6 @@
 
 using System;
 using System.Collections.Generic;
-using System.Diagnostics.CodeAnalysis;
 using ValheimDiscordRelay.Core;
 using ValheimDiscordRelay.Shared;
 
@@ -37,31 +36,8 @@ internal static class ChatRateLimiter
     }
 
     /// <summary>
-    ///     Token-bucket limit per connected player (RPC path only; the host's own chat is not limited). Dropped lines
-    ///     are logged at most once every 30 seconds per player.
+    ///     Token-bucket limit per connected player (RPC path only; the host's own chat is not limited), with the clock and the warning sink passed in (the caller reads KyClock, the domain stays free of the game and of KydlCore). Dropped lines are logged at most once every 30 seconds per player.
     /// </summary>
-    /// <param name="sender">The sending peer's uid.</param>
-    /// <param name="playerName">The sender's character name, for the log line.</param>
-    /// <returns>True if this chat line may be relayed.</returns>
-    internal static bool Allow(long sender, string playerName)
-    {
-        if (RuleLog.IsOn())
-        {
-            RuleLog.Verbose($"ChatBucket.Allow(sender={sender}, playerName={playerName})");
-        }
-
-        {
-            bool allow = Allow(sender, playerName, WallClock.UtcNow, RelayDiagnostics.Warning);
-            if (RuleLog.IsOn())
-            {
-                RuleLog.Verbose($"ChatBucket.Allow: returns {allow} (line 44)");
-            }
-
-            return allow;
-        }
-    }
-
-    /// <summary>The same with the clock and the warning sink passed in (unit tests).</summary>
     internal static bool Allow(long sender, string playerName, DateTimeOffset now, Action<string> warn)
     {
         if (RuleLog.IsOn())
@@ -125,7 +101,7 @@ internal static class ChatRateLimiter
 
     private sealed class ChatBucket
     {
-        internal DateTimeOffset LastUtc = WallClock.UtcNow;
+        internal DateTimeOffset LastUtc = DateTimeOffset.MinValue;
         internal DateTimeOffset LastWarnUtc = DateTimeOffset.MinValue;
         internal double Tokens = ChatBurst;
     }

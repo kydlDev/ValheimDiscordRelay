@@ -388,7 +388,7 @@ internal static partial class BossAnnouncer
             return;
         }
 
-        DateTimeOffset cutoff = WallClock.UtcNow - StaleFightAge;
+        DateTimeOffset cutoff = KyClock.UtcNow - StaleFightAge;
         List<string> stale = null;
 
         foreach (KeyValuePair<string, Fight> pair in Fights)

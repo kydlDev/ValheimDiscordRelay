@@ -241,7 +241,7 @@ internal static partial class ReportScheduler
                 }
             }
 
-            DateTimeOffset nowUtc = WallClock.UtcNow;
+            DateTimeOffset nowUtc = KyClock.UtcNow;
             if (nowUtc >= ReportSchedule.NextDueUtc(ReportStats.PeriodStartUtc) && nowUtc >= _nextAttemptUtc)
             {
                 Send(false);
@@ -394,7 +394,7 @@ internal static partial class ReportScheduler
             }
         }
 
-        _nextAttemptUtc = WallClock.UtcNow + DeliveryRetryDelay;
+        _nextAttemptUtc = KyClock.UtcNow + DeliveryRetryDelay;
         RelayDiagnostics.Warning("[Report] The weekly report was not delivered (attempt " + _deliveryAttempts + " of " +
                                  MaxDeliveryAttempts + "). The statistics are kept; trying again in " +
                                  (int)DeliveryRetryDelay.TotalMinutes + " minutes.");

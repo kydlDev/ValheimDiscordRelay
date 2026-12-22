@@ -78,7 +78,7 @@ internal static partial class ReportStats
     /// <summary>Boss fights in progress, by BossCatalog.InstanceKey. Saved with the rest of the statistics.</summary>
     private static readonly Dictionary<string, BossFight> BossFights = new(StringComparer.Ordinal);
 
-    private static DateTimeOffset _periodStartUtc = WallClock.UtcNow;
+    private static DateTimeOffset _periodStartUtc = KyClock.UtcNow;
 
     /// <summary>
     ///     The period start of the report Discord has accepted (DateTimeOffset.MinValue: none). Saved at once when Discord
@@ -151,7 +151,7 @@ internal static partial class ReportStats
             }
             else
             {
-                _periodStartUtc = WallClock.UtcNow;
+                _periodStartUtc = KyClock.UtcNow;
                 _dirty = true;
                 SaveLocked();
                 RelayDiagnostics.Info("[Report] Started a new statistics period.");
@@ -222,7 +222,7 @@ internal static partial class ReportStats
             var snapshot = new ReportSnapshot
             {
                 StartUtc = _periodStartUtc,
-                EndUtc = WallClock.UtcNow
+                EndUtc = KyClock.UtcNow
             };
 
             // Bosses killed per player: the boss kills where that player landed the killing blow (names are
@@ -362,7 +362,7 @@ internal static partial class ReportStats
 
         // BossFights is kept on purpose: a boss that was fought but not killed this week is still the same boss next
         // week, and the players it killed count for the kill (like SeenBossKeys, which also survives a period change).
-        _periodStartUtc = WallClock.UtcNow;
+        _periodStartUtc = KyClock.UtcNow;
         _deliveredPeriodStartUtc = DateTimeOffset.MinValue;
 
         if (onlineNames != null)
@@ -409,7 +409,7 @@ internal static partial class ReportStats
         internal double HighestHit;
         internal string HighestHitBy = string.Empty;
         internal string HighestHitWeapon = string.Empty;
-        internal DateTimeOffset LastUpdateUtc = WallClock.UtcNow;
+        internal DateTimeOffset LastUpdateUtc = KyClock.UtcNow;
         internal int PlayerKills;
     }
 }

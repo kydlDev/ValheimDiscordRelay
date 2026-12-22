@@ -197,7 +197,7 @@ internal static class ReportRpc
             ModLog.Verbose($"ReportRpc.AllowSnapshotRequest(sender={sender})");
         }
 
-        DateTimeOffset now = WallClock.UtcNow;
+        DateTimeOffset now = KyClock.UtcNow;
 
         DateTimeOffset last;
         if (LastSnapshotRequestUtc.TryGetValue(sender, out last) &&

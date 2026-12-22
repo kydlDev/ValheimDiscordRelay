@@ -346,7 +346,7 @@ internal static partial class BossAnnouncer
     private static void AddToFight(Fight fight, string prefab, string player, float damage)
     {
         fight.Prefab = prefab;
-        fight.LastUpdateUtc = WallClock.UtcNow;
+        fight.LastUpdateUtc = KyClock.UtcNow;
 
         float existing;
         if (fight.Damage.TryGetValue(player, out existing))

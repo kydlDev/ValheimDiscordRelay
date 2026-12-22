@@ -118,7 +118,7 @@ internal sealed partial class ClientCaptureService
         string stagingDirectory = Path.Combine(
             _encodingRootDirectory,
             "DeathEncoding",
-            directoryPrefix + WallClock.UtcNow.ToString("yyyyMMdd-HHmmssfff", CultureInfo.InvariantCulture));
+            directoryPrefix + KyClock.UtcNow.ToString("yyyyMMdd-HHmmssfff", CultureInfo.InvariantCulture));
 
         try
         {

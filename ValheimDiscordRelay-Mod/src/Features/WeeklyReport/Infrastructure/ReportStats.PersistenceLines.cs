@@ -170,7 +170,7 @@ internal static partial class ReportStats
             DateTimeOffset when;
             if (!TryParseUtc(parts[Number3], out when))
             {
-                when = WallClock.UtcNow;
+                when = KyClock.UtcNow;
             }
 
             var kill = new ReportBossKill
@@ -230,7 +230,7 @@ internal static partial class ReportStats
         DateTimeOffset updated;
         if (!TryParseUtc(parts[Number6], out updated))
         {
-            updated = WallClock.UtcNow;
+            updated = KyClock.UtcNow;
         }
 
         var fight = new BossFight

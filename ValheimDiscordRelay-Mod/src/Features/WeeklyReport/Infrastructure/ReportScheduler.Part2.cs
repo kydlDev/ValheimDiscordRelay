@@ -173,7 +173,7 @@ internal static partial class ReportScheduler
                 // Not even queued (the webhook worker is not running): keep the statistics and look again in a while.
                 _delivering = false;
                 _deliveryAttempts--;
-                _nextAttemptUtc = WallClock.UtcNow + TimeSpan.FromMinutes(5);
+                _nextAttemptUtc = KyClock.UtcNow + TimeSpan.FromMinutes(5);
                 {
                     if (RuleLog.IsOn())
                     {

@@ -47,7 +47,7 @@ internal sealed partial class ClientCaptureService
             outputDirectory = _encodingRootDirectory;
         }
 
-        string stamp = WallClock.UtcNow.ToString("HHmmss", CultureInfo.InvariantCulture);
+        string stamp = KyClock.UtcNow.ToString("HHmmss", CultureInfo.InvariantCulture);
         string output = Path.Combine(outputDirectory, "boss-death-" + stamp + ".webp");
 
         try

@@ -220,22 +220,22 @@ public class ViewerMathTests
     }
 
     [Test]
-    public void CameraAxes_FrontView_RightIsX_UpIsY()
+    public void CameraRightUp_FrontView_RightIsX_UpIsY()
     {
-        ViewerMath.CameraAxes(0f, 0f, out float rx, out float ry, out float rz, out float ux, out float uy,
-            out float uz);
+        ViewerMath.CameraRight(0f, out float rx, out float ry, out float rz);
+        ViewerMath.CameraUp(0f, 0f, out float ux, out float uy, out float uz);
         Assert.That(new[] { rx, ry, rz, ux, uy, uz }, Is.EqualTo(new[] { 1f, 0f, 0f, 0f, 1f, 0f }).Within(Eps));
     }
 
     [Test]
-    public void CameraAxes_AreUnitLength_AndSquareToEachOtherAndTheViewDirection()
+    public void CameraRightUp_AreUnitLength_AndSquareToEachOtherAndTheViewDirection()
     {
         foreach (float yaw in new[] { -170f, -45f, 0f, 20f, 90f, 135f })
         {
             foreach (float pitch in new[] { -80f, -12f, 0f, 30f, 80f })
             {
-                ViewerMath.CameraAxes(yaw, pitch, out float rx, out float ry, out float rz, out float ux, out float uy,
-                    out float uz);
+                ViewerMath.CameraRight(yaw, out float rx, out float ry, out float rz);
+                ViewerMath.CameraUp(yaw, pitch, out float ux, out float uy, out float uz);
                 ViewerMath.Orbit(yaw, pitch, 1f, out float cx, out float cy,
                     out float cz); // camera position = minus the view direction
                 using (Assert.EnterMultipleScope())

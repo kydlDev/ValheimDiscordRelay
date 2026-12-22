@@ -144,7 +144,7 @@ internal static class ServerIdentity
                 }
             }
 
-            double downSeconds = (WallClock.UtcNow - shutdownUtc).TotalSeconds;
+            double downSeconds = (KyClock.UtcNow - shutdownUtc).TotalSeconds;
             int windowSeconds = ServerConfig.ServerRestartWindowSeconds.Value;
             bool isRestart = downSeconds >= 0 && downSeconds <= windowSeconds;
 
@@ -197,7 +197,7 @@ internal static class ServerIdentity
         {
             if (!string.IsNullOrWhiteSpace(ServerRelay._restartMarkerPath))
             {
-                File.WriteAllText(ServerRelay._restartMarkerPath, WallClock.UtcNow.ToString("O", CultureInfo.InvariantCulture));
+                File.WriteAllText(ServerRelay._restartMarkerPath, KyClock.UtcNow.ToString("O", CultureInfo.InvariantCulture));
             }
         }
         catch (Exception ex)

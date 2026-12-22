@@ -1,7 +1,6 @@
 // ViewerMath.cs - Pure float math of the 3D viewer: how far the camera stands so the model fits, zoom / ...
 
 using System;
-using System.Diagnostics.CodeAnalysis;
 
 namespace ValheimDiscordRelay.Ui;
 
@@ -10,10 +9,6 @@ namespace ValheimDiscordRelay.Ui;
 ///     camera is for a yaw / pitch. No Unity / Valheim types (unit-tested: ViewerMathTests). Angles in degrees, lengths
 ///     in metres.
 /// </summary>
-[SuppressMessage("Major Code Smell", "S107:Methods should not have too many parameters",
-    Justification =
-        "Legacy relay code written for readability as one flow; verified by the unit, integration and TestLab tests. " +
-        "Listed in ALL_MODS_PLAN_1.2.4.md for a later verified refactor")]
 internal static class ViewerMath
 {
     private const double Rad = Math.PI / 180.0;
@@ -138,26 +133,27 @@ internal static class ViewerMath
         z = (float)(-flat * Math.Cos(yaw));
     }
 
-    /// The camera's right and up axes (unit vectors in world space) for a yaw / pitch, as Orbit places the camera: the
-    /// camera looks at the model, so right stays level and up tilts with the pitch. Yaw 0, pitch 0 = right (1, 0, 0),
+    /// The camera's right axis (a unit vector in world space) for a yaw, as Orbit places the camera: the camera looks at
+    /// the model, so right stays level. Yaw 0 = right (1, 0, 0).
+    internal static void CameraRight(float yawDeg, out float rx, out float ry, out float rz)
+    {
+        double yaw = yawDeg * Rad;
+        rx = (float)Math.Cos(yaw);
+        ry = 0f;
+        rz = (float)-Math.Sin(yaw);
+    }
+
+    /// The camera's up axis (a unit vector in world space) for a yaw / pitch: up tilts with the pitch. Yaw 0, pitch 0 =
     /// up (0, 1, 0).
-    internal static void CameraAxes(float yawDeg, float pitchDeg, out float rx, out float ry, out float rz,
-        out float ux, out float uy, out float uz)
+    internal static void CameraUp(float yawDeg, float pitchDeg, out float ux, out float uy, out float uz)
     {
         double yaw = yawDeg * Rad;
         double pitch = pitchDeg * Rad;
-        double sy = Math.Sin(yaw);
-        double cy = Math.Cos(yaw);
         double sp = Math.Sin(pitch);
-        double cp = Math.Cos(pitch);
-        rx = (float)cy;
-        ry = 0f;
-        rz = (float)-sy;
-        ux = (float)(sp * sy);
-        uy = (float)cp;
-        uz = (float)(sp * cy);
+        ux = (float)(sp * Math.Sin(yaw));
+        uy = (float)Math.Cos(pitch);
+        uz = (float)(sp * Math.Cos(yaw));
     }
-
     /// A vector scaled down so its length is at most `limit` (the direction is kept). Returns whether it had to be
     /// shortened.
     internal static bool ClampLength(ref float x, ref float y, ref float z, float limit)

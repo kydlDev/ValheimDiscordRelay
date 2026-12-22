@@ -11,7 +11,6 @@
   <ItemGroup>
     <Compile Include="..\..\src\Core\Functions.cs" Link="Mod\Functions.cs" Condition="'$(KydlQuality)' != 'true'" />
     <Compile Include="..\..\src\Core\RuleLog.cs" Link="Mod\Core\RuleLog.cs" Condition="'$(KydlQuality)' != 'true'" />
-    <Compile Include="..\..\src\Core\WallClock.cs" Link="Mod\Core\WallClock.cs" Condition="'$(KydlQuality)' != 'true'" />
     <Compile Include="..\..\src\Core\TextLimit.cs" Link="Mod\TextLimit.cs" Condition="'$(KydlQuality)' != 'true'" />
     <Compile Include="..\..\src\Features\Chat\Domain\DiscordNameFallback.cs" Link="Mod\DiscordNameFallback.cs" Condition="'$(KydlQuality)' != 'true'" />
     <Compile Include="..\..\src\Features\Chat\Domain\ChatRateLimiter.cs" Link="Mod\ChatRateLimiter.cs" Condition="'$(KydlQuality)' != 'true'" />
@@ -25,12 +24,12 @@
     <Compile Include="..\..\src\Features\PlayerDeaths\Domain\CrushQuotes.cs" Link="Mod\CrushQuotes.cs" Condition="'$(KydlQuality)' != 'true'" />
     <Compile Include="..\..\src\Features\PlayerDeaths\Domain\WaterQuotes.cs" Link="Mod\WaterQuotes.cs" Condition="'$(KydlQuality)' != 'true'" />
     <Compile Include="..\..\src\Features\PlayerDeaths\Domain\BossKillerQuotes.cs" Link="Mod\BossKillerQuotes.cs" Condition="'$(KydlQuality)' != 'true'" />
-    <Compile Include="..\..\src\Shared\RelayDiagnostics.cs" Link="Mod\RelayDiagnostics.cs" Condition="'$(KydlQuality)' != 'true'" />
-    <Compile Include="..\..\src\Features\Clips\Domain\FrameTiming.cs" Link="Mod\FrameTiming.cs" Condition="'$(KydlQuality)' != 'true'" />
+        <Compile Include="..\..\src\Features\Clips\Domain\FrameTiming.cs" Link="Mod\FrameTiming.cs" Condition="'$(KydlQuality)' != 'true'" />
     <Compile Include="..\..\src\Features\Clips\Domain\CaptureScheduler.cs" Link="Mod\CaptureScheduler.cs" Condition="'$(KydlQuality)' != 'true'" />
     <Compile Include="..\..\src\Features\Clips\Domain\PlaybackReport.cs" Link="Mod\PlaybackReport.cs" Condition="'$(KydlQuality)' != 'true'" />
     <Compile Include="..\..\src\Features\Clips\Domain\CaptureRate.cs" Link="Mod\CaptureRate.cs" Condition="'$(KydlQuality)' != 'true'" />
     <Compile Include="..\..\src\Features\Clips\Domain\StagedFrame.cs" Link="Mod\StagedFrame.cs" Condition="'$(KydlQuality)' != 'true'" />
+    <Compile Include="..\..\src\Shared\RelayDiagnostics.cs" Link="Mod\RelayDiagnostics.cs" Condition="'$(KydlQuality)' != 'true'" />
     <Compile Include="..\..\src\Shared\Video\WebPAnimationInfo.cs" Link="Mod\WebPAnimationInfo.cs" Condition="'$(KydlQuality)' != 'true'" />
     <Compile Include="..\..\src\Shared\Video\WebPAnimationCheck.cs" Link="Mod\WebPAnimationCheck.cs" Condition="'$(KydlQuality)' != 'true'" />
     <Compile Include="..\..\src\Shared\Video\WebPAnimationMerger.cs" Link="Mod\WebPAnimationMerger.cs" Condition="'$(KydlQuality)' != 'true'" />
@@ -40,8 +39,9 @@
     <Compile Include="..\..\..\ValheimDiscordRelay-Unity\Assets\ValheimDiscordRelay_UI\Runtime\ViewerOrbit.cs" Link="Ui\ViewerOrbit.cs" />
   </ItemGroup>
   <ItemGroup>
-    <Reference Include="UnityEngine.CoreModule"><HintPath>$(ValheimRefs)\UnityEngine.CoreModule.dll</HintPath><Private>true</Private></Reference>
-    <!-- RelayDiagnostics (linked for ChatRateLimiter) calls KydlCore's ModLog; the tests never reach it (they pass their own warning sink) -->
+    <!-- RelayDiagnostics calls KydlCore's ModLog and the pure contracts come from the built KydlCore.dll (the linked KydlCore.Core source of the tests Directory.Build.props would clash with it, CS0436) -->
+    <Compile Remove="$(MSBuildThisFileDirectory)..\..\..\..\KydlCore\KydlCore-Mod\src\Shared\Core\**\*.cs" />
     <Reference Include="KydlCore"><HintPath>$(MSBuildThisFileDirectory)..\..\..\..\KydlCore\KydlCore-Mod\assets\KydlCore.dll</HintPath><Private>true</Private></Reference>
+    <Reference Include="UnityEngine.CoreModule"><HintPath>$(ValheimRefs)\UnityEngine.CoreModule.dll</HintPath><Private>true</Private></Reference>
   </ItemGroup>
 </Project>

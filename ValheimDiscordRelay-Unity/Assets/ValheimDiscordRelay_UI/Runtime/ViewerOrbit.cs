@@ -87,7 +87,8 @@ internal sealed class ViewerOrbit
         float ux;
         float uy;
         float uz;
-        ViewerMath.CameraAxes(Yaw, Pitch, out rx, out ry, out rz, out ux, out uy, out uz);
+        ViewerMath.CameraRight(Yaw, out rx, out ry, out rz);
+        ViewerMath.CameraUp(Yaw, Pitch, out ux, out uy, out uz);
         // the model moves with the mouse, so the point the camera looks at moves the other way: left / up on screen ->
         // opposite of right / up
         float x = PanX + (-rx * dx + ux * dy) * k;

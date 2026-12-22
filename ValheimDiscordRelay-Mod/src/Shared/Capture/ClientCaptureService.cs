@@ -286,7 +286,7 @@ internal sealed partial class ClientCaptureService : IDisposable
     {
         try
         {
-            DateTimeOffset cutoff = WallClock.UtcNow.AddHours(-24);
+            DateTimeOffset cutoff = KyClock.UtcNow.AddHours(-24);
 
             if (Directory.Exists(_frameDirectory))
             {

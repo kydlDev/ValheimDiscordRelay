@@ -126,7 +126,7 @@ internal static partial class ReportStats
             {
                 Boss = boss,
                 Killer = killerName,
-                TimeUtc = WallClock.UtcNow,
+                TimeUtc = KyClock.UtcNow,
                 InstanceKey = instanceKey
             };
 
@@ -309,7 +309,7 @@ internal static partial class ReportStats
             // The newest kill of this boss is the only one that can be meant.
             {
                 ReportBossKill findRecentBossKillLocked =
-                    WallClock.UtcNow - kill.TimeUtc <= BossLateUpdateWindow ? kill : null;
+                    KyClock.UtcNow - kill.TimeUtc <= BossLateUpdateWindow ? kill : null;
                 if (RuleLog.IsOn())
                 {
                     ModLog.Every("ReportStats.FindRecentBossKillLocked:417", Number2,
@@ -352,7 +352,7 @@ internal static partial class ReportStats
             BossFights[instanceKey] = fight;
         }
 
-        fight.LastUpdateUtc = WallClock.UtcNow;
+        fight.LastUpdateUtc = KyClock.UtcNow;
 
         if (RuleLog.IsOn())
         {
@@ -403,7 +403,7 @@ internal static partial class ReportStats
             return;
         }
 
-        DateTimeOffset limit = WallClock.UtcNow - BossFightMaxAge;
+        DateTimeOffset limit = KyClock.UtcNow - BossFightMaxAge;
         List<string> old = null;
         foreach (KeyValuePair<string, BossFight> entry in BossFights)
         {
