@@ -42,7 +42,6 @@ public sealed class ValheimDiscordRelayPlugin : BaseUnityPlugin, IDisposable
 
     private Harmony _harmony;
     private ModInstaller _installer;
-    private bool _refreshQueued;
 
     internal static ClientCaptureService CaptureService { get; set; }
     internal static bool SuppressChatRelay { get; set; }
@@ -69,8 +68,6 @@ public sealed class ValheimDiscordRelayPlugin : BaseUnityPlugin, IDisposable
             ModLog.Warn($"ModInstaller did not finish; see the lines above (batch mode {Application.isBatchMode}).");
         }
 
-        Config.SettingChanged += (s, e) => _refreshQueued = true;
-
         _harmony = new Harmony(ModGuid);
         PluginSupport.ApplyPatches(_harmony, gameObject);
 
@@ -82,23 +79,12 @@ public sealed class ValheimDiscordRelayPlugin : BaseUnityPlugin, IDisposable
 
     private void Update()
     {
-        bool refresh = _refreshQueued;
-
-        if (refresh)
-        {
-            _refreshQueued = false;
-            if (_installer != null)
-            {
-                _installer.Refresh();
-            }
-        }
-
         PluginSupport.Tick();
 
         if (RuleLog.IsOn())
         {
             ModLog.Every("ValheimDiscordRelayPlugin.Update", LogSeconds,
-                $"ValheimDiscordRelayPlugin.Update: refreshed={refresh}");
+                $"ValheimDiscordRelayPlugin.Update: capture service={CaptureService != null}");
         }
     }
 

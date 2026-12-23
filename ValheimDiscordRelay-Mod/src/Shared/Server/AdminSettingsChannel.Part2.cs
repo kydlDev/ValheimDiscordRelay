@@ -23,94 +23,12 @@ internal static partial class AdminSettingsChannel
 
         foreach (ZNetPeer peer in ZNet.instance.GetPeers())
         {
-            if (peer == null || peer.m_uid == 0L || !IsAdminPeer(peer))
+            if (peer == null || peer.m_uid == 0L || !KyAdmin.IsAdmin(peer.m_uid))
             {
                 continue;
             }
 
             ZRoutedRpc.instance.InvokeRoutedRPC(peer.m_uid, ValuesRpc, Pack(Entries));
-        }
-    }
-
-    // The same adminlist.txt test ServerSync uses for its own admin flag.
-    private static bool IsAdminPeer(ZNetPeer peer)
-    {
-        if (RuleLog.IsOn())
-        {
-            ModLog.Every("AdminSettingsChannel.IsAdminPeer", LogSeconds, $"AdminSettingsChannel.IsAdminPeer(peer=" +
-                                                                         $"{peer})");
-        }
-
-        try
-        {
-            ZNet znet = ZNet.instance;
-            object list = AccessTools.Field(typeof(ZNet), "m_adminList").GetValue(znet);
-            string host = peer.m_rpc.GetSocket().GetHostName();
-            MethodInfo contains = AccessTools.Method(typeof(ZNet), "ListContainsId");
-            if (contains != null)
-            {
-                bool isAdminPeer = (bool)contains.Invoke(znet, new[] { list, host });
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("AdminSettingsChannel.IsAdminPeer:249", LogSeconds,
-                        $"AdminSettingsChannel.IsAdminPeer: returns {isAdminPeer}");
-                }
-
-                {
-                    bool isAdminPeerValue = isAdminPeer;
-                    if (RuleLog.IsOn())
-                    {
-                        ModLog.Verbose($"AdminSettingsChannel.IsAdminPeer: returns {isAdminPeerValue}");
-                    }
-
-                    return isAdminPeerValue;
-                }
-            }
-
-            {
-                bool isAdminPeerResult =
-                    (bool)AccessTools.Method(list.GetType(), "Contains").Invoke(list, new object[] { host });
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("AdminSettingsChannel.IsAdminPeer:250", LogSeconds,
-                        $"AdminSettingsChannel.IsAdminPeer: returns {isAdminPeerResult}");
-                }
-
-                {
-                    bool isAdminPeer2 = isAdminPeerResult;
-                    if (RuleLog.IsOn())
-                    {
-                        ModLog.Verbose($"AdminSettingsChannel.IsAdminPeer: returns {isAdminPeer2}");
-                    }
-
-                    return isAdminPeer2;
-                }
-            }
-        }
-        catch (Exception caught)
-        {
-            if (RuleLog.IsOn())
-            {
-                RuleLog.Verbose($"AdminSettingsChannel.249: caught {caught.GetType().FullName}: {caught.Message}");
-            }
-
-            {
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("AdminSettingsChannel.IsAdminPeer:254", LogSeconds,
-                        $"AdminSettingsChannel.IsAdminPeer: returns false - inputs (peer={peer})");
-                }
-
-                {
-                    if (RuleLog.IsOn())
-                    {
-                        ModLog.Verbose(
-                            $"AdminSettingsChannel.IsAdminPeer: returns false - inputs (peer={peer})");
-                    }
-
-                    return false;
-                }
-            }
         }
     }
 

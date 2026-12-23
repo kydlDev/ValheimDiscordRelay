@@ -488,7 +488,7 @@ internal static partial class AdminSettingsChannel
     private static bool AcceptsFrom(long sender, ZPackage package)
     {
         ZNetPeer peer = ZNet.instance.GetPeer(sender);
-        if (peer == null || !IsAdminPeer(peer))
+        if (peer == null || !KyAdmin.IsAdmin(peer.m_uid))
         {
             ModLog.Warn("AdminSettingsChannel: refused a request from " + sender + " (not on the adminlist).");
             return false;
