@@ -111,8 +111,13 @@ internal static class LargeReportTestHooks
         {
             var player = new ReportPlayer
             {
-                Name = "Player " + i, Joined = true, Damage = i * MobHitDamage, Deaths = DeathsPerCause * mobs,
-                MobKills = KillsPerMob * mobs, HighestHitDamage = MobHitDamage + i, HighestHitEnemy = "Mob 1"
+                Name = "Player " + i,
+                Joined = true,
+                Damage = i * MobHitDamage,
+                Deaths = DeathsPerCause * mobs,
+                MobKills = KillsPerMob * mobs,
+                HighestHitDamage = MobHitDamage + i,
+                HighestHitEnemy = "Mob 1"
             };
             for (int k = 0; k < mobs; k++)
             {
