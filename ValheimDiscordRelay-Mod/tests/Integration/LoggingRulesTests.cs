@@ -408,4 +408,26 @@ public class LoggingRulesTests
 
         Assert.That(leaking, Is.Empty, "log lines with a webhook address: " + string.Join(", ", leaking));
     }
+
+    /// <summary>
+    ///     The text of a Process object is its name, and the game's runtime throws when that cannot be read. One such
+    ///     log line ended every clip encode as soon as the debug log was on (lab run 2026-12-23): log a label or the
+    ///     exit code.
+    /// </summary>
+    [Test]
+    public void NoLogLine_WritesAProcessObject()
+    {
+        var bad = new List<string>();
+        foreach (string f in SourceFiles())
+        {
+            string[] lines = File.ReadAllLines(f);
+            string[] names = Regex.Matches(string.Join("\n", lines), @"\bProcess (\w+)\s*(?:[,)=;]|in\b)")
+                .Cast<Match>().Select(m => m.Groups[1].Value).Distinct().ToArray();
+            bad.AddRange(LogStatements(lines)
+                .Where(s => names.Any(n => Regex.IsMatch(s.Message, @"\{" + n + @"\}|\+\s*" + n + @"\b(?!\.)")))
+                .Select(s => Path.GetFileName(f) + ":" + (s.First + 1)));
+        }
+
+        Assert.That(bad, Is.Empty, "log lines with a Process object: " + string.Join(", ", bad));
+    }
 }

@@ -1,15 +1,15 @@
 # SonarQube ValheimDiscordRelay - OK (Medium/High impact issues: 0; Sonar server gate: ERROR)
 
-Run 2026-12-23 08:47:05, http://localhost:9000/dashboard?id=ValheimDiscordRelay
+Run 2026-12-23 08:57:06, http://localhost:9000/dashboard?id=ValheimDiscordRelay
 
 | Measure | Value |
 |---|---|
-| branch_coverage | 96.7 |
+| branch_coverage | 98.9 |
 | bugs | 0 |
 | code_smells | 388 |
-| coverage | 97.1 |
+| coverage | 99.7 |
 | duplicated_lines_density | 0.7 |
-| line_coverage | 97.2 |
+| line_coverage | 100.0 |
 | ncloc | 34526 |
 | reliability_rating | 1.0 |
 | security_hotspots | 0 |

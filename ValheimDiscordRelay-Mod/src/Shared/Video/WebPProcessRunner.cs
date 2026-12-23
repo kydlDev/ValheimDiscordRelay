@@ -116,7 +116,7 @@ internal static class WebPProcessRunner
 
             if (TryStart(process, toolPath, label))
             {
-                LowerPriority(process);
+                LowerPriority(process, label);
                 Register(process);
 
                 try
@@ -178,7 +178,7 @@ internal static class WebPProcessRunner
     ///     The game keeps running while a clip encodes (the player respawns and plays on), so the encoder must not take
     ///     CPU time away from it.
     /// </summary>
-    private static void LowerPriority(Process process)
+    private static void LowerPriority(Process process, string label)
     {
         try
         {
@@ -196,7 +196,7 @@ internal static class WebPProcessRunner
 
         if (RuleLog.IsOn())
         {
-            RuleLog.Verbose($"WebPProcessRunner.LowerPriority: process={process}");
+            RuleLog.Verbose($"WebPProcessRunner.LowerPriority: label={label}");
         }
     }
 
