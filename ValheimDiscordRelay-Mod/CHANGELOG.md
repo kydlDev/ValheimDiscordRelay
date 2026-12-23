@@ -5,6 +5,8 @@
 ### Fixed
 - Webhook addresses are no longer written to the log. With `[DebugLog] Enable` on, earlier versions wrote the full address of the Discord webhooks into `LogOutput.log`. Anyone who has such an address can post in that channel: if you shared a debug log of an earlier version, delete that webhook in Discord and create a new one.
 - Gamepad: LT + LB + Select opened the report window and the KY hub at the same time. The report window now has LT + LB + R3 (press the right stick). A setting that still has the hub's combo is changed once; any other combo stays as it is.
+- A death message without a clip and a screenshot are now sent again (up to 3 tries) when Discord has a short problem (HTTP 429 or 5xx) or cannot be reached, as clips already were. Before, one such answer lost the message.
+- The game no longer stands still when you die without a clip (video off, or a second death within 30 seconds). The death message was sent while the game waited for Discord's answer, usually 0.2 to 2 seconds; it goes out in the background now.
 
 ### Changed
 - Needs KydlCore 1.3.0 or newer. KydlCore 1.3.0 writes `config/ValheimDiscordRelay/translation/English.json` when the game starts; to translate the mod, copy it to `German.json`, `French.json` and so on and translate the right-hand side of each line.

@@ -250,6 +250,33 @@ internal sealed partial class ClientCaptureService
         SendDeathMessageOnly(player, deathMessage);
     }
 
+    /// <summary>
+    ///     For a caller on the game's main thread: Discord's answer takes 0.2 to 6 seconds, and the game stood still
+    ///     for that long at every death without a clip (lab run 2026-12-23).
+    /// </summary>
+    private void QueueDeathMessageOnly(string player, string deathMessage)
+    {
+        int running = Interlocked.Increment(ref _deathTextsRunning);
+        ThreadPool.QueueUserWorkItem(delegate
+        {
+            try
+            {
+                SendDeathMessageOnly(player, deathMessage);
+            }
+            finally
+            {
+                Interlocked.Decrement(ref _deathTextsRunning);
+            }
+        });
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ClientCaptureService.QueueDeathMessageOnly", LogSeconds,
+                $"ClientCaptureService.QueueDeathMessageOnly: player={player}, {running} message(s) on their way");
+        }
+    }
+
+    /// <summary>Sends the message and waits for the answer: only on a background thread.</summary>
     private void SendDeathMessageOnly(string player, string deathMessage)
     {
         if (RuleLog.IsOn())
@@ -264,24 +291,26 @@ internal sealed partial class ClientCaptureService
             if (url.Length == 0)
             {
                 RelayDiagnostics.Debug("[Death] No death webhook is set; the death message is not sent.");
+                if (RuleLog.IsOn())
                 {
-                    if (RuleLog.IsOn())
-                    {
-                        ModLog.Every("ClientCaptureService.SendDeathMessageOnly:315", LogSeconds,
-                            $"ClientCaptureService.SendDeathMessageOnly: returns - inputs (player={player}, " +
-                            $"deathMessage={deathMessage})");
-                    }
-
-                    return;
+                    ModLog.Every("ClientCaptureService.SendDeathMessageOnly:315", LogSeconds,
+                        $"ClientCaptureService.SendDeathMessageOnly: returns - inputs (player={player}, " +
+                        $"deathMessage={deathMessage})");
                 }
+
+                return;
             }
 
-            string content = deathMessage;
-            SendWebhookJson(
-                new Uri(url),
-                ClientTextUtils.SanitizeUsername(player),
-                content);
-            RelayDiagnostics.Info("[Death] Death message sent to the death webhook.");
+            // tried again like a clip: one HTTP 502 of Discord lost the message (lab run 2026-12-23)
+            string sender = ClientTextUtils.SanitizeUsername(player);
+            if (UploadWithRetry(() => SendWebhookJson(new Uri(url), sender, deathMessage), out _))
+            {
+                RelayDiagnostics.Info("[Death] Death message sent to the death webhook.");
+            }
+            else
+            {
+                RelayDiagnostics.Error("Could not send death message; the reason is in the warning above.");
+            }
         }
         catch (Exception ex)
         {

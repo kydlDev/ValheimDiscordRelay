@@ -288,7 +288,7 @@ internal sealed partial class ClientCaptureService
             }
             else
             {
-                RelayDiagnostics.Warning("Upload failed (" + ex.Message + "); retrying the same file in " + delayMs +
+                RelayDiagnostics.Warning("Upload failed (" + ex.Message + "); trying again in " + delayMs +
                                          " ms (" + attempt + "/" + maxAttempts + ").");
                 Thread.Sleep(delayMs);
                 outcome = _uploadsCancelled ? UploadOutcome.Failed : UploadOutcome.Retry;

@@ -34,6 +34,9 @@ internal sealed partial class ClientCaptureService
     /// <summary>Marks the source line of the flush in its log message.</summary>
     private const int LogLine = 80;
 
+    /// <summary>Death messages without a clip that are being sent in the background right now.</summary>
+    private int _deathTextsRunning;
+
     private bool QuitRequested => Volatile.Read(ref _quitState) != 0;
 
     /// <summary>
@@ -68,6 +71,9 @@ internal sealed partial class ClientCaptureService
         {
             CancelPendingVideos(deathPending, bossPending);
         }
+
+        // a death message that is on its way gets a moment, so quitting right after a death does not lose it
+        SpinWait.SpinUntil(() => Volatile.Read(ref _deathTextsRunning) == 0, QuitWorkerWaitMilliseconds);
 
         if (RuleLog.IsOn())
         {

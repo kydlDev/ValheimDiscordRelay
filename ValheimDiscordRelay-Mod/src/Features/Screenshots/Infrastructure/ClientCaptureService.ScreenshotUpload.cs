@@ -65,7 +65,11 @@ internal sealed partial class ClientCaptureService
         {
             try
             {
-                SendWebhookFile(WebhookUri(webhook), playerName, filename, contentType, image);
+                if (!UploadWithRetry(
+                        () => SendWebhookFile(WebhookUri(webhook), playerName, filename, contentType, image), out _))
+                {
+                    RelayDiagnostics.Error("Screenshot upload failed; the reason is in the warning above.");
+                }
             }
             catch (Exception ex)
             {

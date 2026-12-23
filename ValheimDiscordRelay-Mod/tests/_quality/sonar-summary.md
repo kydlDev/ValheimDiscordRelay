@@ -1,23 +1,23 @@
 # SonarQube ValheimDiscordRelay - OK (Medium/High impact issues: 0; Sonar server gate: ERROR)
 
-Run 2026-12-23 09:17:52, http://localhost:9000/dashboard?id=ValheimDiscordRelay
+Run 2026-12-23 09:52:01, http://localhost:9000/dashboard?id=ValheimDiscordRelay
 
 | Measure | Value |
 |---|---|
 | branch_coverage | 98.9 |
 | bugs | 0 |
-| code_smells | 388 |
+| code_smells | 386 |
 | coverage | 99.7 |
 | duplicated_lines_density | 0.7 |
 | line_coverage | 100.0 |
-| ncloc | 34526 |
+| ncloc | 34559 |
 | reliability_rating | 1.0 |
 | security_hotspots | 0 |
 | security_rating | 2.0 |
 | sqale_rating | 1.0 |
 | vulnerabilities | 6 |
 
-## Open issues (394), most severe first
+## Open issues (392), most severe first
 
 - [MINOR CODE_SMELL] ValheimDiscordRelay-Mod/src/Features/WeeklyReport/Infrastructure/ReportWindowRpc.cs :220 - Extract this nested code block into a separate method. (csharpsquid:S1199)
 - [MINOR CODE_SMELL] ValheimDiscordRelay-Mod/src/Features/BossDeath/Infrastructure/BossIdentity.cs :223 - Extract this nested code block into a separate method. (csharpsquid:S1199)
@@ -65,7 +65,6 @@ Run 2026-12-23 09:17:52, http://localhost:9000/dashboard?id=ValheimDiscordRelay
 - [MINOR CODE_SMELL] ValheimDiscordRelay-Mod/src/Features/Screenshots/Infrastructure/ClientCaptureService.ScreenshotStrategy.cs :253 - Extract this nested code block into a separate method. (csharpsquid:S1199)
 - [MINOR CODE_SMELL] ValheimDiscordRelay-Mod/src/Presentation/Report/ReportWindow.Elements.cs :101 - Extract this nested code block into a separate method. (csharpsquid:S1199)
 - [MINOR CODE_SMELL] ValheimDiscordRelay-Mod/src/Presentation/Report/ReportWindow.Part4.cs :22 - Extract this nested code block into a separate method. (csharpsquid:S1199)
-- [MINOR CODE_SMELL] ValheimDiscordRelay-Mod/src/Configuration/ConfigMigration.cs :48 - Extract this nested code block into a separate method. (csharpsquid:S1199)
 - [MINOR CODE_SMELL] ValheimDiscordRelay-Mod/src/Presentation/Report/ReportWindow.List.cs :201 - Define a constant instead of using this literal 'vdr-head-cell' 9 times. (csharpsquid:S1192)
 - [MINOR CODE_SMELL] ValheimDiscordRelay-Mod/src/Presentation/Report/ReportStyleSheet.Values.cs :102 - Extract this nested code block into a separate method. (csharpsquid:S1199)
 - [MINOR CODE_SMELL] ValheimDiscordRelay-Mod/src/Presentation/Report/ReportWindow.Panel.cs :264 - Extract this nested code block into a separate method. (csharpsquid:S1199)
@@ -119,3 +118,4 @@ Run 2026-12-23 09:17:52, http://localhost:9000/dashboard?id=ValheimDiscordRelay
 - [MINOR CODE_SMELL] ValheimDiscordRelay-Mod/src/Presentation/Report/ReportWindow.Elements.cs :167 - Extract this nested code block into a separate method. (csharpsquid:S1199)
 - [MINOR CODE_SMELL] ValheimDiscordRelay-Mod/src/Integrations/Harmony/ReportWindowPatches.cs :168 - Extract this nested code block into a separate method. (csharpsquid:S1199)
 - [MINOR CODE_SMELL] ValheimDiscordRelay-Mod/src/Features/Clips/Domain/StagedFrame.cs :52 - Extract this nested code block into a separate method. (csharpsquid:S1199)
+- [MINOR CODE_SMELL] ValheimDiscordRelay-Mod/src/Presentation/Report/ReportWindow.List.cs :319 - Extract this nested code block into a separate method. (csharpsquid:S1199)

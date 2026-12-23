@@ -166,7 +166,7 @@ internal sealed partial class ClientCaptureService
 
         RelayDiagnostics.Info(
             "[Player Deaths] Client - Video Enabled is off; sending the death message without a video.");
-        SendDeathMessageOnly(messageOnlyPlayer, messageOnlyText);
+        QueueDeathMessageOnly(messageOnlyPlayer, messageOnlyText);
 
         if (RuleLog.IsOn())
         {
@@ -217,7 +217,7 @@ internal sealed partial class ClientCaptureService
 
         RelayDiagnostics.Info(
             "Repeat death detected within the 30-second death-video window; sending message only.");
-        SendDeathMessageOnly(playerName, DeathMessageBuilder.WrapForDiscord(repeatMessage));
+        QueueDeathMessageOnly(playerName, DeathMessageBuilder.WrapForDiscord(repeatMessage));
 
         if (RuleLog.IsOn())
         {
