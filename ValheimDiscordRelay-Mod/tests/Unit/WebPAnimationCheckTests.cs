@@ -89,7 +89,7 @@ public class WebPAnimationCheckTests
                     .And.Some.Contains("expected " + 2 * planned + " ms"));
                 // a check that is right is written once in half a minute only
                 Assert.That(confirmed || log.Lines.Exists(line => line.Contains("OFF: WebP animation length = " +
-                                                                                (2 * planned + off) + " ms")),
+                        (2 * planned + off) + " ms")),
                     Is.True, string.Join("\n", log.Lines));
             }
         }
