@@ -64,7 +64,7 @@ internal static partial class ModSettings
             "server; only admins can change it while [General] Server - Lock Configuration is on.");
         ReportConfig.SendTestReport = SyncedConfig.Bind("Weekly Report", "Server - Send Test Report", false,
             "Debug helper. Set to true to post the report as it stands right now to the webhook, marked as a test. " +
-            "Once set to true, the report is being sent and this option gets set to false instantly.It does not " +
+            "Once set to true, the report is being sent and this option gets set to false instantly. It does not " +
             "reset the statistics, and the setting turns itself back to false. It fires when the setting changes (an " +
             "admin in the KY hub, or a live config reload on the server) or at the next server start. Synced from " +
             "the server; only admins can trigger it while [General] Server - Lock Configuration is on.");

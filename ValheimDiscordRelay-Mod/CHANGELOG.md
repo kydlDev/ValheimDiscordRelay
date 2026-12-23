@@ -12,10 +12,21 @@
 
 ### Changed
 - Needs KydlCore 1.3.0 or newer. KydlCore 1.3.0 writes `config/ValheimDiscordRelay/translation/English.json` when the game starts; to translate the mod, copy it to `German.json`, `French.json` and so on and translate the right-hand side of each line.
+- The webhook addresses are blurred in the F6 menu (KydlCore 1.3.0). The eye next to the box shows the address, a second click hides it again.
 - Controller: the mod already has gamepad buttons for the screenshots and the clip (since 2.1.2); no new keys were added.
 - Code quality pass: no class is longer than 500 lines, magic numbers are named, every method writes a debug line.
 - The screenshot, clip and report window keys now tell KydlCore that they act while playing, so the key conflict window in the KY hub (F6) compares them correctly with the keys of other mods.
 - The time of the report, rate limit and file names comes from KydlCore's clock; nothing changes for players.
+
+### Testing
+- Unit tests: 331 passed.
+- Integration tests: 197 passed.
+- Property-based tests (FsCheck, included in the unit tests above): 3 property checks with generated inputs.
+- Coverage of the testable code: 98.3%. Mutation testing (Stryker): 97.4% of the mutants are caught by the tests.
+- Performance benchmarks (BenchmarkDotNet): 8. In game with large amounts: 60 video frames, screenshots at 3440x1440, a report window with 100 players and 2,000 hits.
+- Static analysis (SonarQube): no Medium or High issues.
+- TestLab tests (in game with DrakesTestLab): the full suite of 18 tests per run, run 3 times in a row on the release build, all green (the release requirement).
+- Visual tests: 0 (the mod has no icons or 3D views of its own to check); the tabs in the KY hub (F6) were checked by eye.
 
 ## 2.1.2
 
