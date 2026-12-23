@@ -1,0 +1,284 @@
+{
+  "name": "large-hits-and-report",
+  "description": "Two thousand hits on 30 creatures go through the hit counting of the weekly report, then the report of 100 players is built (nothing is sent to Discord): frame times and build times",
+  "timeout": 120,
+  "steps": [
+    {
+      "do": "hook",
+      "name": "valheimdiscordrelay.arena",
+      "contains": "arena at",
+      "label": "start on the arena spot"
+    },
+    {
+      "do": "console",
+      "command": "killall",
+      "label": "no wild creature among the 30"
+    },
+    {
+      "do": "wait",
+      "seconds": 2
+    },
+    {
+      "do": "spawn",
+      "prefab": "Lox",
+      "dx": -10.0,
+      "dz": 8,
+      "owner": "me"
+    },
+    {
+      "do": "spawn",
+      "prefab": "Lox",
+      "dx": -6.0,
+      "dz": 8,
+      "owner": "me"
+    },
+    {
+      "do": "spawn",
+      "prefab": "Lox",
+      "dx": -2.0,
+      "dz": 8,
+      "owner": "me"
+    },
+    {
+      "do": "spawn",
+      "prefab": "Lox",
+      "dx": 2.0,
+      "dz": 8,
+      "owner": "me"
+    },
+    {
+      "do": "spawn",
+      "prefab": "Lox",
+      "dx": 6.0,
+      "dz": 8,
+      "owner": "me"
+    },
+    {
+      "do": "spawn",
+      "prefab": "Lox",
+      "dx": 10.0,
+      "dz": 8,
+      "owner": "me"
+    },
+    {
+      "do": "spawn",
+      "prefab": "Lox",
+      "dx": -10.0,
+      "dz": 13,
+      "owner": "me"
+    },
+    {
+      "do": "spawn",
+      "prefab": "Lox",
+      "dx": -6.0,
+      "dz": 13,
+      "owner": "me"
+    },
+    {
+      "do": "spawn",
+      "prefab": "Lox",
+      "dx": -2.0,
+      "dz": 13,
+      "owner": "me"
+    },
+    {
+      "do": "spawn",
+      "prefab": "Lox",
+      "dx": 2.0,
+      "dz": 13,
+      "owner": "me"
+    },
+    {
+      "do": "spawn",
+      "prefab": "Lox",
+      "dx": 6.0,
+      "dz": 13,
+      "owner": "me"
+    },
+    {
+      "do": "spawn",
+      "prefab": "Lox",
+      "dx": 10.0,
+      "dz": 13,
+      "owner": "me"
+    },
+    {
+      "do": "spawn",
+      "prefab": "Lox",
+      "dx": -10.0,
+      "dz": 18,
+      "owner": "me"
+    },
+    {
+      "do": "spawn",
+      "prefab": "Lox",
+      "dx": -6.0,
+      "dz": 18,
+      "owner": "me"
+    },
+    {
+      "do": "spawn",
+      "prefab": "Lox",
+      "dx": -2.0,
+      "dz": 18,
+      "owner": "me"
+    },
+    {
+      "do": "spawn",
+      "prefab": "Lox",
+      "dx": 2.0,
+      "dz": 18,
+      "owner": "me"
+    },
+    {
+      "do": "spawn",
+      "prefab": "Lox",
+      "dx": 6.0,
+      "dz": 18,
+      "owner": "me"
+    },
+    {
+      "do": "spawn",
+      "prefab": "Lox",
+      "dx": 10.0,
+      "dz": 18,
+      "owner": "me"
+    },
+    {
+      "do": "spawn",
+      "prefab": "Lox",
+      "dx": -10.0,
+      "dz": 23,
+      "owner": "me"
+    },
+    {
+      "do": "spawn",
+      "prefab": "Lox",
+      "dx": -6.0,
+      "dz": 23,
+      "owner": "me"
+    },
+    {
+      "do": "spawn",
+      "prefab": "Lox",
+      "dx": -2.0,
+      "dz": 23,
+      "owner": "me"
+    },
+    {
+      "do": "spawn",
+      "prefab": "Lox",
+      "dx": 2.0,
+      "dz": 23,
+      "owner": "me"
+    },
+    {
+      "do": "spawn",
+      "prefab": "Lox",
+      "dx": 6.0,
+      "dz": 23,
+      "owner": "me"
+    },
+    {
+      "do": "spawn",
+      "prefab": "Lox",
+      "dx": 10.0,
+      "dz": 23,
+      "owner": "me"
+    },
+    {
+      "do": "spawn",
+      "prefab": "Lox",
+      "dx": -10.0,
+      "dz": 28,
+      "owner": "me"
+    },
+    {
+      "do": "spawn",
+      "prefab": "Lox",
+      "dx": -6.0,
+      "dz": 28,
+      "owner": "me"
+    },
+    {
+      "do": "spawn",
+      "prefab": "Lox",
+      "dx": -2.0,
+      "dz": 28,
+      "owner": "me"
+    },
+    {
+      "do": "spawn",
+      "prefab": "Lox",
+      "dx": 2.0,
+      "dz": 28,
+      "owner": "me"
+    },
+    {
+      "do": "spawn",
+      "prefab": "Lox",
+      "dx": 6.0,
+      "dz": 28,
+      "owner": "me"
+    },
+    {
+      "do": "spawn",
+      "prefab": "Lox",
+      "dx": 10.0,
+      "dz": 28,
+      "owner": "me"
+    },
+    {
+      "do": "wait",
+      "seconds": 3
+    },
+    {
+      "do": "hook",
+      "name": "valheimdiscordrelay.large.hits",
+      "args": {
+        "hits": 2000
+      },
+      "expect": "started with 30 creature(s)"
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "valheimdiscordrelay.large.done",
+        "expect": true
+      },
+      "timeout": 60
+    },
+    {
+      "do": "hook",
+      "name": "valheimdiscordrelay.large.result",
+      "contains": " hits; before",
+      "label": "the frame times"
+    },
+    {
+      "do": "hook",
+      "name": "valheimdiscordrelay.large.report",
+      "args": {
+        "players": 100,
+        "mobs": 60
+      },
+      "contains": "messages",
+      "label": "a report of 100 players and 60 mobs, nothing is sent"
+    },
+    {
+      "do": "console",
+      "command": "killall"
+    }
+  ],
+  "asserts": [
+    {
+      "check": "hook",
+      "name": "kc.errorsThisTest",
+      "expect": "errors 0"
+    },
+    {
+      "check": "noErrors",
+      "source": "ValheimDiscordRelay"
+    }
+  ]
+}

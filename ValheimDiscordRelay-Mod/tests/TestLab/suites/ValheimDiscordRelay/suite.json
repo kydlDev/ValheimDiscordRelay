@@ -510,6 +510,7 @@
                   "death-stars",
                   "death-by-boss",
                   "death-environment",
-                  "boss-kills"
+                  "boss-kills",
+                    "large-hits-and-report"
               ]
 }
