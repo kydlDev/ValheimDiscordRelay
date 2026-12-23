@@ -134,7 +134,7 @@ internal static partial class ServerRelay
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ServerRelay.RegisterRpc", Number2,
+            ModLog.Every("ServerRelay.RegisterRpc", LogSeconds,
                 $"ServerRelay.RegisterRpc: server={server}, worker={_worker}, registered={_registeredRpc}");
         }
     }
@@ -152,7 +152,7 @@ internal static partial class ServerRelay
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ServerRelay.StartWorkerIfWanted", Number2,
+            ModLog.Every("ServerRelay.StartWorkerIfWanted", LogSeconds,
                 $"ServerRelay.StartWorkerIfWanted: wanted={wanted}, serverActive={_serverActive}");
         }
     }
@@ -166,7 +166,7 @@ internal static partial class ServerRelay
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ServerRelay.AnyRelayOn", Number2, $"ServerRelay.AnyRelayOn: returns {anyOn} (line 140)");
+            ModLog.Every("ServerRelay.AnyRelayOn", LogSeconds, $"ServerRelay.AnyRelayOn: returns {anyOn} (line 140)");
         }
 
         return anyOn;
@@ -189,7 +189,7 @@ internal static partial class ServerRelay
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ServerRelay.RegisterRpcHandlers", Number2,
+            ModLog.Every("ServerRelay.RegisterRpcHandlers", LogSeconds,
                 $"ServerRelay.RegisterRpcHandlers: register={register}, rpc={rpc}");
         }
     }
@@ -226,7 +226,7 @@ internal static partial class ServerRelay
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ServerRelay.EnqueueJson", Number2,
+            ModLog.Every("ServerRelay.EnqueueJson", LogSeconds,
                 $"ServerRelay.EnqueueJson: returns {queued} (line 144) - label={label}, " +
                 $"exemptFromLimit={exemptFromLimit}");
         }
@@ -380,7 +380,7 @@ internal static partial class ServerRelay
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ServerRelay.RelayHostChat", Number2,
+            ModLog.Every("ServerRelay.RelayHostChat", LogSeconds,
                 $"ServerRelay.RelayHostChat: chatOn={chatOn}, type={type}, text={text}");
         }
     }
@@ -402,7 +402,7 @@ internal static partial class ServerRelay
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ServerRelay.QueueHostChat", Number2,
+            ModLog.Every("ServerRelay.QueueHostChat", LogSeconds,
                 $"ServerRelay.QueueHostChat: relay={relay}, type={type}, text={text}");
         }
     }

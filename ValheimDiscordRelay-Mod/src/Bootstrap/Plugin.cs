@@ -25,7 +25,7 @@ namespace ValheimDiscordRelay.Bootstrap;
 // by Shared/Server/VersionEnforcement ([Admin] Server - Require Same Version).
 public sealed class ValheimDiscordRelayPlugin : BaseUnityPlugin, IDisposable
 {
-    private const double Number2 = 2d;
+    private const double LogSeconds = 2d;
 
     // The BepInPlugin attribute needs constants, so these stay constants; internal, because nothing outside this mod
     // reads them.
@@ -98,7 +98,7 @@ public sealed class ValheimDiscordRelayPlugin : BaseUnityPlugin, IDisposable
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ValheimDiscordRelayPlugin.Update", Number2,
+            ModLog.Every("ValheimDiscordRelayPlugin.Update", LogSeconds,
                 $"ValheimDiscordRelayPlugin.Update: refreshed={refresh}");
         }
     }
@@ -197,7 +197,7 @@ public sealed class ValheimDiscordRelayPlugin : BaseUnityPlugin, IDisposable
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ValheimDiscordRelayPlugin.SendDeathShout", Number2,
+            ModLog.Every("ValheimDiscordRelayPlugin.SendDeathShout", LogSeconds,
                 $"ValheimDiscordRelayPlugin.SendDeathShout: usable={usable}, message={message}");
         }
     }

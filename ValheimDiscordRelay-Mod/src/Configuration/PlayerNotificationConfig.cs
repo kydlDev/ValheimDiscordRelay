@@ -18,7 +18,7 @@ namespace ValheimDiscordRelay.Configuration;
 /// </summary>
 internal static class PlayerNotificationConfig
 {
-    private const double Number2 = 2d;
+    private const double LogSeconds = 2d;
 
     internal const string Section = "Player Notifications";
 
@@ -55,7 +55,7 @@ internal static class PlayerNotificationConfig
         string avatar = usable ? value : null;
         if (RuleLog.IsOn())
         {
-            ModLog.Every("PlayerNotificationConfig.AvatarFor", Number2,
+            ModLog.Every("PlayerNotificationConfig.AvatarFor", LogSeconds,
                 $"PlayerNotificationConfig.AvatarFor: arrival={arrival}: returns {avatar}");
         }
 
@@ -74,7 +74,7 @@ internal static class PlayerNotificationConfig
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("PlayerNotificationConfig.WarnBadAvatar", Number2,
+            ModLog.Every("PlayerNotificationConfig.WarnBadAvatar", LogSeconds,
                 $"PlayerNotificationConfig.WarnBadAvatar: key={key}, value={value}, new={isNew}");
         }
     }

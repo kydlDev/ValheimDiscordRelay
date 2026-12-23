@@ -38,7 +38,7 @@ internal static partial class ReportEmbedBuilder
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportEmbedBuilder.BuildMobsKilledTab", Number2,
+            ModLog.Every("ReportEmbedBuilder.BuildMobsKilledTab", LogSeconds,
                 $"ReportEmbedBuilder.BuildMobsKilledTab: returns {tab} (line 28) - inputs (snapshot={snapshot})");
         }
 
@@ -79,7 +79,7 @@ internal static partial class ReportEmbedBuilder
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportEmbedBuilder.AddMobsKilledServerTable", Number2,
+            ModLog.Every("ReportEmbedBuilder.AddMobsKilledServerTable", LogSeconds,
                 $"ReportEmbedBuilder.AddMobsKilledServerTable: rows={serverCells.Count}");
         }
     }
@@ -106,7 +106,7 @@ internal static partial class ReportEmbedBuilder
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportEmbedBuilder.AddMobsKilledPlayerTable", Number2,
+            ModLog.Every("ReportEmbedBuilder.AddMobsKilledPlayerTable", LogSeconds,
                 $"ReportEmbedBuilder.AddMobsKilledPlayerTable: player={player.Name}, rows={cells.Count}");
         }
     }
@@ -125,7 +125,7 @@ internal static partial class ReportEmbedBuilder
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportEmbedBuilder.PlayersWhere", Number2,
+            ModLog.Every("ReportEmbedBuilder.PlayersWhere", LogSeconds,
                 $"ReportEmbedBuilder.PlayersWhere: returns {players.Count} players (line 120)");
         }
 
@@ -155,7 +155,7 @@ internal static partial class ReportEmbedBuilder
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportEmbedBuilder.AddPlayerTables", Number2,
+            ModLog.Every("ReportEmbedBuilder.AddPlayerTables", LogSeconds,
                 $"ReportEmbedBuilder.AddPlayerTables: shown={shown}, omitted={omitted}");
         }
     }
@@ -185,7 +185,7 @@ internal static partial class ReportEmbedBuilder
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportEmbedBuilder.BestMobHit", Number2,
+            ModLog.Every("ReportEmbedBuilder.BestMobHit", LogSeconds,
                 $"ReportEmbedBuilder.BestMobHit: returns {found} (line 116) - mob={mob}, damage={damage}, by={by}");
         }
 
@@ -220,7 +220,7 @@ internal static partial class ReportEmbedBuilder
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportEmbedBuilder.BuildKillerMobsTab", Number2,
+            ModLog.Every("ReportEmbedBuilder.BuildKillerMobsTab", LogSeconds,
                 $"ReportEmbedBuilder.BuildKillerMobsTab: returns {tab} (line 195) - inputs (snapshot={snapshot})");
         }
 
@@ -252,7 +252,7 @@ internal static partial class ReportEmbedBuilder
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportEmbedBuilder.AddKillerMobsServerTable", Number2,
+            ModLog.Every("ReportEmbedBuilder.AddKillerMobsServerTable", LogSeconds,
                 $"ReportEmbedBuilder.AddKillerMobsServerTable: rows={serverCells.Count}");
         }
     }
@@ -276,7 +276,7 @@ internal static partial class ReportEmbedBuilder
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportEmbedBuilder.AddKillerMobsPlayerTable", Number2,
+            ModLog.Every("ReportEmbedBuilder.AddKillerMobsPlayerTable", LogSeconds,
                 $"ReportEmbedBuilder.AddKillerMobsPlayerTable: player={player.Name}, rows={cells.Count}");
         }
     }
@@ -308,7 +308,7 @@ internal static partial class ReportEmbedBuilder
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportEmbedBuilder.BuildDeathCausesTab", Number2,
+            ModLog.Every("ReportEmbedBuilder.BuildDeathCausesTab", LogSeconds,
                 $"ReportEmbedBuilder.BuildDeathCausesTab: returns {tab} (line 296) - inputs (snapshot={snapshot})");
         }
 
@@ -345,7 +345,7 @@ internal static partial class ReportEmbedBuilder
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportEmbedBuilder.AddDeathCausesServerTable", Number2,
+            ModLog.Every("ReportEmbedBuilder.AddDeathCausesServerTable", LogSeconds,
                 $"ReportEmbedBuilder.AddDeathCausesServerTable: rows={serverCells.Count}");
         }
     }
@@ -367,7 +367,7 @@ internal static partial class ReportEmbedBuilder
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportEmbedBuilder.BiggestFinishingHit", Number2,
+            ModLog.Every("ReportEmbedBuilder.BiggestFinishingHit", LogSeconds,
                 $"ReportEmbedBuilder.BiggestFinishingHit: returns {best} (line 330) - inputs (cause={cause})");
         }
 
@@ -401,7 +401,7 @@ internal static partial class ReportEmbedBuilder
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportEmbedBuilder.AddDeathCausesPlayerTable", Number2,
+            ModLog.Every("ReportEmbedBuilder.AddDeathCausesPlayerTable", LogSeconds,
                 $"ReportEmbedBuilder.AddDeathCausesPlayerTable: player={player.Name}, rows={cells.Count}");
         }
     }

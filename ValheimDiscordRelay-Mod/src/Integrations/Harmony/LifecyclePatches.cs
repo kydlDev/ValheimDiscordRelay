@@ -16,7 +16,7 @@ namespace ValheimDiscordRelay.Integrations.Harmony;
 [HarmonyPatch(typeof(Game), "Start")]
 internal static class GameStartPatch
 {
-    private const double Number25 = 2d;
+    private const double LogSeconds = 2d;
 
     internal static void Postfix()
     {
@@ -26,7 +26,7 @@ internal static class GameStartPatch
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("GameStartPatch.Postfix:20", Number25,
+                    ModLog.Every("GameStartPatch.Postfix:20", LogSeconds,
                         $"GameStartPatch.Postfix: returns (line 20) - when ZNet.instance == null || " +
                         $"!ZNet.instance.IsServer(): ZNet.instance={ZNet.instance}");
                 }
@@ -53,7 +53,7 @@ internal static class GameStartPatch
 [HarmonyPatch]
 internal static class GameShutdownPatch
 {
-    private const double Number24 = 2d;
+    private const double LogSeconds = 2d;
 
     internal static IEnumerable<MethodBase> TargetMethods()
     {
@@ -75,7 +75,7 @@ internal static class GameShutdownPatch
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("GameShutdownPatch.Prefix", Number24,
+            ModLog.Every("GameShutdownPatch.Prefix", LogSeconds,
                 $"GameShutdownPatch.Prefix: server={ZNet.instance != null && ZNet.instance.IsServer()}");
         }
 
@@ -110,7 +110,7 @@ internal static class GameShutdownPatch
 [HarmonyPatch]
 internal static class GameLogoutPatch
 {
-    private const double Number23 = 2d;
+    private const double LogSeconds = 2d;
 
     internal static IEnumerable<MethodBase> TargetMethods()
     {
@@ -132,7 +132,7 @@ internal static class GameLogoutPatch
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("GameLogoutPatch.Prefix", Number23,
+            ModLog.Every("GameLogoutPatch.Prefix", LogSeconds,
                 $"GameLogoutPatch.Prefix: server={ZNet.instance != null && ZNet.instance.IsServer()}");
         }
 
@@ -163,13 +163,13 @@ internal static class GameLogoutPatch
 [HarmonyPatch(typeof(ZNet), nameof(ZNet.Disconnect), typeof(ZNetPeer))]
 internal static class ZNetDisconnectPatch
 {
-    private const double Number22 = 2d;
+    private const double LogSeconds = 2d;
 
     internal static void Prefix(ZNetPeer peer)
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ZNetDisconnectPatch.Prefix", Number22, $"ZNetDisconnectPatch.Prefix(peer={peer})");
+            ModLog.Every("ZNetDisconnectPatch.Prefix", LogSeconds, $"ZNetDisconnectPatch.Prefix(peer={peer})");
         }
 
         PlayerNotifications.OnPeerDisconnected(peer);
@@ -183,7 +183,7 @@ internal static class ZNetDisconnectPatch
 [HarmonyPatch]
 internal static class ZNetShutdownPatch
 {
-    private const double Number2 = 2d;
+    private const double LogSeconds = 2d;
 
     internal static IEnumerable<MethodBase> TargetMethods()
     {
@@ -207,7 +207,7 @@ internal static class ZNetShutdownPatch
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ZNetShutdownPatch.Prefix", Number2,
+            ModLog.Every("ZNetShutdownPatch.Prefix", LogSeconds,
                 $"ZNetShutdownPatch.Prefix: server={ZNet.instance != null && ZNet.instance.IsServer()}");
         }
 

@@ -33,7 +33,7 @@ namespace ValheimDiscordRelay.Features.WeeklyReport.Infrastructure;
 /// </summary>
 internal static partial class ReportEmbedBuilder
 {
-    private const double Number23 = 2d;
+    private const double LogSeconds = 2d;
 
     // Discord allows 1024 per field value and 6000 per embed; a margin is kept on both.
     private const int FieldValueBudget = 1000;
@@ -109,7 +109,7 @@ internal static partial class ReportEmbedBuilder
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("Column.BuildMessages", Number23,
+            ModLog.Every("Column.BuildMessages", LogSeconds,
                 $"Column.BuildMessages: returns {messages} (line 171) - messages={messages.Count}, " +
                 $"pages={totalPages}, isTest={isTest}");
         }
@@ -151,7 +151,7 @@ internal static partial class ReportEmbedBuilder
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("Column.AddTabMessages", Number23,
+            ModLog.Every("Column.AddTabMessages", LogSeconds,
                 $"Column.AddTabMessages: tab={tab.Name}, pages={pages.Length}, messages={messages.Count}");
         }
     }
@@ -164,7 +164,7 @@ internal static partial class ReportEmbedBuilder
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("Column.PageOf", Number23, $"Column.PageOf: returns {text} (line 140)");
+            ModLog.Every("Column.PageOf", LogSeconds, $"Column.PageOf: returns {text} (line 140)");
         }
 
         return text;
@@ -180,7 +180,7 @@ internal static partial class ReportEmbedBuilder
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("Column.Paginate", Number23,
+            ModLog.Every("Column.Paginate", LogSeconds,
                 $"Column.Paginate(tab={tab}, title={title}, description={description})");
         }
 
@@ -210,7 +210,7 @@ internal static partial class ReportEmbedBuilder
             List<List<EmbedField>> paginate = pages;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("Column.Paginate:205", Number23, $"Column.Paginate: returns {paginate} (line 205)");
+                ModLog.Every("Column.Paginate:205", LogSeconds, $"Column.Paginate: returns {paginate} (line 205)");
             }
 
             return paginate;
@@ -222,7 +222,7 @@ internal static partial class ReportEmbedBuilder
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("Column.BuildPayload", Number23,
+            ModLog.Every("Column.BuildPayload", LogSeconds,
                 $"Column.BuildPayload(snapshot={snapshot}, title={title}, description={description}, color={color}, " +
                 $"fields={fields}, footer={footer})");
         }
@@ -256,7 +256,7 @@ internal static partial class ReportEmbedBuilder
             string toString = sb.ToString();
             if (RuleLog.IsOn())
             {
-                ModLog.Every("Column.BuildPayload:232", Number23,
+                ModLog.Every("Column.BuildPayload:232", LogSeconds,
                     $"Column.BuildPayload: returns {toString} (line 232)");
             }
 
@@ -295,7 +295,7 @@ internal static partial class ReportEmbedBuilder
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("Column.BuildPlayersTab", Number23,
+            ModLog.Every("Column.BuildPlayersTab", LogSeconds,
                 $"Column.BuildPlayersTab: returns {tab} (line 317) - rows={rows.Count}");
         }
 
@@ -319,7 +319,7 @@ internal static partial class ReportEmbedBuilder
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("Column.ActivePlayers", Number23,
+            ModLog.Every("Column.ActivePlayers", LogSeconds,
                 $"Column.ActivePlayers: returns {rows.Count} players (line 250)");
         }
 
@@ -342,7 +342,7 @@ internal static partial class ReportEmbedBuilder
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("Column.ComparePlayers", Number23,
+            ModLog.Every("Column.ComparePlayers", LogSeconds,
                 $"Column.ComparePlayers: returns {result} (line 270) - a={a.Name}, b={b.Name}");
         }
 
@@ -395,7 +395,7 @@ internal static partial class ReportEmbedBuilder
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("Column.AddPlayersTable", Number23,
+            ModLog.Every("Column.AddPlayersTable", LogSeconds,
                 $"Column.AddPlayersTable: rows={rows.Count}, hidden={hidden}");
         }
     }
@@ -413,7 +413,6 @@ internal static partial class ReportEmbedBuilder
 
         private const int Number1023 = 1023;
         private const int Number250 = 250;
-        private const double Number22 = 2d;
 
         internal readonly bool Inline;
         internal readonly string Name;
@@ -423,7 +422,7 @@ internal static partial class ReportEmbedBuilder
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("EmbedField.EmbedField", Number22,
+                ModLog.Every("EmbedField.EmbedField", LogSeconds,
                     $"EmbedField.EmbedField(name={name}, value={value}, inline={inline})");
             }
 

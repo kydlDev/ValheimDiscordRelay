@@ -121,7 +121,7 @@ public sealed partial class ReportWindow
             VisualElement createFooter = footer;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ReportWindow.CreateFooter:105", Number2,
+                ModLog.Every("ReportWindow.CreateFooter:105", LogSeconds,
                     $"ReportWindow.CreateFooter: returns {createFooter} (line 105)");
             }
 
@@ -138,7 +138,7 @@ public sealed partial class ReportWindow
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportWindow.AddKeyHint", Number2,
+            ModLog.Every("ReportWindow.AddKeyHint", LogSeconds,
                 $"ReportWindow.AddKeyHint(row={row}, key={key}, entry={entry}, keyIsConfigured={keyIsConfigured})");
         }
 
@@ -168,7 +168,7 @@ public sealed partial class ReportWindow
             VisualElement addKeyHint = group;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ReportWindow.AddKeyHint:136", Number2,
+                ModLog.Every("ReportWindow.AddKeyHint:136", LogSeconds,
                     $"ReportWindow.AddKeyHint: returns {addKeyHint} (line 136)");
             }
 
@@ -180,7 +180,7 @@ public sealed partial class ReportWindow
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportWindow.MakeFooterButton", Number2,
+            ModLog.Every("ReportWindow.MakeFooterButton", LogSeconds,
                 $"ReportWindow.MakeFooterButton(text={text}, onClick={onClick})");
         }
 
@@ -200,7 +200,7 @@ public sealed partial class ReportWindow
             Btn makeFooterButton = button;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ReportWindow.MakeFooterButton:152", Number2,
+                ModLog.Every("ReportWindow.MakeFooterButton:152", LogSeconds,
                     $"ReportWindow.MakeFooterButton: returns {makeFooterButton} (line 152)");
             }
 
@@ -212,7 +212,7 @@ public sealed partial class ReportWindow
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportWindow.CreateGrip", Number2, $"ReportWindow.CreateGrip(kind={kind})");
+            ModLog.Every("ReportWindow.CreateGrip", LogSeconds, $"ReportWindow.CreateGrip(kind={kind})");
         }
 
         var grip = new VisualElement();
@@ -254,7 +254,7 @@ public sealed partial class ReportWindow
             VisualElement createGrip = grip;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ReportWindow.CreateGrip:193", Number2,
+                ModLog.Every("ReportWindow.CreateGrip:193", LogSeconds,
                     $"ReportWindow.CreateGrip: returns {createGrip} (line 193)");
             }
 
@@ -266,7 +266,7 @@ public sealed partial class ReportWindow
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportWindow.MakeMark", Number2,
+            ModLog.Every("ReportWindow.MakeMark", LogSeconds,
                 $"ReportWindow.MakeMark(left={left}, top={top}, width={width}, height={height})");
         }
 
@@ -283,7 +283,7 @@ public sealed partial class ReportWindow
             VisualElement makeMark = mark;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ReportWindow.MakeMark:208", Number2,
+                ModLog.Every("ReportWindow.MakeMark:208", LogSeconds,
                     $"ReportWindow.MakeMark: returns {makeMark} (line 208)");
             }
 

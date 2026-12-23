@@ -10,7 +10,7 @@ namespace ValheimDiscordRelay.Features.Screenshots.Infrastructure;
 
 internal sealed partial class ScreenCapturePipeline : IDisposable
 {
-    private const double Number2 = 2d;
+    private const double LogSeconds = 2d;
 
     private void EnsureFullResTexture()
     {
@@ -21,7 +21,7 @@ internal sealed partial class ScreenCapturePipeline : IDisposable
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ScreenCapturePipeline.EnsureFullResTexture:382", Number2,
+                ModLog.Every("ScreenCapturePipeline.EnsureFullResTexture:382", LogSeconds,
                     $"ScreenCapturePipeline.EnsureFullResTexture: returns (line 382) - when _fullResTexture != null " +
                     $"&& _fullResTexture.width == width && _fullResTexture.hei: _fullResTexture={_fullResTexture}, " +
                     $"width={width}, height={height}");
@@ -40,7 +40,7 @@ internal sealed partial class ScreenCapturePipeline : IDisposable
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ScreenCapturePipeline.EnsureFitTexture", Number2,
+            ModLog.Every("ScreenCapturePipeline.EnsureFitTexture", LogSeconds,
                 $"ScreenCapturePipeline.EnsureFitTexture(width={width}, height={height})");
         }
 
@@ -48,7 +48,7 @@ internal sealed partial class ScreenCapturePipeline : IDisposable
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ScreenCapturePipeline.EnsureFitTexture:394", Number2,
+                ModLog.Every("ScreenCapturePipeline.EnsureFitTexture:394", LogSeconds,
                     $"ScreenCapturePipeline.EnsureFitTexture: returns (line 394) - inputs (width={width}, " +
                     $"height={height})");
             }
@@ -73,7 +73,7 @@ internal sealed partial class ScreenCapturePipeline : IDisposable
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ScreenCapturePipeline.WarmUp", Number2,
+            ModLog.Every("ScreenCapturePipeline.WarmUp", LogSeconds,
                 $"ScreenCapturePipeline.WarmUp: _fullResTexture={_fullResTexture}");
         }
 
@@ -108,7 +108,7 @@ internal sealed partial class ScreenCapturePipeline : IDisposable
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ScreenCapturePipeline.DescribeTextures:453", Number2,
+                ModLog.Every("ScreenCapturePipeline.DescribeTextures:453", LogSeconds,
                     $"ScreenCapturePipeline.DescribeTextures: returns \"captureTexture=none\" (line 453) - when " +
                     $"_fullResTexture == null: _fullResTexture={_fullResTexture}");
             }
@@ -133,7 +133,7 @@ internal sealed partial class ScreenCapturePipeline : IDisposable
             string describeTextures = text;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ScreenCapturePipeline.DescribeTextures:468", Number2,
+                ModLog.Every("ScreenCapturePipeline.DescribeTextures:468", LogSeconds,
                     $"ScreenCapturePipeline.DescribeTextures: returns {describeTextures} (line 468)");
             }
 
@@ -149,7 +149,7 @@ internal sealed partial class ScreenCapturePipeline : IDisposable
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ScreenCapturePipeline.ReleaseScratchBuffers", Number2,
+            ModLog.Every("ScreenCapturePipeline.ReleaseScratchBuffers", LogSeconds,
                 $"ScreenCapturePipeline.ReleaseScratchBuffers: _readbackBuffer={_readbackBuffer}, " +
                 $"_flipBuffer={_flipBuffer}");
         }
@@ -168,7 +168,7 @@ internal sealed partial class ScreenCapturePipeline : IDisposable
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ScreenCapturePipeline.ReleaseResources", Number2,
+            ModLog.Every("ScreenCapturePipeline.ReleaseResources", LogSeconds,
                 $"ScreenCapturePipeline.ReleaseResources: _fullResTexture={_fullResTexture}, " +
                 $"_fitTexture={_fitTexture}");
         }

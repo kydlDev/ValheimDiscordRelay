@@ -16,13 +16,13 @@ namespace ValheimDiscordRelay.Integrations.Harmony;
 [HarmonyPatch(typeof(Character), "RPC_Damage")]
 internal static class BossDamagePatch
 {
-    private const double Number22 = 2d;
+    private const double LogSeconds = 2d;
 
     internal static void Prefix(Character __instance, HitData hit)
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("BossDamagePatch.Prefix", Number22,
+            ModLog.Every("BossDamagePatch.Prefix", LogSeconds,
                 $"BossDamagePatch.Prefix(__instance={__instance}, hit={hit})");
         }
 
@@ -45,7 +45,7 @@ internal static class BossDamagePatch
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("BossDamagePatch.Postfix", Number22, $"BossDamagePatch.Postfix(__instance={__instance})");
+            ModLog.Every("BossDamagePatch.Postfix", LogSeconds, $"BossDamagePatch.Postfix(__instance={__instance})");
         }
 
         try
@@ -70,13 +70,13 @@ internal static class BossDamagePatch
 [HarmonyPatch(typeof(Character), "OnDeath")]
 internal static class BossOnDeathPatch
 {
-    private const double Number2 = 2d;
+    private const double LogSeconds = 2d;
 
     internal static void Prefix(Character __instance)
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("BossOnDeathPatch.Prefix", Number2, $"BossOnDeathPatch.Prefix(__instance={__instance})");
+            ModLog.Every("BossOnDeathPatch.Prefix", LogSeconds, $"BossOnDeathPatch.Prefix(__instance={__instance})");
         }
 
         try

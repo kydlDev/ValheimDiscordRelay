@@ -246,14 +246,15 @@ internal static partial class DeathQuotes
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("DeathQuotes.IsAnimalPrefab", Number2, $"DeathQuotes.IsAnimalPrefab(prefabName={prefabName})");
+            ModLog.Every("DeathQuotes.IsAnimalPrefab", LogSeconds, $"DeathQuotes.IsAnimalPrefab(prefabName" +
+                $"={prefabName})");
         }
 
         if (string.IsNullOrWhiteSpace(prefabName))
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("DeathQuotes.IsAnimalPrefab:221", Number2,
+                ModLog.Every("DeathQuotes.IsAnimalPrefab:221", LogSeconds,
                     $"DeathQuotes.IsAnimalPrefab: returns false (line 221) - inputs (prefabName={prefabName})");
             }
 
@@ -265,7 +266,7 @@ internal static partial class DeathQuotes
             bool contains = AnimalPrefabs.Contains(name);
             if (RuleLog.IsOn())
             {
-                ModLog.Every("DeathQuotes.IsAnimalPrefab:224", Number2,
+                ModLog.Every("DeathQuotes.IsAnimalPrefab:224", LogSeconds,
                     $"DeathQuotes.IsAnimalPrefab: returns {contains} (line 224)");
             }
 
@@ -283,7 +284,7 @@ internal static partial class DeathQuotes
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("DeathQuotes.PickCreature", Number2,
+            ModLog.Every("DeathQuotes.PickCreature", LogSeconds,
                 $"DeathQuotes.PickCreature(player={player}, attacker={attacker})");
         }
 
@@ -322,7 +323,7 @@ internal static partial class DeathQuotes
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("DeathQuotes.PickEnvironmental", Number2,
+            ModLog.Every("DeathQuotes.PickEnvironmental", LogSeconds,
                 $"DeathQuotes.PickEnvironmental(player={player}, cause={cause})");
         }
 
@@ -336,7 +337,7 @@ internal static partial class DeathQuotes
             string fill = Fill(template, player, null, cause, false);
             if (RuleLog.IsOn())
             {
-                ModLog.Every("DeathQuotes.PickEnvironmental:266", Number2,
+                ModLog.Every("DeathQuotes.PickEnvironmental:266", LogSeconds,
                     $"DeathQuotes.PickEnvironmental: returns {fill} (line 266)");
             }
 
@@ -356,7 +357,7 @@ internal static partial class DeathQuotes
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("DeathQuotes.PickBoss", Number2, $"DeathQuotes.PickBoss(player={player}, boss={boss})");
+            ModLog.Every("DeathQuotes.PickBoss", LogSeconds, $"DeathQuotes.PickBoss(player={player}, boss={boss})");
         }
 
         string template = BossKillerQuotes.Pool.Pick();
@@ -379,7 +380,7 @@ internal static partial class DeathQuotes
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("DeathQuotes.PickKind", Number2, $"DeathQuotes.PickKind(player={player}, kind={kind})");
+            ModLog.Every("DeathQuotes.PickKind", LogSeconds, $"DeathQuotes.PickKind(player={player}, kind={kind})");
         }
 
         QuotePool pool = DeathQuoteLists.For(kind);
@@ -390,7 +391,8 @@ internal static partial class DeathQuotes
             string fill = Fill(template, player, null, null, false);
             if (RuleLog.IsOn())
             {
-                ModLog.Every("DeathQuotes.PickKind:300", Number2, $"DeathQuotes.PickKind: returns {fill} (line 300)");
+                ModLog.Every("DeathQuotes.PickKind:300", LogSeconds, $"DeathQuotes.PickKind: returns {fill} (line " +
+                    $"300)");
             }
 
             return fill;
@@ -404,14 +406,14 @@ internal static partial class DeathQuotes
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("DeathQuotes.Pick", Number2, $"DeathQuotes.Pick(quotes={quotes}, recent={recent})");
+            ModLog.Every("DeathQuotes.Pick", LogSeconds, $"DeathQuotes.Pick(quotes={quotes}, recent={recent})");
         }
 
         {
             string pick = quotes[recent.Next(quotes.Length, Rng)];
             if (RuleLog.IsOn())
             {
-                ModLog.Every("DeathQuotes.Pick:309", Number2, $"DeathQuotes.Pick: returns {pick} (line 309)");
+                ModLog.Every("DeathQuotes.Pick:309", LogSeconds, $"DeathQuotes.Pick: returns {pick} (line 309)");
             }
 
             return pick;

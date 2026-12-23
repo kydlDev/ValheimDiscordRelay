@@ -40,7 +40,7 @@ internal static partial class BossKillTracker
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("HitState.ReportDeath", Number2,
+            ModLog.Every("HitState.ReportDeath", LogSeconds,
                 $"HitState.ReportDeath: boss={boss}, key={key}, prefab={prefab}: first={first}, phase={phase}");
         }
     }
@@ -60,7 +60,7 @@ internal static partial class BossKillTracker
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("HitState.Remember", Number2, $"HitState.Remember: key={key}: returns {first}");
+            ModLog.Every("HitState.Remember", LogSeconds, $"HitState.Remember: key={key}: returns {first}");
         }
 
         return first;
@@ -84,7 +84,7 @@ internal static partial class BossKillTracker
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("HitState.HoverNameOf", Number2, $"HitState.HoverNameOf: returns {hoverName}");
+            ModLog.Every("HitState.HoverNameOf", LogSeconds, $"HitState.HoverNameOf: returns {hoverName}");
         }
 
         return hoverName;
@@ -105,7 +105,7 @@ internal static partial class BossKillTracker
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("HitState.ShoutDeath", Number2,
+            ModLog.Every("HitState.ShoutDeath", LogSeconds,
                 $"HitState.ShoutDeath: prefab={prefab}: shouted={wanted}");
         }
     }
@@ -136,7 +136,7 @@ internal static partial class BossKillTracker
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("HitState.AnnounceOrDefer", Number2,
+            ModLog.Every("HitState.AnnounceOrDefer", LogSeconds,
                 $"HitState.AnnounceOrDefer: key={key}: own video={ownVideo}, remote video={remoteVideo}");
         }
     }
@@ -145,14 +145,14 @@ internal static partial class BossKillTracker
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("HitState.SendDamage", Number2, $"HitState.SendDamage(pending={pending})");
+            ModLog.Every("HitState.SendDamage", LogSeconds, $"HitState.SendDamage(pending={pending})");
         }
 
         if (pending == null || pending.Damage.Count == 0)
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("HitState.SendDamage:455", Number2,
+                ModLog.Every("HitState.SendDamage:455", LogSeconds,
                     $"HitState.SendDamage: returns (line 455) - inputs (pending={pending})");
             }
 
@@ -179,7 +179,7 @@ internal static partial class BossKillTracker
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("HitState.SendDeath", Number2,
+            ModLog.Every("HitState.SendDeath", LogSeconds,
                 $"HitState.SendDeath(user={user}, id={id}, prefab={prefab}, hoverName={hoverName})");
         }
 
@@ -197,7 +197,7 @@ internal static partial class BossKillTracker
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("HitState.SendToServer", Number2,
+            ModLog.Every("HitState.SendToServer", LogSeconds,
                 $"HitState.SendToServer(rpcName={rpcName}, package={package})");
         }
 
@@ -207,7 +207,7 @@ internal static partial class BossKillTracker
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("HitState.SendToServer:492", Number2,
+                    ModLog.Every("HitState.SendToServer:492", LogSeconds,
                         $"HitState.SendToServer: returns (line 492) - inputs (rpcName={rpcName}, package={package})");
                 }
 
@@ -219,7 +219,7 @@ internal static partial class BossKillTracker
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("HitState.SendToServer:496", Number2,
+                    ModLog.Every("HitState.SendToServer:496", LogSeconds,
                         $"HitState.SendToServer: returns (line 496) - inputs (rpcName={rpcName}, package={package})");
                 }
 

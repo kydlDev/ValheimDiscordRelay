@@ -18,7 +18,7 @@ namespace ValheimDiscordRelay.Features.BossDeath.Infrastructure;
 
 internal static partial class BossAnnouncer
 {
-    private const double Number2 = 2d;
+    private const double LogSeconds = 2d;
     private const float Number10 = 10f;
 
     /// <summary>
@@ -48,7 +48,7 @@ internal static partial class BossAnnouncer
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("Fight.HandleDeath", Number2,
+            ModLog.Every("Fight.HandleDeath", LogSeconds,
                 $"Fight.HandleDeath: key={key}, prefab={prefab}: wanted={wanted}, phase={phase}, " +
                 $"first={players != null}");
         }
@@ -85,7 +85,7 @@ internal static partial class BossAnnouncer
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("Fight.TakeDamageOf", Number2,
+            ModLog.Every("Fight.TakeDamageOf", LogSeconds,
                 $"Fight.TakeDamageOf: key={key}: returns {players?.Count ?? -1} player(s)");
         }
 
@@ -104,7 +104,7 @@ internal static partial class BossAnnouncer
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("Fight.TakeFightLocked", Number2, $"Fight.TakeFightLocked: key={key}: known={known}");
+            ModLog.Every("Fight.TakeFightLocked", LogSeconds, $"Fight.TakeFightLocked: key={key}: known={known}");
         }
     }
 
@@ -135,7 +135,7 @@ internal static partial class BossAnnouncer
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("Fight.Announce", Number2,
+            ModLog.Every("Fight.Announce", LogSeconds,
                 $"Fight.Announce: prefab={prefab}, {players.Length} player(s), webhook set={url.Length > 0}");
         }
     }
@@ -156,7 +156,7 @@ internal static partial class BossAnnouncer
                                  "' is not in the boss catalog; sending the announcement without images.");
         if (RuleLog.IsOn())
         {
-            ModLog.Every("Fight.NameOfUnknown", Number2,
+            ModLog.Every("Fight.NameOfUnknown", LogSeconds,
                 $"Fight.NameOfUnknown: prefab={prefab}: returns {bossName}");
         }
 
@@ -167,7 +167,7 @@ internal static partial class BossAnnouncer
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("Fight.MergeDamage", Number2, $"Fight.MergeDamage(target={target}, source={source})");
+            ModLog.Every("Fight.MergeDamage", LogSeconds, $"Fight.MergeDamage(target={target}, source={source})");
         }
 
         foreach (KeyValuePair<string, float> entry in source)
@@ -203,7 +203,7 @@ internal static partial class BossAnnouncer
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("Fight.BuildDescription", Number2,
+            ModLog.Every("Fight.BuildDescription", LogSeconds,
                 $"Fight.BuildDescription: boss={bossName}, {players.Length} player(s): returns {description}");
         }
 
@@ -214,14 +214,14 @@ internal static partial class BossAnnouncer
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("Fight.FormatDamage", Number2, $"Fight.FormatDamage(damage={damage})");
+            ModLog.Every("Fight.FormatDamage", LogSeconds, $"Fight.FormatDamage(damage={damage})");
         }
 
         {
             string round = Math.Round(damage).ToString("N0", CultureInfo.InvariantCulture);
             if (RuleLog.IsOn())
             {
-                ModLog.Every("Fight.FormatDamage:369", Number2, $"Fight.FormatDamage: returns {round} (line 369)");
+                ModLog.Every("Fight.FormatDamage:369", LogSeconds, $"Fight.FormatDamage: returns {round} (line 369)");
             }
 
             return round;
@@ -283,7 +283,7 @@ internal static partial class BossAnnouncer
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("Fight.SaveAnnouncedLocked:409", Number2,
+                ModLog.Every("Fight.SaveAnnouncedLocked:409", LogSeconds,
                     $"Fight.SaveAnnouncedLocked: returns (line 409) - when string.IsNullOrEmpty(_announcedPath): " +
                     $"_announcedPath={_announcedPath}");
             }
@@ -326,7 +326,7 @@ internal static partial class BossAnnouncer
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("Fight.PurgeStaleFightsLocked:439", Number2,
+                ModLog.Every("Fight.PurgeStaleFightsLocked:439", LogSeconds,
                     $"Fight.PurgeStaleFightsLocked: returns (line 439) - when Fights.Count == 0: " +
                     $"Fights.Count={Fights.Count}");
             }
@@ -354,7 +354,7 @@ internal static partial class BossAnnouncer
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("Fight.PurgeStaleFightsLocked:455", Number2,
+                ModLog.Every("Fight.PurgeStaleFightsLocked:455", LogSeconds,
                     $"Fight.PurgeStaleFightsLocked: returns (line 455) - when stale == null: stale={stale}");
             }
 

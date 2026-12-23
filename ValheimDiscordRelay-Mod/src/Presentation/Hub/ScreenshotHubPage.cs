@@ -21,7 +21,7 @@ namespace ValheimDiscordRelay.Presentation.Hub;
 /// </summary>
 internal static class ScreenshotHubPage
 {
-    private const double Number2 = 2d;
+    private const double LogSeconds = 2d;
 
     private const string SettingsTabId = "settings";
 
@@ -41,7 +41,7 @@ internal static class ScreenshotHubPage
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ScreenshotHubPage.Register", Number2,
+            ModLog.Every("ScreenshotHubPage.Register", LogSeconds,
                 $"ScreenshotHubPage.Register(modGuid={modGuid}, config={config}, service={service})");
         }
 
@@ -57,7 +57,7 @@ internal static class ScreenshotHubPage
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ScreenshotHubPage.Build", Number2, $"ScreenshotHubPage.Build(service={service})");
+            ModLog.Every("ScreenshotHubPage.Build", LogSeconds, $"ScreenshotHubPage.Build(service={service})");
         }
 
         bool normal = ClientConfig.ScreenshotKindActive(ScreenshotMode.Normal);
@@ -83,7 +83,7 @@ internal static class ScreenshotHubPage
                 KyPage build = page;
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("ScreenshotHubPage.Build:52", Number2,
+                    ModLog.Every("ScreenshotHubPage.Build:52", LogSeconds,
                         $"ScreenshotHubPage.Build: returns {build} (line 52)");
                 }
 
@@ -113,7 +113,7 @@ internal static class ScreenshotHubPage
             KyPage buildResult = page;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ScreenshotHubPage.Build:66", Number2,
+                ModLog.Every("ScreenshotHubPage.Build:66", LogSeconds,
                     $"ScreenshotHubPage.Build: returns {buildResult} (line 66)");
             }
 
@@ -160,7 +160,7 @@ internal static class ScreenshotHubPage
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ScreenshotHubPage.Press", Number2,
+            ModLog.Every("ScreenshotHubPage.Press", LogSeconds,
                 $"ScreenshotHubPage.Press(service={service}, mode={mode})");
         }
 
@@ -184,14 +184,14 @@ internal static class ScreenshotHubPage
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ScreenshotHubPage.KeyText", Number2, $"ScreenshotHubPage.KeyText(shortcut={shortcut})");
+            ModLog.Every("ScreenshotHubPage.KeyText", LogSeconds, $"ScreenshotHubPage.KeyText(shortcut={shortcut})");
         }
 
         {
             string keyText = shortcut.MainKey == KeyCode.None ? "no key" : shortcut.ToString();
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ScreenshotHubPage.KeyText:103", Number2,
+                ModLog.Every("ScreenshotHubPage.KeyText:103", LogSeconds,
                     $"ScreenshotHubPage.KeyText: returns {keyText} (line 103)");
             }
 

@@ -26,7 +26,7 @@ internal sealed partial class ClientCaptureService
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ClientCaptureService.DescribeScreenshotContext", Number2,
+            ModLog.Every("ClientCaptureService.DescribeScreenshotContext", LogSeconds,
                 $"ClientCaptureService.DescribeScreenshotContext: local player present={Player.m_localPlayer != null}");
         }
 
@@ -112,7 +112,7 @@ internal sealed partial class ClientCaptureService
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ClientCaptureService.DescribeLoadingScreen:110", Number2,
+                ModLog.Every("ClientCaptureService.DescribeLoadingScreen:110", LogSeconds,
                     $"ClientCaptureService.DescribeLoadingScreen: returns \"unknown\" (line 110) - " +
                     $"{ex.GetType().FullName}: {ex.Message}");
             }
@@ -122,7 +122,7 @@ internal sealed partial class ClientCaptureService
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ClientCaptureService.DescribeLoadingScreen:106", Number2,
+            ModLog.Every("ClientCaptureService.DescribeLoadingScreen:106", LogSeconds,
                 $"ClientCaptureService.DescribeLoadingScreen: returns {description} (line 106)");
         }
 
@@ -143,7 +143,7 @@ internal sealed partial class ClientCaptureService
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ClientCaptureService.ReadLoadingScreenState", Number2,
+            ModLog.Every("ClientCaptureService.ReadLoadingScreenState", LogSeconds,
                 $"ClientCaptureService.ReadLoadingScreenState: returns {state} (line 82) - hudType={hudType}");
         }
 
@@ -164,7 +164,7 @@ internal sealed partial class ClientCaptureService
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ClientCaptureService.DescribeLoadingScreenOf", Number2,
+            ModLog.Every("ClientCaptureService.DescribeLoadingScreenOf", LogSeconds,
                 $"ClientCaptureService.DescribeLoadingScreenOf: returns {state} (line 100) - screen={screen}");
         }
 
@@ -186,7 +186,7 @@ internal sealed partial class ClientCaptureService
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ClientCaptureService.GameObjectOf", Number2,
+            ModLog.Every("ClientCaptureService.GameObjectOf", LogSeconds,
                 $"ClientCaptureService.GameObjectOf: returns {go} (line 124) - inputs (screen={screen})");
         }
 
@@ -206,7 +206,7 @@ internal sealed partial class ClientCaptureService
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ClientCaptureService.AlphaText", Number2,
+            ModLog.Every("ClientCaptureService.AlphaText", LogSeconds,
                 $"ClientCaptureService.AlphaText: returns {text} (line 142) - inputs (screen={screen})");
         }
 

@@ -163,7 +163,7 @@ internal static partial class ReportStats
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("BossFight.SaveIfDirty", Number2, $"BossFight.SaveIfDirty: _dirty={_dirty}");
+            ModLog.Every("BossFight.SaveIfDirty", LogSeconds, $"BossFight.SaveIfDirty: _dirty={_dirty}");
         }
 
         lock (Sync)
@@ -185,7 +185,7 @@ internal static partial class ReportStats
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("BossFight.MarkReportDelivered", Number2,
+            ModLog.Every("BossFight.MarkReportDelivered", LogSeconds,
                 $"BossFight.MarkReportDelivered(periodStartUtc={periodStartUtc})");
         }
 
@@ -195,7 +195,7 @@ internal static partial class ReportStats
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("BossFight.MarkReportDelivered:170", Number2,
+                    ModLog.Every("BossFight.MarkReportDelivered:170", LogSeconds,
                         $"BossFight.MarkReportDelivered: returns (line 170) - inputs " +
                         $"(periodStartUtc={periodStartUtc})");
                 }
@@ -238,7 +238,7 @@ internal static partial class ReportStats
 
             if (RuleLog.IsOn())
             {
-                ModLog.Every("BossFight.Snapshot", Number2, $"BossFight.Snapshot: returns {snapshot}");
+                ModLog.Every("BossFight.Snapshot", LogSeconds, $"BossFight.Snapshot: returns {snapshot}");
             }
 
             return snapshot;
@@ -264,7 +264,7 @@ internal static partial class ReportStats
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("BossFight.BossesKilledByLocked", Number2,
+            ModLog.Every("BossFight.BossesKilledByLocked", LogSeconds,
                 $"BossFight.BossesKilledByLocked: returns {bossesKilledBy.Count} player(s)");
         }
 
@@ -308,7 +308,7 @@ internal static partial class ReportStats
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("BossFight.CopyOf", Number2,
+            ModLog.Every("BossFight.CopyOf", LogSeconds,
                 $"BossFight.CopyOf: player {copy.Name}, {bossesKilled} boss(es)");
         }
 
@@ -330,7 +330,7 @@ internal static partial class ReportStats
         };
         if (RuleLog.IsOn())
         {
-            ModLog.Every("BossFight.CopyOfKill", Number2,
+            ModLog.Every("BossFight.CopyOfKill", LogSeconds,
                 $"BossFight.CopyOfKill: returns {copy.Boss} killed by {copy.Killer}");
         }
 
@@ -350,7 +350,7 @@ internal static partial class ReportStats
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("BossFight.CopyCounts", Number2,
+            ModLog.Every("BossFight.CopyCounts", LogSeconds,
                 $"BossFight.CopyCounts: {from.Count} entries, {totals.Count} in total");
         }
     }
@@ -364,7 +364,7 @@ internal static partial class ReportStats
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("BossFight.RestartPeriod", Number2, $"BossFight.RestartPeriod(onlineNames={onlineNames})");
+            ModLog.Every("BossFight.RestartPeriod", LogSeconds, $"BossFight.RestartPeriod(onlineNames={onlineNames})");
         }
 
         lock (Sync)
@@ -383,7 +383,7 @@ internal static partial class ReportStats
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("BossFight.StartNewPeriodLocked", Number2,
+            ModLog.Every("BossFight.StartNewPeriodLocked", LogSeconds,
                 $"BossFight.StartNewPeriodLocked(onlineNames={onlineNames})");
         }
 
@@ -425,7 +425,7 @@ internal static partial class ReportStats
             bool collecting = ReportConfig.On;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("BossFight.Collecting:320", Number2,
+                ModLog.Every("BossFight.Collecting:320", LogSeconds,
                     $"BossFight.Collecting: returns {collecting} (line 320)");
             }
 

@@ -10,7 +10,7 @@ namespace ValheimDiscordRelay.Shared;
 
 internal static class RelayProtocol
 {
-    private const double Number22 = 2d;
+    private const double LogSeconds = 2d;
 
     internal const string RpcName = "ValheimDiscordRelay.Chat.v1";
     internal const string BossDamageRpcName = "ValheimDiscordRelay.BossDamage.v1";
@@ -27,14 +27,14 @@ internal static class RelayProtocol
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("RelayProtocol.IsRelayedType", Number22, $"RelayProtocol.IsRelayedType(type={type})");
+            ModLog.Every("RelayProtocol.IsRelayedType", LogSeconds, $"RelayProtocol.IsRelayedType(type={type})");
         }
 
         {
             bool isRelayedType = type == Talker.Type.Normal || type == Talker.Type.Shout;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("RelayProtocol.IsRelayedType:24", Number22,
+                ModLog.Every("RelayProtocol.IsRelayedType:24", LogSeconds,
                     $"RelayProtocol.IsRelayedType: returns {isRelayedType} (line 24)");
             }
 
@@ -46,7 +46,7 @@ internal static class RelayProtocol
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("RelayProtocol.ReadSafeString", Number22,
+            ModLog.Every("RelayProtocol.ReadSafeString", LogSeconds,
                 $"RelayProtocol.ReadSafeString(package={package}, maxChars={maxChars})");
         }
 
@@ -65,7 +65,7 @@ internal static class RelayProtocol
             string readSafeString = value;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("RelayProtocol.ReadSafeString:36", Number22,
+                ModLog.Every("RelayProtocol.ReadSafeString:36", LogSeconds,
                     $"RelayProtocol.ReadSafeString: returns {readSafeString} (line 36)");
             }
 
@@ -85,7 +85,7 @@ internal sealed class RelayMessage
 
 internal static class DiscordFormatting
 {
-    private const double Number2 = 2d;
+    private const double LogSeconds = 2d;
 
     private const char FirstPrintableChar = (char)0x20;
 
@@ -98,7 +98,7 @@ internal static class DiscordFormatting
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("DiscordFormatting.BuildContent", Number2,
+            ModLog.Every("DiscordFormatting.BuildContent", LogSeconds,
                 $"DiscordFormatting.BuildContent(message={message}, shoutAnsi={shoutAnsi}, normalAnsi={normalAnsi}, " +
                 $"maxContentChars={maxContentChars})");
         }
@@ -126,7 +126,7 @@ internal static class DiscordFormatting
             string buildContent = "```ansi\n" + ansi + text + "\u001b[0m\n```";
             if (RuleLog.IsOn())
             {
-                ModLog.Every("DiscordFormatting.BuildContent:69", Number2,
+                ModLog.Every("DiscordFormatting.BuildContent:69", LogSeconds,
                     $"DiscordFormatting.BuildContent: returns {buildContent} (line 69)");
             }
 
@@ -138,7 +138,7 @@ internal static class DiscordFormatting
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("DiscordFormatting.JsonEscape", Number2, $"DiscordFormatting.JsonEscape(value={value})");
+            ModLog.Every("DiscordFormatting.JsonEscape", LogSeconds, $"DiscordFormatting.JsonEscape(value={value})");
         }
 
         if (value == null)
@@ -146,7 +146,7 @@ internal static class DiscordFormatting
             string jsonEscape = string.Empty;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("DiscordFormatting.JsonEscape:76", Number2,
+                ModLog.Every("DiscordFormatting.JsonEscape:76", LogSeconds,
                     $"DiscordFormatting.JsonEscape: returns {jsonEscape} (line 76)");
             }
 
@@ -163,7 +163,7 @@ internal static class DiscordFormatting
             string toString = sb.ToString();
             if (RuleLog.IsOn())
             {
-                ModLog.Every("DiscordFormatting.JsonEscape:98", Number2,
+                ModLog.Every("DiscordFormatting.JsonEscape:98", LogSeconds,
                     $"DiscordFormatting.JsonEscape: returns {toString} (line 98)");
             }
 
@@ -184,7 +184,7 @@ internal static class DiscordFormatting
         sb.Append(escape ?? c.ToString());
         if (RuleLog.IsOn())
         {
-            ModLog.Every("DiscordFormatting.AppendEscaped", Number2,
+            ModLog.Every("DiscordFormatting.AppendEscaped", LogSeconds,
                 $"DiscordFormatting.AppendEscaped: char={(int)c}, escape={escape}");
         }
     }
@@ -193,7 +193,7 @@ internal static class DiscordFormatting
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("DiscordFormatting.BuildWebhookJson", Number2,
+            ModLog.Every("DiscordFormatting.BuildWebhookJson", LogSeconds,
                 $"DiscordFormatting.BuildWebhookJson(username={username}, content={content})");
         }
 
@@ -201,7 +201,7 @@ internal static class DiscordFormatting
             string buildWebhookJson = BuildWebhookJson(username, content, null);
             if (RuleLog.IsOn())
             {
-                ModLog.Every("DiscordFormatting.BuildWebhookJson:104", Number2,
+                ModLog.Every("DiscordFormatting.BuildWebhookJson:104", LogSeconds,
                     $"DiscordFormatting.BuildWebhookJson: returns {buildWebhookJson} (line 104)");
             }
 
@@ -217,7 +217,7 @@ internal static class DiscordFormatting
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("DiscordFormatting.BuildWebhookJson", Number2,
+            ModLog.Every("DiscordFormatting.BuildWebhookJson", LogSeconds,
                 $"DiscordFormatting.BuildWebhookJson(username={username}, content={content}, avatar={avatar})");
         }
 
@@ -240,7 +240,7 @@ internal static class DiscordFormatting
             string toString = sb.ToString();
             if (RuleLog.IsOn())
             {
-                ModLog.Every("DiscordFormatting.BuildWebhookJson:125", Number2,
+                ModLog.Every("DiscordFormatting.BuildWebhookJson:125", LogSeconds,
                     $"DiscordFormatting.BuildWebhookJson: returns {toString} (line 125)");
             }
 

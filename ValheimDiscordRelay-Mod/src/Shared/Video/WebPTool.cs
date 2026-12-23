@@ -37,7 +37,7 @@ internal static partial class WebPTool
     {
         if (RuleLog.IsOn())
         {
-            RuleLog.Every("WebPTool.IsAvailable", Number2, $"WebPTool.IsAvailable: _toolPath={_toolPath}");
+            RuleLog.Every("WebPTool.IsAvailable", LogSeconds, $"WebPTool.IsAvailable: _toolPath={_toolPath}");
         }
 
         EnsureTool();
@@ -45,7 +45,7 @@ internal static partial class WebPTool
             bool isAvailable = !string.IsNullOrWhiteSpace(_toolPath) && File.Exists(_toolPath);
             if (RuleLog.IsOn())
             {
-                RuleLog.Every("WebPTool.IsAvailable:37", Number2,
+                RuleLog.Every("WebPTool.IsAvailable:37", LogSeconds,
                     $"WebPTool.IsAvailable: returns {isAvailable} (line 37)");
             }
 
@@ -57,7 +57,7 @@ internal static partial class WebPTool
     {
         if (RuleLog.IsOn())
         {
-            RuleLog.Every("WebPTool.GetStatus", Number2,
+            RuleLog.Every("WebPTool.GetStatus", LogSeconds,
                 $"WebPTool.GetStatus: _toolPath={_toolPath}, _toolDirectory={_toolDirectory}");
         }
 
@@ -396,7 +396,7 @@ internal static partial class WebPTool
     {
         if (RuleLog.IsOn())
         {
-            RuleLog.Every("EncodeSettings.SafeDelete", Number2, $"EncodeSettings.SafeDelete(path={path})");
+            RuleLog.Every("EncodeSettings.SafeDelete", LogSeconds, $"EncodeSettings.SafeDelete(path={path})");
         }
 
         try

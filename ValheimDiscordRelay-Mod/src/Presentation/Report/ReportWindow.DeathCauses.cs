@@ -35,7 +35,7 @@ public partial class ReportWindow
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ReportWindow.BuildDeathCauses:229", Number2,
+                ModLog.Every("ReportWindow.BuildDeathCauses:229", LogSeconds,
                     $"ReportWindow.BuildDeathCauses: returns true (line 229) - returns {true}");
             }
 
@@ -79,7 +79,7 @@ public partial class ReportWindow
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportWindow.AddDeathCausesTable", Number2,
+            ModLog.Every("ReportWindow.AddDeathCausesTable", LogSeconds,
                 $"ReportWindow.AddDeathCausesTable: title={title}, rows={top.Length}, serverTable={serverTable}");
         }
     }
@@ -104,7 +104,7 @@ public partial class ReportWindow
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportWindow.AddDeathCausesRow", Number2,
+            ModLog.Every("ReportWindow.AddDeathCausesRow", LogSeconds,
                 $"ReportWindow.AddDeathCausesRow: name={entry.Key}, amount={entry.Value}, who={who}");
         }
     }
@@ -122,7 +122,7 @@ public partial class ReportWindow
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportWindow.UsableDeathHit", Number2,
+            ModLog.Every("ReportWindow.UsableDeathHit", LogSeconds,
                 $"ReportWindow.UsableDeathHit: returns {usable} (line 384) - key={key}, details={details}");
         }
 
@@ -140,7 +140,7 @@ public partial class ReportWindow
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportWindow.DeathHitText", Number2,
+            ModLog.Every("ReportWindow.DeathHitText", LogSeconds,
                 $"ReportWindow.DeathHitText: returns {text} (line 390)");
         }
 
@@ -163,7 +163,7 @@ public partial class ReportWindow
             float deathCausesContentHeight = height;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ReportWindow.DeathCausesContentHeight:298", Number2,
+                ModLog.Every("ReportWindow.DeathCausesContentHeight:298", LogSeconds,
                     $"ReportWindow.DeathCausesContentHeight: returns {deathCausesContentHeight} (line 298)");
             }
 

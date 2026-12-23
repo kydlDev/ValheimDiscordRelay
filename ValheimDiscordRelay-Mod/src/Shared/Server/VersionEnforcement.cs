@@ -21,7 +21,7 @@ namespace ValheimDiscordRelay.Shared.Server;
 /// </summary>
 internal static class VersionEnforcement
 {
-    private const double Number2 = 2d;
+    private const double LogSeconds = 2d;
 
     private static bool _reported;
 
@@ -64,7 +64,7 @@ internal static class VersionEnforcement
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("VersionEnforcement.Apply", Number2, $"VersionEnforcement.Apply(isServer={isServer})");
+            ModLog.Every("VersionEnforcement.Apply", LogSeconds, $"VersionEnforcement.Apply(isServer={isServer})");
         }
 
         bool strict = isServer && ModSettings.On && AdminConfig.RequireSameVersion.Value;
@@ -74,7 +74,7 @@ internal static class VersionEnforcement
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("VersionEnforcement.Apply:54", Number2,
+                ModLog.Every("VersionEnforcement.Apply:54", LogSeconds,
                     $"VersionEnforcement.Apply: returns (line 54) - inputs (isServer={isServer})");
             }
 
@@ -90,7 +90,7 @@ internal static class VersionEnforcement
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("VersionEnforcement.Apply:60", Number2,
+                    ModLog.Every("VersionEnforcement.Apply:60", LogSeconds,
                         $"VersionEnforcement.Apply: returns (line 60) - inputs (isServer={isServer})");
                 }
 

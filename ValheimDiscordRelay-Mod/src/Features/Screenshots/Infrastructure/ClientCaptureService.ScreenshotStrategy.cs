@@ -29,7 +29,7 @@ internal sealed partial class ClientCaptureService
             string currentGraphicsSignature = SystemInfo.graphicsDeviceType + " | " + SystemInfo.graphicsDeviceName;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ClientCaptureService.CurrentGraphicsSignature:31", Number2,
+                ModLog.Every("ClientCaptureService.CurrentGraphicsSignature:31", LogSeconds,
                     $"ClientCaptureService.CurrentGraphicsSignature: returns {currentGraphicsSignature} (line 31)");
             }
 
@@ -201,7 +201,7 @@ internal sealed partial class ClientCaptureService
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ClientCaptureService.SaveScreenshotStrategy", Number2,
+            ModLog.Every("ClientCaptureService.SaveScreenshotStrategy", LogSeconds,
                 $"ClientCaptureService.SaveScreenshotStrategy(strategy={strategy})");
         }
 
@@ -254,7 +254,7 @@ internal sealed partial class ClientCaptureService
             ScreenshotStrategy[] buildScreenshotStrategyOrder = order;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ClientCaptureService.BuildScreenshotStrategyOrder:136", Number2,
+                ModLog.Every("ClientCaptureService.BuildScreenshotStrategyOrder:136", LogSeconds,
                     $"ClientCaptureService.BuildScreenshotStrategyOrder: returns {buildScreenshotStrategyOrder} " +
                     $"(line 136)");
             }
@@ -277,7 +277,7 @@ internal sealed partial class ClientCaptureService
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ClientCaptureService.TickScreenshotIdleRelease:151", Number2,
+                ModLog.Every("ClientCaptureService.TickScreenshotIdleRelease:151", LogSeconds,
                     $"ClientCaptureService.TickScreenshotIdleRelease: returns (line 151) - when " +
                     $"_screenshotIdleReleaseAt <= 0f || _screenshotInProgress || Time.unscaledTime < _: " +
                     $"_screenshotIdleReleaseAt={_screenshotIdleReleaseAt}, " +

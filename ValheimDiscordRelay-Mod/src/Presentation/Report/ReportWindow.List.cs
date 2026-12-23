@@ -19,7 +19,7 @@ public sealed partial class ReportWindow
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportWindow.RebuildList", Number2,
+            ModLog.Every("ReportWindow.RebuildList", LogSeconds,
                 $"ReportWindow.RebuildList: _listDirty={_listDirty}, _builtTab={_builtTab}");
         }
 
@@ -90,7 +90,7 @@ public sealed partial class ReportWindow
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportWindow.BuildTab", Number2, $"ReportWindow.BuildTab: tab={_tab}: returns {hasRows}");
+            ModLog.Every("ReportWindow.BuildTab", LogSeconds, $"ReportWindow.BuildTab: tab={_tab}: returns {hasRows}");
         }
 
         return hasRows;
@@ -110,7 +110,7 @@ public sealed partial class ReportWindow
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ReportWindow.BuildPlayersTab:99", Number2,
+                ModLog.Every("ReportWindow.BuildPlayersTab:99", LogSeconds,
                     $"ReportWindow.BuildPlayersTab: returns false (line 99) - when count == 0: count={count}");
             }
 
@@ -133,7 +133,7 @@ public sealed partial class ReportWindow
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ReportWindow.BuildPlayersTab:112", Number2,
+                ModLog.Every("ReportWindow.BuildPlayersTab:112", LogSeconds,
                     $"ReportWindow.BuildPlayersTab: returns true (line 112) - returns {true}");
             }
 
@@ -145,7 +145,7 @@ public sealed partial class ReportWindow
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportWindow.MakePlayerRow", Number2,
+            ModLog.Every("ReportWindow.MakePlayerRow", LogSeconds,
                 $"ReportWindow.MakePlayerRow(index={index}, player={player})");
         }
 
@@ -181,7 +181,7 @@ public sealed partial class ReportWindow
             VisualElement makePlayerRow = row;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ReportWindow.MakePlayerRow:132", Number2,
+                ModLog.Every("ReportWindow.MakePlayerRow:132", LogSeconds,
                     $"ReportWindow.MakePlayerRow: returns {makePlayerRow} (line 132)");
             }
 
@@ -213,7 +213,7 @@ public sealed partial class ReportWindow
         bool hasRows = _bossRows.Count > 0;
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportWindow.BuildBossesTab", Number2,
+            ModLog.Every("ReportWindow.BuildBossesTab", LogSeconds,
                 $"ReportWindow.BuildBossesTab: {_bossRows.Count} row(s): returns {hasRows}");
         }
 
@@ -237,7 +237,7 @@ public sealed partial class ReportWindow
             ColWhenWidth, null));
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportWindow.MakeBossRow", Number2,
+            ModLog.Every("ReportWindow.MakeBossRow", LogSeconds,
                 $"ReportWindow.MakeBossRow: index={index}, boss={kill.Boss}: returns {row}");
         }
 
@@ -261,7 +261,7 @@ public sealed partial class ReportWindow
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportWindow.FormatBossHit", Number2,
+            ModLog.Every("ReportWindow.FormatBossHit", LogSeconds,
                 $"ReportWindow.FormatBossHit: kill={kill}: returns {text}");
         }
 
@@ -290,7 +290,7 @@ public sealed partial class ReportWindow
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ReportWindow.BuildHighestHits:224", Number2,
+                ModLog.Every("ReportWindow.BuildHighestHits:224", LogSeconds,
                     $"ReportWindow.BuildHighestHits: returns false (line 224) - when count == 0: count={count}");
             }
 
@@ -319,7 +319,7 @@ public sealed partial class ReportWindow
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ReportWindow.BuildHighestHits:244", Number2,
+                ModLog.Every("ReportWindow.BuildHighestHits:244", LogSeconds,
                     $"ReportWindow.BuildHighestHits: returns true (line 244) - returns {true}");
             }
 

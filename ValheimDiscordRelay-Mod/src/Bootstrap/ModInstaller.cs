@@ -23,7 +23,7 @@ namespace ValheimDiscordRelay.Bootstrap;
 /// </summary>
 internal sealed class ModInstaller
 {
-    private const double Number2 = 2d;
+    private const double LogSeconds = 2d;
 
     private readonly ClientCaptureService _capture;
     private readonly ConfigFile _config;
@@ -95,7 +95,7 @@ internal sealed class ModInstaller
             bool refreshResult = r.IsSuccess;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ModInstaller.Refresh:71", Number2,
+                ModLog.Every("ModInstaller.Refresh:71", LogSeconds,
                     $"ModInstaller.Refresh: returns {refreshResult} (line 71)");
             }
 

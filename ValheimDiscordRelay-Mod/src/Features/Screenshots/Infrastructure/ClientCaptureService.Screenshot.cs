@@ -68,7 +68,7 @@ internal sealed partial class ClientCaptureService
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ScreenshotAttempt.CaptureManualScreenshot", Number2,
+            ModLog.Every("ScreenshotAttempt.CaptureManualScreenshot", LogSeconds,
                 $"ScreenshotAttempt.CaptureManualScreenshot: _screenshotIdleReleaseAt={_screenshotIdleReleaseAt}, " +
                 $"_screenshotPipeline={_screenshotPipeline}");
         }
@@ -147,7 +147,7 @@ internal sealed partial class ClientCaptureService
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ClientCaptureService.NewScreenshotRun", Number2,
+            ModLog.Every("ClientCaptureService.NewScreenshotRun", LogSeconds,
                 $"ClientCaptureService.NewScreenshotRun: returns {run.Context} (line 140) - " +
                 $"fresh={run.FreshTextures}, attempts={run.Order.Length}");
         }
@@ -166,7 +166,7 @@ internal sealed partial class ClientCaptureService
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ClientCaptureService.WarmUpScreenshotPipeline", Number2,
+            ModLog.Every("ClientCaptureService.WarmUpScreenshotPipeline", LogSeconds,
                 $"ClientCaptureService.WarmUpScreenshotPipeline: pipeline={_screenshotPipeline}");
         }
     }
@@ -202,7 +202,7 @@ internal sealed partial class ClientCaptureService
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ClientCaptureService.RecordScreenshotAttempt", Number2,
+            ModLog.Every("ClientCaptureService.RecordScreenshotAttempt", LogSeconds,
                 $"ClientCaptureService.RecordScreenshotAttempt: index={index}, strategy={strategy}, " +
                 $"done={attempt.Done}, accepted={run.Accepted != null}");
         }
@@ -223,7 +223,7 @@ internal sealed partial class ClientCaptureService
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ClientCaptureService.WarnAboutAttempt", Number2,
+            ModLog.Every("ClientCaptureService.WarnAboutAttempt", LogSeconds,
                 $"ClientCaptureService.WarnAboutAttempt: label={attemptLabel}, failed={attempt.Failed}");
         }
     }
@@ -259,7 +259,7 @@ internal sealed partial class ClientCaptureService
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ClientCaptureService.FinishScreenshotRun", Number2,
+            ModLog.Every("ClientCaptureService.FinishScreenshotRun", LogSeconds,
                 $"ClientCaptureService.FinishScreenshotRun: player={run.PlayerName}, sending={toSend != null}");
         }
     }
@@ -315,7 +315,7 @@ internal sealed partial class ClientCaptureService
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ClientCaptureService.LogScreenshotOutcome", Number2,
+            ModLog.Every("ClientCaptureService.LogScreenshotOutcome", LogSeconds,
                 $"ClientCaptureService.LogScreenshotOutcome: strategy={goodStrategy}, goodIndex={run.GoodIndex}");
         }
     }

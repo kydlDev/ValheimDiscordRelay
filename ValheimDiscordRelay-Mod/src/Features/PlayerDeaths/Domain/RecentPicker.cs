@@ -13,7 +13,7 @@ namespace ValheimDiscordRelay.Features.PlayerDeaths.Domain;
 /// </summary>
 internal sealed class RecentPicker
 {
-    private const double Number2 = 2d;
+    private const double LogSeconds = 2d;
 
     /// <summary>How many of the latest choices are kept out of the next one.</summary>
     internal const int Window = 7;
@@ -30,7 +30,7 @@ internal sealed class RecentPicker
     {
         if (RuleLog.IsOn())
         {
-            RuleLog.Every("RecentPicker.Next", Number2, $"RecentPicker.Next(count={count}, random={random})");
+            RuleLog.Every("RecentPicker.Next", LogSeconds, $"RecentPicker.Next(count={count}, random={random})");
         }
 
         if (count <= 0)
@@ -42,7 +42,7 @@ internal sealed class RecentPicker
         {
             if (RuleLog.IsOn())
             {
-                RuleLog.Every("RecentPicker.Next:30", Number2,
+                RuleLog.Every("RecentPicker.Next:30", LogSeconds,
                     $"RecentPicker.Next: returns 0 (line 30) - inputs (count={count}, random={random})");
             }
 
@@ -75,7 +75,7 @@ internal sealed class RecentPicker
             int nextResult = index;
             if (RuleLog.IsOn())
             {
-                RuleLog.Every("RecentPicker.Next:48", Number2, $"RecentPicker.Next: returns {nextResult} (line 48)");
+                RuleLog.Every("RecentPicker.Next:48", LogSeconds, $"RecentPicker.Next: returns {nextResult} (line 48)");
             }
 
             return nextResult;

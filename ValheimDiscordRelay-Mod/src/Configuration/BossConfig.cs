@@ -23,7 +23,7 @@ internal static class BossConfig
     private const int Number480 = 480;
     private const int Number540 = 540;
     private const int Number960 = 960;
-    private const double Number2 = 2d;
+    private const double LogSeconds = 2d;
 
     internal const string Section = "Boss Death";
 
@@ -65,7 +65,7 @@ internal static class BossConfig
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("BossConfig.GetVideoResolution", Number2,
+            ModLog.Every("BossConfig.GetVideoResolution", LogSeconds,
                 $"BossConfig.GetVideoResolution: setting '{VideoResolution.Value}'");
         }
 

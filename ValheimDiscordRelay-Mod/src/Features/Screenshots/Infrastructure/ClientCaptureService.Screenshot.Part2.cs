@@ -57,7 +57,7 @@ internal sealed partial class ClientCaptureService
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ClientCaptureService.StartScreenshotAttempt", Number2,
+            ModLog.Every("ClientCaptureService.StartScreenshotAttempt", LogSeconds,
                 $"ClientCaptureService.StartScreenshotAttempt(strategy={strategy}, attempt={attempt}, " +
                 $"encodeEvenIfBlack={encodeEvenIfBlack}): done={attempt.Done}, failed={attempt.Failed}");
         }
@@ -79,7 +79,7 @@ internal sealed partial class ClientCaptureService
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ClientCaptureService.StartBufferedAttempt", Number2,
+            ModLog.Every("ClientCaptureService.StartBufferedAttempt", LogSeconds,
                 $"ClientCaptureService.StartBufferedAttempt: mode={_screenshotMode}, done={attempt.Done}");
         }
     }
@@ -106,7 +106,7 @@ internal sealed partial class ClientCaptureService
             ReadbackStyleFor(strategy));
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ClientCaptureService.StartReadbackAttempt", Number2,
+            ModLog.Every("ClientCaptureService.StartReadbackAttempt", LogSeconds,
                 $"ClientCaptureService.StartReadbackAttempt: strategy={strategy}, width={Screen.width}");
         }
     }
@@ -129,7 +129,7 @@ internal sealed partial class ClientCaptureService
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ClientCaptureService.ReadbackStyleFor", Number2,
+            ModLog.Every("ClientCaptureService.ReadbackStyleFor", LogSeconds,
                 $"ClientCaptureService.ReadbackStyleFor: returns {style} (line 100) - inputs (strategy={strategy})");
         }
 
@@ -149,7 +149,7 @@ internal sealed partial class ClientCaptureService
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ClientCaptureService.OnScreenshotAttemptCaptured", Number2,
+            ModLog.Every("ClientCaptureService.OnScreenshotAttemptCaptured", LogSeconds,
                 $"ClientCaptureService.OnScreenshotAttemptCaptured: abandoned={attempt.Abandoned}, width={width}, " +
                 $"height={height}, encodeEvenIfBlack={encodeEvenIfBlack}");
         }
@@ -188,7 +188,7 @@ internal sealed partial class ClientCaptureService
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ClientCaptureService.JudgeReadbackFrame", Number2,
+            ModLog.Every("ClientCaptureService.JudgeReadbackFrame", LogSeconds,
                 $"ClientCaptureService.JudgeReadbackFrame: black={attempt.Black}, failed={attempt.Failed}");
         }
     }
@@ -236,7 +236,7 @@ internal sealed partial class ClientCaptureService
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ClientCaptureService.CaptureScreenshotSynchronously", Number2,
+            ModLog.Every("ClientCaptureService.CaptureScreenshotSynchronously", LogSeconds,
                 $"ClientCaptureService.CaptureScreenshotSynchronously: failed={attempt.Failed}, " +
                 $"encodeEvenIfBlack={encodeEvenIfBlack}");
         }
@@ -259,7 +259,7 @@ internal sealed partial class ClientCaptureService
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ClientCaptureService.MeasureCaptured", Number2,
+            ModLog.Every("ClientCaptureService.MeasureCaptured", LogSeconds,
                 $"ClientCaptureService.MeasureCaptured: black={attempt.Black}, size={attempt.Width}x{attempt.Height}");
         }
     }
@@ -293,7 +293,7 @@ internal sealed partial class ClientCaptureService
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ClientCaptureService.EncodeOpaque", Number2,
+            ModLog.Every("ClientCaptureService.EncodeOpaque", LogSeconds,
                 $"ClientCaptureService.EncodeOpaque: failed={attempt.Failed}, bytes={attempt.Image?.Length}");
         }
     }
@@ -338,7 +338,7 @@ internal sealed partial class ClientCaptureService
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ClientCaptureService.CaptureScreenshotFromBufferedFrame", Number2,
+            ModLog.Every("ClientCaptureService.CaptureScreenshotFromBufferedFrame", LogSeconds,
                 $"ClientCaptureService.CaptureScreenshotFromBufferedFrame: failed={attempt.Failed}, " +
                 $"note={attempt.Note}");
         }
@@ -367,7 +367,7 @@ internal sealed partial class ClientCaptureService
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ClientCaptureService.UsableBufferedFrame", Number2,
+            ModLog.Every("ClientCaptureService.UsableBufferedFrame", LogSeconds,
                 $"ClientCaptureService.UsableBufferedFrame: returns {usable} (line 180) - problem={problem}");
         }
 
@@ -401,7 +401,7 @@ internal sealed partial class ClientCaptureService
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ClientCaptureService.DecodeBufferedFrame", Number2,
+            ModLog.Every("ClientCaptureService.DecodeBufferedFrame", LogSeconds,
                 $"ClientCaptureService.DecodeBufferedFrame: failed={attempt.Failed}, black={attempt.Black}");
         }
     }
@@ -418,7 +418,7 @@ internal sealed partial class ClientCaptureService
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ClientCaptureService.KeepBufferedJpeg", Number2,
+            ModLog.Every("ClientCaptureService.KeepBufferedJpeg", LogSeconds,
                 $"ClientCaptureService.KeepBufferedJpeg: black={attempt.Black}, extension={attempt.Extension}");
         }
     }
@@ -452,7 +452,7 @@ internal sealed partial class ClientCaptureService
                 FrameEntry getNewestBufferedFrame = newest;
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("ClientCaptureService.GetNewestBufferedFrame:247", Number2,
+                    ModLog.Every("ClientCaptureService.GetNewestBufferedFrame:247", LogSeconds,
                         $"ClientCaptureService.GetNewestBufferedFrame: returns {getNewestBufferedFrame} (line 247)");
                 }
 

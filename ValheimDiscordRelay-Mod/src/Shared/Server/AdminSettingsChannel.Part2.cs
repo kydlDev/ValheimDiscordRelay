@@ -11,13 +11,13 @@ namespace ValheimDiscordRelay.Shared.Server;
 
 internal static partial class AdminSettingsChannel
 {
-    private const double Number2 = 2d;
+    private const double LogSeconds = 2d;
 
     private static void PushToAdmins()
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("AdminSettingsChannel.PushToAdmins", Number2,
+            ModLog.Every("AdminSettingsChannel.PushToAdmins", LogSeconds,
                 $"AdminSettingsChannel.PushToAdmins: " +
                 $"peers={(ZNet.instance != null ? ZNet.instance.GetPeers().Count : -1)}");
         }
@@ -38,7 +38,8 @@ internal static partial class AdminSettingsChannel
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("AdminSettingsChannel.IsAdminPeer", Number2, $"AdminSettingsChannel.IsAdminPeer(peer={peer})");
+            ModLog.Every("AdminSettingsChannel.IsAdminPeer", LogSeconds, $"AdminSettingsChannel.IsAdminPeer(peer" +
+                $"={peer})");
         }
 
         try
@@ -52,7 +53,7 @@ internal static partial class AdminSettingsChannel
                 bool isAdminPeer = (bool)contains.Invoke(znet, new[] { list, host });
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("AdminSettingsChannel.IsAdminPeer:249", Number2,
+                    ModLog.Every("AdminSettingsChannel.IsAdminPeer:249", LogSeconds,
                         $"AdminSettingsChannel.IsAdminPeer: returns {isAdminPeer} (line 453)");
                 }
 
@@ -72,7 +73,7 @@ internal static partial class AdminSettingsChannel
                     (bool)AccessTools.Method(list.GetType(), "Contains").Invoke(list, new object[] { host });
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("AdminSettingsChannel.IsAdminPeer:250", Number2,
+                    ModLog.Every("AdminSettingsChannel.IsAdminPeer:250", LogSeconds,
                         $"AdminSettingsChannel.IsAdminPeer: returns {isAdminPeerResult} (line 465)");
                 }
 
@@ -97,7 +98,7 @@ internal static partial class AdminSettingsChannel
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("AdminSettingsChannel.IsAdminPeer:254", Number2,
+                    ModLog.Every("AdminSettingsChannel.IsAdminPeer:254", LogSeconds,
                         $"AdminSettingsChannel.IsAdminPeer: returns false (line 482) - inputs (peer={peer})");
                 }
 

@@ -7,7 +7,7 @@ namespace ValheimDiscordRelay.Core;
 /// </summary>
 internal static class TextLimit
 {
-    private const double Number2 = 2d;
+    private const double LogSeconds = 2d;
 
     /// <summary>
     ///     Returns <paramref name="value" /> unchanged when it fits; otherwise the first characters followed by an
@@ -21,7 +21,7 @@ internal static class TextLimit
     {
         if (RuleLog.IsOn())
         {
-            RuleLog.Every("TextLimit.WithEllipsis", Number2,
+            RuleLog.Every("TextLimit.WithEllipsis", LogSeconds,
                 $"TextLimit.WithEllipsis(value={value}, maxChars={maxChars})");
         }
 
@@ -30,7 +30,7 @@ internal static class TextLimit
             string withEllipsis = value;
             if (RuleLog.IsOn())
             {
-                RuleLog.Every("TextLimit.WithEllipsis:19", Number2,
+                RuleLog.Every("TextLimit.WithEllipsis:19", LogSeconds,
                     $"TextLimit.WithEllipsis: returns {withEllipsis} (line 19)");
             }
 
@@ -47,7 +47,7 @@ internal static class TextLimit
             string withEllipsisResult = value.Substring(0, keep) + "\u2026";
             if (RuleLog.IsOn())
             {
-                RuleLog.Every("TextLimit.WithEllipsis:25", Number2,
+                RuleLog.Every("TextLimit.WithEllipsis:25", LogSeconds,
                     $"TextLimit.WithEllipsis: returns {withEllipsisResult} (line 25)");
             }
 

@@ -33,7 +33,7 @@ internal sealed partial class ClientCaptureService
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ClientCaptureService.ProcessBossVideo", Number2,
+            ModLog.Every("ClientCaptureService.ProcessBossVideo", LogSeconds,
                 $"ClientCaptureService.ProcessBossVideo: bossName={job.BossName}, " +
                 $"frames={(frames == null ? 0 : frames.Count)}");
         }
@@ -78,7 +78,7 @@ internal sealed partial class ClientCaptureService
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ClientCaptureService.EncodeAndUploadBoss", Number2,
+            ModLog.Every("ClientCaptureService.EncodeAndUploadBoss", LogSeconds,
                 $"ClientCaptureService.EncodeAndUploadBoss: bossName={job.BossName}, output={output}");
         }
     }
@@ -121,7 +121,7 @@ internal sealed partial class ClientCaptureService
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ClientCaptureService.UploadBossVideo", Number2,
+            ModLog.Every("ClientCaptureService.UploadBossVideo", LogSeconds,
                 $"ClientCaptureService.UploadBossVideo: outcome={outcome}, bossName={job.BossName}");
         }
     }
@@ -133,7 +133,7 @@ internal sealed partial class ClientCaptureService
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ClientCaptureService.OwnerTookVideoBack", Number2,
+            ModLog.Every("ClientCaptureService.OwnerTookVideoBack", LogSeconds,
                 $"ClientCaptureService.OwnerTookVideoBack: returns {cancelled} (line 124) - inputs " +
                 $"(announceKey={job.AnnounceKey}, remoteOwner={job.RemoteOwner})");
         }
@@ -172,7 +172,7 @@ internal sealed partial class ClientCaptureService
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ClientCaptureService.TryBossAttempt", Number2,
+            ModLog.Every("ClientCaptureService.TryBossAttempt", LogSeconds,
                 $"ClientCaptureService.TryBossAttempt: returns {result} (line 150) - attempt={attempt}, " +
                 $"quality={quality}, method={method}");
         }
@@ -204,7 +204,7 @@ internal sealed partial class ClientCaptureService
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ClientCaptureService.JudgeBossFile", Number2,
+            ModLog.Every("ClientCaptureService.JudgeBossFile", LogSeconds,
                 $"ClientCaptureService.JudgeBossFile: returns {result} (line 178) - attempt={attempt}, size={size}");
         }
 
@@ -238,7 +238,7 @@ internal sealed partial class ClientCaptureService
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ClientCaptureService.UploadBossFile", Number2,
+            ModLog.Every("ClientCaptureService.UploadBossFile", LogSeconds,
                 $"ClientCaptureService.UploadBossFile: returns {result} (line 210) - attempt={attempt}, " +
                 $"bytes={fileBytes.Length}");
         }
@@ -287,7 +287,7 @@ internal sealed partial class ClientCaptureService
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ClientCaptureService.FinishBossJob", Number2,
+            ModLog.Every("ClientCaptureService.FinishBossJob", LogSeconds,
                 $"ClientCaptureService.FinishBossJob: bossName={job.BossName}, frames={frames.Count}");
         }
     }
@@ -307,7 +307,7 @@ internal sealed partial class ClientCaptureService
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ClientCaptureService.ReleaseBossAnnouncement", Number2,
+            ModLog.Every("ClientCaptureService.ReleaseBossAnnouncement", LogSeconds,
                 $"ClientCaptureService.ReleaseBossAnnouncement(announceKey={announceKey}, " +
                 $"remoteOwner={remoteOwner}): takenBack={takenBack}");
         }

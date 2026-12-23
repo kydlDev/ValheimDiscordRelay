@@ -30,7 +30,7 @@ internal enum ScreenshotMode
 /// </summary>
 internal sealed class ScreenshotSceneHider
 {
-    private const double Number2 = 2d;
+    private const double LogSeconds = 2d;
 
     // Ctrl+F3 in Valheim flips Hud.m_userHidden; setting it is the same thing as pressing the key.
     private static readonly FieldInfo UserHiddenField = AccessTools.Field(typeof(Hud), "m_userHidden");
@@ -76,7 +76,7 @@ internal sealed class ScreenshotSceneHider
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ScreenshotSceneHider.Apply", Number2,
+            ModLog.Every("ScreenshotSceneHider.Apply", LogSeconds,
                 $"ScreenshotSceneHider.Apply: mode={mode}: returns {applied}");
         }
 
@@ -99,7 +99,7 @@ internal sealed class ScreenshotSceneHider
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ScreenshotSceneHider.Restore", Number2,
+            ModLog.Every("ScreenshotSceneHider.Restore", LogSeconds,
                 $"ScreenshotSceneHider.Restore: active={Active}, hud={_hudChanged}, {_hiddenRenderers.Count} " +
                 $"renderer(s)");
         }
@@ -126,7 +126,7 @@ internal sealed class ScreenshotSceneHider
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ScreenshotSceneHider.ShowHud", Number2,
+            ModLog.Every("ScreenshotSceneHider.ShowHud", LogSeconds,
                 $"ScreenshotSceneHider.ShowHud: hidden by the player={_hudWasUserHidden}");
         }
     }
@@ -138,7 +138,7 @@ internal sealed class ScreenshotSceneHider
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ScreenshotSceneHider.HidePlayer:109", Number2,
+                ModLog.Every("ScreenshotSceneHider.HidePlayer:109", LogSeconds,
                     $"ScreenshotSceneHider.HidePlayer: returns (line 109) - when player == null: player={player}");
             }
 

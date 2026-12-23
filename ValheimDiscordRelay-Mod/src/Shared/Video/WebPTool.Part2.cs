@@ -12,7 +12,7 @@ namespace ValheimDiscordRelay.Shared.Video;
 internal static partial class WebPTool
 {
     private const int Number10000 = 10000;
-    private const double Number2 = 2d;
+    private const double LogSeconds = 2d;
 
     private static void EnsureTool()
     {
@@ -27,7 +27,7 @@ internal static partial class WebPTool
 
         if (RuleLog.IsOn())
         {
-            RuleLog.Every("WebPTool.EnsureTool", Number2,
+            RuleLog.Every("WebPTool.EnsureTool", LogSeconds,
                 $"WebPTool.EnsureTool: tool={_toolPath}, error={_initializationError}");
         }
     }
@@ -62,7 +62,7 @@ internal static partial class WebPTool
 
         if (RuleLog.IsOn())
         {
-            RuleLog.Every("WebPTool.Initialize", Number2,
+            RuleLog.Every("WebPTool.Initialize", LogSeconds,
                 $"WebPTool.Initialize: directory={_toolDirectory}, error={_initializationError}");
         }
     }
@@ -73,7 +73,7 @@ internal static partial class WebPTool
         RelayDiagnostics.Error(reason);
         if (RuleLog.IsOn())
         {
-            RuleLog.Every("WebPTool.Fail", Number2, $"WebPTool.Fail: reason={reason}");
+            RuleLog.Every("WebPTool.Fail", LogSeconds, $"WebPTool.Fail: reason={reason}");
         }
     }
 
@@ -96,7 +96,7 @@ internal static partial class WebPTool
 
         if (RuleLog.IsOn())
         {
-            RuleLog.Every("WebPTool.ExtractResources", Number2,
+            RuleLog.Every("WebPTool.ExtractResources", LogSeconds,
                 $"WebPTool.ExtractResources: root={root}, {resources.Length} resource(s)");
         }
     }
@@ -121,7 +121,7 @@ internal static partial class WebPTool
 
         if (RuleLog.IsOn())
         {
-            RuleLog.Every("WebPTool.ExtractResource", Number2,
+            RuleLog.Every("WebPTool.ExtractResource", LogSeconds,
                 $"WebPTool.ExtractResource: resource={resourceName}, destination={destination}");
         }
     }
@@ -161,7 +161,7 @@ internal static partial class WebPTool
 
         if (RuleLog.IsOn())
         {
-            RuleLog.Every("WebPTool.ProbeTool", Number2,
+            RuleLog.Every("WebPTool.ProbeTool", LogSeconds,
                 $"WebPTool.ProbeTool: tool={_toolPath}, error={_initializationError}");
         }
     }

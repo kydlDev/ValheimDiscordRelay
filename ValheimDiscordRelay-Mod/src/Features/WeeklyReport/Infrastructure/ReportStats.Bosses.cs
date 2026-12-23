@@ -16,7 +16,7 @@ namespace ValheimDiscordRelay.Features.WeeklyReport.Infrastructure;
 /// </summary>
 internal static partial class ReportStats
 {
-    private const double Number2 = 2d;
+    private const double LogSeconds = 2d;
 
     /// <summary>
     ///     Counts one boss kill. The numbers collected about this boss while it was alive (players it killed, the
@@ -29,7 +29,7 @@ internal static partial class ReportStats
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportStats.RecordBossKill", Number2,
+            ModLog.Every("ReportStats.RecordBossKill", LogSeconds,
                 $"ReportStats.RecordBossKill(key={key}, bossName={bossName}, killer={killer})");
         }
 
@@ -92,7 +92,7 @@ internal static partial class ReportStats
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportStats.BossNameForReport", Number2,
+            ModLog.Every("ReportStats.BossNameForReport", LogSeconds,
                 $"ReportStats.BossNameForReport: returns {boss} (line 59) - bossName={bossName}");
         }
 
@@ -152,7 +152,7 @@ internal static partial class ReportStats
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportStats.AddBossKillLocked", Number2,
+            ModLog.Every("ReportStats.AddBossKillLocked", LogSeconds,
                 $"ReportStats.AddBossKillLocked: returns {row} (line 131) - key={key}, boss={boss}");
         }
 
@@ -171,7 +171,7 @@ internal static partial class ReportStats
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportStats.RecordBossPlayerKill", Number2,
+            ModLog.Every("ReportStats.RecordBossPlayerKill", LogSeconds,
                 $"ReportStats.RecordBossPlayerKill(killerPrefab={killerPrefab}, objectKey={objectKey})");
         }
 
@@ -179,7 +179,7 @@ internal static partial class ReportStats
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ReportStats.RecordBossPlayerKill:337", Number2,
+                ModLog.Every("ReportStats.RecordBossPlayerKill:337", LogSeconds,
                     $"ReportStats.RecordBossPlayerKill: returns (line 337) - inputs (killerPrefab={killerPrefab}, " +
                     $"objectKey={objectKey})");
             }
@@ -192,7 +192,7 @@ internal static partial class ReportStats
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ReportStats.RecordBossPlayerKill:341", Number2,
+                ModLog.Every("ReportStats.RecordBossPlayerKill:341", LogSeconds,
                     $"ReportStats.RecordBossPlayerKill: returns (line 341) - inputs (killerPrefab={killerPrefab}, " +
                     $"objectKey={objectKey})");
             }
@@ -230,7 +230,7 @@ internal static partial class ReportStats
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportStats.RecordBossHit", Number2,
+            ModLog.Every("ReportStats.RecordBossHit", LogSeconds,
                 $"ReportStats.RecordBossHit(instanceKey={instanceKey}, playerName={playerName}, damage={damage}, " +
                 $"weapon={weapon})");
         }
@@ -282,7 +282,7 @@ internal static partial class ReportStats
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportStats.StoreBossHitLocked", Number2,
+            ModLog.Every("ReportStats.StoreBossHitLocked", LogSeconds,
                 $"ReportStats.StoreBossHitLocked: key={instanceKey}, damage={damage}, by={by}");
         }
     }
@@ -295,7 +295,7 @@ internal static partial class ReportStats
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportStats.FindRecentBossKillLocked", Number2,
+            ModLog.Every("ReportStats.FindRecentBossKillLocked", LogSeconds,
                 $"ReportStats.FindRecentBossKillLocked(instanceKey={instanceKey})");
         }
 
@@ -313,7 +313,7 @@ internal static partial class ReportStats
                     KyClock.UtcNow - kill.TimeUtc <= BossLateUpdateWindow ? kill : null;
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("ReportStats.FindRecentBossKillLocked:417", Number2,
+                    ModLog.Every("ReportStats.FindRecentBossKillLocked:417", LogSeconds,
                         $"ReportStats.FindRecentBossKillLocked: returns {findRecentBossKillLocked} (line 417)");
                 }
 
@@ -324,7 +324,7 @@ internal static partial class ReportStats
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ReportStats.FindRecentBossKillLocked:420", Number2,
+                ModLog.Every("ReportStats.FindRecentBossKillLocked:420", LogSeconds,
                     $"ReportStats.FindRecentBossKillLocked: returns null (line 420) - inputs " +
                     $"(instanceKey={instanceKey})");
             }
@@ -357,7 +357,7 @@ internal static partial class ReportStats
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportStats.GetOrAddBossFightLocked", Number2,
+            ModLog.Every("ReportStats.GetOrAddBossFightLocked", LogSeconds,
                 $"ReportStats.GetOrAddBossFightLocked: returns {fight} (line 373) - instanceKey={instanceKey}");
         }
 
@@ -384,7 +384,7 @@ internal static partial class ReportStats
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportStats.RemoveOldestBossFightLocked", Number2,
+            ModLog.Every("ReportStats.RemoveOldestBossFightLocked", LogSeconds,
                 $"ReportStats.RemoveOldestBossFightLocked: removed={oldestKey}, fights={BossFights.Count}");
         }
     }
@@ -396,7 +396,7 @@ internal static partial class ReportStats
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ReportStats.PruneBossFightsLocked:465", Number2,
+                ModLog.Every("ReportStats.PruneBossFightsLocked:465", LogSeconds,
                     $"ReportStats.PruneBossFightsLocked: returns (line 465) - when BossFights.Count == 0: " +
                     $"BossFights.Count={BossFights.Count}");
             }
@@ -423,7 +423,7 @@ internal static partial class ReportStats
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ReportStats.PruneBossFightsLocked:480", Number2,
+                ModLog.Every("ReportStats.PruneBossFightsLocked:480", LogSeconds,
                     $"ReportStats.PruneBossFightsLocked: returns (line 480) - when old == null: old={old}");
             }
 

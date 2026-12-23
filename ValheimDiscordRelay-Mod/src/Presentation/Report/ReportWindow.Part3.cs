@@ -15,14 +15,14 @@ public sealed partial class ReportWindow
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportWindow.StatusText", Number2, $"ReportWindow.StatusText(status={status})");
+            ModLog.Every("ReportWindow.StatusText", LogSeconds, $"ReportWindow.StatusText(status={status})");
         }
 
         if (status == ReportProtocol.SnapshotStatusReportDisabled)
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ReportWindow.StatusText:251", Number2,
+                ModLog.Every("ReportWindow.StatusText:251", LogSeconds,
                     $"ReportWindow.StatusText: returns \"The weekly report is turned off on this server.\" (line " +
                     $"251) - inputs (status={status})");
             }
@@ -34,7 +34,7 @@ public sealed partial class ReportWindow
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ReportWindow.StatusText:254", Number2,
+                ModLog.Every("ReportWindow.StatusText:254", LogSeconds,
                     $"ReportWindow.StatusText: returns \"The server admin has turned off the in-game weekly " +
                     $"report.\" (line 254) - inputs (status={status})");
             }
@@ -46,7 +46,7 @@ public sealed partial class ReportWindow
             const string statusText = BadReplyText;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ReportWindow.StatusText:256", Number2,
+                ModLog.Every("ReportWindow.StatusText:256", LogSeconds,
                     $"ReportWindow.StatusText: returns {statusText} (line 256)");
             }
 
@@ -58,7 +58,7 @@ public sealed partial class ReportWindow
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportWindow.Notify", Number2, $"ReportWindow.Notify(text={text})");
+            ModLog.Every("ReportWindow.Notify", LogSeconds, $"ReportWindow.Notify(text={text})");
         }
 
         try
@@ -82,7 +82,7 @@ public sealed partial class ReportWindow
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportWindow.ReportFailure", Number2, $"ReportWindow.ReportFailure(ex={ex})");
+            ModLog.Every("ReportWindow.ReportFailure", LogSeconds, $"ReportWindow.ReportFailure(ex={ex})");
         }
 
         // Throttled: an error in the per-frame update repeats every frame.
@@ -91,7 +91,7 @@ public sealed partial class ReportWindow
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ReportWindow.ReportFailure:279", Number2,
+                ModLog.Every("ReportWindow.ReportFailure:279", LogSeconds,
                     $"ReportWindow.ReportFailure: returns (line 279) - inputs (ex={ex})");
             }
 
@@ -109,7 +109,7 @@ public sealed partial class ReportWindow
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportWindow.Guard", Number2, $"ReportWindow.Guard(action={action})");
+            ModLog.Every("ReportWindow.Guard", LogSeconds, $"ReportWindow.Guard(action={action})");
         }
 
         try
@@ -131,14 +131,14 @@ public sealed partial class ReportWindow
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportWindow.OnTabClicked", Number2, $"ReportWindow.OnTabClicked(tab={tab})");
+            ModLog.Every("ReportWindow.OnTabClicked", LogSeconds, $"ReportWindow.OnTabClicked(tab={tab})");
         }
 
         if (_tab == tab)
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ReportWindow.OnTabClicked:307", Number2,
+                ModLog.Every("ReportWindow.OnTabClicked:307", LogSeconds,
                     $"ReportWindow.OnTabClicked: returns (line 307) - inputs (tab={tab})");
             }
 
@@ -153,7 +153,7 @@ public sealed partial class ReportWindow
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportWindow.OnSortClicked", Number2, $"ReportWindow.OnSortClicked(column={column})");
+            ModLog.Every("ReportWindow.OnSortClicked", LogSeconds, $"ReportWindow.OnSortClicked(column={column})");
         }
 
         if (column == _sortColumn)

@@ -18,7 +18,7 @@ internal static partial class ReportEmbedBuilder
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportEmbedBuilder.FormatFinishingHit", Number2,
+            ModLog.Every("ReportEmbedBuilder.FormatFinishingHit", LogSeconds,
                 $"ReportEmbedBuilder.FormatFinishingHit(hit={hit})");
         }
 
@@ -26,7 +26,7 @@ internal static partial class ReportEmbedBuilder
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ReportEmbedBuilder.FormatFinishingHit:304", Number2,
+                ModLog.Every("ReportEmbedBuilder.FormatFinishingHit:304", LogSeconds,
                     $"ReportEmbedBuilder.FormatFinishingHit: returns \"-\" (line 304) - inputs (hit={hit})");
             }
 
@@ -38,7 +38,7 @@ internal static partial class ReportEmbedBuilder
                                         (string.IsNullOrEmpty(hit.Type) ? string.Empty : " " + hit.Type);
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ReportEmbedBuilder.FormatFinishingHit:306", Number2,
+                ModLog.Every("ReportEmbedBuilder.FormatFinishingHit:306", LogSeconds,
                     $"ReportEmbedBuilder.FormatFinishingHit: returns {formatFinishingHit} (line 306)");
             }
 
@@ -82,7 +82,7 @@ internal static partial class ReportEmbedBuilder
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportEmbedBuilder.BuildHighestHitsTab", Number2,
+            ModLog.Every("ReportEmbedBuilder.BuildHighestHitsTab", LogSeconds,
                 $"ReportEmbedBuilder.BuildHighestHitsTab: {rows.Count} row(s): returns {tab}");
         }
 
@@ -100,7 +100,7 @@ internal static partial class ReportEmbedBuilder
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportEmbedBuilder.CompareHighestHits", Number2,
+            ModLog.Every("ReportEmbedBuilder.CompareHighestHits", LogSeconds,
                 $"ReportEmbedBuilder.CompareHighestHits: {a.Name} and {b.Name}: returns {order}");
         }
 
@@ -121,7 +121,7 @@ internal static partial class ReportEmbedBuilder
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportEmbedBuilder.HighestHitLine", Number2,
+            ModLog.Every("ReportEmbedBuilder.HighestHitLine", LogSeconds,
                 $"ReportEmbedBuilder.HighestHitLine: returns {line}");
         }
 
@@ -138,7 +138,7 @@ internal static partial class ReportEmbedBuilder
         value.Length = 0;
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportEmbedBuilder.AddHighestHitsField", Number2,
+            ModLog.Every("ReportEmbedBuilder.AddHighestHitsField", LogSeconds,
                 $"ReportEmbedBuilder.AddHighestHitsField: title={title}, fields={tab.Fields.Count}");
         }
     }

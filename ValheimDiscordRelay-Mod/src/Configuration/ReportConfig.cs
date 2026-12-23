@@ -34,7 +34,7 @@ internal enum ReportWindowStyle
 /// </summary>
 internal static class ReportConfig
 {
-    private const double Number2 = 2d;
+    private const double LogSeconds = 2d;
 
     internal const string Section = "Weekly Report";
 
@@ -85,7 +85,7 @@ internal static class ReportConfig
             TimeSpan getReportTime = parsed.TimeOfDay;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ReportConfig.GetReportTime:75", Number2,
+                ModLog.Every("ReportConfig.GetReportTime:75", LogSeconds,
                     $"ReportConfig.GetReportTime: returns {getReportTime} (line 75)");
             }
 
@@ -103,7 +103,7 @@ internal static class ReportConfig
             var getReportTimeResult = new TimeSpan(20, 0, 0);
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ReportConfig.GetReportTime:83", Number2,
+                ModLog.Every("ReportConfig.GetReportTime:83", LogSeconds,
                     $"ReportConfig.GetReportTime: returns {getReportTimeResult} (line 83)");
             }
 

@@ -30,7 +30,7 @@ internal sealed partial class ClientCaptureService
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("FrameEntry.CaptureRollingFrame", Number2,
+            ModLog.Every("FrameEntry.CaptureRollingFrame", LogSeconds,
                 $"FrameEntry.CaptureRollingFrame: _clipRecording={_clipRecording}");
         }
 
@@ -73,7 +73,7 @@ internal sealed partial class ClientCaptureService
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("FrameEntry.OnRollingFrameCaptured", Number2,
+            ModLog.Every("FrameEntry.OnRollingFrameCaptured", LogSeconds,
                 $"FrameEntry.OnRollingFrameCaptured(rgb24={rgb24}, width={width}, height={height}, " +
                 $"capturedAt={capturedAt}, pruneAfterCapture={pruneAfterCapture}, release={release})");
         }
@@ -89,7 +89,7 @@ internal sealed partial class ClientCaptureService
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("FrameEntry.OnRollingFrameCaptured:79", Number2,
+                    ModLog.Every("FrameEntry.OnRollingFrameCaptured:79", LogSeconds,
                         $"FrameEntry.OnRollingFrameCaptured: returns (line 79) - inputs (rgb24={rgb24}, " +
                         $"width={width}, height={height}, capturedAt={capturedAt}, " +
                         $"pruneAfterCapture={pruneAfterCapture}, release={release})");
@@ -133,7 +133,7 @@ internal sealed partial class ClientCaptureService
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("FrameEntry.EnsureFrameEncodeTexture", Number2,
+            ModLog.Every("FrameEntry.EnsureFrameEncodeTexture", LogSeconds,
                 $"FrameEntry.EnsureFrameEncodeTexture(width={width}, height={height})");
         }
 
@@ -141,7 +141,7 @@ internal sealed partial class ClientCaptureService
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("FrameEntry.EnsureFrameEncodeTexture:109", Number2,
+                ModLog.Every("FrameEntry.EnsureFrameEncodeTexture:109", LogSeconds,
                     $"FrameEntry.EnsureFrameEncodeTexture: returns (line 109) - inputs (width={width}, " +
                     $"height={height})");
             }
@@ -163,7 +163,7 @@ internal sealed partial class ClientCaptureService
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("FrameEntry.PruneRollingFramesLocked", Number2,
+            ModLog.Every("FrameEntry.PruneRollingFramesLocked", LogSeconds,
                 $"FrameEntry.PruneRollingFramesLocked(cutoff={cutoff})");
         }
 

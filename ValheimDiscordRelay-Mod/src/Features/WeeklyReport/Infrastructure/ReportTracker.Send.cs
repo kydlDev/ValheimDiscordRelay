@@ -14,7 +14,7 @@ internal static partial class ReportTracker
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportTracker.SendHighestHit", Number2,
+            ModLog.Every("ReportTracker.SendHighestHit", LogSeconds,
                 $"ReportTracker.SendHighestHit(player={player}, damage={damage}, weapon={weapon}, enemy={enemy})");
         }
 
@@ -29,7 +29,7 @@ internal static partial class ReportTracker
             bool sendToServer = SendToServer(ReportProtocol.EventRpcName, package);
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ReportTracker.SendHighestHit:23", Number2,
+                ModLog.Every("ReportTracker.SendHighestHit:23", LogSeconds,
                     $"ReportTracker.SendHighestHit: returns {sendToServer} (line 23)");
             }
 
@@ -42,7 +42,7 @@ internal static partial class ReportTracker
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportTracker.SendMobHit", Number2,
+            ModLog.Every("ReportTracker.SendMobHit", LogSeconds,
                 $"ReportTracker.SendMobHit(prefab={prefab}, enemy={enemy}, player={player}, damage={damage})");
         }
 
@@ -57,7 +57,7 @@ internal static partial class ReportTracker
             bool sendToServer = SendToServer(ReportProtocol.EventRpcName, package);
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ReportTracker.SendMobHit:37", Number2,
+                ModLog.Every("ReportTracker.SendMobHit:37", LogSeconds,
                     $"ReportTracker.SendMobHit: returns {sendToServer} (line 37)");
             }
 
@@ -70,7 +70,7 @@ internal static partial class ReportTracker
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportTracker.SendBossHit", Number2,
+            ModLog.Every("ReportTracker.SendBossHit", LogSeconds,
                 $"ReportTracker.SendBossHit(instanceKey={instanceKey}, damage={damage}, weapon={weapon}, " +
                 $"player={player})");
         }
@@ -86,7 +86,7 @@ internal static partial class ReportTracker
             bool sendToServer = SendToServer(ReportProtocol.EventRpcName, package);
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ReportTracker.SendBossHit:51", Number2,
+                ModLog.Every("ReportTracker.SendBossHit:51", LogSeconds,
                     $"ReportTracker.SendBossHit: returns {sendToServer} (line 51)");
             }
 
@@ -103,7 +103,7 @@ internal static partial class ReportTracker
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportTracker.SendDeathHit", Number2,
+            ModLog.Every("ReportTracker.SendDeathHit", LogSeconds,
                 $"ReportTracker.SendDeathHit(cause={cause}, damageType={damageType}, damage={damage}, " +
                 $"killerPrefab={killerPrefab})");
         }
@@ -122,7 +122,7 @@ internal static partial class ReportTracker
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportTracker.SendEvent", Number2,
+            ModLog.Every("ReportTracker.SendEvent", LogSeconds,
                 $"ReportTracker.SendEvent(kind={kind}, key={key}, bossName={bossName}, killer={killer})");
         }
 
@@ -146,7 +146,7 @@ internal static partial class ReportTracker
                                            ZNet.instance.GetServerPeer() != null;
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("ReportTracker.HasServerConnection:90", Number2,
+                    ModLog.Every("ReportTracker.HasServerConnection:90", LogSeconds,
                         $"ReportTracker.HasServerConnection: returns {hasServerConnection} (line 90)");
                 }
 
@@ -163,7 +163,7 @@ internal static partial class ReportTracker
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("ReportTracker.HasServerConnection:94", Number2,
+                    ModLog.Every("ReportTracker.HasServerConnection:94", LogSeconds,
                         $"ReportTracker.HasServerConnection: returns false (line 94) - returns {false}");
                 }
 
@@ -177,7 +177,7 @@ internal static partial class ReportTracker
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportTracker.SendToServer", Number2,
+            ModLog.Every("ReportTracker.SendToServer", LogSeconds,
                 $"ReportTracker.SendToServer(rpcName={rpcName}, package={package})");
         }
 
@@ -187,7 +187,7 @@ internal static partial class ReportTracker
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("ReportTracker.SendToServer:105", Number2,
+                    ModLog.Every("ReportTracker.SendToServer:105", LogSeconds,
                         $"ReportTracker.SendToServer: returns false (line 105) - inputs (rpcName={rpcName}, " +
                         $"package={package})");
                 }
@@ -200,7 +200,7 @@ internal static partial class ReportTracker
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("ReportTracker.SendToServer:109", Number2,
+                    ModLog.Every("ReportTracker.SendToServer:109", LogSeconds,
                         $"ReportTracker.SendToServer: returns false (line 109) - inputs (rpcName={rpcName}, " +
                         $"package={package})");
                 }
@@ -214,7 +214,7 @@ internal static partial class ReportTracker
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("ReportTracker.SendToServer:115", Number2,
+                    ModLog.Every("ReportTracker.SendToServer:115", LogSeconds,
                         $"ReportTracker.SendToServer: returns true (line 115) - inputs (rpcName={rpcName}, " +
                         $"package={package})");
                 }
@@ -233,7 +233,7 @@ internal static partial class ReportTracker
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("ReportTracker.SendToServer:120", Number2,
+                    ModLog.Every("ReportTracker.SendToServer:120", LogSeconds,
                         $"ReportTracker.SendToServer: returns false (line 120) - inputs (rpcName={rpcName}, " +
                         $"package={package})");
                 }

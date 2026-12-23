@@ -7,7 +7,7 @@ namespace ValheimDiscordRelay.Features.PlayerDeaths.Infrastructure;
 
 internal static partial class DeathQuotes
 {
-    private const double Number2 = 2d;
+    private const double LogSeconds = 2d;
 
     private static string Fill(string template, string player, AttackerInfo attacker, string cause, bool discord)
     {
@@ -15,7 +15,7 @@ internal static partial class DeathQuotes
             StartsSentence(template, match.Index), discord));
         if (RuleLog.IsOn())
         {
-            ModLog.Every("DeathQuotes.Fill", Number2,
+            ModLog.Every("DeathQuotes.Fill", LogSeconds,
                 $"DeathQuotes.Fill: template={template}, discord={discord}: returns {filled}");
         }
 
@@ -48,7 +48,7 @@ internal static partial class DeathQuotes
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("DeathQuotes.ValueOf", Number2, $"DeathQuotes.ValueOf: token={token}: returns {value}");
+            ModLog.Every("DeathQuotes.ValueOf", LogSeconds, $"DeathQuotes.ValueOf: token={token}: returns {value}");
         }
 
         return value;
@@ -64,7 +64,7 @@ internal static partial class DeathQuotes
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("DeathQuotes.ColoredName", Number2, $"DeathQuotes.ColoredName: returns {name}");
+            ModLog.Every("DeathQuotes.ColoredName", LogSeconds, $"DeathQuotes.ColoredName: returns {name}");
         }
 
         return name;
@@ -78,14 +78,14 @@ internal static partial class DeathQuotes
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("DeathQuotes.IsColoredBoss", Number2, $"DeathQuotes.IsColoredBoss(attacker={attacker})");
+            ModLog.Every("DeathQuotes.IsColoredBoss", LogSeconds, $"DeathQuotes.IsColoredBoss(attacker={attacker})");
         }
 
         {
             bool isColoredBoss = attacker != null && attacker.IsBoss && attacker.HasColorTag;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("DeathQuotes.IsColoredBoss:342", Number2,
+                ModLog.Every("DeathQuotes.IsColoredBoss:342", LogSeconds,
                     $"DeathQuotes.IsColoredBoss: returns {isColoredBoss} (line 342)");
             }
 
@@ -97,7 +97,7 @@ internal static partial class DeathQuotes
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("DeathQuotes.CreatureName", Number2,
+            ModLog.Every("DeathQuotes.CreatureName", LogSeconds,
                 $"DeathQuotes.CreatureName(attacker={attacker}, sentenceStart={sentenceStart})");
         }
 
@@ -105,7 +105,7 @@ internal static partial class DeathQuotes
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("DeathQuotes.CreatureName:349", Number2,
+                ModLog.Every("DeathQuotes.CreatureName:349", LogSeconds,
                     $"DeathQuotes.CreatureName: returns \"creature\" (line 349) - inputs (attacker={attacker}, " +
                     $"sentenceStart={sentenceStart})");
             }
@@ -119,7 +119,7 @@ internal static partial class DeathQuotes
             string creatureName = attacker.Name;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("DeathQuotes.CreatureName:353", Number2,
+                ModLog.Every("DeathQuotes.CreatureName:353", LogSeconds,
                     $"DeathQuotes.CreatureName: returns {creatureName} (line 353)");
             }
 
@@ -131,7 +131,7 @@ internal static partial class DeathQuotes
             string creatureNameResult = attacker.Name.ToLowerInvariant();
             if (RuleLog.IsOn())
             {
-                ModLog.Every("DeathQuotes.CreatureName:356", Number2,
+                ModLog.Every("DeathQuotes.CreatureName:356", LogSeconds,
                     $"DeathQuotes.CreatureName: returns {creatureNameResult} (line 356)");
             }
 
@@ -145,7 +145,7 @@ internal static partial class DeathQuotes
                 : char.ToUpperInvariant(name[0]) + name.Substring(1).ToLowerInvariant();
             if (RuleLog.IsOn())
             {
-                ModLog.Every("DeathQuotes.CreatureName:359", Number2,
+                ModLog.Every("DeathQuotes.CreatureName:359", LogSeconds,
                     $"DeathQuotes.CreatureName: returns {creatureNameValue} (line 359)");
             }
 
@@ -157,7 +157,7 @@ internal static partial class DeathQuotes
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("DeathQuotes.Level", Number2, $"DeathQuotes.Level(attacker={attacker}, discord={discord})");
+            ModLog.Every("DeathQuotes.Level", LogSeconds, $"DeathQuotes.Level(attacker={attacker}, discord={discord})");
         }
 
         if (attacker == null || attacker.StarCount <= 0)
@@ -165,7 +165,8 @@ internal static partial class DeathQuotes
             string levelResult = string.Empty;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("DeathQuotes.Level:366", Number2, $"DeathQuotes.Level: returns {levelResult} (line 366)");
+                ModLog.Every("DeathQuotes.Level:366", LogSeconds, $"DeathQuotes.Level: returns {levelResult} (line " +
+                    $"366)");
             }
 
             return levelResult;
@@ -176,7 +177,8 @@ internal static partial class DeathQuotes
             string levelValue = " " + attacker.BuildStars("\u2B50");
             if (RuleLog.IsOn())
             {
-                ModLog.Every("DeathQuotes.Level:369", Number2, $"DeathQuotes.Level: returns {levelValue} (line 369)");
+                ModLog.Every("DeathQuotes.Level:369", LogSeconds, $"DeathQuotes.Level: returns {levelValue} (line " +
+                    $"369)");
             }
 
             return levelValue;
@@ -185,7 +187,7 @@ internal static partial class DeathQuotes
         int stars = attacker.StarCount;
         if (RuleLog.IsOn())
         {
-            ModLog.Every("DeathQuotes.Level:372", Number2,
+            ModLog.Every("DeathQuotes.Level:372", LogSeconds,
                 $"DeathQuotes.Level: returns the star text for {stars} star(s)");
         }
 
@@ -199,7 +201,7 @@ internal static partial class DeathQuotes
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("DeathQuotes.StartsSentence", Number2,
+            ModLog.Every("DeathQuotes.StartsSentence", LogSeconds,
                 $"DeathQuotes.StartsSentence(template={template}, index={index})");
         }
 
@@ -213,7 +215,7 @@ internal static partial class DeathQuotes
             bool startsSentence = i < 0 || template[i] == '.' || template[i] == '!' || template[i] == '?';
             if (RuleLog.IsOn())
             {
-                ModLog.Every("DeathQuotes.StartsSentence:385", Number2,
+                ModLog.Every("DeathQuotes.StartsSentence:385", LogSeconds,
                     $"DeathQuotes.StartsSentence: returns {startsSentence} (line 385)");
             }
 

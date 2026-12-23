@@ -14,7 +14,7 @@ internal static partial class ReportTracker
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportTracker.ReportBossKill", Number2, $"ReportTracker.ReportBossKill(state={state})");
+            ModLog.Every("ReportTracker.ReportBossKill", LogSeconds, $"ReportTracker.ReportBossKill(state={state})");
         }
 
         // Multi-phase bosses (Kall Fimbulbringer) die once per phase; only the final phase is a real kill.
@@ -60,7 +60,7 @@ internal static partial class ReportTracker
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportTracker.BossNameOf", Number2,
+            ModLog.Every("ReportTracker.BossNameOf", LogSeconds,
                 $"ReportTracker.BossNameOf: returns {bossName} (line 33) - prefab={state.Prefab}");
         }
 
@@ -75,7 +75,7 @@ internal static partial class ReportTracker
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportTracker.ReportBossHit", Number2,
+            ModLog.Every("ReportTracker.ReportBossHit", LogSeconds,
                 $"ReportTracker.ReportBossHit(state={state}, damage={damage})");
         }
 
@@ -116,7 +116,7 @@ internal static partial class ReportTracker
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportTracker.HandleBossHit", Number2,
+            ModLog.Every("ReportTracker.HandleBossHit", LogSeconds,
                 $"ReportTracker.HandleBossHit: key={state.InstanceKey}, damage={damage}");
         }
     }
@@ -144,7 +144,7 @@ internal static partial class ReportTracker
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportTracker.PendingBossToBeat", Number2,
+            ModLog.Every("ReportTracker.PendingBossToBeat", LogSeconds,
                 $"ReportTracker.PendingBossToBeat: returns {result} (line 95) - key={instanceKey}, damage={damage}");
         }
 
@@ -160,7 +160,7 @@ internal static partial class ReportTracker
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportTracker.ReportMobHit", Number2,
+            ModLog.Every("ReportTracker.ReportMobHit", LogSeconds,
                 $"ReportTracker.ReportMobHit(state={state}, damage={damage})");
         }
 
@@ -200,7 +200,7 @@ internal static partial class ReportTracker
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportTracker.HandleMobHit", Number2,
+            ModLog.Every("ReportTracker.HandleMobHit", LogSeconds,
                 $"ReportTracker.HandleMobHit: attacker={state.Attacker}, damage={damage}");
         }
     }
@@ -229,7 +229,7 @@ internal static partial class ReportTracker
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportTracker.PendingMobToBeat", Number2,
+            ModLog.Every("ReportTracker.PendingMobToBeat", LogSeconds,
                 $"ReportTracker.PendingMobToBeat: returns {result} (line 150) - key={key}, damage={damage}");
         }
 
@@ -243,7 +243,7 @@ internal static partial class ReportTracker
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportTracker.MobHitKey", Number2,
+            ModLog.Every("ReportTracker.MobHitKey", LogSeconds,
                 $"ReportTracker.MobHitKey(player={player}, prefab={prefab})");
         }
 
@@ -251,7 +251,7 @@ internal static partial class ReportTracker
             string mobHitKey = (player ?? string.Empty) + "\u001f" + (prefab ?? string.Empty);
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ReportTracker.MobHitKey:141", Number2,
+                ModLog.Every("ReportTracker.MobHitKey:141", LogSeconds,
                     $"ReportTracker.MobHitKey: returns {mobHitKey} (line 141)");
             }
 
@@ -263,7 +263,7 @@ internal static partial class ReportTracker
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportTracker.ReportMobKill", Number2,
+            ModLog.Every("ReportTracker.ReportMobKill", LogSeconds,
                 $"ReportTracker.ReportMobKill(player={player}, mobPrefab={mobPrefab}, mobName={mobName})");
         }
 

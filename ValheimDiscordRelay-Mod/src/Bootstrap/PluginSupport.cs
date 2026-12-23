@@ -26,7 +26,7 @@ namespace ValheimDiscordRelay.Bootstrap;
 /// </summary>
 internal static class PluginSupport
 {
-    private const double Number2 = 2d;
+    private const double LogSeconds = 2d;
 
     /// <summary>The server parts: they act only when this game is a server (dedicated or hosted).</summary>
     internal static void InitializeServerParts()
@@ -37,7 +37,7 @@ internal static class PluginSupport
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("PluginSupport.InitializeServerParts", Number2,
+            ModLog.Every("PluginSupport.InitializeServerParts", LogSeconds,
                 $"PluginSupport.InitializeServerParts: batchMode={Application.isBatchMode}");
         }
     }
@@ -58,7 +58,7 @@ internal static class PluginSupport
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("PluginSupport.ApplyPatches", Number2, $"PluginSupport.ApplyPatches: host={host}");
+            ModLog.Every("PluginSupport.ApplyPatches", LogSeconds, $"PluginSupport.ApplyPatches: host={host}");
         }
     }
 
@@ -96,7 +96,7 @@ internal static class PluginSupport
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("PluginSupport.Tick", Number2, $"PluginSupport.Tick: modOn={on}");
+            ModLog.Every("PluginSupport.Tick", LogSeconds, $"PluginSupport.Tick: modOn={on}");
         }
     }
 
@@ -119,7 +119,7 @@ internal static class PluginSupport
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("PluginSupport.TickCapture", Number2, $"PluginSupport.TickCapture: dedicated={dedicated}");
+            ModLog.Every("PluginSupport.TickCapture", LogSeconds, $"PluginSupport.TickCapture: dedicated={dedicated}");
         }
     }
 
@@ -136,7 +136,7 @@ internal static class PluginSupport
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("PluginSupport.TickSafely", Number2, $"PluginSupport.TickSafely: failure={failure}");
+            ModLog.Every("PluginSupport.TickSafely", LogSeconds, $"PluginSupport.TickSafely: failure={failure}");
         }
     }
 
@@ -204,7 +204,7 @@ internal static class PluginSupport
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("PluginSupport.WarnAboutSharedWebhooks", Number2,
+            ModLog.Every("PluginSupport.WarnAboutSharedWebhooks", LogSeconds,
                 $"PluginSupport.WarnAboutSharedWebhooks: shared={sharedCount}");
         }
     }

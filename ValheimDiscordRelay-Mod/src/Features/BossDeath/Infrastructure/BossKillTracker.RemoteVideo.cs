@@ -52,7 +52,7 @@ internal static partial class BossKillTracker
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("BossKillTracker.IsRemoteReplyPending", Number2,
+            ModLog.Every("BossKillTracker.IsRemoteReplyPending", LogSeconds,
                 $"BossKillTracker.IsRemoteReplyPending(key={key})");
         }
 
@@ -61,7 +61,7 @@ internal static partial class BossKillTracker
             bool getValue = Remote.TryGetValue(key, out request) && request.State == RemoteState.Pending;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("BossKillTracker.IsRemoteReplyPending:23", Number2,
+                ModLog.Every("BossKillTracker.IsRemoteReplyPending:23", LogSeconds,
                     $"BossKillTracker.IsRemoteReplyPending: returns {getValue} (line 23)");
             }
 
@@ -78,7 +78,8 @@ internal static partial class BossKillTracker
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("BossKillTracker.IsVideoTakenOver", Number2, $"BossKillTracker.IsVideoTakenOver(key={key})");
+            ModLog.Every("BossKillTracker.IsVideoTakenOver", LogSeconds, $"BossKillTracker.IsVideoTakenOver(key" +
+                $"={key})");
         }
 
         RemoteRequest request;
@@ -86,7 +87,7 @@ internal static partial class BossKillTracker
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("BossKillTracker.IsVideoTakenOver:36", Number2,
+                ModLog.Every("BossKillTracker.IsVideoTakenOver:36", LogSeconds,
                     $"BossKillTracker.IsVideoTakenOver: returns false (line 36) - inputs (key={key})");
             }
 
@@ -97,7 +98,7 @@ internal static partial class BossKillTracker
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("BossKillTracker.IsVideoTakenOver:39", Number2,
+                ModLog.Every("BossKillTracker.IsVideoTakenOver:39", LogSeconds,
                     $"BossKillTracker.IsVideoTakenOver: returns true (line 39) - inputs (key={key})");
             }
 
@@ -114,7 +115,7 @@ internal static partial class BossKillTracker
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("BossKillTracker.IsVideoTakenOver:48", Number2,
+                ModLog.Every("BossKillTracker.IsVideoTakenOver:48", LogSeconds,
                     $"BossKillTracker.IsVideoTakenOver: returns false (line 48) - inputs (key={key})");
             }
 
@@ -129,7 +130,7 @@ internal static partial class BossKillTracker
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("BossKillTracker.OnRemoteReply", Number2,
+            ModLog.Every("BossKillTracker.OnRemoteReply", LogSeconds,
                 $"BossKillTracker.OnRemoteReply(sender={sender}, key={key}, status={status})");
         }
 
@@ -166,7 +167,7 @@ internal static partial class BossKillTracker
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("BossKillTracker.ApplyRemoteStatus", Number2,
+            ModLog.Every("BossKillTracker.ApplyRemoteStatus", LogSeconds,
                 $"BossKillTracker.ApplyRemoteStatus: key={key}, status={status}, state={request.State}");
         }
     }
@@ -188,7 +189,7 @@ internal static partial class BossKillTracker
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("BossKillTracker.DeclineRemote", Number2,
+            ModLog.Every("BossKillTracker.DeclineRemote", LogSeconds,
                 $"BossKillTracker.DeclineRemote: key={key}, state={request.State}, ownVideo={request.OwnVideo}");
         }
     }
@@ -218,7 +219,8 @@ internal static partial class BossKillTracker
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("BossKillTracker.IsRemoteCancelled", Number2, $"BossKillTracker.IsRemoteCancelled(key={key})");
+            ModLog.Every("BossKillTracker.IsRemoteCancelled", LogSeconds, $"BossKillTracker.IsRemoteCancelled(key" +
+                $"={key})");
         }
 
         lock (RemoteCancelled)
@@ -227,7 +229,7 @@ internal static partial class BossKillTracker
                 bool contains = RemoteCancelled.Contains(key);
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("BossKillTracker.IsRemoteCancelled:111", Number2,
+                    ModLog.Every("BossKillTracker.IsRemoteCancelled:111", LogSeconds,
                         $"BossKillTracker.IsRemoteCancelled: returns {contains} (line 111)");
                 }
 
@@ -240,7 +242,7 @@ internal static partial class BossKillTracker
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("BossKillTracker.ClearRemoteCancelled", Number2,
+            ModLog.Every("BossKillTracker.ClearRemoteCancelled", LogSeconds,
                 $"BossKillTracker.ClearRemoteCancelled(key={key})");
         }
 
@@ -254,7 +256,7 @@ internal static partial class BossKillTracker
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("BossKillTracker.NoteLastAttacker", Number2,
+            ModLog.Every("BossKillTracker.NoteLastAttacker", LogSeconds,
                 $"BossKillTracker.NoteLastAttacker(key={key}, name={name}, hit={hit})");
         }
 
@@ -292,7 +294,7 @@ internal static partial class BossKillTracker
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("BossKillTracker.AttackerUid", Number2,
+            ModLog.Every("BossKillTracker.AttackerUid", LogSeconds,
                 $"BossKillTracker.AttackerUid: returns {uid} (line 266)");
         }
 
@@ -323,7 +325,7 @@ internal static partial class BossKillTracker
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("BossKillTracker.PruneLastAttackers", Number2,
+            ModLog.Every("BossKillTracker.PruneLastAttackers", LogSeconds,
                 $"BossKillTracker.PruneLastAttackers: stale={stale.Count}, left={LastAttackers.Count}");
         }
     }
@@ -349,7 +351,7 @@ internal static partial class BossKillTracker
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("BossKillTracker.IsLocalPlayerUid", Number2,
+            ModLog.Every("BossKillTracker.IsLocalPlayerUid", LogSeconds,
                 $"BossKillTracker.IsLocalPlayerUid: returns {isLocalPlayerUid} (line 362) - uid={uid}");
         }
 

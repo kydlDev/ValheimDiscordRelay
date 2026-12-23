@@ -13,7 +13,7 @@ namespace ValheimDiscordRelay.Features.BossDeath.Domain;
 /// </summary>
 internal sealed class BossInfo
 {
-    private const double Number22 = 2d;
+    private const double LogSeconds = 2d;
 
     /// <summary>Used both as the webhook avatar and as the embed thumbnail.</summary>
     internal readonly string AvatarUrl;
@@ -29,7 +29,7 @@ internal sealed class BossInfo
     {
         if (RuleLog.IsOn())
         {
-            RuleLog.Every("BossInfo.BossInfo", Number22,
+            RuleLog.Every("BossInfo.BossInfo", LogSeconds,
                 $"BossInfo.BossInfo(prefab={prefab}, displayName={displayName}, avatar={avatar}, photo={photo})");
         }
 
@@ -118,7 +118,7 @@ internal static partial class BossCatalog
     {
         if (RuleLog.IsOn())
         {
-            RuleLog.Every("BossCatalog.Add", Number2,
+            RuleLog.Every("BossCatalog.Add", LogSeconds,
                 $"BossCatalog.Add(prefab={prefab}, displayName={displayName}, avatar={avatar}, photo={photo})");
         }
 
@@ -133,7 +133,7 @@ internal static partial class BossCatalog
     {
         if (RuleLog.IsOn())
         {
-            RuleLog.Every("BossCatalog.CenteredPhoto", Number2,
+            RuleLog.Every("BossCatalog.CenteredPhoto", LogSeconds,
                 $"BossCatalog.CenteredPhoto(photo={photo})");
         }
 
@@ -142,7 +142,7 @@ internal static partial class BossCatalog
             string centeredPhotoUrl = photo;
             if (RuleLog.IsOn())
             {
-                RuleLog.Every("BossCatalog.CenteredPhoto:105", Number2,
+                RuleLog.Every("BossCatalog.CenteredPhoto:105", LogSeconds,
                     $"BossCatalog.CenteredPhoto: returns {centeredPhotoUrl} (line 105)");
             }
 
@@ -167,7 +167,7 @@ internal static partial class BossCatalog
     {
         if (RuleLog.IsOn())
         {
-            RuleLog.Every("BossCatalog.InstanceKey", Number2,
+            RuleLog.Every("BossCatalog.InstanceKey", LogSeconds,
                 $"BossCatalog.InstanceKey(prefab={prefab}, objectKey={objectKey})");
         }
 
@@ -176,7 +176,7 @@ internal static partial class BossCatalog
             string instanceKey = family == null ? objectKey : FightKeyPrefix + family.ToLowerInvariant();
             if (RuleLog.IsOn())
             {
-                RuleLog.Every("BossCatalog.InstanceKey:134", Number2,
+                RuleLog.Every("BossCatalog.InstanceKey:134", LogSeconds,
                     $"BossCatalog.InstanceKey: returns {instanceKey} (line 134)");
             }
 
@@ -192,7 +192,7 @@ internal static partial class BossCatalog
     {
         if (RuleLog.IsOn())
         {
-            RuleLog.Every("BossCatalog.InstanceKeyForName", Number2,
+            RuleLog.Every("BossCatalog.InstanceKeyForName", LogSeconds,
                 $"BossCatalog.InstanceKeyForName(bossDisplayName={bossDisplayName}, objectKey={objectKey})");
         }
 
@@ -202,7 +202,7 @@ internal static partial class BossCatalog
             string instanceKeyForName = objectKey;
             if (RuleLog.IsOn())
             {
-                RuleLog.Every("BossCatalog.InstanceKeyForName:146", Number2,
+                RuleLog.Every("BossCatalog.InstanceKeyForName:146", LogSeconds,
                     $"BossCatalog.InstanceKeyForName: returns {instanceKeyForName} (line 146)");
             }
 
@@ -218,7 +218,7 @@ internal static partial class BossCatalog
                 string instanceKeyForNameResult = FightKeyPrefix + boss.Key.ToLowerInvariant();
                 if (RuleLog.IsOn())
                 {
-                    RuleLog.Every("BossCatalog.InstanceKeyForName:153", Number2,
+                    RuleLog.Every("BossCatalog.InstanceKeyForName:153", LogSeconds,
                         $"BossCatalog.InstanceKeyForName: returns {instanceKeyForNameResult} (line 153)");
                 }
 
@@ -230,7 +230,7 @@ internal static partial class BossCatalog
             string instanceKeyForNameValue = objectKey;
             if (RuleLog.IsOn())
             {
-                RuleLog.Every("BossCatalog.InstanceKeyForName:156", Number2,
+                RuleLog.Every("BossCatalog.InstanceKeyForName:156", LogSeconds,
                     $"BossCatalog.InstanceKeyForName: returns {instanceKeyForNameValue} (line 156)");
             }
 
@@ -242,7 +242,7 @@ internal static partial class BossCatalog
     {
         if (RuleLog.IsOn())
         {
-            RuleLog.Every("BossCatalog.PhaseFamilyOfPrefab", Number2,
+            RuleLog.Every("BossCatalog.PhaseFamilyOfPrefab", LogSeconds,
                 $"BossCatalog.PhaseFamilyOfPrefab(prefab={prefab})");
         }
 
@@ -250,7 +250,7 @@ internal static partial class BossCatalog
         {
             if (RuleLog.IsOn())
             {
-                RuleLog.Every("BossCatalog.PhaseFamilyOfPrefab:165", Number2,
+                RuleLog.Every("BossCatalog.PhaseFamilyOfPrefab:165", LogSeconds,
                     $"BossCatalog.PhaseFamilyOfPrefab: returns null (line 165) - inputs (prefab={prefab})");
             }
 
@@ -265,7 +265,7 @@ internal static partial class BossCatalog
                 string phaseFamilyOfPrefab = prefix;
                 if (RuleLog.IsOn())
                 {
-                    RuleLog.Every("BossCatalog.PhaseFamilyOfPrefab:171", Number2,
+                    RuleLog.Every("BossCatalog.PhaseFamilyOfPrefab:171", LogSeconds,
                         $"BossCatalog.PhaseFamilyOfPrefab: returns {phaseFamilyOfPrefab} (line 171)");
                 }
 
@@ -276,7 +276,7 @@ internal static partial class BossCatalog
         {
             if (RuleLog.IsOn())
             {
-                RuleLog.Every("BossCatalog.PhaseFamilyOfPrefab:174", Number2,
+                RuleLog.Every("BossCatalog.PhaseFamilyOfPrefab:174", LogSeconds,
                     $"BossCatalog.PhaseFamilyOfPrefab: returns null (line 174) - inputs (prefab={prefab})");
             }
 
@@ -292,7 +292,7 @@ internal static partial class BossCatalog
     {
         if (RuleLog.IsOn())
         {
-            RuleLog.Every("BossCatalog.IsIntermediatePhase", Number2,
+            RuleLog.Every("BossCatalog.IsIntermediatePhase", LogSeconds,
                 $"BossCatalog.IsIntermediatePhase(prefab={prefab})");
         }
 
@@ -300,7 +300,7 @@ internal static partial class BossCatalog
         {
             if (RuleLog.IsOn())
             {
-                RuleLog.Every("BossCatalog.IsIntermediatePhase:185", Number2,
+                RuleLog.Every("BossCatalog.IsIntermediatePhase:185", LogSeconds,
                     $"BossCatalog.IsIntermediatePhase: returns false (line 185) - inputs (prefab={prefab})");
             }
 
@@ -315,7 +315,7 @@ internal static partial class BossCatalog
             {
                 if (RuleLog.IsOn())
                 {
-                    RuleLog.Every("BossCatalog.IsIntermediatePhase:192", Number2,
+                    RuleLog.Every("BossCatalog.IsIntermediatePhase:192", LogSeconds,
                         $"BossCatalog.IsIntermediatePhase: returns true (line 192) - inputs (prefab={prefab})");
                 }
 
@@ -326,7 +326,7 @@ internal static partial class BossCatalog
         {
             if (RuleLog.IsOn())
             {
-                RuleLog.Every("BossCatalog.IsIntermediatePhase:195", Number2,
+                RuleLog.Every("BossCatalog.IsIntermediatePhase:195", LogSeconds,
                     $"BossCatalog.IsIntermediatePhase: returns false (line 195) - inputs (prefab={prefab})");
             }
 
@@ -341,7 +341,7 @@ internal static partial class BossCatalog
     {
         if (RuleLog.IsOn())
         {
-            RuleLog.Every("BossCatalog.IsSamePhaseFamily", Number2,
+            RuleLog.Every("BossCatalog.IsSamePhaseFamily", LogSeconds,
                 $"BossCatalog.IsSamePhaseFamily(prefabA={prefabA}, prefabB={prefabB})");
         }
 
@@ -351,7 +351,7 @@ internal static partial class BossCatalog
         {
             if (RuleLog.IsOn())
             {
-                RuleLog.Every("BossCatalog.IsSamePhaseFamily:206", Number2,
+                RuleLog.Every("BossCatalog.IsSamePhaseFamily:206", LogSeconds,
                     $"BossCatalog.IsSamePhaseFamily: returns false (line 206) - inputs (prefabA={prefabA}, " +
                     $"prefabB={prefabB})");
             }
@@ -368,7 +368,7 @@ internal static partial class BossCatalog
             {
                 if (RuleLog.IsOn())
                 {
-                    RuleLog.Every("BossCatalog.IsSamePhaseFamily:214", Number2,
+                    RuleLog.Every("BossCatalog.IsSamePhaseFamily:214", LogSeconds,
                         $"BossCatalog.IsSamePhaseFamily: returns true (line 214) - inputs (prefabA={prefabA}, " +
                         $"prefabB={prefabB})");
                 }
@@ -380,7 +380,7 @@ internal static partial class BossCatalog
         {
             if (RuleLog.IsOn())
             {
-                RuleLog.Every("BossCatalog.IsSamePhaseFamily:217", Number2,
+                RuleLog.Every("BossCatalog.IsSamePhaseFamily:217", LogSeconds,
                     $"BossCatalog.IsSamePhaseFamily: returns false (line 217) - inputs (prefabA={prefabA}, " +
                     $"prefabB={prefabB})");
             }
@@ -393,7 +393,7 @@ internal static partial class BossCatalog
     {
         if (RuleLog.IsOn())
         {
-            RuleLog.Every("BossCatalog.TryGet", Number2, $"BossCatalog.TryGet(prefab={prefab})");
+            RuleLog.Every("BossCatalog.TryGet", LogSeconds, $"BossCatalog.TryGet(prefab={prefab})");
         }
 
         info = null;
@@ -401,7 +401,7 @@ internal static partial class BossCatalog
         {
             if (RuleLog.IsOn())
             {
-                RuleLog.Every("BossCatalog.TryGet:225", Number2,
+                RuleLog.Every("BossCatalog.TryGet:225", LogSeconds,
                     $"BossCatalog.TryGet: returns false (line 225) - inputs (prefab={prefab})");
             }
 
@@ -412,7 +412,8 @@ internal static partial class BossCatalog
             bool getValue = ByPrefab.TryGetValue(CleanPrefabName(prefab), out info);
             if (RuleLog.IsOn())
             {
-                RuleLog.Every("BossCatalog.TryGet:227", Number2, $"BossCatalog.TryGet: returns {getValue} (line 227)");
+                RuleLog.Every("BossCatalog.TryGet:227", LogSeconds, $"BossCatalog.TryGet: returns {getValue} (line " +
+                    $"227)");
             }
 
             return getValue;
@@ -426,7 +427,7 @@ internal static partial class BossCatalog
     {
         if (RuleLog.IsOn())
         {
-            RuleLog.Every("BossCatalog.CleanPrefabName", Number2, $"BossCatalog.CleanPrefabName(name={name})");
+            RuleLog.Every("BossCatalog.CleanPrefabName", LogSeconds, $"BossCatalog.CleanPrefabName(name={name})");
         }
 
         if (string.IsNullOrEmpty(name))
@@ -434,7 +435,7 @@ internal static partial class BossCatalog
             string cleanPrefabName = string.Empty;
             if (RuleLog.IsOn())
             {
-                RuleLog.Every("BossCatalog.CleanPrefabName:237", Number2,
+                RuleLog.Every("BossCatalog.CleanPrefabName:237", LogSeconds,
                     $"BossCatalog.CleanPrefabName: returns {cleanPrefabName} (line 237)");
             }
 
@@ -451,7 +452,7 @@ internal static partial class BossCatalog
             string trim = name.Trim();
             if (RuleLog.IsOn())
             {
-                RuleLog.Every("BossCatalog.CleanPrefabName:243", Number2,
+                RuleLog.Every("BossCatalog.CleanPrefabName:243", LogSeconds,
                     $"BossCatalog.CleanPrefabName: returns {trim} (line 243)");
             }
 

@@ -11,7 +11,7 @@ namespace ValheimDiscordRelay.Shared.Capture;
 /// </summary>
 internal static class SessionLifecycle
 {
-    private const double Number2 = 2d;
+    private const double LogSeconds = 2d;
 
     private static int _tearingDown;
 
@@ -21,7 +21,7 @@ internal static class SessionLifecycle
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("SessionLifecycle.MarkTearingDown", Number2,
+            ModLog.Every("SessionLifecycle.MarkTearingDown", LogSeconds,
                 $"SessionLifecycle.MarkTearingDown(reason={reason})");
         }
 
@@ -37,7 +37,7 @@ internal static class SessionLifecycle
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("SessionLifecycle.ResetForNewSession", Number2,
+            ModLog.Every("SessionLifecycle.ResetForNewSession", LogSeconds,
                 $"SessionLifecycle.ResetForNewSession: _tearingDown={_tearingDown}");
         }
 

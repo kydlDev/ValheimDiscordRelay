@@ -325,7 +325,7 @@ public sealed partial class ReportWindow : MonoBehaviour
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportWindow.Update", Number2, $"ReportWindow.Update: open={_open}, failures={_failures}");
+            ModLog.Every("ReportWindow.Update", LogSeconds, $"ReportWindow.Update: open={_open}, failures={_failures}");
         }
     }
 
@@ -364,7 +364,7 @@ public sealed partial class ReportWindow : MonoBehaviour
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportWindow.TickWindow", Number2, $"ReportWindow.TickWindow: open={_open}");
+            ModLog.Every("ReportWindow.TickWindow", LogSeconds, $"ReportWindow.TickWindow: open={_open}");
         }
     }
 
@@ -386,7 +386,7 @@ public sealed partial class ReportWindow : MonoBehaviour
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportWindow.ToggleOnKey", Number2,
+            ModLog.Every("ReportWindow.ToggleOnKey", LogSeconds,
                 $"ReportWindow.ToggleOnKey: pressed={pressed}, open={_open}");
         }
     }
@@ -406,7 +406,7 @@ public sealed partial class ReportWindow : MonoBehaviour
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportWindow.CountFailure", Number2,
+            ModLog.Every("ReportWindow.CountFailure", LogSeconds,
                 $"ReportWindow.CountFailure: failures={_failures}, open={_open}");
         }
     }
@@ -416,7 +416,7 @@ public sealed partial class ReportWindow : MonoBehaviour
         _instance = window;
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportWindow.SetInstance", Number2, $"ReportWindow.SetInstance: window={window}");
+            ModLog.Every("ReportWindow.SetInstance", LogSeconds, $"ReportWindow.SetInstance: window={window}");
         }
     }
 
@@ -425,14 +425,14 @@ public sealed partial class ReportWindow : MonoBehaviour
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportWindow.Create", Number2, $"ReportWindow.Create(host={host})");
+            ModLog.Every("ReportWindow.Create", LogSeconds, $"ReportWindow.Create(host={host})");
         }
 
         if (_instance != null || host == null)
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ReportWindow.Create:295", Number2,
+                ModLog.Every("ReportWindow.Create:295", LogSeconds,
                     $"ReportWindow.Create: returns (line 295) - inputs (host={host})");
             }
 
@@ -447,7 +447,7 @@ public sealed partial class ReportWindow : MonoBehaviour
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportWindow.Close", Number2, $"ReportWindow.Close: _instance={_instance}");
+            ModLog.Every("ReportWindow.Close", LogSeconds, $"ReportWindow.Close: _instance={_instance}");
         }
 
         ReportWindow window = _instance;
@@ -464,7 +464,7 @@ public sealed partial class ReportWindow : MonoBehaviour
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportWindow.Receive", Number2, $"ReportWindow.Receive(data={data})");
+            ModLog.Every("ReportWindow.Receive", LogSeconds, $"ReportWindow.Receive(data={data})");
         }
 
         ReportWindow window = _instance;

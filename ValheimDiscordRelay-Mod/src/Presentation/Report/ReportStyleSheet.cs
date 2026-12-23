@@ -63,14 +63,14 @@ internal sealed partial class ReportStyleSheet
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ElementInfo.Apply", Number2, $"ElementInfo.Apply(root={root})");
+            ModLog.Every("ElementInfo.Apply", LogSeconds, $"ElementInfo.Apply(root={root})");
         }
 
         if (root == null)
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ElementInfo.Apply:123", Number2,
+                ModLog.Every("ElementInfo.Apply:123", LogSeconds,
                     $"ElementInfo.Apply: returns (line 123) - inputs (root={root})");
             }
 
@@ -92,7 +92,7 @@ internal sealed partial class ReportStyleSheet
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ElementInfo.Refresh", Number2, $"ElementInfo.Refresh(element={element})");
+            ModLog.Every("ElementInfo.Refresh", LogSeconds, $"ElementInfo.Refresh(element={element})");
         }
 
         if (element != null)
@@ -105,7 +105,7 @@ internal sealed partial class ReportStyleSheet
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ElementInfo.ApplyTo", Number2, $"ElementInfo.ApplyTo(element={element})");
+            ModLog.Every("ElementInfo.ApplyTo", LogSeconds, $"ElementInfo.ApplyTo(element={element})");
         }
 
         ElementInfo info = GetInfo(element);
@@ -141,7 +141,7 @@ internal sealed partial class ReportStyleSheet
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportStyleSheet.SortRules", Number2,
+            ModLog.Every("ReportStyleSheet.SortRules", LogSeconds,
                 $"ReportStyleSheet.SortRules: sorted={_sorted}, rules={_rules.Count}");
         }
     }
@@ -153,7 +153,7 @@ internal sealed partial class ReportStyleSheet
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportStyleSheet.CompareRules", Number2,
+            ModLog.Every("ReportStyleSheet.CompareRules", LogSeconds,
                 $"ReportStyleSheet.CompareRules: returns {applyTo} (line 152)");
         }
 
@@ -193,7 +193,7 @@ internal sealed partial class ReportStyleSheet
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportStyleSheet.CollectMatchingDeclarations", Number2,
+            ModLog.Every("ReportStyleSheet.CollectMatchingDeclarations", LogSeconds,
                 $"ReportStyleSheet.CollectMatchingDeclarations: returns {hasPseudoRule} (line 160) - " +
                 $"properties={final.Count}");
         }
@@ -229,7 +229,7 @@ internal sealed partial class ReportStyleSheet
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportStyleSheet.RestoreStaleProperties", Number2,
+            ModLog.Every("ReportStyleSheet.RestoreStaleProperties", LogSeconds,
                 $"ReportStyleSheet.RestoreStaleProperties: stale={stale?.Count ?? 0}, applied={info.Applied.Count}");
         }
     }
@@ -260,7 +260,7 @@ internal sealed partial class ReportStyleSheet
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportStyleSheet.ApplyProperty", Number2,
+            ModLog.Every("ReportStyleSheet.ApplyProperty", LogSeconds,
                 $"ReportStyleSheet.ApplyProperty: key={key}, value={value}");
         }
     }
@@ -269,7 +269,7 @@ internal sealed partial class ReportStyleSheet
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ElementInfo.RestoreProperty", Number2,
+            ModLog.Every("ElementInfo.RestoreProperty", LogSeconds,
                 $"ElementInfo.RestoreProperty(element={element}, info={info}, property={property})");
         }
 
@@ -299,7 +299,7 @@ internal sealed partial class ReportStyleSheet
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ElementInfo.LogApplyFailure", Number2,
+            ModLog.Every("ElementInfo.LogApplyFailure", LogSeconds,
                 $"ElementInfo.LogApplyFailure(property={property}, ex={ex})");
         }
 
@@ -309,7 +309,7 @@ internal sealed partial class ReportStyleSheet
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ElementInfo.LogApplyFailure:246", Number2,
+                ModLog.Every("ElementInfo.LogApplyFailure:246", LogSeconds,
                     $"ElementInfo.LogApplyFailure: returns (line 246) - inputs (property={property}, ex={ex})");
             }
 
@@ -324,7 +324,7 @@ internal sealed partial class ReportStyleSheet
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ElementInfo.GetInfo", Number2, $"ElementInfo.GetInfo(element={element})");
+            ModLog.Every("ElementInfo.GetInfo", LogSeconds, $"ElementInfo.GetInfo(element={element})");
         }
 
         ElementInfo info;
@@ -338,7 +338,8 @@ internal sealed partial class ReportStyleSheet
             ElementInfo getInfo = info;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ElementInfo.GetInfo:262", Number2, $"ElementInfo.GetInfo: returns {getInfo} (line 262)");
+                ModLog.Every("ElementInfo.GetInfo:262", LogSeconds, $"ElementInfo.GetInfo: returns {getInfo} (line " +
+                    $"262)");
             }
 
             return getInfo;
@@ -353,7 +354,7 @@ internal sealed partial class ReportStyleSheet
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ElementInfo.AddStateHandlers", Number2,
+            ModLog.Every("ElementInfo.AddStateHandlers", LogSeconds,
                 $"ElementInfo.AddStateHandlers(element={element}, info={info})");
         }
 
@@ -408,7 +409,7 @@ internal sealed partial class ReportStyleSheet
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ElementInfo.MatchesCompound", Number2,
+            ModLog.Every("ElementInfo.MatchesCompound", LogSeconds,
                 $"ElementInfo.MatchesCompound: returns {matches} (line 325) - compound={compound}, element={element}");
         }
 

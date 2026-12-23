@@ -11,7 +11,7 @@ namespace ValheimDiscordRelay.Features.BossDeath.Domain;
 /// </summary>
 internal static class BossShoutQuotes
 {
-    private const double Number2 = 2d;
+    private const double LogSeconds = 2d;
 
     internal static readonly QuotePool Pool = new(
         "{Boss} has fallen!",
@@ -26,14 +26,14 @@ internal static class BossShoutQuotes
     {
         if (RuleLog.IsOn())
         {
-            RuleLog.Every("BossShoutQuotes.Pick", Number2, $"BossShoutQuotes.Pick(boss={boss})");
+            RuleLog.Every("BossShoutQuotes.Pick", LogSeconds, $"BossShoutQuotes.Pick(boss={boss})");
         }
 
         {
             string pick = Pool.Pick().Replace("{Boss}", boss);
             if (RuleLog.IsOn())
             {
-                RuleLog.Every("BossShoutQuotes.Pick:23", Number2, $"BossShoutQuotes.Pick: returns {pick} (line 23)");
+                RuleLog.Every("BossShoutQuotes.Pick:23", LogSeconds, $"BossShoutQuotes.Pick: returns {pick} (line 23)");
             }
 
             return pick;

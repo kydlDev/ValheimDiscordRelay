@@ -23,7 +23,7 @@ internal sealed class ConfigurationManagerAttributes
 /// </summary>
 internal static class ConfigOrder
 {
-    private const double Number2 = 2d;
+    private const double LogSeconds = 2d;
 
     internal const int FirstOrder = 1000;
     internal const int LastOrder = -1000;
@@ -32,7 +32,7 @@ internal static class ConfigOrder
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ConfigOrder.First", Number2, $"ConfigOrder.First(description={description})");
+            ModLog.Every("ConfigOrder.First", LogSeconds, $"ConfigOrder.First(description={description})");
         }
 
         {
@@ -40,7 +40,7 @@ internal static class ConfigOrder
                 new ConfigurationManagerAttributes { Order = FirstOrder });
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ConfigOrder.First:24", Number2, $"ConfigOrder.First: returns {firstResult} (line 24)");
+                ModLog.Every("ConfigOrder.First:24", LogSeconds, $"ConfigOrder.First: returns {firstResult} (line 24)");
             }
 
             return firstResult;

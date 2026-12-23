@@ -26,7 +26,7 @@ internal static partial class ReportSnapshotCodec
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportSnapshotCodec.Read:83", Number2,
+            ModLog.Every("ReportSnapshotCodec.Read:83", LogSeconds,
                 $"ReportSnapshotCodec.Read: returns {read} (line 83) - inputs (package={package})");
         }
 
@@ -47,7 +47,7 @@ internal static partial class ReportSnapshotCodec
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportSnapshotCodec.ReadBody", Number2,
+            ModLog.Every("ReportSnapshotCodec.ReadBody", LogSeconds,
                 $"ReportSnapshotCodec.ReadBody: returns {body} (line 26) - inputs (status={data.Status})");
         }
 
@@ -79,7 +79,7 @@ internal static partial class ReportSnapshotCodec
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportSnapshotCodec.ReadReport", Number2,
+            ModLog.Every("ReportSnapshotCodec.ReadReport", LogSeconds,
                 $"ReportSnapshotCodec.ReadReport: returns {report} (line 44) - inputs (playerCount={playerCount})");
         }
 
@@ -103,7 +103,7 @@ internal static partial class ReportSnapshotCodec
         data.TopDamage = ClampDamage(package.ReadDouble());
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportSnapshotCodec.ReadTotals", Number2,
+            ModLog.Every("ReportSnapshotCodec.ReadTotals", LogSeconds,
                 $"ReportSnapshotCodec.ReadTotals: server={data.ServerName}, topDamage={data.TopDamage}");
         }
     }
@@ -113,7 +113,7 @@ internal static partial class ReportSnapshotCodec
         bool valid = count >= 0 && count <= max;
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportSnapshotCodec.IsCount", Number2,
+            ModLog.Every("ReportSnapshotCodec.IsCount", LogSeconds,
                 $"ReportSnapshotCodec.IsCount: returns {valid} (line 68) - inputs (count={count}, max={max})");
         }
 
@@ -141,7 +141,7 @@ internal static partial class ReportSnapshotCodec
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportSnapshotCodec.ReadPlayers", Number2,
+            ModLog.Every("ReportSnapshotCodec.ReadPlayers", LogSeconds,
                 $"ReportSnapshotCodec.ReadPlayers: read {data.Players.Count} players (wanted {playerCount})");
         }
     }
@@ -159,7 +159,7 @@ internal static partial class ReportSnapshotCodec
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportSnapshotCodec.ReadBossKills", Number2,
+            ModLog.Every("ReportSnapshotCodec.ReadBossKills", LogSeconds,
                 $"ReportSnapshotCodec.ReadBossKills: read {data.BossKills.Count} boss kills (wanted {bossCount})");
         }
     }
@@ -179,7 +179,7 @@ internal static partial class ReportSnapshotCodec
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportSnapshotCodec.ReadExtensions", Number2,
+            ModLog.Every("ReportSnapshotCodec.ReadExtensions", LogSeconds,
                 $"ReportSnapshotCodec.ReadExtensions: allBlocks={all}");
         }
     }
@@ -208,7 +208,7 @@ internal static partial class ReportSnapshotCodec
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportSnapshotCodec.ReadExtension:134", Number2,
+            ModLog.Every("ReportSnapshotCodec.ReadExtension:134", LogSeconds,
                 $"ReportSnapshotCodec.ReadExtension: returns {ok} (line 134) - inputs (package={package}, " +
                 $"data={data})");
         }
@@ -233,7 +233,7 @@ internal static partial class ReportSnapshotCodec
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportSnapshotCodec.TryReadExtension", Number2,
+            ModLog.Every("ReportSnapshotCodec.TryReadExtension", LogSeconds,
                 $"ReportSnapshotCodec.TryReadExtension: returns {ok} (line 97) - players={data.Players.Count}");
         }
 
@@ -257,7 +257,7 @@ internal static partial class ReportSnapshotCodec
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportSnapshotCodec.ReadBossDetails", Number2,
+            ModLog.Every("ReportSnapshotCodec.ReadBossDetails", LogSeconds,
                 $"ReportSnapshotCodec.ReadBossDetails: returns {bossCount} rows (line 112)");
         }
 
@@ -283,7 +283,7 @@ internal static partial class ReportSnapshotCodec
         data.HasBossDetails = true;
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportSnapshotCodec.ApplyBossDetails", Number2,
+            ModLog.Every("ReportSnapshotCodec.ApplyBossDetails", LogSeconds,
                 $"ReportSnapshotCodec.ApplyBossDetails: players={bossesKilled.Length}, bosses={details.HitBy.Length}");
         }
     }
@@ -311,7 +311,7 @@ internal static partial class ReportSnapshotCodec
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportSnapshotCodec.ReadMobHitExtension:197", Number2,
+            ModLog.Every("ReportSnapshotCodec.ReadMobHitExtension:197", LogSeconds,
                 $"ReportSnapshotCodec.ReadMobHitExtension: returns {ok} (line 197) - inputs (package={package}, " +
                 $"data={data})");
         }
@@ -346,7 +346,7 @@ internal static partial class ReportSnapshotCodec
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportSnapshotCodec.TryReadMobHitExtension", Number2,
+            ModLog.Every("ReportSnapshotCodec.TryReadMobHitExtension", LogSeconds,
                 $"ReportSnapshotCodec.TryReadMobHitExtension: returns {ok} (line 192) - inputs " +
                 $"(players={data.Players.Count})");
         }
@@ -374,7 +374,7 @@ internal static partial class ReportSnapshotCodec
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportSnapshotCodec.ReadPlayerMobHits", Number2,
+            ModLog.Every("ReportSnapshotCodec.ReadPlayerMobHits", LogSeconds,
                 $"ReportSnapshotCodec.ReadPlayerMobHits: returns {ok} (line 157) - inputs (players={playerCount})");
         }
 
@@ -395,7 +395,7 @@ internal static partial class ReportSnapshotCodec
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportSnapshotCodec.ReadMobDamages", Number2,
+            ModLog.Every("ReportSnapshotCodec.ReadMobDamages", LogSeconds,
                 $"ReportSnapshotCodec.ReadMobDamages: read {count} entries, kept {hits.Count}");
         }
     }
@@ -419,7 +419,7 @@ internal static partial class ReportSnapshotCodec
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportSnapshotCodec.ReadCombinedMobHits", Number2,
+            ModLog.Every("ReportSnapshotCodec.ReadCombinedMobHits", LogSeconds,
                 $"ReportSnapshotCodec.ReadCombinedMobHits: returns {ok} (line 171) - inputs (count={combinedCount})");
         }
 

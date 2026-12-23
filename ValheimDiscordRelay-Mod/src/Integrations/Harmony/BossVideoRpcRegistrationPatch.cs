@@ -16,13 +16,13 @@ namespace ValheimDiscordRelay.Integrations.Harmony;
 [HarmonyPatch(typeof(Game), "Start")]
 internal static class BossVideoRpcRegistrationPatch
 {
-    private const double Number2 = 2d;
+    private const double LogSeconds = 2d;
 
     internal static void Postfix()
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("BossVideoRpcRegistrationPatch.Postfix", Number2,
+            ModLog.Every("BossVideoRpcRegistrationPatch.Postfix", LogSeconds,
                 $"BossVideoRpcRegistrationPatch.Postfix: ZRoutedRpc present={ZRoutedRpc.instance != null}");
         }
 

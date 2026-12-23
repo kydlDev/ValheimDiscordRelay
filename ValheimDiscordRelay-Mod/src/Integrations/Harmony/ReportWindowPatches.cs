@@ -21,13 +21,13 @@ namespace ValheimDiscordRelay.Integrations.Harmony;
 [HarmonyPatch(typeof(Game), "Start")]
 internal static class ReportWindowRpcRegistrationPatch
 {
-    private const double Number26 = 2d;
+    private const double LogSeconds = 2d;
 
     internal static void Postfix()
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportWindowRpcRegistrationPatch.Postfix", Number26,
+            ModLog.Every("ReportWindowRpcRegistrationPatch.Postfix", LogSeconds,
                 $"ReportWindowRpcRegistrationPatch.Postfix: ZRoutedRpc present={ZRoutedRpc.instance != null}");
         }
 
@@ -53,13 +53,13 @@ internal static class ReportWindowRpcRegistrationPatch
 [HarmonyPatch(typeof(PlayerController), "TakeInput")]
 internal static class ReportWindowBlockControllerPatch
 {
-    private const double Number25 = 2d;
+    private const double LogSeconds = 2d;
 
     internal static void Postfix(ref bool __result)
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportWindowBlockControllerPatch.Postfix", Number25,
+            ModLog.Every("ReportWindowBlockControllerPatch.Postfix", LogSeconds,
                 $"ReportWindowBlockControllerPatch.Postfix(__result={__result})");
         }
 
@@ -76,13 +76,13 @@ internal static class ReportWindowBlockControllerPatch
 [HarmonyPatch(typeof(Player), "TakeInput")]
 internal static class ReportWindowBlockPlayerPatch
 {
-    private const double Number24 = 2d;
+    private const double LogSeconds = 2d;
 
     internal static void Postfix(ref bool __result)
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportWindowBlockPlayerPatch.Postfix", Number24,
+            ModLog.Every("ReportWindowBlockPlayerPatch.Postfix", LogSeconds,
                 $"ReportWindowBlockPlayerPatch.Postfix(__result={__result})");
         }
 
@@ -99,7 +99,7 @@ internal static class ReportWindowBlockPlayerPatch
 [HarmonyPatch(typeof(GameCamera), "UpdateMouseCapture")]
 internal static class ReportWindowCursorPatch
 {
-    private const double Number23 = 2d;
+    private const double LogSeconds = 2d;
 
     internal static bool Prefix()
     {
@@ -107,7 +107,7 @@ internal static class ReportWindowCursorPatch
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ReportWindowCursorPatch.Prefix:71", Number23,
+                ModLog.Every("ReportWindowCursorPatch.Prefix:71", LogSeconds,
                     $"ReportWindowCursorPatch.Prefix: returns true (line 71) - when !ReportWindow.IsOpen: " +
                     $"ReportWindow.IsOpen={ReportWindow.IsOpen}");
             }
@@ -120,7 +120,7 @@ internal static class ReportWindowCursorPatch
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ReportWindowCursorPatch.Prefix:75", Number23,
+                ModLog.Every("ReportWindowCursorPatch.Prefix:75", LogSeconds,
                     $"ReportWindowCursorPatch.Prefix: returns false (line 75) - returns {false}");
             }
 
@@ -135,7 +135,7 @@ internal static class ReportWindowCursorPatch
 [HarmonyPatch(typeof(Menu), "Update")]
 internal static class ReportWindowEscapePatch
 {
-    private const double Number22 = 2d;
+    private const double LogSeconds = 2d;
 
     internal static bool Prefix()
     {
@@ -143,7 +143,7 @@ internal static class ReportWindowEscapePatch
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ReportWindowEscapePatch.Prefix:89", Number22,
+                ModLog.Every("ReportWindowEscapePatch.Prefix:89", LogSeconds,
                     $"ReportWindowEscapePatch.Prefix: returns true (line 89) - when !ReportWindow.IsOpen: " +
                     $"ReportWindow.IsOpen={ReportWindow.IsOpen}");
             }
@@ -157,7 +157,7 @@ internal static class ReportWindowEscapePatch
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("ReportWindowEscapePatch.Prefix:94", Number22,
+                    ModLog.Every("ReportWindowEscapePatch.Prefix:94", LogSeconds,
                         $"ReportWindowEscapePatch.Prefix: returns false (line 94) - returns {false}");
                 }
 
@@ -168,7 +168,7 @@ internal static class ReportWindowEscapePatch
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ReportWindowEscapePatch.Prefix:97", Number22,
+                ModLog.Every("ReportWindowEscapePatch.Prefix:97", LogSeconds,
                     $"ReportWindowEscapePatch.Prefix: returns true (line 97) - returns {true}");
             }
 
@@ -184,13 +184,13 @@ internal static class ReportWindowEscapePatch
 [HarmonyPatch(typeof(ZInput), "GetMouseScrollWheel")]
 internal static class ReportWindowScrollPatch
 {
-    private const double Number2 = 2d;
+    private const double LogSeconds = 2d;
 
     internal static void Postfix(ref float __result)
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportWindowScrollPatch.Postfix", Number2,
+            ModLog.Every("ReportWindowScrollPatch.Postfix", LogSeconds,
                 $"ReportWindowScrollPatch.Postfix(__result={__result})");
         }
 

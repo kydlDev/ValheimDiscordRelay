@@ -70,7 +70,7 @@ public sealed partial class ReportWindow
             VisualElement createWindowTree = window;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ReportWindow.CreateWindowTree:61", Number2,
+                ModLog.Every("ReportWindow.CreateWindowTree:61", LogSeconds,
                     $"ReportWindow.CreateWindowTree: returns {createWindowTree} (line 61)");
             }
 
@@ -119,7 +119,7 @@ public sealed partial class ReportWindow
             VisualElement createTitleBar = bar;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ReportWindow.CreateTitleBar:100", Number2,
+                ModLog.Every("ReportWindow.CreateTitleBar:100", LogSeconds,
                     $"ReportWindow.CreateTitleBar: returns {createTitleBar} (line 100)");
             }
 
@@ -131,7 +131,7 @@ public sealed partial class ReportWindow
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportWindow.CreateDivider", Number2, $"ReportWindow.CreateDivider(cssClass={cssClass})");
+            ModLog.Every("ReportWindow.CreateDivider", LogSeconds, $"ReportWindow.CreateDivider(cssClass={cssClass})");
         }
 
         var line = new VisualElement();
@@ -146,7 +146,7 @@ public sealed partial class ReportWindow
             VisualElement createDivider = line;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ReportWindow.CreateDivider:114", Number2,
+                ModLog.Every("ReportWindow.CreateDivider:114", LogSeconds,
                     $"ReportWindow.CreateDivider: returns {createDivider} (line 114)");
             }
 
@@ -159,7 +159,7 @@ public sealed partial class ReportWindow
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportWindow.AddDiamond", Number2, $"ReportWindow.AddDiamond(line={line})");
+            ModLog.Every("ReportWindow.AddDiamond", LogSeconds, $"ReportWindow.AddDiamond(line={line})");
         }
 
         var diamond = new VisualElement();
@@ -212,7 +212,7 @@ public sealed partial class ReportWindow
             VisualElement createBadge = badge;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ReportWindow.CreateBadge:168", Number2,
+                ModLog.Every("ReportWindow.CreateBadge:168", LogSeconds,
                     $"ReportWindow.CreateBadge: returns {createBadge} (line 168)");
             }
 
@@ -243,7 +243,7 @@ public sealed partial class ReportWindow
             VisualElement createEmptyBody = body;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ReportWindow.CreateEmptyBody:191", Number2,
+                ModLog.Every("ReportWindow.CreateEmptyBody:191", LogSeconds,
                     $"ReportWindow.CreateEmptyBody: returns {createEmptyBody} (line 191)");
             }
 
@@ -315,7 +315,7 @@ public sealed partial class ReportWindow
             VisualElement createReportBody = body;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ReportWindow.CreateReportBody:255", Number2,
+                ModLog.Every("ReportWindow.CreateReportBody:255", LogSeconds,
                     $"ReportWindow.CreateReportBody: returns {createReportBody} (line 255)");
             }
 
@@ -381,7 +381,7 @@ public sealed partial class ReportWindow
             VisualElement createTiles = row;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ReportWindow.CreateTiles:309", Number2,
+                ModLog.Every("ReportWindow.CreateTiles:309", LogSeconds,
                     $"ReportWindow.CreateTiles: returns {createTiles} (line 309)");
             }
 
@@ -413,7 +413,7 @@ public sealed partial class ReportWindow
             VisualElement createTabs = holder;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ReportWindow.CreateTabs:333", Number2,
+                ModLog.Every("ReportWindow.CreateTabs:333", LogSeconds,
                     $"ReportWindow.CreateTabs: returns {createTabs} (line 333)");
             }
 
@@ -425,7 +425,7 @@ public sealed partial class ReportWindow
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportWindow.MakeTabRow", Number2, $"ReportWindow.MakeTabRow(marginTop={marginTop})");
+            ModLog.Every("ReportWindow.MakeTabRow", LogSeconds, $"ReportWindow.MakeTabRow(marginTop={marginTop})");
         }
 
         var row = new VisualElement();
@@ -438,7 +438,7 @@ public sealed partial class ReportWindow
             VisualElement makeTabRow = row;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ReportWindow.MakeTabRow:345", Number2,
+                ModLog.Every("ReportWindow.MakeTabRow:345", LogSeconds,
                     $"ReportWindow.MakeTabRow: returns {makeTabRow} (line 345)");
             }
 
@@ -450,7 +450,7 @@ public sealed partial class ReportWindow
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportWindow.AddTab", Number2,
+            ModLog.Every("ReportWindow.AddTab", LogSeconds,
                 $"ReportWindow.AddTab(row={row}, tab={tab}, text={text}, gapAfter={gapAfter})");
         }
 

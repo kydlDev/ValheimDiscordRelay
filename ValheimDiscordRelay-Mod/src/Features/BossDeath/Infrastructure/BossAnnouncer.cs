@@ -47,7 +47,7 @@ internal static partial class BossAnnouncer
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("Fight.MakeKey", Number2, $"Fight.MakeKey(user={user}, id={id})");
+            ModLog.Every("Fight.MakeKey", LogSeconds, $"Fight.MakeKey(user={user}, id={id})");
         }
 
         {
@@ -55,7 +55,7 @@ internal static partial class BossAnnouncer
                               id.ToString(CultureInfo.InvariantCulture);
             if (RuleLog.IsOn())
             {
-                ModLog.Every("Fight.MakeKey:53", Number2, $"Fight.MakeKey: returns {toString} (line 53)");
+                ModLog.Every("Fight.MakeKey:53", LogSeconds, $"Fight.MakeKey: returns {toString} (line 53)");
             }
 
             return toString;
@@ -95,7 +95,7 @@ internal static partial class BossAnnouncer
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("Fight.Register", Number2, $"Fight.Register(rpc={rpc})");
+            ModLog.Every("Fight.Register", LogSeconds, $"Fight.Register(rpc={rpc})");
         }
 
         rpc.Register<ZPackage>(RelayProtocol.BossDamageRpcName, OnBossDamageRpc);
@@ -268,7 +268,7 @@ internal static partial class BossAnnouncer
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("Fight.AddDamage", Number2,
+            ModLog.Every("Fight.AddDamage", LogSeconds,
                 $"Fight.AddDamage: recorded={recorded} (line 174) - key={key}, prefab={prefab}, player={player}, " +
                 $"damage={damage}");
         }
@@ -282,7 +282,7 @@ internal static partial class BossAnnouncer
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("Fight.IsUsableDamageReport", Number2,
+            ModLog.Every("Fight.IsUsableDamageReport", LogSeconds,
                 $"Fight.IsUsableDamageReport: returns {usable} (line 177) - key={key}, player={player}, " +
                 $"damage={damage}");
         }
@@ -313,7 +313,7 @@ internal static partial class BossAnnouncer
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("Fight.RecordDamage", Number2,
+            ModLog.Every("Fight.RecordDamage", LogSeconds,
                 $"Fight.RecordDamage: returns {recorded} (line 189) - key={key}, player={player}, damage={damage}");
         }
 
@@ -336,7 +336,7 @@ internal static partial class BossAnnouncer
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("Fight.FightFor", Number2, $"Fight.FightFor: returns {fight} (line 197) - key={key}");
+            ModLog.Every("Fight.FightFor", LogSeconds, $"Fight.FightFor: returns {fight} (line 197) - key={key}");
         }
 
         return fight;
@@ -363,7 +363,7 @@ internal static partial class BossAnnouncer
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("Fight.AddToFight", Number2,
+            ModLog.Every("Fight.AddToFight", LogSeconds,
                 $"Fight.AddToFight: player={player}, damage={damage}, players={fight.Damage.Count}");
         }
     }

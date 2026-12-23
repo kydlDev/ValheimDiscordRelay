@@ -39,7 +39,7 @@ internal sealed partial class ReportStyleSheet
         // Variables that refer to each other without end end up here with result still null.
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportStyleSheet.ResolveVariables:263", Number2,
+            ModLog.Every("ReportStyleSheet.ResolveVariables:263", LogSeconds,
                 $"ReportStyleSheet.ResolveVariables: returns {result} (line 263) - inputs (value={value})");
         }
 
@@ -62,7 +62,7 @@ internal sealed partial class ReportStyleSheet
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportStyleSheet.ResolveOne", Number2,
+            ModLog.Every("ReportStyleSheet.ResolveOne", LogSeconds,
                 $"ReportStyleSheet.ResolveOne: returns {resolved} (line 286) - inputs (start={start}, end={end})");
         }
 
@@ -96,7 +96,7 @@ internal sealed partial class ReportStyleSheet
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportStyleSheet.FindClosing", Number2,
+            ModLog.Every("ReportStyleSheet.FindClosing", LogSeconds,
                 $"ReportStyleSheet.FindClosing: returns {end} (line 300) - inputs (from={from})");
         }
 
@@ -124,7 +124,7 @@ internal sealed partial class ReportStyleSheet
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportStyleSheet.VariableValue", Number2,
+            ModLog.Every("ReportStyleSheet.VariableValue", LogSeconds,
                 $"ReportStyleSheet.VariableValue: returns {replacement} (line 320) - inputs (inner={inner})");
         }
 
@@ -135,14 +135,14 @@ internal sealed partial class ReportStyleSheet
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportStyleSheet.IsIdentChar", Number2, $"ReportStyleSheet.IsIdentChar(c={c})");
+            ModLog.Every("ReportStyleSheet.IsIdentChar", LogSeconds, $"ReportStyleSheet.IsIdentChar(c={c})");
         }
 
         {
             bool isLetterOrDigit = char.IsLetterOrDigit(c) || c == '-' || c == '_';
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ReportStyleSheet.IsIdentChar:318", Number2,
+                ModLog.Every("ReportStyleSheet.IsIdentChar:318", LogSeconds,
                     $"ReportStyleSheet.IsIdentChar: returns {isLetterOrDigit} (line 318)");
             }
 
@@ -185,7 +185,7 @@ internal sealed partial class ReportStyleSheet
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportStyleSheet.ParseSelector:454", Number2,
+            ModLog.Every("ReportStyleSheet.ParseSelector:454", LogSeconds,
                 $"ReportStyleSheet.ParseSelector: returns {parsed} (line 454) - inputs (text={text}, " +
                 $"problem={problem})");
         }
@@ -212,7 +212,7 @@ internal sealed partial class ReportStyleSheet
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportStyleSheet.SeparatorAfter", Number2,
+            ModLog.Every("ReportStyleSheet.SeparatorAfter", LogSeconds,
                 $"ReportStyleSheet.SeparatorAfter: returns {next} (line 481) - inputs (c={c}, pending={pending})");
         }
 
@@ -229,7 +229,7 @@ internal sealed partial class ReportStyleSheet
         selector.Parts.Add(compound);
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportStyleSheet.AddPart", Number2,
+            ModLog.Every("ReportStyleSheet.AddPart", LogSeconds,
                 $"ReportStyleSheet.AddPart: parts={selector.Parts.Count}, pending={pending}");
         }
     }
@@ -264,7 +264,7 @@ internal sealed partial class ReportStyleSheet
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportStyleSheet.ReadCompound", Number2,
+            ModLog.Every("ReportStyleSheet.ReadCompound", LogSeconds,
                 $"ReportStyleSheet.ReadCompound: returns {compound.Type} (line 530) - inputs (start={compoundStart}, " +
                 $"problem={problem})");
         }
@@ -277,7 +277,7 @@ internal sealed partial class ReportStyleSheet
         bool atEnd = i >= text.Length || char.IsWhiteSpace(text[i]) || text[i] == '>';
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportStyleSheet.AtPartEnd", Number2,
+            ModLog.Every("ReportStyleSheet.AtPartEnd", LogSeconds,
                 $"ReportStyleSheet.AtPartEnd: returns {atEnd} (line 545) - inputs (i={i})");
         }
 
@@ -295,7 +295,7 @@ internal sealed partial class ReportStyleSheet
         string ident = text.Substring(identStart, i - identStart);
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportStyleSheet.ReadIdent", Number2,
+            ModLog.Every("ReportStyleSheet.ReadIdent", LogSeconds,
                 $"ReportStyleSheet.ReadIdent: returns {ident} (line 560) - inputs (start={identStart})");
         }
 
@@ -328,7 +328,7 @@ internal sealed partial class ReportStyleSheet
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportStyleSheet.ReadMarker", Number2,
+            ModLog.Every("ReportStyleSheet.ReadMarker", LogSeconds,
                 $"ReportStyleSheet.ReadMarker: returns {problem} (line 590) - inputs (k={k}, ident={ident})");
         }
 
@@ -351,7 +351,7 @@ internal sealed partial class ReportStyleSheet
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportStyleSheet.AddPseudo", Number2,
+            ModLog.Every("ReportStyleSheet.AddPseudo", LogSeconds,
                 $"ReportStyleSheet.AddPseudo: returns {problem} (line 610) - inputs (ident={ident})");
         }
 
@@ -381,7 +381,7 @@ internal sealed partial class ReportStyleSheet
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportStyleSheet.SelectorProblem", Number2,
+            ModLog.Every("ReportStyleSheet.SelectorProblem", LogSeconds,
                 $"ReportStyleSheet.SelectorProblem: returns {problem} (line 640) - inputs (pending={pending})");
         }
 
@@ -398,7 +398,7 @@ internal sealed partial class ReportStyleSheet
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportStyleSheet.HasInnerPseudo", Number2,
+            ModLog.Every("ReportStyleSheet.HasInnerPseudo", LogSeconds,
                 $"ReportStyleSheet.HasInnerPseudo: returns {found} (line 655) - inputs (parts={selector.Parts.Count})");
         }
 
@@ -425,7 +425,7 @@ internal sealed partial class ReportStyleSheet
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportStyleSheet.SpecificityOf", Number2,
+            ModLog.Every("ReportStyleSheet.SpecificityOf", LogSeconds,
                 $"ReportStyleSheet.SpecificityOf: returns {specificity} (line 680)");
         }
 

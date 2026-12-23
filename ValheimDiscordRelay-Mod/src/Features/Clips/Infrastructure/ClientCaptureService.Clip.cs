@@ -71,7 +71,7 @@ internal sealed partial class ClientCaptureService
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ClientCaptureService.ClipLog", Number2, $"ClientCaptureService.ClipLog(line={line})");
+            ModLog.Every("ClientCaptureService.ClipLog", LogSeconds, $"ClientCaptureService.ClipLog(line={line})");
         }
 
         RelayDiagnostics.Debug("[Clip] " + line);
@@ -91,7 +91,7 @@ internal sealed partial class ClientCaptureService
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ClientCaptureService.TickClip:80", Number2,
+                ModLog.Every("ClientCaptureService.TickClip:80", LogSeconds,
                     $"ClientCaptureService.TickClip: returns (line 80) - when !ClipConfig.Active: " +
                     $"ClipConfig.Active={ClipConfig.Active}");
             }
@@ -103,7 +103,7 @@ internal sealed partial class ClientCaptureService
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ClientCaptureService.TickClip:83", Number2,
+                ModLog.Every("ClientCaptureService.TickClip:83", LogSeconds,
                     $"ClientCaptureService.TickClip: returns (line 83) - when " +
                     $"!IsHotkeyComboDown(ClipConfig.Key.Value): ClipConfig.Key.Value={ClipConfig.Key.Value}");
             }
@@ -116,7 +116,7 @@ internal sealed partial class ClientCaptureService
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ClientCaptureService.TickClip:87", Number2,
+                ModLog.Every("ClientCaptureService.TickClip:87", LogSeconds,
                     $"ClientCaptureService.TickClip: returns (line 87) - typing in game: " +
                     $"{ClientTextUtils.IsTypingInGame()}");
             }
@@ -136,7 +136,7 @@ internal sealed partial class ClientCaptureService
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ClientCaptureService.IsHotkeyComboDown", Number2,
+            ModLog.Every("ClientCaptureService.IsHotkeyComboDown", LogSeconds,
                 $"ClientCaptureService.IsHotkeyComboDown(shortcut={shortcut})");
         }
 
@@ -145,7 +145,7 @@ internal sealed partial class ClientCaptureService
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ClientCaptureService.IsHotkeyComboDown:102", Number2,
+                ModLog.Every("ClientCaptureService.IsHotkeyComboDown:102", LogSeconds,
                     $"ClientCaptureService.IsHotkeyComboDown: returns false (line 102) - inputs (shortcut={shortcut})");
             }
 
@@ -172,7 +172,7 @@ internal sealed partial class ClientCaptureService
             bool isHotkeyComboDown = allHeld && anyWentDown;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ClientCaptureService.IsHotkeyComboDown:116", Number2,
+                ModLog.Every("ClientCaptureService.IsHotkeyComboDown:116", LogSeconds,
                     $"ClientCaptureService.IsHotkeyComboDown: returns {isHotkeyComboDown} (line 116)");
             }
 
@@ -225,7 +225,7 @@ internal sealed partial class ClientCaptureService
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ClientCaptureService.BeginClip", Number2,
+            ModLog.Every("ClientCaptureService.BeginClip", LogSeconds,
                 $"ClientCaptureService.BeginClip: begin={begin}, _clipRecording={_clipRecording}");
         }
     }
@@ -261,7 +261,7 @@ internal sealed partial class ClientCaptureService
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ClientCaptureService.CanBeginClip", Number2,
+            ModLog.Every("ClientCaptureService.CanBeginClip", LogSeconds,
                 $"ClientCaptureService.CanBeginClip: returns {can} (line 150) - quit={QuitRequested}");
         }
 
@@ -292,7 +292,7 @@ internal sealed partial class ClientCaptureService
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ClientCaptureService.StartClipRecording", Number2,
+            ModLog.Every("ClientCaptureService.StartClipRecording", LogSeconds,
                 $"ClientCaptureService.StartClipRecording: pre={pre}, post={post}, player={playerName}");
         }
     }
@@ -301,7 +301,7 @@ internal sealed partial class ClientCaptureService
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ClientCaptureService.FinishClipRecording", Number2,
+            ModLog.Every("ClientCaptureService.FinishClipRecording", LogSeconds,
                 $"ClientCaptureService.FinishClipRecording: _clipStart={_clipStart}, _clipEnd={_clipEnd}");
         }
 

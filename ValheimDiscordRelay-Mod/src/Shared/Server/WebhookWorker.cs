@@ -45,7 +45,7 @@ internal sealed partial class WebhookWorker
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("Item.Start", Number2, $"Item.Start: _stopping={_stopping}, _draining={_draining}");
+            ModLog.Every("Item.Start", LogSeconds, $"Item.Start: _stopping={_stopping}, _draining={_draining}");
         }
 
         _stopping = false;
@@ -69,7 +69,7 @@ internal sealed partial class WebhookWorker
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("Item.Stop", Number2, $"Item.Stop(drainMs={drainMs})");
+            ModLog.Every("Item.Stop", LogSeconds, $"Item.Stop(drainMs={drainMs})");
         }
 
         Thread thread = _thread;
@@ -112,7 +112,7 @@ internal sealed partial class WebhookWorker
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("Item.Enqueue", Number2,
+            ModLog.Every("Item.Enqueue", LogSeconds,
                 $"Item.Enqueue(webhook set={webhook != null}, username={username}, content={content})");
         }
 
@@ -122,7 +122,7 @@ internal sealed partial class WebhookWorker
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("Item.Enqueue:130", Number2,
+                    ModLog.Every("Item.Enqueue:130", LogSeconds,
                         $"Item.Enqueue: returns (line 130) - no webhook; inputs (username={username}, " +
                         $"content={content})");
                 }
@@ -156,7 +156,7 @@ internal sealed partial class WebhookWorker
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("Item.MakeRoomLocked", Number2, $"Item.MakeRoomLocked(overflow={overflow})");
+            ModLog.Every("Item.MakeRoomLocked", LogSeconds, $"Item.MakeRoomLocked(overflow={overflow})");
         }
 
         int limit = ServerConfig.QueueLimit.Value;
@@ -208,7 +208,7 @@ internal sealed partial class WebhookWorker
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("Item.EnqueueJson", Number2,
+            ModLog.Every("Item.EnqueueJson", LogSeconds,
                 $"Item.EnqueueJson(webhook set={webhook != null}, payloadJson={payloadJson}, label={label}, " +
                 $"onComplete={onComplete}, exemptFromLimit={exemptFromLimit})");
         }
@@ -219,7 +219,7 @@ internal sealed partial class WebhookWorker
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("Item.EnqueueJson:216", Number2,
+                    ModLog.Every("Item.EnqueueJson:216", LogSeconds,
                         $"Item.EnqueueJson: returns false (line 216) - no webhook; inputs " +
                         $"(payloadJson={payloadJson}, label={label}, onComplete={onComplete}, " +
                         $"exemptFromLimit={exemptFromLimit})");
@@ -253,7 +253,7 @@ internal sealed partial class WebhookWorker
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("Item.EnqueueJson:238", Number2,
+                ModLog.Every("Item.EnqueueJson:238", LogSeconds,
                     $"Item.EnqueueJson: returns true (line 238) - inputs (payloadJson={payloadJson}, label={label}, " +
                     $"onComplete={onComplete}, exemptFromLimit={exemptFromLimit})");
             }
@@ -273,7 +273,7 @@ internal sealed partial class WebhookWorker
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("Item.WaitUntilIdle", Number2, $"Item.WaitUntilIdle(timeoutMs={timeoutMs})");
+            ModLog.Every("Item.WaitUntilIdle", LogSeconds, $"Item.WaitUntilIdle(timeoutMs={timeoutMs})");
         }
 
         int deadline = unchecked(Environment.TickCount + Math.Max(0, timeoutMs));
@@ -290,7 +290,7 @@ internal sealed partial class WebhookWorker
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("Item.WaitUntilIdle:260", Number2,
+                    ModLog.Every("Item.WaitUntilIdle:260", LogSeconds,
                         $"Item.WaitUntilIdle: returns true (line 260) - inputs (timeoutMs={timeoutMs})");
                 }
 
@@ -302,7 +302,7 @@ internal sealed partial class WebhookWorker
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("Item.WaitUntilIdle:264", Number2,
+                    ModLog.Every("Item.WaitUntilIdle:264", LogSeconds,
                         $"Item.WaitUntilIdle: returns false (line 264) - inputs (timeoutMs={timeoutMs})");
                 }
 

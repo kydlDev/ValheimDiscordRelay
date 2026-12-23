@@ -18,7 +18,7 @@ namespace ValheimDiscordRelay.Features.PlayerDeaths.Infrastructure;
 /// </summary>
 internal sealed class AttackerInfo
 {
-    private const double Number2 = 2d;
+    private const double LogSeconds = 2d;
     private const int Number119 = 119;
     private const int Number120 = 120;
 
@@ -141,7 +141,7 @@ internal sealed class AttackerInfo
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("AttackerInfo.FromCharacter", Number2,
+            ModLog.Every("AttackerInfo.FromCharacter", LogSeconds,
                 $"AttackerInfo.FromCharacter: attacker={attacker}, attackerId={attackerId}: returns {info}");
         }
 
@@ -159,7 +159,7 @@ internal sealed class AttackerInfo
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("AttackerInfo.ReadColor", Number2, $"AttackerInfo.ReadColor: color={ColorValue}");
+            ModLog.Every("AttackerInfo.ReadColor", LogSeconds, $"AttackerInfo.ReadColor: color={ColorValue}");
         }
     }
 
@@ -184,7 +184,7 @@ internal sealed class AttackerInfo
         IsAnimal = !IsPlayer && !IsBoss && DeathQuotes.IsAnimalPrefab(PrefabName);
         if (RuleLog.IsOn())
         {
-            ModLog.Every("AttackerInfo.ReadBody", Number2,
+            ModLog.Every("AttackerInfo.ReadBody", LogSeconds,
                 $"AttackerInfo.ReadBody: prefab={PrefabName}, level={Level}, boss={IsBoss}, animal={IsAnimal}");
         }
     }
@@ -209,7 +209,7 @@ internal sealed class AttackerInfo
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("AttackerInfo.Ask", Number2, $"AttackerInfo.Ask: {what}: returns {value}");
+            ModLog.Every("AttackerInfo.Ask", LogSeconds, $"AttackerInfo.Ask: {what}: returns {value}");
         }
 
         return value;
@@ -220,7 +220,7 @@ internal sealed class AttackerInfo
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("AttackerInfo.BuildStars", Number2, $"AttackerInfo.BuildStars(glyph={glyph})");
+            ModLog.Every("AttackerInfo.BuildStars", LogSeconds, $"AttackerInfo.BuildStars(glyph={glyph})");
         }
 
         int count = StarCount;
@@ -229,7 +229,7 @@ internal sealed class AttackerInfo
             string buildStars = string.Empty;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("AttackerInfo.BuildStars:211", Number2,
+                ModLog.Every("AttackerInfo.BuildStars:211", LogSeconds,
                     $"AttackerInfo.BuildStars: returns {buildStars} (line 211)");
             }
 
@@ -246,7 +246,7 @@ internal sealed class AttackerInfo
             string toString = sb.ToString();
             if (RuleLog.IsOn())
             {
-                ModLog.Every("AttackerInfo.BuildStars:216", Number2,
+                ModLog.Every("AttackerInfo.BuildStars:216", LogSeconds,
                     $"AttackerInfo.BuildStars: returns {toString} (line 216)");
             }
 
@@ -261,7 +261,7 @@ internal sealed class AttackerInfo
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("AttackerInfo.StripTags", Number2, $"AttackerInfo.StripTags(value={value})");
+            ModLog.Every("AttackerInfo.StripTags", LogSeconds, $"AttackerInfo.StripTags(value={value})");
         }
 
         string s = AnyTag.Replace(value, string.Empty)
@@ -279,7 +279,7 @@ internal sealed class AttackerInfo
             string stripTags = s;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("AttackerInfo.StripTags:235", Number2,
+                ModLog.Every("AttackerInfo.StripTags:235", LogSeconds,
                     $"AttackerInfo.StripTags: returns {stripTags} (line 235)");
             }
 

@@ -12,7 +12,7 @@ namespace ValheimDiscordRelay.Features.Chat.Infrastructure;
 
 internal static class RelayUsernames
 {
-    private const double Number2 = 2d;
+    private const double LogSeconds = 2d;
     private const int Number80 = 80;
 
     internal static string BuildDiscordUsername(RelayMessage message)
@@ -37,7 +37,7 @@ internal static class RelayUsernames
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("RelayUsernames.BuildDiscordUsername", Number2,
+            ModLog.Every("RelayUsernames.BuildDiscordUsername", LogSeconds,
                 $"RelayUsernames.BuildDiscordUsername: returns {buildDiscordUsername} (line 33) - message={message}");
         }
 
@@ -50,7 +50,7 @@ internal static class RelayUsernames
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("RelayUsernames.IdSuffix", Number2,
+            ModLog.Every("RelayUsernames.IdSuffix", LogSeconds,
                 $"RelayUsernames.IdSuffix: returns {suffix} (line 46) - id={id}");
         }
 
@@ -91,7 +91,7 @@ internal static class RelayUsernames
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("RelayUsernames.GetDuplicateNameNumber", Number2,
+            ModLog.Every("RelayUsernames.GetDuplicateNameNumber", LogSeconds,
                 $"RelayUsernames.GetDuplicateNameNumber: returns {getDuplicateNameNumber} (line 135) - " +
                 $"ids={ids.Count}");
         }
@@ -115,7 +115,7 @@ internal static class RelayUsernames
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("RelayUsernames.CollectPlatformIds", Number2,
+            ModLog.Every("RelayUsernames.CollectPlatformIds", LogSeconds,
                 $"RelayUsernames.CollectPlatformIds: targetName={targetName}, ids={ids.Count}");
         }
     }
@@ -129,7 +129,7 @@ internal static class RelayUsernames
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("RelayUsernames.AddOnce", Number2, $"RelayUsernames.AddOnce: id={id}, ids={ids.Count}");
+            ModLog.Every("RelayUsernames.AddOnce", LogSeconds, $"RelayUsernames.AddOnce: id={id}, ids={ids.Count}");
         }
     }
 
@@ -151,7 +151,7 @@ internal static class RelayUsernames
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("RelayUsernames.SanitizeUsername", Number2,
+            ModLog.Every("RelayUsernames.SanitizeUsername", LogSeconds,
                 $"RelayUsernames.SanitizeUsername: returns {sanitized} (line 161) - value={value}");
         }
 
@@ -164,7 +164,7 @@ internal static class RelayUsernames
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("RelayUsernames.LimitUsername", Number2,
+            ModLog.Every("RelayUsernames.LimitUsername", LogSeconds,
                 $"RelayUsernames.LimitUsername: returns {limited} (line 188) - value={value}");
         }
 

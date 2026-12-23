@@ -7,6 +7,7 @@ using ValheimDiscordRelay.Features.PlayerDeaths.Domain;
 namespace ValheimDiscordRelay.Benchmarks;
 
 /// <summary>Relay rules that run per chat line, per death, and per captured frame of a clip.</summary>
+// Runs: every frame
 [MemoryDiagnoser]
 public class RelayBenchmarks
 {

@@ -41,7 +41,7 @@ internal static partial class ReportTracker
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportTracker.ResolveHitWeapon", Number2,
+            ModLog.Every("ReportTracker.ResolveHitWeapon", LogSeconds,
                 $"ReportTracker.ResolveHitWeapon: returns {resolved} (line 43) - inputs (hit={hit})");
         }
 
@@ -59,7 +59,7 @@ internal static partial class ReportTracker
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportTracker.ResolveAttackerWeapon", Number2,
+            ModLog.Every("ReportTracker.ResolveAttackerWeapon", LogSeconds,
                 $"ReportTracker.ResolveAttackerWeapon: returns {name} (line 70) - inputs (hit={hit})");
         }
 
@@ -78,7 +78,7 @@ internal static partial class ReportTracker
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportTracker.LocalWeaponName", Number2,
+            ModLog.Every("ReportTracker.LocalWeaponName", LogSeconds,
                 $"ReportTracker.LocalWeaponName: returns {name} (line 92) - inputs (attacker={attacker})");
         }
 
@@ -104,7 +104,7 @@ internal static partial class ReportTracker
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportTracker.WeaponPrefabName", Number2,
+            ModLog.Every("ReportTracker.WeaponPrefabName", LogSeconds,
                 $"ReportTracker.WeaponPrefabName: returns {prefab} (line 115)");
         }
 
@@ -125,7 +125,7 @@ internal static partial class ReportTracker
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportTracker.ResolveWeaponFromZdo", Number2,
+            ModLog.Every("ReportTracker.ResolveWeaponFromZdo", LogSeconds,
                 $"ReportTracker.ResolveWeaponFromZdo: returns {weapon} (line 82) - inputs (attackerId={attackerId})");
         }
 
@@ -147,7 +147,7 @@ internal static partial class ReportTracker
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportTracker.WeaponHeldIn", Number2,
+            ModLog.Every("ReportTracker.WeaponHeldIn", LogSeconds,
                 $"ReportTracker.WeaponHeldIn: returns {name} (line 150) - right={right}, left={left}");
         }
 
@@ -164,7 +164,7 @@ internal static partial class ReportTracker
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportTracker.WeaponNameFromHash", Number2,
+            ModLog.Every("ReportTracker.WeaponNameFromHash", LogSeconds,
                 $"ReportTracker.WeaponNameFromHash: returns {weapon} (line 115) - inputs (hash={hash})");
         }
 
@@ -186,7 +186,7 @@ internal static partial class ReportTracker
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportTracker.WeaponNameOfPrefab", Number2,
+            ModLog.Every("ReportTracker.WeaponNameOfPrefab", LogSeconds,
                 $"ReportTracker.WeaponNameOfPrefab: returns {weapon} (line 175) - inputs (hash={hash})");
         }
 
@@ -200,7 +200,7 @@ internal static partial class ReportTracker
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportTracker.IsWeaponDrop", Number2,
+            ModLog.Every("ReportTracker.IsWeaponDrop", LogSeconds,
                 $"ReportTracker.IsWeaponDrop: returns {weapon} (line 192) - inputs (drop={drop})");
         }
 

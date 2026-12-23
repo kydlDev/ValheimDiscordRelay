@@ -41,7 +41,7 @@ internal sealed partial class ClientCaptureService
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ClientCaptureService.ProcessDeathVideo:152", Number2,
+            ModLog.Every("ClientCaptureService.ProcessDeathVideo:152", LogSeconds,
                 $"ClientCaptureService.ProcessDeathVideo: done (line 152) - inputs (player={player}, " +
                 $"frames={(frames == null ? 0 : frames.Count)})");
         }
@@ -99,7 +99,7 @@ internal sealed partial class ClientCaptureService
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ClientCaptureService.EncodeAndUpload", Number2,
+            ModLog.Every("ClientCaptureService.EncodeAndUpload", LogSeconds,
                 $"ClientCaptureService.EncodeAndUpload: output={job.Output}, frames={frames.Count}");
         }
     }
@@ -137,7 +137,7 @@ internal sealed partial class ClientCaptureService
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ClientCaptureService.UploadDeathVideo", Number2,
+            ModLog.Every("ClientCaptureService.UploadDeathVideo", LogSeconds,
                 $"ClientCaptureService.UploadDeathVideo: outcome={outcome}, player={job.Player}");
         }
     }
@@ -157,7 +157,7 @@ internal sealed partial class ClientCaptureService
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ClientCaptureService.SendFallbackDeathMessage", Number2,
+            ModLog.Every("ClientCaptureService.SendFallbackDeathMessage", LogSeconds,
                 $"ClientCaptureService.SendFallbackDeathMessage: player={job.Player}, quit={QuitRequested}");
         }
     }
@@ -183,7 +183,7 @@ internal sealed partial class ClientCaptureService
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ClientCaptureService.TryDeathAttempt", Number2,
+            ModLog.Every("ClientCaptureService.TryDeathAttempt", LogSeconds,
                 $"ClientCaptureService.TryDeathAttempt: returns {result} (line 215) - attempt={attempt}, " +
                 $"quality={quality}, method={method}");
         }
@@ -208,7 +208,7 @@ internal sealed partial class ClientCaptureService
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ClientCaptureService.JudgeEncodedFile", Number2,
+            ModLog.Every("ClientCaptureService.JudgeEncodedFile", LogSeconds,
                 $"ClientCaptureService.JudgeEncodedFile: returns {result} (line 240) - attempt={attempt}, size={size}");
         }
 
@@ -244,7 +244,7 @@ internal sealed partial class ClientCaptureService
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ClientCaptureService.UploadEncodedFile", Number2,
+            ModLog.Every("ClientCaptureService.UploadEncodedFile", LogSeconds,
                 $"ClientCaptureService.UploadEncodedFile: returns {result} (line 262) - attempt={attempt}, " +
                 $"bytes={fileBytes.Length}");
         }
@@ -281,7 +281,7 @@ internal sealed partial class ClientCaptureService
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ClientCaptureService.CleanUpStaging", Number2,
+            ModLog.Every("ClientCaptureService.CleanUpStaging", LogSeconds,
                 $"ClientCaptureService.CleanUpStaging: frames={frames.Count}");
         }
     }
@@ -294,7 +294,7 @@ internal sealed partial class ClientCaptureService
                        StringComparison.OrdinalIgnoreCase) == 0;
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ClientCaptureService.IsOwnStagingDirectory", Number2,
+            ModLog.Every("ClientCaptureService.IsOwnStagingDirectory", LogSeconds,
                 $"ClientCaptureService.IsOwnStagingDirectory: returns {own} (line 280) - inputs " +
                 $"(stagingDirectory={stagingDirectory})");
         }

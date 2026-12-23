@@ -17,7 +17,7 @@ namespace ValheimDiscordRelay.Features.WeeklyReport.Infrastructure;
 /// </summary>
 internal static class ReportWindowRpc
 {
-    private const double Number2 = 2d;
+    private const double LogSeconds = 2d;
 
     private static ZRoutedRpc _registeredOn;
 
@@ -32,7 +32,7 @@ internal static class ReportWindowRpc
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ReportWindowRpc.Register:31", Number2,
+                ModLog.Every("ReportWindowRpc.Register:31", LogSeconds,
                     $"ReportWindowRpc.Register: returns (line 31) - when rpc == null || ReferenceEquals(rpc, " +
                     $"_registeredOn): rpc={rpc}, _registeredOn={_registeredOn}");
             }
@@ -44,7 +44,7 @@ internal static class ReportWindowRpc
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ReportWindowRpc.Register:34", Number2,
+                ModLog.Every("ReportWindowRpc.Register:34", LogSeconds,
                     $"ReportWindowRpc.Register: returns (line 34) - when ZNet.instance != null && " +
                     $"ZNet.instance.IsDedicated(): ZNet.instance={ZNet.instance}");
             }
@@ -91,7 +91,7 @@ internal static class ReportWindowRpc
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportWindowRpc.RequestSnapshot", Number2,
+            ModLog.Every("ReportWindowRpc.RequestSnapshot", LogSeconds,
                 $"ReportWindowRpc.RequestSnapshot: returns {asked}");
         }
 
@@ -110,7 +110,7 @@ internal static class ReportWindowRpc
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportWindowRpc.AskServer", Number2,
+            ModLog.Every("ReportWindowRpc.AskServer", LogSeconds,
                 $"ReportWindowRpc.AskServer: peer={serverPeer}: returns {canAsk}");
         }
 

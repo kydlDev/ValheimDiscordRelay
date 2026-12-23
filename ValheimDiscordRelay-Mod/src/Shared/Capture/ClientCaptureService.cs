@@ -117,7 +117,7 @@ internal sealed partial class ClientCaptureService : IDisposable
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ClientCaptureService.Dispose", Number2,
+            ModLog.Every("ClientCaptureService.Dispose", LogSeconds,
                 $"ClientCaptureService.Dispose: _deathRecording={_deathRecording}, " +
                 $"_deathProcessing={_deathProcessing}");
         }
@@ -249,7 +249,7 @@ internal sealed partial class ClientCaptureService : IDisposable
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ClientCaptureService.Tick:156", Number2,
+                ModLog.Every("ClientCaptureService.Tick:156", LogSeconds,
                     $"ClientCaptureService.Tick: returns (line 156) - when !RollingBufferWanted: " +
                     $"RollingBufferWanted={RollingBufferWanted}");
             }
@@ -276,7 +276,7 @@ internal sealed partial class ClientCaptureService : IDisposable
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ClientCaptureService.CleanupOldFiles", Number2,
+            ModLog.Every("ClientCaptureService.CleanupOldFiles", LogSeconds,
                 $"ClientCaptureService.CleanupOldFiles: run={run}, _rootDirectory={_rootDirectory}");
         }
     }
@@ -314,7 +314,7 @@ internal sealed partial class ClientCaptureService : IDisposable
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ClientCaptureService.CleanupOldFilesIn", Number2,
+            ModLog.Every("ClientCaptureService.CleanupOldFilesIn", LogSeconds,
                 $"ClientCaptureService.CleanupOldFilesIn: _frameDirectory={_frameDirectory}");
         }
     }
@@ -343,7 +343,7 @@ internal sealed partial class ClientCaptureService : IDisposable
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ClientCaptureService.DeleteOldFiles", Number2,
+            ModLog.Every("ClientCaptureService.DeleteOldFiles", LogSeconds,
                 $"ClientCaptureService.DeleteOldFiles: what={what}, files={files.Length}, cutoff={cutoff}");
         }
     }
@@ -372,7 +372,7 @@ internal sealed partial class ClientCaptureService : IDisposable
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ClientCaptureService.DeleteOldDirectories", Number2,
+            ModLog.Every("ClientCaptureService.DeleteOldDirectories", LogSeconds,
                 $"ClientCaptureService.DeleteOldDirectories: directories={directories.Length}, cutoff={cutoff}");
         }
     }
@@ -381,14 +381,15 @@ internal sealed partial class ClientCaptureService : IDisposable
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ClientCaptureService.SafeDelete", Number2, $"ClientCaptureService.SafeDelete(file={file})");
+            ModLog.Every("ClientCaptureService.SafeDelete", LogSeconds, $"ClientCaptureService.SafeDelete(file" +
+                $"={file})");
         }
 
         if (string.IsNullOrWhiteSpace(file))
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ClientCaptureService.SafeDelete:230", Number2,
+                ModLog.Every("ClientCaptureService.SafeDelete:230", LogSeconds,
                     $"ClientCaptureService.SafeDelete: returns (line 230) - inputs (file={file})");
             }
 
@@ -421,7 +422,7 @@ internal sealed partial class ClientCaptureService : IDisposable
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ClientCaptureService.DebugLog", Number2, $"ClientCaptureService.DebugLog(line={line})");
+            ModLog.Every("ClientCaptureService.DebugLog", LogSeconds, $"ClientCaptureService.DebugLog(line={line})");
         }
 
         RelayDiagnostics.Debug("[DeathVideo] " + line);

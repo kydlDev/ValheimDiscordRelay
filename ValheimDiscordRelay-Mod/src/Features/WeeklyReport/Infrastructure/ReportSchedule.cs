@@ -14,7 +14,7 @@ namespace ValheimDiscordRelay.Features.WeeklyReport.Infrastructure;
 /// </summary>
 internal static class ReportSchedule
 {
-    private const double Number2 = 2d;
+    private const double LogSeconds = 2d;
     private const int Number14 = 14;
 
     /// <summary>
@@ -25,7 +25,7 @@ internal static class ReportSchedule
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("DeliveryBatch.NextDueUtc", Number2,
+            ModLog.Every("DeliveryBatch.NextDueUtc", LogSeconds,
                 $"DeliveryBatch.NextDueUtc(periodStartUtc={periodStartUtc})");
         }
 
@@ -47,7 +47,7 @@ internal static class ReportSchedule
                 DateTimeOffset toUniversalTime = candidate.ToUniversalTime();
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("DeliveryBatch.NextDueUtc:204", Number2,
+                    ModLog.Every("DeliveryBatch.NextDueUtc:204", LogSeconds,
                         $"DeliveryBatch.NextDueUtc: returns {toUniversalTime} (line 204)");
                 }
 
@@ -59,7 +59,7 @@ internal static class ReportSchedule
             DateTimeOffset addDays = periodStartUtc.AddDays(7);
             if (RuleLog.IsOn())
             {
-                ModLog.Every("DeliveryBatch.NextDueUtc:207", Number2,
+                ModLog.Every("DeliveryBatch.NextDueUtc:207", LogSeconds,
                     $"DeliveryBatch.NextDueUtc: returns {addDays} (line 207)");
             }
 
@@ -71,7 +71,7 @@ internal static class ReportSchedule
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("DeliveryBatch.AnyTrue", Number2, $"DeliveryBatch.AnyTrue(values={values})");
+            ModLog.Every("DeliveryBatch.AnyTrue", LogSeconds, $"DeliveryBatch.AnyTrue(values={values})");
         }
 
         foreach (bool value in values)
@@ -80,7 +80,7 @@ internal static class ReportSchedule
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("DeliveryBatch.AnyTrue:422", Number2,
+                    ModLog.Every("DeliveryBatch.AnyTrue:422", LogSeconds,
                         $"DeliveryBatch.AnyTrue: returns true (line 422) - inputs (values={values})");
                 }
 
@@ -91,7 +91,7 @@ internal static class ReportSchedule
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("DeliveryBatch.AnyTrue:425", Number2,
+                ModLog.Every("DeliveryBatch.AnyTrue:425", LogSeconds,
                     $"DeliveryBatch.AnyTrue: returns false (line 425) - inputs (values={values})");
             }
 
@@ -103,7 +103,7 @@ internal static class ReportSchedule
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("DeliveryBatch.LogReportSummary", Number2,
+            ModLog.Every("DeliveryBatch.LogReportSummary", LogSeconds,
                 $"DeliveryBatch.LogReportSummary(snapshot={snapshot}, isTest={isTest}, messageCount={messageCount})");
         }
 
@@ -121,7 +121,7 @@ internal static class ReportSchedule
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("DeliveryBatch.ClearTestSetting", Number2,
+            ModLog.Every("DeliveryBatch.ClearTestSetting", LogSeconds,
                 $"DeliveryBatch.ClearTestSetting: test setting present={ReportConfig.SendTestReport != null}");
         }
 

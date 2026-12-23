@@ -129,7 +129,7 @@ public sealed partial class ReportWindow
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ReportWindow.FinishResize:313", Number2,
+                ModLog.Every("ReportWindow.FinishResize:313", LogSeconds,
                     $"ReportWindow.FinishResize: returns (line 313) - when !_resizing: _resizing={_resizing}");
             }
 

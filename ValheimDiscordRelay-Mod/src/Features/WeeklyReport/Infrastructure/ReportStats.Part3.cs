@@ -48,7 +48,7 @@ internal static partial class ReportStats
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportStats.SaveLocked", Number2,
+            ModLog.Every("ReportStats.SaveLocked", LogSeconds,
                 $"ReportStats.SaveLocked: path={_path}, still to save={_dirty}");
         }
     }
@@ -75,7 +75,7 @@ internal static partial class ReportStats
         AppendCountsLocked(sb, "mobdeath", player => player.DeathsByMob);
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportStats.AppendPlayersLocked", Number2,
+            ModLog.Every("ReportStats.AppendPlayersLocked", LogSeconds,
                 $"ReportStats.AppendPlayersLocked: {Players.Count} player(s), {sb.Length} characters");
         }
     }
@@ -103,7 +103,7 @@ internal static partial class ReportStats
         AppendCountsLocked(sb, "deathcause", player => player.DeathCauses);
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportStats.AppendHitsLocked", Number2,
+            ModLog.Every("ReportStats.AppendHitsLocked", LogSeconds,
                 $"ReportStats.AppendHitsLocked: {Players.Count} player(s), {sb.Length} characters");
         }
     }
@@ -134,7 +134,7 @@ internal static partial class ReportStats
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportStats.AppendBossesLocked", Number2,
+            ModLog.Every("ReportStats.AppendBossesLocked", LogSeconds,
                 $"ReportStats.AppendBossesLocked: {BossKills.Count} kill(s), {BossFights.Count} open fight(s)");
         }
     }
@@ -151,7 +151,7 @@ internal static partial class ReportStats
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportStats.AppendCountsLocked", Number2,
+            ModLog.Every("ReportStats.AppendCountsLocked", LogSeconds,
                 $"ReportStats.AppendCountsLocked: kind={kind}, {sb.Length} characters");
         }
     }
@@ -168,7 +168,7 @@ internal static partial class ReportStats
         sb.Append('\n');
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportStats.AppendRow", Number2,
+            ModLog.Every("ReportStats.AppendRow", LogSeconds,
                 $"ReportStats.AppendRow: {kind} with {values.Length} value(s)");
         }
     }
@@ -178,7 +178,7 @@ internal static partial class ReportStats
         string escaped = Uri.EscapeDataString(text ?? string.Empty);
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportStats.Escaped", Number2, $"ReportStats.Escaped: returns {escaped}");
+            ModLog.Every("ReportStats.Escaped", LogSeconds, $"ReportStats.Escaped: returns {escaped}");
         }
 
         return escaped;
@@ -189,7 +189,7 @@ internal static partial class ReportStats
         string text = number.ToString(CultureInfo.InvariantCulture);
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportStats.Text", Number2, $"ReportStats.Text: returns {text}");
+            ModLog.Every("ReportStats.Text", LogSeconds, $"ReportStats.Text: returns {text}");
         }
 
         return text;
@@ -200,7 +200,7 @@ internal static partial class ReportStats
         string text = number.ToString("R", CultureInfo.InvariantCulture);
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportStats.Text", Number2, $"ReportStats.Text: returns {text}");
+            ModLog.Every("ReportStats.Text", LogSeconds, $"ReportStats.Text: returns {text}");
         }
 
         return text;

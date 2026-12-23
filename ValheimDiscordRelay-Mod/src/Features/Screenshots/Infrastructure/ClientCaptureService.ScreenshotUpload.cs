@@ -20,7 +20,7 @@ internal sealed partial class ClientCaptureService
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ClientCaptureService.EncodeScreenshotPng", Number2,
+            ModLog.Every("ClientCaptureService.EncodeScreenshotPng", LogSeconds,
                 $"ClientCaptureService.EncodeScreenshotPng(rgb24={rgb24}, width={width}, height={height})");
         }
 
@@ -38,7 +38,7 @@ internal sealed partial class ClientCaptureService
             byte[] encodeScreenshotPng = image;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ClientCaptureService.EncodeScreenshotPng:30", Number2,
+                ModLog.Every("ClientCaptureService.EncodeScreenshotPng:30", LogSeconds,
                     $"ClientCaptureService.EncodeScreenshotPng: returns {encodeScreenshotPng} (line 30)");
             }
 
@@ -51,7 +51,7 @@ internal sealed partial class ClientCaptureService
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ClientCaptureService.QueueScreenshotUpload", Number2,
+            ModLog.Every("ClientCaptureService.QueueScreenshotUpload", LogSeconds,
                 $"ClientCaptureService.QueueScreenshotUpload(webhook set={webhook.Length > 0}, " +
                 $"playerName={playerName}, image={image}, extension={extension}, contentType={contentType}, " +
                 $"filenameSuffix={filenameSuffix})");
@@ -84,7 +84,7 @@ internal sealed partial class ClientCaptureService
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ClientCaptureService.EnsureScreenshotEncodeTexture", Number2,
+            ModLog.Every("ClientCaptureService.EnsureScreenshotEncodeTexture", LogSeconds,
                 $"ClientCaptureService.EnsureScreenshotEncodeTexture(width={width}, height={height})");
         }
 
@@ -92,7 +92,7 @@ internal sealed partial class ClientCaptureService
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ClientCaptureService.EnsureScreenshotEncodeTexture:55", Number2,
+                ModLog.Every("ClientCaptureService.EnsureScreenshotEncodeTexture:55", LogSeconds,
                     $"ClientCaptureService.EnsureScreenshotEncodeTexture: returns (line 55) - inputs (width={width}, " +
                     $"height={height})");
             }

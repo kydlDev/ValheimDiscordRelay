@@ -18,7 +18,7 @@ internal sealed partial class WebhookWorker
     private const int Number500 = 500;
     private const int Number300 = 300;
 
-    private const double Number2 = 2d;
+    private const double LogSeconds = 2d;
     private const int Number400 = 400;
     private const int Number599 = 599;
     private const int Number429 = 429;
@@ -177,7 +177,7 @@ internal sealed partial class WebhookWorker
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("SendOutcome.Send", Number2,
+            ModLog.Every("SendOutcome.Send", LogSeconds,
                 $"SendOutcome.Send: returns {outcome} (line 468) - item={item}, timeoutMs={timeoutMs}");
         }
 
@@ -210,7 +210,7 @@ internal sealed partial class WebhookWorker
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("WebhookWorker.Post", Number2,
+            ModLog.Every("WebhookWorker.Post", LogSeconds,
                 $"WebhookWorker.Post: returns {response} (line 410) - bytes={data.Length}, timeoutMs={timeoutMs}");
         }
 
@@ -242,7 +242,7 @@ internal sealed partial class WebhookWorker
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("WebhookWorker.JudgeStatus", Number2,
+            ModLog.Every("WebhookWorker.JudgeStatus", LogSeconds,
                 $"WebhookWorker.JudgeStatus: returns {outcome} (line 418) - status={status}");
         }
 
@@ -273,7 +273,7 @@ internal sealed partial class WebhookWorker
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("WebhookWorker.JudgeFailure", Number2,
+            ModLog.Every("WebhookWorker.JudgeFailure", LogSeconds,
                 $"WebhookWorker.JudgeFailure: returns {outcome} (line 433) - status={status}");
         }
 
@@ -316,7 +316,7 @@ internal sealed partial class WebhookWorker
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("WebhookWorker.FallbackOrFail", Number2,
+            ModLog.Every("WebhookWorker.FallbackOrFail", LogSeconds,
                 $"WebhookWorker.FallbackOrFail: returns {outcome} (line 452) - status={status}, fallback={fallback}");
         }
 

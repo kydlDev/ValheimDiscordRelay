@@ -39,7 +39,7 @@ internal sealed partial class ClientCaptureService
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ClientCaptureService.BeginBossVideo", Number2,
+            ModLog.Every("ClientCaptureService.BeginBossVideo", LogSeconds,
                 $"ClientCaptureService.BeginBossVideo: returns {started} (line 31) - inputs (bossName={bossName}, " +
                 $"avatar={avatar}, announceKey={announceKey}, remoteOwner={remoteOwner})");
         }
@@ -62,7 +62,7 @@ internal sealed partial class ClientCaptureService
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ClientCaptureService.CanStartBossVideo", Number2,
+            ModLog.Every("ClientCaptureService.CanStartBossVideo", LogSeconds,
                 $"ClientCaptureService.CanStartBossVideo: returns {ok} - inputs (bossName={bossName}, " +
                 $"remoteOwner={remoteOwner}, wanted={wanted})");
         }
@@ -75,7 +75,7 @@ internal sealed partial class ClientCaptureService
         bool wanted = BossConfig.ClientOn && BossConfig.On && BossConfig.VideoEnabled.Value;
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ClientCaptureService.VideoWanted", Number2, $"ClientCaptureService.VideoWanted: {wanted}");
+            ModLog.Every("ClientCaptureService.VideoWanted", LogSeconds, $"ClientCaptureService.VideoWanted: {wanted}");
         }
 
         return wanted;
@@ -91,7 +91,7 @@ internal sealed partial class ClientCaptureService
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ClientCaptureService.HasBossWebhook", Number2,
+            ModLog.Every("ClientCaptureService.HasBossWebhook", LogSeconds,
                 $"ClientCaptureService.HasBossWebhook(remoteOwner={remoteOwner}): returns {set}");
         }
 
@@ -110,7 +110,7 @@ internal sealed partial class ClientCaptureService
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ClientCaptureService.WarnBossWebhookEmpty", Number2,
+            ModLog.Every("ClientCaptureService.WarnBossWebhookEmpty", LogSeconds,
                 $"ClientCaptureService.WarnBossWebhookEmpty: remoteOwner={remoteOwner}, " +
                 $"warned={_warnedBossWebhookEmpty}");
         }
@@ -137,7 +137,7 @@ internal sealed partial class ClientCaptureService
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ClientCaptureService.CanRecordAsLastAttacker", Number2,
+            ModLog.Every("ClientCaptureService.CanRecordAsLastAttacker", LogSeconds,
                 $"ClientCaptureService.CanRecordAsLastAttacker: returns {can} (line 112) - inputs " +
                 $"(bossName={bossName}, haveFrames={haveFrames})");
         }
@@ -175,7 +175,7 @@ internal sealed partial class ClientCaptureService
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ClientCaptureService.MarkBossRecording", Number2,
+            ModLog.Every("ClientCaptureService.MarkBossRecording", LogSeconds,
                 $"ClientCaptureService.MarkBossRecording: bossName={bossName}, shared={_bossUsesSharedFrames}, " +
                 $"remoteOwner={remoteOwner}");
         }
@@ -185,7 +185,7 @@ internal sealed partial class ClientCaptureService
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ClientCaptureService.FinishBossRecording", Number2,
+            ModLog.Every("ClientCaptureService.FinishBossRecording", LogSeconds,
                 $"ClientCaptureService.FinishBossRecording(bossName={bossName})");
         }
 
@@ -243,7 +243,7 @@ internal sealed partial class ClientCaptureService
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ClientCaptureService.AbandonBossRecording", Number2,
+            ModLog.Every("ClientCaptureService.AbandonBossRecording", LogSeconds,
                 $"ClientCaptureService.AbandonBossRecording: bossRecording={_bossRecording}");
         }
     }
@@ -280,7 +280,7 @@ internal sealed partial class ClientCaptureService
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ClientCaptureService.EncodeBossFrames", Number2,
+            ModLog.Every("ClientCaptureService.EncodeBossFrames", LogSeconds,
                 $"ClientCaptureService.EncodeBossFrames: bossName={bossName}, frames={selected.Count}, fps={fps}");
         }
     }
@@ -311,7 +311,7 @@ internal sealed partial class ClientCaptureService
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ClientCaptureService.SelectSharedBossFrames", Number2,
+            ModLog.Every("ClientCaptureService.SelectSharedBossFrames", LogSeconds,
                 $"ClientCaptureService.SelectSharedBossFrames: returns {selected.Count} frames (line 292)");
         }
 
@@ -340,7 +340,7 @@ internal sealed partial class ClientCaptureService
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ClientCaptureService.TakeOwnBossFrames", Number2,
+            ModLog.Every("ClientCaptureService.TakeOwnBossFrames", LogSeconds,
                 $"ClientCaptureService.TakeOwnBossFrames: returns {selected.Count} frames (line 318)");
         }
 
@@ -375,7 +375,7 @@ internal sealed partial class ClientCaptureService
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ClientCaptureService.QueueBossJob", Number2,
+            ModLog.Every("ClientCaptureService.QueueBossJob", LogSeconds,
                 $"ClientCaptureService.QueueBossJob: frames={selected.Count}, bossName={job.BossName}");
         }
     }
@@ -384,7 +384,7 @@ internal sealed partial class ClientCaptureService
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ClientCaptureService.DisposeBossVideo", Number2,
+            ModLog.Every("ClientCaptureService.DisposeBossVideo", LogSeconds,
                 $"ClientCaptureService.DisposeBossVideo: _bossRecording={_bossRecording}, " +
                 $"_bossProcessing={_bossProcessing}");
         }
@@ -415,7 +415,7 @@ internal sealed partial class ClientCaptureService
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ClientCaptureService.ReleasePipeline", Number2,
+            ModLog.Every("ClientCaptureService.ReleasePipeline", LogSeconds,
                 $"ClientCaptureService.ReleasePipeline: released={held != null}");
         }
     }

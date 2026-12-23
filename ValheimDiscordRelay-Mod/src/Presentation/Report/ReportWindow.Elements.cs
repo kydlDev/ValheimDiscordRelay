@@ -18,7 +18,7 @@ public sealed partial class ReportWindow
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportWindow.ResetBox", Number2, $"ReportWindow.ResetBox(element={element})");
+            ModLog.Every("ReportWindow.ResetBox", LogSeconds, $"ReportWindow.ResetBox(element={element})");
         }
 
         IStyle s = element.style;
@@ -45,7 +45,7 @@ public sealed partial class ReportWindow
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportWindow.SetBorderWidth", Number2,
+            ModLog.Every("ReportWindow.SetBorderWidth", LogSeconds,
                 $"ReportWindow.SetBorderWidth(element={element}, width={width})");
         }
 
@@ -60,7 +60,7 @@ public sealed partial class ReportWindow
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportWindow.FillParent", Number2, $"ReportWindow.FillParent(element={element})");
+            ModLog.Every("ReportWindow.FillParent", LogSeconds, $"ReportWindow.FillParent(element={element})");
         }
 
         IStyle s = element.style;
@@ -79,7 +79,7 @@ public sealed partial class ReportWindow
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportWindow.MakeLabel", Number2, $"ReportWindow.MakeLabel(entry={entry})");
+            ModLog.Every("ReportWindow.MakeLabel", LogSeconds, $"ReportWindow.MakeLabel(entry={entry})");
         }
 
         var label = new Label(entry);
@@ -102,7 +102,7 @@ public sealed partial class ReportWindow
             Label makeLabel = label;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ReportWindow.MakeLabel:86", Number2,
+                ModLog.Every("ReportWindow.MakeLabel:86", LogSeconds,
                     $"ReportWindow.MakeLabel: returns {makeLabel} (line 86)");
             }
 
@@ -117,7 +117,7 @@ public sealed partial class ReportWindow
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportWindow.MakeRow", Number2, $"ReportWindow.MakeRow(cssClass={cssClass})");
+            ModLog.Every("ReportWindow.MakeRow", LogSeconds, $"ReportWindow.MakeRow(cssClass={cssClass})");
         }
 
         var row = new VisualElement();
@@ -135,7 +135,7 @@ public sealed partial class ReportWindow
             VisualElement makeRow = row;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ReportWindow.MakeRow:102", Number2,
+                ModLog.Every("ReportWindow.MakeRow:102", LogSeconds,
                     $"ReportWindow.MakeRow: returns {makeRow} (line 102)");
             }
 
@@ -150,7 +150,7 @@ public sealed partial class ReportWindow
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportWindow.MakeFlexRow", Number2, $"ReportWindow.MakeFlexRow(cssClass={cssClass})");
+            ModLog.Every("ReportWindow.MakeFlexRow", LogSeconds, $"ReportWindow.MakeFlexRow(cssClass={cssClass})");
         }
 
         var row = new VisualElement();
@@ -168,7 +168,7 @@ public sealed partial class ReportWindow
             VisualElement makeFlexRow = row;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ReportWindow.MakeFlexRow:120", Number2,
+                ModLog.Every("ReportWindow.MakeFlexRow:120", LogSeconds,
                     $"ReportWindow.MakeFlexRow: returns {makeFlexRow} (line 120)");
             }
 
@@ -184,7 +184,7 @@ public sealed partial class ReportWindow
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportWindow.WrappedCell", Number2,
+            ModLog.Every("ReportWindow.WrappedCell", LogSeconds,
                 $"ReportWindow.WrappedCell(entry={entry}, baseClass={baseClass}, state={state})");
         }
 
@@ -206,7 +206,7 @@ public sealed partial class ReportWindow
             Label wrappedCell = cell;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ReportWindow.WrappedCell:142", Number2,
+                ModLog.Every("ReportWindow.WrappedCell:142", LogSeconds,
                     $"ReportWindow.WrappedCell: returns {wrappedCell} (line 142)");
             }
 
@@ -222,7 +222,7 @@ public sealed partial class ReportWindow
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportWindow.WrappedNameCell", Number2,
+            ModLog.Every("ReportWindow.WrappedNameCell", LogSeconds,
                 $"ReportWindow.WrappedNameCell(entry={entry}, baseClass={baseClass}, state={state}, " +
                 $"minWidth={minWidth})");
         }
@@ -233,7 +233,7 @@ public sealed partial class ReportWindow
             Label wrappedNameCell = cell;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ReportWindow.WrappedNameCell:154", Number2,
+                ModLog.Every("ReportWindow.WrappedNameCell:154", LogSeconds,
                     $"ReportWindow.WrappedNameCell: returns {wrappedNameCell} (line 154)");
             }
 
@@ -249,7 +249,7 @@ public sealed partial class ReportWindow
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportWindow.WrappedFixedCell", Number2,
+            ModLog.Every("ReportWindow.WrappedFixedCell", LogSeconds,
                 $"ReportWindow.WrappedFixedCell(entry={entry}, baseClass={baseClass}, right={right}, width={width}, " +
                 $"state={state})");
         }
@@ -275,7 +275,7 @@ public sealed partial class ReportWindow
             Label wrappedFixedCell = cell;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ReportWindow.WrappedFixedCell:177", Number2,
+                ModLog.Every("ReportWindow.WrappedFixedCell:177", LogSeconds,
                     $"ReportWindow.WrappedFixedCell: returns {wrappedFixedCell} (line 177)");
             }
 
@@ -291,7 +291,7 @@ public sealed partial class ReportWindow
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportWindow.WrappedPercentCell", Number2,
+            ModLog.Every("ReportWindow.WrappedPercentCell", LogSeconds,
                 $"ReportWindow.WrappedPercentCell(text={text}, baseClass={baseClass}, right={right}, " +
                 $"percent={percent}, state={state})");
         }
@@ -317,7 +317,7 @@ public sealed partial class ReportWindow
             Label wrappedPercentCell = cell;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ReportWindow.WrappedPercentCell:200", Number2,
+                ModLog.Every("ReportWindow.WrappedPercentCell:200", LogSeconds,
                     $"ReportWindow.WrappedPercentCell: returns {wrappedPercentCell} (line 200)");
             }
 
@@ -329,7 +329,7 @@ public sealed partial class ReportWindow
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportWindow.MakeBlock", Number2, $"ReportWindow.MakeBlock(height={height})");
+            ModLog.Every("ReportWindow.MakeBlock", LogSeconds, $"ReportWindow.MakeBlock(height={height})");
         }
 
         var block = new VisualElement();
@@ -340,7 +340,7 @@ public sealed partial class ReportWindow
             VisualElement makeBlock = block;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ReportWindow.MakeBlock:210", Number2,
+                ModLog.Every("ReportWindow.MakeBlock:210", LogSeconds,
                     $"ReportWindow.MakeBlock: returns {makeBlock} (line 210)");
             }
 
@@ -357,7 +357,7 @@ public sealed partial class ReportWindow
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportWindow.RowCell", Number2,
+            ModLog.Every("ReportWindow.RowCell", LogSeconds,
                 $"ReportWindow.RowCell(entry={entry}, baseClass={baseClass}, right={right}, width={width}, " +
                 $"widthIsPercent={widthIsPercent}, state={state})");
         }
@@ -390,7 +390,7 @@ public sealed partial class ReportWindow
             Label rowCell = cell;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ReportWindow.RowCell:240", Number2,
+                ModLog.Every("ReportWindow.RowCell:240", LogSeconds,
                     $"ReportWindow.RowCell: returns {rowCell} (line 240)");
             }
 
@@ -402,14 +402,15 @@ public sealed partial class ReportWindow
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportWindow.Pixels", Number2, $"ReportWindow.Pixels(value={value})");
+            ModLog.Every("ReportWindow.Pixels", LogSeconds, $"ReportWindow.Pixels(value={value})");
         }
 
         {
             var pixels = new Length(value, LengthUnit.Pixel);
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ReportWindow.Pixels:246", Number2, $"ReportWindow.Pixels: returns {pixels} (line 246)");
+                ModLog.Every("ReportWindow.Pixels:246", LogSeconds, $"ReportWindow.Pixels: returns {pixels} (line " +
+                    $"246)");
             }
 
             return pixels;
@@ -420,14 +421,14 @@ public sealed partial class ReportWindow
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportWindow.Percent", Number2, $"ReportWindow.Percent(value={value})");
+            ModLog.Every("ReportWindow.Percent", LogSeconds, $"ReportWindow.Percent(value={value})");
         }
 
         {
             var percentResult = new Length(value, LengthUnit.Percent);
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ReportWindow.Percent:252", Number2,
+                ModLog.Every("ReportWindow.Percent:252", LogSeconds,
                     $"ReportWindow.Percent: returns {percentResult} (line 252)");
             }
 

@@ -13,7 +13,7 @@ namespace ValheimDiscordRelay.Shared;
 /// </summary>
 internal static class HttpSecurity
 {
-    private const double Number2 = 2d;
+    private const double LogSeconds = 2d;
 
     private static readonly object Sync = new();
     private static volatile bool _done;
@@ -29,7 +29,7 @@ internal static class HttpSecurity
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("HttpSecurity.EnsureTls12:26", Number2,
+                ModLog.Every("HttpSecurity.EnsureTls12:26", LogSeconds,
                     $"HttpSecurity.EnsureTls12: returns (line 26) - when _done: _done={_done}");
             }
 
@@ -42,7 +42,7 @@ internal static class HttpSecurity
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("HttpSecurity.EnsureTls12:31", Number2,
+                    ModLog.Every("HttpSecurity.EnsureTls12:31", LogSeconds,
                         $"HttpSecurity.EnsureTls12: returns (line 31) - when _done: _done={_done}");
                 }
 

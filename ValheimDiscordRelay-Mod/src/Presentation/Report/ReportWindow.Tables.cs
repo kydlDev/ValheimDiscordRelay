@@ -44,7 +44,7 @@ public sealed partial class ReportWindow
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ReportWindow.BuildMobsKilled:41", Number2,
+                ModLog.Every("ReportWindow.BuildMobsKilled:41", LogSeconds,
                     $"ReportWindow.BuildMobsKilled: returns true (line 41) - returns {true}");
             }
 
@@ -84,7 +84,7 @@ public sealed partial class ReportWindow
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportWindow.AddMobsKilledTable", Number2,
+            ModLog.Every("ReportWindow.AddMobsKilledTable", LogSeconds,
                 $"ReportWindow.AddMobsKilledTable: title={title}, rows={top.Length}, serverTable={serverTable}");
         }
     }
@@ -110,7 +110,7 @@ public sealed partial class ReportWindow
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportWindow.AddMobsKilledRow", Number2,
+            ModLog.Every("ReportWindow.AddMobsKilledRow", LogSeconds,
                 $"ReportWindow.AddMobsKilledRow: name={entry.Key}, amount={entry.Value}, hitText={hitText}");
         }
     }
@@ -128,7 +128,7 @@ public sealed partial class ReportWindow
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportWindow.UsableMobHit", Number2,
+            ModLog.Every("ReportWindow.UsableMobHit", LogSeconds,
                 $"ReportWindow.UsableMobHit: returns {usable} (line 101) - key={key}, details={details}");
         }
 
@@ -146,7 +146,7 @@ public sealed partial class ReportWindow
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportWindow.AddTableHeading", Number2, $"ReportWindow.AddTableHeading: title={title}");
+            ModLog.Every("ReportWindow.AddTableHeading", LogSeconds, $"ReportWindow.AddTableHeading: title={title}");
         }
     }
 
@@ -166,7 +166,7 @@ public sealed partial class ReportWindow
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportWindow.NameColumnWidth", Number2,
+            ModLog.Every("ReportWindow.NameColumnWidth", LogSeconds,
                 $"ReportWindow.NameColumnWidth: returns {width} (line 80) - rows={top.Length}");
         }
 
@@ -181,7 +181,7 @@ public sealed partial class ReportWindow
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportWindow.AddEmptyRow", Number2, $"ReportWindow.AddEmptyRow: entry={entry}");
+            ModLog.Every("ReportWindow.AddEmptyRow", LogSeconds, $"ReportWindow.AddEmptyRow: entry={entry}");
         }
     }
 
@@ -191,7 +191,7 @@ public sealed partial class ReportWindow
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportWindow.RowStyle", Number2,
+            ModLog.Every("ReportWindow.RowStyle", LogSeconds,
                 $"ReportWindow.RowStyle: returns {style} (line 90) - index={index}");
         }
 
@@ -211,7 +211,7 @@ public sealed partial class ReportWindow
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportWindow.NamedIn", Number2,
+            ModLog.Every("ReportWindow.NamedIn", LogSeconds,
                 $"ReportWindow.NamedIn: returns {named} (line 120) - key={key}, details={details}");
         }
 
@@ -234,7 +234,7 @@ public sealed partial class ReportWindow
             float mobsKilledContentHeight = height;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ReportWindow.MobsKilledContentHeight:110", Number2,
+                ModLog.Every("ReportWindow.MobsKilledContentHeight:110", LogSeconds,
                     $"ReportWindow.MobsKilledContentHeight: returns {mobsKilledContentHeight} (line 110)");
             }
 
@@ -246,14 +246,14 @@ public sealed partial class ReportWindow
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportWindow.MobsTableHeight", Number2, $"ReportWindow.MobsTableHeight(rows={rows})");
+            ModLog.Every("ReportWindow.MobsTableHeight", LogSeconds, $"ReportWindow.MobsTableHeight(rows={rows})");
         }
 
         {
             float mobsTableHeight = TableHeadingHeight + HeaderHeight + Mathf.Max(1, rows) * RowHeight + TableGap;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ReportWindow.MobsTableHeight:116", Number2,
+                ModLog.Every("ReportWindow.MobsTableHeight:116", LogSeconds,
                     $"ReportWindow.MobsTableHeight: returns {mobsTableHeight} (line 116)");
             }
 
@@ -265,14 +265,14 @@ public sealed partial class ReportWindow
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportWindow.EstimateTextWidth", Number2, $"ReportWindow.EstimateTextWidth(text={text})");
+            ModLog.Every("ReportWindow.EstimateTextWidth", LogSeconds, $"ReportWindow.EstimateTextWidth(text={text})");
         }
 
         {
             float estimateTextWidth = (text == null ? 0 : text.Length) * EstimatedCharWidth + EstimatedCellPadding;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ReportWindow.EstimateTextWidth:122", Number2,
+                ModLog.Every("ReportWindow.EstimateTextWidth:122", LogSeconds,
                     $"ReportWindow.EstimateTextWidth: returns {estimateTextWidth} (line 122)");
             }
 
@@ -303,7 +303,7 @@ public sealed partial class ReportWindow
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ReportWindow.BuildKillerMobs:144", Number2,
+                ModLog.Every("ReportWindow.BuildKillerMobs:144", LogSeconds,
                     $"ReportWindow.BuildKillerMobs: returns true (line 144) - returns {true}");
             }
 
@@ -345,7 +345,7 @@ public sealed partial class ReportWindow
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportWindow.AddKillerMobsTable", Number2,
+            ModLog.Every("ReportWindow.AddKillerMobsTable", LogSeconds,
                 $"ReportWindow.AddKillerMobsTable: title={title}, rows={top.Length}, serverTable={serverTable}");
         }
     }
@@ -369,7 +369,7 @@ public sealed partial class ReportWindow
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportWindow.AddKillerMobsRow", Number2,
+            ModLog.Every("ReportWindow.AddKillerMobsRow", LogSeconds,
                 $"ReportWindow.AddKillerMobsRow: name={entry.Key}, amount={entry.Value}, who={who}");
         }
     }
@@ -390,7 +390,7 @@ public sealed partial class ReportWindow
             float killerMobsContentHeight = height;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ReportWindow.KillerMobsContentHeight:207", Number2,
+                ModLog.Every("ReportWindow.KillerMobsContentHeight:207", LogSeconds,
                     $"ReportWindow.KillerMobsContentHeight: returns {killerMobsContentHeight} (line 207)");
             }
 

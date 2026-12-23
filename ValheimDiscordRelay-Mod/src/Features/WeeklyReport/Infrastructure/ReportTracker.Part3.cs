@@ -34,7 +34,7 @@ internal static partial class ReportTracker
         string cause = named.Length > 0 ? BossCatalog.CapitalizeFirst(named) : CauseInText(deathText, playerName);
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportTracker.ResolveDeathCause", Number2,
+            ModLog.Every("ReportTracker.ResolveDeathCause", LogSeconds,
                 $"ReportTracker.ResolveDeathCause: killer={killerName}, environment={environmentCause}: returns " +
                 $"{cause}");
         }
@@ -59,7 +59,7 @@ internal static partial class ReportTracker
         string cause = found == null ? "Unknown / environment" : found[1];
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportTracker.CauseInText", Number2,
+            ModLog.Every("ReportTracker.CauseInText", LogSeconds,
                 $"ReportTracker.CauseInText: text={text}: returns {cause}");
         }
 

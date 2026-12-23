@@ -11,7 +11,7 @@ namespace ValheimDiscordRelay.Features.PlayerDeaths.Domain;
 /// </summary>
 internal static class DeathQuoteLists
 {
-    private const double Number2 = 2d;
+    private const double LogSeconds = 2d;
 
     private static readonly Dictionary<DeathQuoteKind, Func<QuotePool>> Pools = new()
     {
@@ -45,7 +45,7 @@ internal static class DeathQuoteLists
         QuotePool quotes = pool();
         if (RuleLog.IsOn())
         {
-            RuleLog.Every("DeathQuoteLists.For", Number2, $"DeathQuoteLists.For: kind={kind}: returns {quotes}");
+            RuleLog.Every("DeathQuoteLists.For", LogSeconds, $"DeathQuoteLists.For: kind={kind}: returns {quotes}");
         }
 
         return quotes;

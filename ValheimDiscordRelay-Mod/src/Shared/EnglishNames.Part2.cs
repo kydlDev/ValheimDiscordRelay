@@ -11,7 +11,7 @@ namespace ValheimDiscordRelay.Shared;
 
 internal static partial class EnglishNames
 {
-    private const double Number2 = 2d;
+    private const double LogSeconds = 2d;
     private const int Number5 = 5;
     private const int Number512 = 512;
 
@@ -47,7 +47,7 @@ internal static partial class EnglishNames
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("EnglishNames.TryGameEnglish", Number2,
+            ModLog.Every("EnglishNames.TryGameEnglish", LogSeconds,
                 $"EnglishNames.TryGameEnglish: returns {result} (line 284) - key={key}");
         }
 
@@ -83,7 +83,7 @@ internal static partial class EnglishNames
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("EnglishNames.CachedGameText", Number2,
+            ModLog.Every("EnglishNames.CachedGameText", LogSeconds,
                 $"EnglishNames.CachedGameText: returns {cached} (line 269) - key={key}, language={language}");
         }
 
@@ -95,7 +95,7 @@ internal static partial class EnglishNames
         bool isKey = text.Length > 1 && text[0] == '$';
         if (RuleLog.IsOn())
         {
-            ModLog.Every("EnglishNames.IsKey", Number2,
+            ModLog.Every("EnglishNames.IsKey", LogSeconds,
                 $"EnglishNames.IsKey: returns {isKey} (line 298) - text={text}");
         }
 
@@ -112,7 +112,7 @@ internal static partial class EnglishNames
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("EnglishNames.LooksLikePrefabName", Number2,
+            ModLog.Every("EnglishNames.LooksLikePrefabName", LogSeconds,
                 $"EnglishNames.LooksLikePrefabName: returns {looksLikePrefabName} (line 325) - text={text}");
         }
 
@@ -150,7 +150,7 @@ internal static partial class EnglishNames
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("EnglishNames.ScanPrefabName", Number2,
+            ModLog.Every("EnglishNames.ScanPrefabName", LogSeconds,
                 $"EnglishNames.ScanPrefabName: returns {scanned} (line 316) - text={text}");
         }
 
@@ -193,7 +193,7 @@ internal static partial class EnglishNames
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("EnglishNames.FromWords", Number2,
+            ModLog.Every("EnglishNames.FromWords", LogSeconds,
                 $"EnglishNames.FromWords: returns {fromWords} (line 396) - text={text}, item={item}");
         }
 
@@ -226,7 +226,7 @@ internal static partial class EnglishNames
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("EnglishNames.WithoutKeyPrefix", Number2,
+            ModLog.Every("EnglishNames.WithoutKeyPrefix", LogSeconds,
                 $"EnglishNames.WithoutKeyPrefix: returns {stripped} (line 340) - item={item}");
         }
 
@@ -262,7 +262,7 @@ internal static partial class EnglishNames
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("EnglishNames.JoinWords", Number2,
+            ModLog.Every("EnglishNames.JoinWords", LogSeconds,
                 $"EnglishNames.JoinWords: returns {joined} (line 380) - words={words.Count}, item={item}");
         }
 
@@ -284,7 +284,7 @@ internal static partial class EnglishNames
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("EnglishNames.IsMaterial", Number2,
+            ModLog.Every("EnglishNames.IsMaterial", LogSeconds,
                 $"EnglishNames.IsMaterial: returns {found} (line 405) - word={word}");
         }
 

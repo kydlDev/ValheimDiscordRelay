@@ -22,7 +22,7 @@ namespace ValheimDiscordRelay.Features.PlayerDeaths.Infrastructure;
 /// </summary>
 internal static class DeathCamera
 {
-    private const double Number2 = 2d;
+    private const double LogSeconds = 2d;
     private const float Number60 = 60f;
     private const float Number0p01 = 0.01f;
     private const float Number15 = 15f;
@@ -89,7 +89,7 @@ internal static class DeathCamera
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("DeathCamera.Begin", Number2,
+            ModLog.Every("DeathCamera.Begin", LogSeconds,
                 $"DeathCamera.Begin(killer={killer}, postDurationSeconds={postDurationSeconds})");
         }
 
@@ -135,7 +135,7 @@ internal static class DeathCamera
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("DeathCamera.StartMove", Number2,
+            ModLog.Every("DeathCamera.StartMove", LogSeconds,
                 $"DeathCamera.StartMove: active={_active}, player={player}, postDurationSeconds={postDurationSeconds}");
         }
     }
@@ -144,7 +144,7 @@ internal static class DeathCamera
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("DeathCamera.Stop", Number2, $"DeathCamera.Stop: _active={_active}, _player={_player}");
+            ModLog.Every("DeathCamera.Stop", LogSeconds, $"DeathCamera.Stop: _active={_active}, _player={_player}");
         }
 
         _active = false;
@@ -160,7 +160,8 @@ internal static class DeathCamera
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("DeathCamera.Apply", Number2, $"DeathCamera.Apply(gameCamera={gameCamera}) active={_active}");
+            ModLog.Every("DeathCamera.Apply", LogSeconds, $"DeathCamera.Apply(gameCamera={gameCamera}) " +
+                $"active={_active}");
         }
 
         if (_active)
@@ -213,7 +214,7 @@ internal static class DeathCamera
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("DeathCamera.MoveCamera", Number2,
+            ModLog.Every("DeathCamera.MoveCamera", LogSeconds,
                 $"DeathCamera.MoveCamera: elapsed={elapsed}, active={_active}");
         }
     }
@@ -224,7 +225,7 @@ internal static class DeathCamera
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("DeathCamera.PlayerLost", Number2,
+            ModLog.Every("DeathCamera.PlayerLost", LogSeconds,
                 $"DeathCamera.PlayerLost: returns {lost} (line 195) - player={player}");
         }
 
@@ -240,7 +241,7 @@ internal static class DeathCamera
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("DeathCamera.CameraTaken", Number2,
+            ModLog.Every("DeathCamera.CameraTaken", LogSeconds,
                 $"DeathCamera.CameraTaken: returns {taken} (line 196) - elapsed={elapsed}");
         }
 
@@ -280,7 +281,7 @@ internal static class DeathCamera
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("DeathCamera.PlaceCamera", Number2,
+            ModLog.Every("DeathCamera.PlaceCamera", LogSeconds,
                 $"DeathCamera.PlaceCamera: progress={progress}, eased={eased}, position={position}");
         }
     }
@@ -309,7 +310,7 @@ internal static class DeathCamera
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("DeathCamera.LookDirection", Number2,
+            ModLog.Every("DeathCamera.LookDirection", LogSeconds,
                 $"DeathCamera.LookDirection: returns {lookDirection} (line 261) - eased={eased}");
         }
 
@@ -323,7 +324,7 @@ internal static class DeathCamera
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("DeathCamera.ClearanceAbove", Number2,
+            ModLog.Every("DeathCamera.ClearanceAbove", LogSeconds,
                 $"DeathCamera.ClearanceAbove(gameCamera={gameCamera}, origin={origin}, desired={desired})");
         }
 
@@ -336,7 +337,7 @@ internal static class DeathCamera
                 float max = Mathf.Max(0f, hit.distance - ObstacleMargin);
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("DeathCamera.ClearanceAbove:219", Number2,
+                    ModLog.Every("DeathCamera.ClearanceAbove:219", LogSeconds,
                         $"DeathCamera.ClearanceAbove: returns {max} (line 219)");
                 }
 
@@ -348,7 +349,7 @@ internal static class DeathCamera
             float clearanceAbove = desired;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("DeathCamera.ClearanceAbove:222", Number2,
+                ModLog.Every("DeathCamera.ClearanceAbove:222", LogSeconds,
                     $"DeathCamera.ClearanceAbove: returns {clearanceAbove} (line 222)");
             }
 
@@ -364,7 +365,7 @@ internal static class DeathCamera
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("DeathCamera.ResolveBodyPosition", Number2,
+            ModLog.Every("DeathCamera.ResolveBodyPosition", LogSeconds,
                 $"DeathCamera.ResolveBodyPosition(player={player})");
         }
 
@@ -387,7 +388,7 @@ internal static class DeathCamera
             Vector3 resolveBodyPosition = _bodyPosition;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("DeathCamera.ResolveBodyPosition:243", Number2,
+                ModLog.Every("DeathCamera.ResolveBodyPosition:243", LogSeconds,
                     $"DeathCamera.ResolveBodyPosition: returns {resolveBodyPosition} (line 243)");
             }
 
@@ -405,7 +406,7 @@ internal static class DeathCamera
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("DeathCamera.RefreshKillerPosition:254", Number2,
+                ModLog.Every("DeathCamera.RefreshKillerPosition:254", LogSeconds,
                     $"DeathCamera.RefreshKillerPosition: returns (line 254) - when _killer == null || " +
                     $"ZNetScene.instance == null: _killer={_killer}, ZNetScene.instance={ZNetScene.instance}");
             }
@@ -418,7 +419,7 @@ internal static class DeathCamera
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("DeathCamera.RefreshKillerPosition:258", Number2,
+                ModLog.Every("DeathCamera.RefreshKillerPosition:258", LogSeconds,
                     $"DeathCamera.RefreshKillerPosition: returns (line 258) - when instance == null: " +
                     $"instance={instance}");
             }
@@ -431,7 +432,7 @@ internal static class DeathCamera
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("DeathCamera.RefreshKillerPosition:262", Number2,
+                ModLog.Every("DeathCamera.RefreshKillerPosition:262", LogSeconds,
                     $"DeathCamera.RefreshKillerPosition: returns (line 262) - when character == null: " +
                     $"character={character}");
             }
@@ -451,7 +452,7 @@ internal static class DeathCamera
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("DeathCamera.NarrowFieldOfView:274", Number2,
+                ModLog.Every("DeathCamera.NarrowFieldOfView:274", LogSeconds,
                     $"DeathCamera.NarrowFieldOfView: returns 60f (line 274) - when camera == null: camera={camera}");
             }
 
@@ -464,7 +465,7 @@ internal static class DeathCamera
             float min = Mathf.Min(vertical, horizontal);
             if (RuleLog.IsOn())
             {
-                ModLog.Every("DeathCamera.NarrowFieldOfView:278", Number2,
+                ModLog.Every("DeathCamera.NarrowFieldOfView:278", LogSeconds,
                     $"DeathCamera.NarrowFieldOfView: returns {min} (line 278)");
             }
 
@@ -476,14 +477,14 @@ internal static class DeathCamera
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("DeathCamera.SmoothStep", Number2, $"DeathCamera.SmoothStep(t={t})");
+            ModLog.Every("DeathCamera.SmoothStep", LogSeconds, $"DeathCamera.SmoothStep(t={t})");
         }
 
         {
             float smoothStep = t * t * (3f - 2f * t);
             if (RuleLog.IsOn())
             {
-                ModLog.Every("DeathCamera.SmoothStep:284", Number2,
+                ModLog.Every("DeathCamera.SmoothStep:284", LogSeconds,
                     $"DeathCamera.SmoothStep: returns {smoothStep} (line 284)");
             }
 

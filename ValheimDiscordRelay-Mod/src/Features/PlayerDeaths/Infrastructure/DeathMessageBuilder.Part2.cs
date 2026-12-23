@@ -11,7 +11,7 @@ namespace ValheimDiscordRelay.Features.PlayerDeaths.Infrastructure;
 
 internal static partial class DeathMessageBuilder
 {
-    private const double Number2 = 2d;
+    private const double LogSeconds = 2d;
 
     /// <summary>
     ///     Wraps a death message in a Discord code block. Uses the ansi language when the text carries ANSI colour
@@ -23,7 +23,7 @@ internal static partial class DeathMessageBuilder
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("DeathMessageBuilder.WrapForDiscord", Number2,
+            ModLog.Every("DeathMessageBuilder.WrapForDiscord", LogSeconds,
                 $"DeathMessageBuilder.WrapForDiscord(text={text})");
         }
 
@@ -32,7 +32,7 @@ internal static partial class DeathMessageBuilder
             string wrapForDiscord = text;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("DeathMessageBuilder.WrapForDiscord:332", Number2,
+                ModLog.Every("DeathMessageBuilder.WrapForDiscord:332", LogSeconds,
                     $"DeathMessageBuilder.WrapForDiscord: returns {wrapForDiscord} (line 332)");
             }
 
@@ -45,7 +45,7 @@ internal static partial class DeathMessageBuilder
             string wrapForDiscordResult = (hasAnsi ? "```ansi\n" : "```\n") + body + "\n```";
             if (RuleLog.IsOn())
             {
-                ModLog.Every("DeathMessageBuilder.WrapForDiscord:336", Number2,
+                ModLog.Every("DeathMessageBuilder.WrapForDiscord:336", LogSeconds,
                     $"DeathMessageBuilder.WrapForDiscord: returns {wrapForDiscordResult} (line 336)");
             }
 
@@ -64,7 +64,7 @@ internal static partial class DeathMessageBuilder
             FieldInfo findLastHitField = _lastHitField;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("DeathMessageBuilder.FindLastHitField:347", Number2,
+                ModLog.Every("DeathMessageBuilder.FindLastHitField:347", LogSeconds,
                     $"DeathMessageBuilder.FindLastHitField: returns {findLastHitField} (line 347)");
             }
 
@@ -84,7 +84,7 @@ internal static partial class DeathMessageBuilder
             FieldInfo findLastHitFieldResult = _lastHitField;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("DeathMessageBuilder.FindLastHitField:370", Number2,
+                ModLog.Every("DeathMessageBuilder.FindLastHitField:370", LogSeconds,
                     $"DeathMessageBuilder.FindLastHitField: returns {findLastHitFieldResult} (line 370)");
             }
 
@@ -101,7 +101,7 @@ internal static partial class DeathMessageBuilder
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("DeathMessageBuilder.GetNativeLastHit", Number2,
+            ModLog.Every("DeathMessageBuilder.GetNativeLastHit", LogSeconds,
                 $"DeathMessageBuilder.GetNativeLastHit(playerObject={playerObject})");
         }
 
@@ -109,7 +109,7 @@ internal static partial class DeathMessageBuilder
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("DeathMessageBuilder.GetNativeLastHit:382", Number2,
+                ModLog.Every("DeathMessageBuilder.GetNativeLastHit:382", LogSeconds,
                     $"DeathMessageBuilder.GetNativeLastHit: returns null (line 382) - inputs " +
                     $"(playerObject={playerObject})");
             }
@@ -124,7 +124,7 @@ internal static partial class DeathMessageBuilder
                 HitData getNativeLastHit = lastHitField == null ? null : lastHitField.GetValue(playerObject) as HitData;
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("DeathMessageBuilder.GetNativeLastHit:387", Number2,
+                    ModLog.Every("DeathMessageBuilder.GetNativeLastHit:387", LogSeconds,
                         $"DeathMessageBuilder.GetNativeLastHit: returns {getNativeLastHit} (line 387)");
                 }
 
@@ -142,7 +142,7 @@ internal static partial class DeathMessageBuilder
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("DeathMessageBuilder.GetNativeLastHit:392", Number2,
+                    ModLog.Every("DeathMessageBuilder.GetNativeLastHit:392", LogSeconds,
                         $"DeathMessageBuilder.GetNativeLastHit: returns null (line 392) - inputs " +
                         $"(playerObject={playerObject})");
                 }

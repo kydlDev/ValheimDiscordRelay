@@ -57,7 +57,7 @@ internal static partial class BossKillTracker
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("HitState.BeginDamage", Number2, $"HitState.BeginDamage(character={character}, hit={hit})");
+            ModLog.Every("HitState.BeginDamage", LogSeconds, $"HitState.BeginDamage(character={character}, hit={hit})");
         }
 
         _current = null;
@@ -66,7 +66,7 @@ internal static partial class BossKillTracker
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("HitState.BeginDamage:94", Number2,
+                ModLog.Every("HitState.BeginDamage:94", LogSeconds,
                     $"HitState.BeginDamage: returns (line 94) - inputs (character={character}, hit={hit})");
             }
 
@@ -89,7 +89,7 @@ internal static partial class BossKillTracker
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("HitState.EndDamage", Number2, $"HitState.EndDamage(boss={boss})");
+            ModLog.Every("HitState.EndDamage", LogSeconds, $"HitState.EndDamage(boss={boss})");
         }
 
         HitState state = _current;
@@ -99,7 +99,7 @@ internal static partial class BossKillTracker
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("HitState.EndDamage:115", Number2,
+                ModLog.Every("HitState.EndDamage:115", LogSeconds,
                     $"HitState.EndDamage: returns (line 115) - inputs (boss={boss})");
             }
 
@@ -130,7 +130,7 @@ internal static partial class BossKillTracker
                         ReportOwnBoss(character);
         if (RuleLog.IsOn())
         {
-            ModLog.Every("HitState.OnNativeDeath", Number2,
+            ModLog.Every("HitState.OnNativeDeath", LogSeconds,
                 $"HitState.OnNativeDeath(character={character}): own hit={ownHit}, reported={reported}");
         }
     }
@@ -142,7 +142,7 @@ internal static partial class BossKillTracker
                     state.Frame == Time.frameCount;
         if (RuleLog.IsOn())
         {
-            ModLog.Every("HitState.IsOpenHitOn", Number2, $"HitState.IsOpenHitOn(character={character}): {open}");
+            ModLog.Every("HitState.IsOpenHitOn", LogSeconds, $"HitState.IsOpenHitOn(character={character}): {open}");
         }
 
         return open;
@@ -164,7 +164,7 @@ internal static partial class BossKillTracker
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("HitState.IsOwnBoss", Number2, $"HitState.IsOwnBoss(character={character}): returns {own}");
+            ModLog.Every("HitState.IsOwnBoss", LogSeconds, $"HitState.IsOwnBoss(character={character}): returns {own}");
         }
 
         return own;
@@ -185,7 +185,7 @@ internal static partial class BossKillTracker
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("HitState.ReportOwnBoss", Number2,
+            ModLog.Every("HitState.ReportOwnBoss", LogSeconds,
                 $"HitState.ReportOwnBoss(character={character}): returns {known} (key={key})");
         }
 
@@ -229,7 +229,7 @@ internal static partial class BossKillTracker
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("HitState.ProcessHit", Number2,
+            ModLog.Every("HitState.ProcessHit", LogSeconds,
                 $"HitState.ProcessHit(state={state}, dying={dying}): known={known}, key={key}");
         }
     }
@@ -243,7 +243,7 @@ internal static partial class BossKillTracker
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("HitState.NoteAttackerOf", Number2,
+            ModLog.Every("HitState.NoteAttackerOf", LogSeconds,
                 $"HitState.NoteAttackerOf(key={key}, player={player}, counts={counts})");
         }
     }
@@ -260,7 +260,7 @@ internal static partial class BossKillTracker
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("HitState.Tick:206", Number2,
+                ModLog.Every("HitState.Tick:206", LogSeconds,
                     $"HitState.Tick: returns (line 206) - when Pending.Count == 0: Pending.Count={Pending.Count}");
             }
 
@@ -272,7 +272,7 @@ internal static partial class BossKillTracker
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("HitState.Tick:210", Number2,
+                ModLog.Every("HitState.Tick:210", LogSeconds,
                     $"HitState.Tick: returns (line 210) - when now < _nextFlushTime: now={now}, " +
                     $"_nextFlushTime={_nextFlushTime}");
             }
@@ -300,7 +300,7 @@ internal static partial class BossKillTracker
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("HitState.ReleaseDeath", Number2, $"HitState.ReleaseDeath(key={key})");
+            ModLog.Every("HitState.ReleaseDeath", LogSeconds, $"HitState.ReleaseDeath(key={key})");
         }
 
         ReleaseDeath(key, 0);
@@ -316,7 +316,7 @@ internal static partial class BossKillTracker
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("HitState.ReleaseDeath", Number2,
+            ModLog.Every("HitState.ReleaseDeath", LogSeconds,
                 $"HitState.ReleaseDeath(key={key}, remoteOwner={remoteOwner})");
         }
 
@@ -324,7 +324,7 @@ internal static partial class BossKillTracker
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("HitState.ReleaseDeath:242", Number2,
+                ModLog.Every("HitState.ReleaseDeath:242", LogSeconds,
                     $"HitState.ReleaseDeath: returns (line 242) - inputs (key={key}, remoteOwner={remoteOwner})");
             }
 
@@ -347,7 +347,7 @@ internal static partial class BossKillTracker
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("HitState.AddDamage", Number2,
+            ModLog.Every("HitState.AddDamage", LogSeconds,
                 $"HitState.AddDamage(key={key}, user={user}, id={id}, prefab={prefab}, player={player}, " +
                 $"dealt={dealt})");
         }
@@ -358,7 +358,7 @@ internal static partial class BossKillTracker
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("HitState.AddDamage:361", Number2,
+                    ModLog.Every("HitState.AddDamage:361", LogSeconds,
                         $"HitState.AddDamage: returns (line 361) - inputs (key={key}, user={user}, id={id}, " +
                         $"prefab={prefab}, player={player}, dealt={dealt})");
                 }

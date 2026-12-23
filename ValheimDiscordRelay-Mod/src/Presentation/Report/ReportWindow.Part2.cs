@@ -21,7 +21,7 @@ public sealed partial class ReportWindow
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportWindow.LoadStyles", Number2,
+            ModLog.Every("ReportWindow.LoadStyles", LogSeconds,
                 $"ReportWindow.LoadStyles: _styleStamp={_styleStamp}, _builtStyle={_builtStyle}");
         }
 
@@ -85,7 +85,7 @@ public sealed partial class ReportWindow
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ReportWindow.ReloadStylesIfChanged:348", Number2,
+                ModLog.Every("ReportWindow.ReloadStylesIfChanged:348", LogSeconds,
                     $"ReportWindow.ReloadStylesIfChanged: returns (line 348) - when _window == null: " +
                     $"_window={_window}");
             }
@@ -100,7 +100,7 @@ public sealed partial class ReportWindow
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("ReportWindow.ReloadStylesIfChanged:354", Number2,
+                    ModLog.Every("ReportWindow.ReloadStylesIfChanged:354", LogSeconds,
                         $"ReportWindow.ReloadStylesIfChanged: returns (line 354) - when path == null: path={path}");
                 }
 
@@ -112,7 +112,7 @@ public sealed partial class ReportWindow
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("ReportWindow.ReloadStylesIfChanged:358", Number2,
+                    ModLog.Every("ReportWindow.ReloadStylesIfChanged:358", LogSeconds,
                         $"ReportWindow.ReloadStylesIfChanged: returns (line 358) - when stamp == _styleStamp: " +
                         $"stamp={stamp}, _styleStamp={_styleStamp}");
                 }
@@ -125,7 +125,7 @@ public sealed partial class ReportWindow
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("ReportWindow.ReloadStylesIfChanged:362", Number2,
+                    ModLog.Every("ReportWindow.ReloadStylesIfChanged:362", LogSeconds,
                         $"ReportWindow.ReloadStylesIfChanged: returns (line 362) - {ex.GetType().FullName}: " +
                         $"{ex.Message}");
                 }
@@ -144,14 +144,14 @@ public sealed partial class ReportWindow
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportWindow.SkinTree", Number2, $"ReportWindow.SkinTree(root={root})");
+            ModLog.Every("ReportWindow.SkinTree", LogSeconds, $"ReportWindow.SkinTree(root={root})");
         }
 
         if (root == null)
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ReportWindow.SkinTree:375", Number2,
+                ModLog.Every("ReportWindow.SkinTree:375", LogSeconds,
                     $"ReportWindow.SkinTree: returns (line 375) - inputs (root={root})");
             }
 
@@ -164,7 +164,7 @@ public sealed partial class ReportWindow
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("ReportWindow.SkinTree:380", Number2,
+                    ModLog.Every("ReportWindow.SkinTree:380", LogSeconds,
                         $"ReportWindow.SkinTree: returns (line 380) - inputs (root={root})");
                 }
 
@@ -192,14 +192,14 @@ public sealed partial class ReportWindow
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportWindow.SkinElement", Number2, $"ReportWindow.SkinElement(element={element})");
+            ModLog.Every("ReportWindow.SkinElement", LogSeconds, $"ReportWindow.SkinElement(element={element})");
         }
 
         if (_styles == null)
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ReportWindow.SkinElement:398", Number2,
+                ModLog.Every("ReportWindow.SkinElement:398", LogSeconds,
                     $"ReportWindow.SkinElement: returns (line 398) - inputs (element={element})");
             }
 
@@ -229,7 +229,7 @@ public sealed partial class ReportWindow
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportWindow.EmergencySkin", Number2, $"ReportWindow.EmergencySkin(element={element})");
+            ModLog.Every("ReportWindow.EmergencySkin", LogSeconds, $"ReportWindow.EmergencySkin(element={element})");
         }
 
         if (element.ClassListContains("vdr-window"))

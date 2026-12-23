@@ -17,7 +17,7 @@ namespace ValheimDiscordRelay.Integrations.Harmony;
 /// </summary>
 internal static class ArrivalTextDetector
 {
-    private const double Number22 = 2d;
+    private const double LogSeconds = 2d;
 
     /// <summary>
     ///     Checks whether a chat message is Valheim's own localized player-arrived shout.
@@ -29,7 +29,7 @@ internal static class ArrivalTextDetector
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ArrivalTextDetector.IsPlayerArrivedShout", Number22,
+            ModLog.Every("ArrivalTextDetector.IsPlayerArrivedShout", LogSeconds,
                 $"ArrivalTextDetector.IsPlayerArrivedShout(type={type}, text={text})");
         }
 
@@ -37,7 +37,7 @@ internal static class ArrivalTextDetector
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ArrivalTextDetector.IsPlayerArrivedShout:24", Number22,
+                ModLog.Every("ArrivalTextDetector.IsPlayerArrivedShout:24", LogSeconds,
                     $"ArrivalTextDetector.IsPlayerArrivedShout: returns false (line 24) - inputs (type={type}, " +
                     $"text={text})");
             }
@@ -69,7 +69,7 @@ internal static class ArrivalTextDetector
             bool equals = string.Equals(text.Trim(), expected.Trim(), StringComparison.Ordinal);
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ArrivalTextDetector.IsPlayerArrivedShout:40", Number22,
+                ModLog.Every("ArrivalTextDetector.IsPlayerArrivedShout:40", LogSeconds,
                     $"ArrivalTextDetector.IsPlayerArrivedShout: returns {equals} (line 40)");
             }
 
@@ -87,7 +87,7 @@ internal static class ArrivalTextDetector
 [HarmonyPatch(typeof(Chat), "SendText")]
 internal static class ChatSendTextPatch
 {
-    private const double Number2 = 2d;
+    private const double LogSeconds = 2d;
 
     /// <summary>
     ///     Forwards a locally-sent chat message to the server via RPC.
@@ -120,7 +120,7 @@ internal static class ChatSendTextPatch
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ChatSendTextPatch.Prefix", Number2,
+            ModLog.Every("ChatSendTextPatch.Prefix", LogSeconds,
                 $"ChatSendTextPatch.Prefix: type={type}, {text?.Length ?? 0} character(s)");
         }
     }
@@ -136,7 +136,7 @@ internal static class ChatSendTextPatch
         bool arrival = wanted && PlayerNotificationConfig.On && ArrivalTextDetector.IsPlayerArrivedShout(type, text);
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ChatSendTextPatch.IsRelayed", Number2,
+            ModLog.Every("ChatSendTextPatch.IsRelayed", LogSeconds,
                 $"ChatSendTextPatch.IsRelayed: type={type}: wanted={wanted}, arrival={arrival}");
         }
 
@@ -158,7 +158,7 @@ internal static class ChatSendTextPatch
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ChatSendTextPatch.SendToServer", Number2,
+            ModLog.Every("ChatSendTextPatch.SendToServer", LogSeconds,
                 $"ChatSendTextPatch.SendToServer: type={type}, sent={canSend}");
         }
     }

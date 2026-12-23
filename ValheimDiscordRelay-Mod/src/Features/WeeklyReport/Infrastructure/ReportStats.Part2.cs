@@ -33,7 +33,7 @@ internal static partial class ReportStats
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportStats.RecordHighestHit", Number2,
+            ModLog.Every("ReportStats.RecordHighestHit", LogSeconds,
                 $"ReportStats.RecordHighestHit: player={clean}, damage={damage}, weapon={weapon}, enemy={enemy}");
         }
     }
@@ -44,7 +44,7 @@ internal static partial class ReportStats
         bool counts = damage > 0.0 && !double.IsInfinity(damage) && Collecting(); // NaN is never above 0
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportStats.CountsAsHit", Number2,
+            ModLog.Every("ReportStats.CountsAsHit", LogSeconds,
                 $"ReportStats.CountsAsHit: damage={damage}: returns {counts}");
         }
 
@@ -58,7 +58,7 @@ internal static partial class ReportStats
             : name;
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportStats.Shortened", Number2, $"ReportStats.Shortened: returns {shortened}");
+            ModLog.Every("ReportStats.Shortened", LogSeconds, $"ReportStats.Shortened: returns {shortened}");
         }
 
         return shortened;
@@ -70,7 +70,7 @@ internal static partial class ReportStats
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportStats.RecordMobKill", Number2,
+            ModLog.Every("ReportStats.RecordMobKill", LogSeconds,
                 $"ReportStats.RecordMobKill(playerName={playerName}, mobPrefab={mobPrefab}, mobName={mobName})");
         }
 
@@ -78,7 +78,7 @@ internal static partial class ReportStats
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ReportStats.RecordMobKill:205", Number2,
+                ModLog.Every("ReportStats.RecordMobKill:205", LogSeconds,
                     $"ReportStats.RecordMobKill: returns (line 205) - inputs (playerName={playerName}, " +
                     $"mobPrefab={mobPrefab}, mobName={mobName})");
             }
@@ -91,7 +91,7 @@ internal static partial class ReportStats
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ReportStats.RecordMobKill:207", Number2,
+                ModLog.Every("ReportStats.RecordMobKill:207", LogSeconds,
                     $"ReportStats.RecordMobKill: returns (line 207) - inputs (playerName={playerName}, " +
                     $"mobPrefab={mobPrefab}, mobName={mobName})");
             }
@@ -107,7 +107,7 @@ internal static partial class ReportStats
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("ReportStats.RecordMobKill:212", Number2,
+                    ModLog.Every("ReportStats.RecordMobKill:212", LogSeconds,
                         $"ReportStats.RecordMobKill: returns (line 212) - inputs (playerName={playerName}, " +
                         $"mobPrefab={mobPrefab}, mobName={mobName})");
                 }
@@ -151,7 +151,7 @@ internal static partial class ReportStats
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportStats.RecordMobHit", Number2,
+            ModLog.Every("ReportStats.RecordMobHit", LogSeconds,
                 $"ReportStats.RecordMobHit: player={clean}, prefab={mobPrefab}, name={mobName}, damage={damage}: " +
                 $"{stored}");
         }
@@ -168,7 +168,7 @@ internal static partial class ReportStats
         bool isBest = known ? damage > best : player.MobBestHits.Count < MaxMobHitsPerPlayer;
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportStats.IsBestHitLocked", Number2,
+            ModLog.Every("ReportStats.IsBestHitLocked", LogSeconds,
                 $"ReportStats.IsBestHitLocked: mob={mob}, damage={damage}, best={best}: returns {isBest}");
         }
 

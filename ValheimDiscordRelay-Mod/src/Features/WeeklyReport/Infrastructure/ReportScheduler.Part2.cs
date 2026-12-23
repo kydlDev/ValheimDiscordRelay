@@ -13,7 +13,7 @@ namespace ValheimDiscordRelay.Features.WeeklyReport.Infrastructure;
 
 internal static partial class ReportScheduler
 {
-    private const double Number2 = 2d;
+    private const double LogSeconds = 2d;
     private const double MinutesUntilNextTry = 5d;
 
     private static void Send(bool isTest)
@@ -34,7 +34,7 @@ internal static partial class ReportScheduler
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("DeliveryBatch.Send", Number2,
+            ModLog.Every("DeliveryBatch.Send", LogSeconds,
                 $"DeliveryBatch.Send: test={isTest}, webhook set={url.Length > 0}");
         }
     }
@@ -64,7 +64,7 @@ internal static partial class ReportScheduler
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("DeliveryBatch.SendWithoutWebhook", Number2,
+            ModLog.Every("DeliveryBatch.SendWithoutWebhook", LogSeconds,
                 $"DeliveryBatch.SendWithoutWebhook: test={isTest}, warned={warn}");
         }
     }
@@ -83,7 +83,7 @@ internal static partial class ReportScheduler
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("DeliveryBatch.SendTest", Number2,
+            ModLog.Every("DeliveryBatch.SendTest", LogSeconds,
                 $"DeliveryBatch.SendTest: {messages.Count} message(s) queued");
         }
     }
@@ -115,7 +115,7 @@ internal static partial class ReportScheduler
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("DeliveryBatch.SendReport", Number2,
+            ModLog.Every("DeliveryBatch.SendReport", LogSeconds,
                 $"DeliveryBatch.SendReport: {toSend} of {messages.Count} message(s) to send");
         }
     }
@@ -146,7 +146,7 @@ internal static partial class ReportScheduler
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("DeliveryBatch.PrepareParts", Number2,
+            ModLog.Every("DeliveryBatch.PrepareParts", LogSeconds,
                 $"DeliveryBatch.PrepareParts: {messages.Count} message(s), reused={reuse}");
         }
     }
@@ -183,7 +183,7 @@ internal static partial class ReportScheduler
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("DeliveryBatch.QueueParts", Number2,
+            ModLog.Every("DeliveryBatch.QueueParts", LogSeconds,
                 $"DeliveryBatch.QueueParts: queued any={queuedAny}, stopped={stopped}");
         }
     }
@@ -197,7 +197,7 @@ internal static partial class ReportScheduler
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("DeliveryBatch.OnPartComplete", Number2,
+            ModLog.Every("DeliveryBatch.OnPartComplete", LogSeconds,
                 $"DeliveryBatch.OnPartComplete(batch={batch}, delivered={delivered}, index={index}, " +
                 $"accepted={accepted}, deliveryId={deliveryId}, periodStartUtc={periodStartUtc})");
         }

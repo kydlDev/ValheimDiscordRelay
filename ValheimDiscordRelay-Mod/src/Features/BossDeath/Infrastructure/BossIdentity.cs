@@ -12,7 +12,7 @@ namespace ValheimDiscordRelay.Features.BossDeath.Infrastructure;
 /// <summary>Which bosses are tracked and who they are (split out of BossKillTracker, release gate G04).</summary>
 internal static class BossIdentity
 {
-    private const double Number2 = 2d;
+    private const double LogSeconds = 2d;
 
     internal static bool IsTrackableBoss(Character character)
     {
@@ -28,7 +28,7 @@ internal static class BossIdentity
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("BossIdentity.IsTrackableBoss:60", Number2,
+                    ModLog.Every("BossIdentity.IsTrackableBoss:60", LogSeconds,
                         $"BossIdentity.IsTrackableBoss: caught {caught.GetType().FullName}: {caught.Message}");
                 }
             }
@@ -36,7 +36,7 @@ internal static class BossIdentity
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("BossIdentity.IsTrackableBoss", Number2,
+            ModLog.Every("BossIdentity.IsTrackableBoss", LogSeconds,
                 $"BossIdentity.IsTrackableBoss: returns {isBoss} (line 50) - character={character}");
         }
 
@@ -49,7 +49,7 @@ internal static class BossIdentity
             bool isServerProcess = ZNet.instance != null && ZNet.instance.IsServer();
             if (RuleLog.IsOn())
             {
-                ModLog.Every("HitState.IsServerProcess:274", Number2,
+                ModLog.Every("HitState.IsServerProcess:274", LogSeconds,
                     $"HitState.IsServerProcess: returns {isServerProcess} (line 274)");
             }
 
@@ -61,7 +61,7 @@ internal static class BossIdentity
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("HitState.TryGetIdentity", Number2, $"HitState.TryGetIdentity(boss={boss})");
+            ModLog.Every("HitState.TryGetIdentity", LogSeconds, $"HitState.TryGetIdentity(boss={boss})");
         }
 
         key = null;
@@ -76,7 +76,7 @@ internal static class BossIdentity
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("HitState.TryGetIdentity:289", Number2,
+                    ModLog.Every("HitState.TryGetIdentity:289", LogSeconds,
                         $"HitState.TryGetIdentity: returns false (line 289) - inputs (boss={boss})");
                 }
 
@@ -88,7 +88,7 @@ internal static class BossIdentity
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("HitState.TryGetIdentity:293", Number2,
+                    ModLog.Every("HitState.TryGetIdentity:293", LogSeconds,
                         $"HitState.TryGetIdentity: returns false (line 293) - inputs (boss={boss})");
                 }
 
@@ -103,7 +103,7 @@ internal static class BossIdentity
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("HitState.TryGetIdentity:300", Number2,
+                    ModLog.Every("HitState.TryGetIdentity:300", LogSeconds,
                         $"HitState.TryGetIdentity: returns true (line 300) - inputs (boss={boss})");
                 }
 
@@ -121,7 +121,7 @@ internal static class BossIdentity
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("HitState.TryGetIdentity:305", Number2,
+                    ModLog.Every("HitState.TryGetIdentity:305", LogSeconds,
                         $"HitState.TryGetIdentity: returns false (line 305) - inputs (boss={boss})");
                 }
 
@@ -147,7 +147,7 @@ internal static class BossIdentity
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("BossIdentity.ResolvePlayerAttacker:249", Number2,
+                    ModLog.Every("BossIdentity.ResolvePlayerAttacker:249", LogSeconds,
                         $"BossIdentity.ResolvePlayerAttacker: caught {ex.GetType().FullName}: {ex.Message}");
                 }
 
@@ -157,7 +157,7 @@ internal static class BossIdentity
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("BossIdentity.ResolvePlayerAttacker", Number2,
+            ModLog.Every("BossIdentity.ResolvePlayerAttacker", LogSeconds,
                 $"BossIdentity.ResolvePlayerAttacker: returns {attacker} (line 203)");
         }
 
@@ -176,7 +176,7 @@ internal static class BossIdentity
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("BossIdentity.AttackerName", Number2,
+            ModLog.Every("BossIdentity.AttackerName", LogSeconds,
                 $"BossIdentity.AttackerName: returns {name} (line 200)");
         }
 
@@ -194,7 +194,7 @@ internal static class BossIdentity
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("BossIdentity.NameFromZdo", Number2,
+            ModLog.Every("BossIdentity.NameFromZdo", LogSeconds,
                 $"BossIdentity.NameFromZdo: returns {name} (line 214)");
         }
 
@@ -205,14 +205,14 @@ internal static class BossIdentity
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("HitState.CleanPlayerName", Number2, $"HitState.CleanPlayerName(name={name})");
+            ModLog.Every("HitState.CleanPlayerName", LogSeconds, $"HitState.CleanPlayerName(name={name})");
         }
 
         if (string.IsNullOrWhiteSpace(name))
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("HitState.CleanPlayerName:349", Number2,
+                ModLog.Every("HitState.CleanPlayerName:349", LogSeconds,
                     $"HitState.CleanPlayerName: returns null (line 349) - inputs (name={name})");
             }
 
@@ -224,7 +224,7 @@ internal static class BossIdentity
             string cleanPlayerName = string.IsNullOrWhiteSpace(cleaned) ? null : cleaned;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("HitState.CleanPlayerName:352", Number2,
+                ModLog.Every("HitState.CleanPlayerName:352", LogSeconds,
                     $"HitState.CleanPlayerName: returns {cleanPlayerName} (line 352)");
             }
 

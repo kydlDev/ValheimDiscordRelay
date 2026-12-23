@@ -8,7 +8,7 @@ namespace ValheimDiscordRelay.Features.PlayerDeaths.Infrastructure;
 
 internal static partial class DeathCauseNames
 {
-    private const double Number2 = 2d;
+    private const double LogSeconds = 2d;
 
     private static readonly Dictionary<HitData.HitType, string> CauseNames =
         new()
@@ -68,7 +68,7 @@ internal static partial class DeathCauseNames
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("DeathCauseNames.EnvironmentalCauseName", Number2,
+            ModLog.Every("DeathCauseNames.EnvironmentalCauseName", LogSeconds,
                 $"DeathCauseNames.EnvironmentalCauseName: returns {name} (line 462) - type={type}");
         }
 
@@ -89,7 +89,7 @@ internal static partial class DeathCauseNames
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("DeathCauseNames.DescribeCause", Number2,
+            ModLog.Every("DeathCauseNames.DescribeCause", LogSeconds,
                 $"DeathCauseNames.DescribeCause: returns {phrase} (line 497) - type={type}");
         }
 

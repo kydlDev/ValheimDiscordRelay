@@ -58,7 +58,7 @@ internal static partial class ReportSnapshotCodec
                 ReportWindowData buildCurrent = data;
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("ReportSnapshotCodec.BuildCurrent:65", Number2,
+                    ModLog.Every("ReportSnapshotCodec.BuildCurrent:65", LogSeconds,
                         $"ReportSnapshotCodec.BuildCurrent: returns {buildCurrent} (line 65)");
                 }
 
@@ -73,7 +73,7 @@ internal static partial class ReportSnapshotCodec
                 ReportWindowData buildCurrentResult = data;
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("ReportSnapshotCodec.BuildCurrent:71", Number2,
+                    ModLog.Every("ReportSnapshotCodec.BuildCurrent:71", LogSeconds,
                         $"ReportSnapshotCodec.BuildCurrent: returns {buildCurrentResult} (line 71)");
                 }
 
@@ -87,7 +87,7 @@ internal static partial class ReportSnapshotCodec
                 ReportSchedule.NextDueUtc(snapshot.StartUtc));
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ReportSnapshotCodec.BuildCurrent:75", Number2,
+                ModLog.Every("ReportSnapshotCodec.BuildCurrent:75", LogSeconds,
                     $"ReportSnapshotCodec.BuildCurrent: returns {fromSnapshot} (line 75)");
             }
 
@@ -137,7 +137,7 @@ internal static partial class ReportSnapshotCodec
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportSnapshotCodec.FromSnapshot", Number2,
+            ModLog.Every("ReportSnapshotCodec.FromSnapshot", LogSeconds,
                 $"ReportSnapshotCodec.FromSnapshot: returns {data} (line 336) - players={data.Players.Count}, " +
                 $"bossKills={data.BossKills.Count}");
         }
@@ -156,7 +156,7 @@ internal static partial class ReportSnapshotCodec
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportSnapshotCodec.IsListed", Number2,
+            ModLog.Every("ReportSnapshotCodec.IsListed", LogSeconds,
                 $"ReportSnapshotCodec.IsListed: returns {listed} (line 141) - player={player.Name}");
         }
 
@@ -179,7 +179,7 @@ internal static partial class ReportSnapshotCodec
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportSnapshotCodec.CompareListed", Number2,
+            ModLog.Every("ReportSnapshotCodec.CompareListed", LogSeconds,
                 $"ReportSnapshotCodec.CompareListed: returns {result} (line 151)");
         }
 
@@ -214,7 +214,7 @@ internal static partial class ReportSnapshotCodec
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportSnapshotCodec.AddPlayerRows", Number2,
+            ModLog.Every("ReportSnapshotCodec.AddPlayerRows", LogSeconds,
                 $"ReportSnapshotCodec.AddPlayerRows: rows={rows.Count}, hidden={data.HiddenPlayers}");
         }
     }
@@ -264,7 +264,7 @@ internal static partial class ReportSnapshotCodec
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportSnapshotCodec.CopyRow", Number2,
+            ModLog.Every("ReportSnapshotCodec.CopyRow", LogSeconds,
                 $"ReportSnapshotCodec.CopyRow: returns {copy} (line 220) - player={player.Name}");
         }
 

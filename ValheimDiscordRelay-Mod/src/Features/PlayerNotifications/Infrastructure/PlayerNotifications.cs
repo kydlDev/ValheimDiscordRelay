@@ -24,7 +24,7 @@ namespace ValheimDiscordRelay.Features.PlayerNotifications.Infrastructure;
 /// </summary>
 internal static class PlayerNotifications
 {
-    private const double Number2 = 2d;
+    private const double LogSeconds = 2d;
 
     private const float PollIntervalSeconds = 1f;
     private const int MaxNameChars = 64;
@@ -70,7 +70,7 @@ internal static class PlayerNotifications
                 {
                     if (RuleLog.IsOn())
                     {
-                        ModLog.Every("OnlinePlayer.Tick:63", Number2,
+                        ModLog.Every("OnlinePlayer.Tick:63", LogSeconds,
                             $"OnlinePlayer.Tick: returns (line 63) - when znet == null || !znet.IsServer(): " +
                             $"znet={znet}");
                     }
@@ -84,7 +84,7 @@ internal static class PlayerNotifications
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("OnlinePlayer.Tick:68", Number2,
+                    ModLog.Every("OnlinePlayer.Tick:68", LogSeconds,
                         $"OnlinePlayer.Tick: returns (line 68) - when now < _nextPollTime: now={now}, " +
                         $"_nextPollTime={_nextPollTime}");
                 }
@@ -104,7 +104,7 @@ internal static class PlayerNotifications
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("OnlinePlayer.Tick:79", Number2,
+                    ModLog.Every("OnlinePlayer.Tick:79", LogSeconds,
                         $"OnlinePlayer.Tick: returns (line 79) - when _shuttingDown: _shuttingDown={_shuttingDown}");
                 }
 
@@ -150,7 +150,8 @@ internal static class PlayerNotifications
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("OnlinePlayer.OnPeerDisconnected", Number2, $"OnlinePlayer.OnPeerDisconnected(peer={peer})");
+            ModLog.Every("OnlinePlayer.OnPeerDisconnected", LogSeconds, $"OnlinePlayer.OnPeerDisconnected(peer" +
+                $"={peer})");
         }
     }
 
@@ -164,7 +165,7 @@ internal static class PlayerNotifications
         bool serving = znet != null && znet.IsServer() && !_shuttingDown && ReferenceEquals(znet, _znet);
         if (RuleLog.IsOn())
         {
-            ModLog.Every("OnlinePlayer.IsServingThisWorld", Number2,
+            ModLog.Every("OnlinePlayer.IsServingThisWorld", LogSeconds,
                 $"OnlinePlayer.IsServingThisWorld: returns {serving} (closing={_shuttingDown})");
         }
 
@@ -179,7 +180,7 @@ internal static class PlayerNotifications
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("OnlinePlayer.MarkShuttingDown", Number2,
+            ModLog.Every("OnlinePlayer.MarkShuttingDown", LogSeconds,
                 $"OnlinePlayer.MarkShuttingDown: _shuttingDown={_shuttingDown}");
         }
 
@@ -207,7 +208,7 @@ internal static class PlayerNotifications
             List<string> getOnlineNames = names;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("OnlinePlayer.GetOnlineNames:145", Number2,
+                ModLog.Every("OnlinePlayer.GetOnlineNames:145", LogSeconds,
                     $"OnlinePlayer.GetOnlineNames: returns {getOnlineNames} (line 145)");
             }
 
@@ -224,7 +225,7 @@ internal static class PlayerNotifications
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("OnlinePlayer.BuildJoinMessage", Number2,
+            ModLog.Every("OnlinePlayer.BuildJoinMessage", LogSeconds,
                 $"OnlinePlayer.BuildJoinMessage(playerName={playerName}, population={population})");
         }
 
@@ -241,7 +242,7 @@ internal static class PlayerNotifications
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("OnlinePlayer.BuildLeaveMessage", Number2,
+            ModLog.Every("OnlinePlayer.BuildLeaveMessage", LogSeconds,
                 $"OnlinePlayer.BuildLeaveMessage(playerName={playerName}, population={population})");
         }
 
@@ -257,7 +258,7 @@ internal static class PlayerNotifications
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("OnlinePlayer.Reset", Number2,
+            ModLog.Every("OnlinePlayer.Reset", LogSeconds,
                 $"OnlinePlayer.Reset: _znet={_znet}, _shuttingDown={_shuttingDown}");
         }
 
@@ -293,7 +294,7 @@ internal static class PlayerNotifications
         NoticeHost(znet);
         if (RuleLog.IsOn())
         {
-            ModLog.Every("OnlinePlayer.Poll", Number2,
+            ModLog.Every("OnlinePlayer.Poll", LogSeconds,
                 $"OnlinePlayer.Poll(znet={znet}): {connected.Count} connected, {arrived.Count} new");
         }
     }
@@ -321,7 +322,7 @@ internal static class PlayerNotifications
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("OnlinePlayer.Arrivals", Number2, $"OnlinePlayer.Arrivals: returns {arrived.Count} new");
+            ModLog.Every("OnlinePlayer.Arrivals", LogSeconds, $"OnlinePlayer.Arrivals: returns {arrived.Count} new");
         }
 
         return arrived;
@@ -341,7 +342,8 @@ internal static class PlayerNotifications
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("OnlinePlayer.Departures", Number2, $"OnlinePlayer.Departures: returns {departed.Count} gone");
+            ModLog.Every("OnlinePlayer.Departures", LogSeconds, $"OnlinePlayer.Departures: returns {departed.Count} " +
+                $"gone");
         }
 
         return departed;
@@ -364,7 +366,8 @@ internal static class PlayerNotifications
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("OnlinePlayer.NoticeHost", Number2, $"OnlinePlayer.NoticeHost(znet={znet}): host={_hostName}");
+            ModLog.Every("OnlinePlayer.NoticeHost", LogSeconds, $"OnlinePlayer.NoticeHost(znet={znet}): " +
+                $"host={_hostName}");
         }
     }
 
@@ -372,7 +375,7 @@ internal static class PlayerNotifications
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("OnlinePlayer.AnnounceJoin", Number2, $"OnlinePlayer.AnnounceJoin(name={name})");
+            ModLog.Every("OnlinePlayer.AnnounceJoin", LogSeconds, $"OnlinePlayer.AnnounceJoin(name={name})");
         }
 
         int population = Population;
@@ -389,7 +392,7 @@ internal static class PlayerNotifications
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("OnlinePlayer.AnnounceLeave", Number2, $"OnlinePlayer.AnnounceLeave(name={name})");
+            ModLog.Every("OnlinePlayer.AnnounceLeave", LogSeconds, $"OnlinePlayer.AnnounceLeave(name={name})");
         }
 
         int population = Population;
@@ -403,7 +406,7 @@ internal static class PlayerNotifications
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("OnlinePlayer.Send", Number2,
+            ModLog.Every("OnlinePlayer.Send", LogSeconds,
                 $"OnlinePlayer.Send(content={content}, arrival={arrival}, label={label})");
         }
 
@@ -411,7 +414,7 @@ internal static class PlayerNotifications
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("OnlinePlayer.Send:287", Number2,
+                ModLog.Every("OnlinePlayer.Send:287", LogSeconds,
                     $"OnlinePlayer.Send: returns (line 287) - inputs (content={content}, arrival={arrival}, " +
                     $"label={label})");
             }
@@ -436,7 +439,7 @@ internal static class PlayerNotifications
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("OnlinePlayer.Send:301", Number2,
+                    ModLog.Every("OnlinePlayer.Send:301", LogSeconds,
                         $"OnlinePlayer.Send: returns (line 301) - inputs (content={content}, arrival={arrival}, " +
                         $"label={label})");
                 }
@@ -459,7 +462,7 @@ internal static class PlayerNotifications
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("OnlinePlayer.CleanName", Number2, $"OnlinePlayer.CleanName(raw={raw})");
+            ModLog.Every("OnlinePlayer.CleanName", LogSeconds, $"OnlinePlayer.CleanName(raw={raw})");
         }
 
         string name = BossCatalog.StripTags(raw);
@@ -467,7 +470,7 @@ internal static class PlayerNotifications
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("OnlinePlayer.CleanName:319", Number2,
+                ModLog.Every("OnlinePlayer.CleanName:319", LogSeconds,
                     $"OnlinePlayer.CleanName: returns null (line 319) - inputs (raw={raw})");
             }
 
@@ -483,7 +486,7 @@ internal static class PlayerNotifications
             string cleanName = name;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("OnlinePlayer.CleanName:324", Number2,
+                ModLog.Every("OnlinePlayer.CleanName:324", LogSeconds,
                     $"OnlinePlayer.CleanName: returns {cleanName} (line 324)");
             }
 

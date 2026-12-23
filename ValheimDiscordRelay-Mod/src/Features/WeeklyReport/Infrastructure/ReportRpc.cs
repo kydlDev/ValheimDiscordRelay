@@ -20,7 +20,7 @@ namespace ValheimDiscordRelay.Features.WeeklyReport.Infrastructure;
 /// </summary>
 internal static class ReportRpc
 {
-    private const double Number2 = 2d;
+    private const double LogSeconds = 2d;
 
     /// <summary>
     ///     The window asks at most every 3 seconds; anything faster than this from one player is dropped.
@@ -35,7 +35,7 @@ internal static class ReportRpc
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportRpc.Register", Number2, $"ReportRpc.Register(rpc={rpc})");
+            ModLog.Every("ReportRpc.Register", LogSeconds, $"ReportRpc.Register(rpc={rpc})");
         }
 
         rpc.Register<ZPackage>(ReportProtocol.ActivityRpcName, OnActivity);
@@ -154,7 +154,7 @@ internal static class ReportRpc
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("ReportRpc.BroadcastPeriodReset:91", Number2,
+                    ModLog.Every("ReportRpc.BroadcastPeriodReset:91", LogSeconds,
                         $"ReportRpc.BroadcastPeriodReset: returns (line 91) - when znet == null || rpc == null || " +
                         $"!znet.IsServer(): znet={znet}, rpc={rpc}");
                 }

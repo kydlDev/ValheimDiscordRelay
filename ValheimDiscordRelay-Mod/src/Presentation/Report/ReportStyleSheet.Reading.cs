@@ -32,7 +32,7 @@ internal sealed partial class ReportStyleSheet
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportStyleSheet.AddSource", Number2,
+            ModLog.Every("ReportStyleSheet.AddSource", LogSeconds,
                 $"ReportStyleSheet.AddSource: source={source}, {_rules.Count} rule(s), {_warnings} warning(s)");
         }
     }
@@ -50,7 +50,7 @@ internal sealed partial class ReportStyleSheet
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportStyleSheet.AddVariables", Number2,
+            ModLog.Every("ReportStyleSheet.AddVariables", LogSeconds,
                 $"ReportStyleSheet.AddVariables: line={block.Line}, {_variables.Count} variable(s)");
         }
     }
@@ -73,7 +73,7 @@ internal sealed partial class ReportStyleSheet
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportStyleSheet.AddRules", Number2,
+            ModLog.Every("ReportStyleSheet.AddRules", LogSeconds,
                 $"ReportStyleSheet.AddRules: selector={block.Selector}, {_rules.Count} rule(s)");
         }
     }
@@ -98,7 +98,7 @@ internal sealed partial class ReportStyleSheet
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportStyleSheet.AddRule", Number2,
+            ModLog.Every("ReportStyleSheet.AddRule", LogSeconds,
                 $"ReportStyleSheet.AddRule: selector={selectorText}, problem={problem}");
         }
     }
@@ -107,14 +107,14 @@ internal sealed partial class ReportStyleSheet
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportStyleSheet.IsRoot", Number2, $"ReportStyleSheet.IsRoot(selector={selector})");
+            ModLog.Every("ReportStyleSheet.IsRoot", LogSeconds, $"ReportStyleSheet.IsRoot(selector={selector})");
         }
 
         {
             bool equals = string.Equals(selector.Trim(), ":root", StringComparison.OrdinalIgnoreCase);
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ReportStyleSheet.IsRoot:89", Number2,
+                ModLog.Every("ReportStyleSheet.IsRoot:89", LogSeconds,
                     $"ReportStyleSheet.IsRoot: returns {equals} (line 89)");
             }
 
@@ -126,7 +126,7 @@ internal sealed partial class ReportStyleSheet
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportStyleSheet.Warn", Number2,
+            ModLog.Every("ReportStyleSheet.Warn", LogSeconds,
                 $"ReportStyleSheet.Warn(source={source}, line={line}, problem={problem})");
         }
 
@@ -136,7 +136,7 @@ internal sealed partial class ReportStyleSheet
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ReportStyleSheet.Warn:98", Number2,
+                ModLog.Every("ReportStyleSheet.Warn:98", LogSeconds,
                     $"ReportStyleSheet.Warn: returns (line 98) - inputs (source={source}, line={line}, " +
                     $"problem={problem})");
             }
@@ -167,7 +167,8 @@ internal sealed partial class ReportStyleSheet
         string clean = builder.ToString();
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportStyleSheet.StripComments", Number2, $"ReportStyleSheet.StripComments: returns {clean}");
+            ModLog.Every("ReportStyleSheet.StripComments", LogSeconds, $"ReportStyleSheet.StripComments: returns " +
+                $"{clean}");
         }
 
         return clean;
@@ -188,7 +189,7 @@ internal sealed partial class ReportStyleSheet
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportStyleSheet.BlankComment", Number2,
+            ModLog.Every("ReportStyleSheet.BlankComment", LogSeconds,
                 $"ReportStyleSheet.BlankComment: open={open}: returns {stop}");
         }
 
@@ -199,7 +200,7 @@ internal sealed partial class ReportStyleSheet
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportStyleSheet.CountLines", Number2,
+            ModLog.Every("ReportStyleSheet.CountLines", LogSeconds,
                 $"ReportStyleSheet.CountLines(text={text}, upTo={upTo})");
         }
 
@@ -216,7 +217,7 @@ internal sealed partial class ReportStyleSheet
             int countLines = lines;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ReportStyleSheet.CountLines:143", Number2,
+                ModLog.Every("ReportStyleSheet.CountLines:143", LogSeconds,
                     $"ReportStyleSheet.CountLines: returns {countLines} (line 143)");
             }
 
@@ -228,7 +229,7 @@ internal sealed partial class ReportStyleSheet
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportStyleSheet.SplitBlocks", Number2,
+            ModLog.Every("ReportStyleSheet.SplitBlocks", LogSeconds,
                 $"ReportStyleSheet.SplitBlocks(text={text}, source={source})");
         }
 
@@ -267,7 +268,7 @@ internal sealed partial class ReportStyleSheet
             List<Block> splitBlocks = blocks;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ReportStyleSheet.SplitBlocks:178", Number2,
+                ModLog.Every("ReportStyleSheet.SplitBlocks:178", LogSeconds,
                     $"ReportStyleSheet.SplitBlocks: returns {splitBlocks} (line 178)");
             }
 
@@ -309,7 +310,7 @@ internal sealed partial class ReportStyleSheet
             List<KeyValuePair<string, string>> splitDeclarations = pairs;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ReportStyleSheet.SplitBlocks:211", Number2,
+                ModLog.Every("ReportStyleSheet.SplitBlocks:211", LogSeconds,
                     $"ReportStyleSheet.SplitBlocks: returns {splitDeclarations} (line 211)");
             }
 
@@ -321,7 +322,7 @@ internal sealed partial class ReportStyleSheet
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportStyleSheet.ReadDeclarations", Number2,
+            ModLog.Every("ReportStyleSheet.ReadDeclarations", LogSeconds,
                 $"ReportStyleSheet.ReadDeclarations(block={block}, source={source})");
         }
 
@@ -366,7 +367,7 @@ internal sealed partial class ReportStyleSheet
             List<Declaration> readDeclarations = result;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ReportStyleSheet.ReadDeclarations:252", Number2,
+                ModLog.Every("ReportStyleSheet.ReadDeclarations:252", LogSeconds,
                     $"ReportStyleSheet.ReadDeclarations: returns {readDeclarations} (line 252)");
             }
 

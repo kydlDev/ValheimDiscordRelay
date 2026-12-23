@@ -15,7 +15,7 @@ internal static class PixelOps
 {
     private const int Number23 = 2;
 
-    private const double Number2 = 2d;
+    private const double LogSeconds = 2d;
     private const int Number4 = 4;
     private const int Number3 = 3;
     private const int Number22 = 2;
@@ -32,7 +32,7 @@ internal static class PixelOps
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("PixelOps.ConvertRgba32ToRgb24", Number2,
+            ModLog.Every("PixelOps.ConvertRgba32ToRgb24", LogSeconds,
                 $"PixelOps.ConvertRgba32ToRgb24(rgba={rgba}, width={width}, height={height}, flipRows={flipRows}, " +
                 $"rgb={rgb})");
         }
@@ -68,7 +68,7 @@ internal static class PixelOps
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("PixelOps.ComputeAspectFit", Number2,
+            ModLog.Every("PixelOps.ComputeAspectFit", LogSeconds,
                 $"PixelOps.ComputeAspectFit(sourceWidth={sourceWidth}, sourceHeight={sourceHeight}, " +
                 $"targetWidth={targetWidth}, targetHeight={targetHeight})");
         }
@@ -93,7 +93,7 @@ internal static class PixelOps
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("PixelOps.ReadSynchronously", Number2,
+            ModLog.Every("PixelOps.ReadSynchronously", LogSeconds,
                 $"PixelOps.ReadSynchronously(source={source}, width={width}, height={height}, " +
                 $"onComplete={onComplete})");
         }
@@ -128,7 +128,7 @@ internal static class PixelOps
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("PixelOps.GetBuffer", Number2, $"PixelOps.GetBuffer(buffer={buffer}, length={length})");
+            ModLog.Every("PixelOps.GetBuffer", LogSeconds, $"PixelOps.GetBuffer(buffer={buffer}, length={length})");
         }
 
         if (buffer == null || buffer.Length != length)
@@ -140,7 +140,8 @@ internal static class PixelOps
             byte[] getBuffer = buffer;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("PixelOps.GetBuffer:372", Number2, $"PixelOps.GetBuffer: returns {getBuffer} (line 372)");
+                ModLog.Every("PixelOps.GetBuffer:372", LogSeconds, $"PixelOps.GetBuffer: returns {getBuffer} (line " +
+                    $"372)");
             }
 
             return getBuffer;
@@ -151,14 +152,14 @@ internal static class PixelOps
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("PixelOps.ReleaseTexture", Number2, $"PixelOps.ReleaseTexture(texture={texture})");
+            ModLog.Every("PixelOps.ReleaseTexture", LogSeconds, $"PixelOps.ReleaseTexture(texture={texture})");
         }
 
         if (texture == null)
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("PixelOps.ReleaseTexture:408", Number2,
+                ModLog.Every("PixelOps.ReleaseTexture:408", LogSeconds,
                     $"PixelOps.ReleaseTexture: returns (line 408) - inputs (texture={texture})");
             }
 

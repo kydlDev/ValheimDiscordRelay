@@ -18,7 +18,7 @@ public sealed partial class ReportWindow
     /// </summary>
     private sealed class Btn
     {
-        private const double Number23 = 2d;
+        private const double LogSeconds = 2d;
 
         public readonly Button Element;
 
@@ -28,7 +28,7 @@ public sealed partial class ReportWindow
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("Btn.Btn", Number23, $"Btn.Btn(onClick={onClick})");
+                ModLog.Every("Btn.Btn", LogSeconds, $"Btn.Btn(onClick={onClick})");
             }
 
             Element = new Button();
@@ -57,14 +57,14 @@ public sealed partial class ReportWindow
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("Btn.SetEnabled", Number23, $"Btn.SetEnabled(enabled={enabled})");
+                ModLog.Every("Btn.SetEnabled", LogSeconds, $"Btn.SetEnabled(enabled={enabled})");
             }
 
             if (_enabled == enabled)
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("Btn.SetEnabled:52", Number23,
+                    ModLog.Every("Btn.SetEnabled:52", LogSeconds,
                         $"Btn.SetEnabled: returns false (line 52) - inputs (enabled={enabled})");
                 }
 
@@ -76,7 +76,7 @@ public sealed partial class ReportWindow
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("Btn.SetEnabled:56", Number23,
+                    ModLog.Every("Btn.SetEnabled:56", LogSeconds,
                         $"Btn.SetEnabled: returns true (line 56) - inputs (enabled={enabled})");
                 }
 
@@ -99,7 +99,6 @@ public sealed partial class ReportWindow
     {
         private const float HalfFraction = 0.5f;
 
-        private const double LogSeconds = 2d;
         private const float HalfPixel = 0.5f;
         private const float Epsilon0p001 = 0.001f;
         private const float Twice = 2f;

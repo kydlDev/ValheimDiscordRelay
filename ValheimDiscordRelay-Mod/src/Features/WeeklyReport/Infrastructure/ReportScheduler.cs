@@ -109,7 +109,7 @@ internal static partial class ReportScheduler
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("DeliveryBatch.OnServerShutdown", Number2,
+            ModLog.Every("DeliveryBatch.OnServerShutdown", LogSeconds,
                 $"DeliveryBatch.OnServerShutdown: reports on={ReportConfig.On}");
         }
 
@@ -160,7 +160,7 @@ internal static partial class ReportScheduler
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("DeliveryBatch.Tick", Number2,
+            ModLog.Every("DeliveryBatch.Tick", LogSeconds,
                 $"DeliveryBatch.Tick: test requested={_testRequested}, delivering={_delivering}");
         }
     }
@@ -185,7 +185,7 @@ internal static partial class ReportScheduler
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("DeliveryBatch.TickServer", Number2,
+            ModLog.Every("DeliveryBatch.TickServer", LogSeconds,
                 $"DeliveryBatch.TickServer: due={due}, next check at {_nextCheckTime} s");
         }
     }
@@ -213,7 +213,7 @@ internal static partial class ReportScheduler
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("DeliveryBatch.CheckPeriod", Number2,
+            ModLog.Every("DeliveryBatch.CheckPeriod", LogSeconds,
                 $"DeliveryBatch.CheckPeriod: on={on}, fresh start={fresh}");
         }
     }
@@ -236,7 +236,7 @@ internal static partial class ReportScheduler
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("DeliveryBatch.FollowUpOrSend", Number2,
+            ModLog.Every("DeliveryBatch.FollowUpOrSend", LogSeconds,
                 $"DeliveryBatch.FollowUpOrSend: delivering={delivering}, due={due}");
         }
     }
@@ -251,7 +251,7 @@ internal static partial class ReportScheduler
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("DeliveryBatch.OnDeliveryComplete", Number2,
+            ModLog.Every("DeliveryBatch.OnDeliveryComplete", LogSeconds,
                 $"DeliveryBatch.OnDeliveryComplete(deliveryId={deliveryId}, delivered={delivered}, " +
                 $"periodStartUtc={periodStartUtc})");
         }
@@ -287,7 +287,7 @@ internal static partial class ReportScheduler
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("DeliveryBatch.ForgetParts", Number2,
+            ModLog.Every("DeliveryBatch.ForgetParts", LogSeconds,
                 $"DeliveryBatch.ForgetParts: _parts={_parts}, _partDelivered={_partDelivered}");
         }
 
@@ -303,7 +303,7 @@ internal static partial class ReportScheduler
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("DeliveryBatch.ForgetDelivery", Number2,
+            ModLog.Every("DeliveryBatch.ForgetDelivery", LogSeconds,
                 $"DeliveryBatch.ForgetDelivery: _deliveryId={_deliveryId}, _deliveryResult={_deliveryResult}");
         }
 
@@ -325,7 +325,7 @@ internal static partial class ReportScheduler
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("DeliveryBatch.HandleDeliveryResult:262", Number2,
+                ModLog.Every("DeliveryBatch.HandleDeliveryResult:262", LogSeconds,
                     $"DeliveryBatch.HandleDeliveryResult: returns (line 262) - when result == DeliveryWaiting: " +
                     $"result={result}, DeliveryWaiting={DeliveryWaiting}");
             }
@@ -346,7 +346,7 @@ internal static partial class ReportScheduler
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("DeliveryBatch.HandleDeliveryResult:274", Number2,
+                    ModLog.Every("DeliveryBatch.HandleDeliveryResult:274", LogSeconds,
                         $"DeliveryBatch.HandleDeliveryResult: returns (line 274) - when result == DeliveryDelivered: " +
                         $"result={result}, DeliveryDelivered={DeliveryDelivered}");
                 }
@@ -367,7 +367,7 @@ internal static partial class ReportScheduler
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("DeliveryBatch.HandleDeliveryResult:286", Number2,
+                    ModLog.Every("DeliveryBatch.HandleDeliveryResult:286", LogSeconds,
                         $"DeliveryBatch.HandleDeliveryResult: returns (line 286) - when _deliveryAttempts >= " +
                         $"MaxDeliveryAttempts: _deliveryAttempts={_deliveryAttempts}, " +
                         $"MaxDeliveryAttempts={MaxDeliveryAttempts}");
