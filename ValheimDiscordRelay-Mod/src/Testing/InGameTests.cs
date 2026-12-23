@@ -64,6 +64,25 @@ internal static class InGameTests
             : "SKIP: EnableMod is off in the config";
     }
 
+    /// A report window that still has the gamepad combo of the KY hub gets its own; another choice stays (in a config
+    /// of its own that is never saved).
+    internal static string Startup_WindowPadLeavesTheHubsCombo()
+    {
+        const string section = "Weekly Report";
+        const string hubs = "JoyLTrigger+JoyLBumper+JoyBack";
+        const string chosen = "JoyLTrigger+JoyLBumper+JoyButtonB";
+        var file = new ConfigFile(Path.Combine(Paths.CachePath, "vdr-window-pad-check.cfg"), false)
+        {
+            SaveOnConfigSet = false
+        };
+        ConfigEntry<string> old = file.Bind(section, "Same as the hub", hubs);
+        ConfigEntry<string> own = file.Bind(section, "Chosen by the player", chosen);
+        ConfigMigration.LeaveHubPad(file, section, old.Definition.Key, ReportConfig.DefaultWindowPad);
+        ConfigMigration.LeaveHubPad(file, section, own.Definition.Key, ReportConfig.DefaultWindowPad);
+        bool good = old.Value == ReportConfig.DefaultWindowPad && own.Value == chosen;
+        return (good ? "PASS: " : "FAIL: ") + $"the hub's combo became {old.Value}, a chosen one is {own.Value}";
+    }
+
     /// KydlCore (hard dependency) is loaded: it owns the KY hub (F6) with this mod's Settings tab.
     internal static string Startup_CoreLoaded()
     {
