@@ -10,7 +10,6 @@ using System.Threading;
 using KydlCore.Common;
 using UnityEngine;
 using ValheimDiscordRelay.Shared.Capture;
-using Random = System.Random;
 using Object = UnityEngine.Object;
 
 namespace ValheimDiscordRelay.Testing.TestHooks;
