@@ -15,15 +15,15 @@ namespace ValheimDiscordRelay.Shared.Server;
 
 internal sealed partial class WebhookWorker
 {
-    private const int Number500 = 500;
-    private const int Number300 = 300;
+    private const int FirstServerError = 500;
+    private const int StatusRedirect = 300;
 
     private const double LogSeconds = 2d;
-    private const int Number400 = 400;
-    private const int Number599 = 599;
-    private const int Number429 = 429;
-    private const int Number200 = 200;
-    private const int Number1000 = 1000;
+    private const int BadRequest = 400;
+    private const int LastServerError = 599;
+    private const int TooManyRequests = 429;
+    private const int StatusOk = 200;
+    private const int ShortestTimeoutMs = 1000;
 
     /// <returns>True only when Discord confirmed the message with a 2xx answer.</returns>
     private bool SendWithRetries(WebhookItem item)
@@ -93,7 +93,7 @@ internal sealed partial class WebhookWorker
         if (_draining)
         {
             int left = DrainTimeLeftMs();
-            timeoutMs = left <= 0 ? 0 : Math.Max(Number1000, Math.Min(timeoutMs, left));
+            timeoutMs = left <= 0 ? 0 : Math.Max(ShortestTimeoutMs, Math.Min(timeoutMs, left));
         }
 
         if (RuleLog.IsOn())
@@ -222,7 +222,7 @@ internal sealed partial class WebhookWorker
     {
         SendOutcome outcome;
 
-        if (status >= Number200 && status < Number300)
+        if (status >= StatusOk && status < StatusRedirect)
         {
             if (AdminConfig.LogSuccessfulSends.Value)
             {
@@ -255,13 +255,13 @@ internal sealed partial class WebhookWorker
         int status = response != null ? (int)response.StatusCode : 0;
         SendOutcome outcome;
 
-        if (status == Number429)
+        if (status == TooManyRequests)
         {
             int delay = WebhookRules.GetRetryAfterMilliseconds(response);
             RelayDiagnostics.Warning("Discord webhook rate limited the relay; waiting " + delay + " ms.");
             outcome = new SendOutcome { RetryDelayMs = delay };
         }
-        else if (status >= Number500 && status <= Number599)
+        else if (status >= FirstServerError && status <= LastServerError)
         {
             RelayDiagnostics.Warning("Discord webhook returned HTTP " + status + ".");
             outcome = new SendOutcome();
@@ -288,7 +288,7 @@ internal sealed partial class WebhookWorker
         // neutral name with the player name in the text, instead of losing the message.
         string fallbackName = null;
         string fallbackContent = null;
-        bool fallback = status == Number400 && item.PayloadJson == null && !item.NameFallbackUsed;
+        bool fallback = status == BadRequest && item.PayloadJson == null && !item.NameFallbackUsed;
         fallback = fallback &&
                    DiscordNameFallback.TryBuild(item.Username, item.Content, out fallbackName, out fallbackContent);
 

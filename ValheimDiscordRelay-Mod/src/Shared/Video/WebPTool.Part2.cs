@@ -11,7 +11,7 @@ namespace ValheimDiscordRelay.Shared.Video;
 
 internal static partial class WebPTool
 {
-    private const int Number10000 = 10000;
+    private const int ProbeTimeoutMs = 10000;
     private const double LogSeconds = 2d;
 
     private static void EnsureTool()
@@ -151,7 +151,7 @@ internal static partial class WebPTool
             {
                 string stdout = probe.StandardOutput.ReadToEnd();
                 string stderr = probe.StandardError.ReadToEnd();
-                probe.WaitForExit(Number10000);
+                probe.WaitForExit(ProbeTimeoutMs);
                 RelayDiagnostics.Info(
                     "WebP encoder startup probe completed. ExitCode=" + probe.ExitCode +
                     "\nSTDOUT:\n" + (string.IsNullOrWhiteSpace(stdout) ? "[no output]" : stdout.TrimEnd()) +

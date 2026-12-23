@@ -23,7 +23,7 @@ internal sealed partial class ClientCaptureService
 {
     private const int LastCaptureFromEnd = 2; // the last strategy is the fallback, the one before it the last capture
 
-    private const int Number1024 = 1024;
+    private const int BytesPerKilobyte = 1024;
 
     /// <summary>A readback normally completes within a few frames; give up on one that takes this long.</summary>
     private const float ScreenshotAttemptTimeoutSeconds = 3f;
@@ -315,7 +315,7 @@ internal sealed partial class ClientCaptureService
                                   run.Order.Length + "): " + accepted.Width + "x" + accepted.Height + ", " +
                                   accepted.Stats +
                                   ", " + accepted.Extension.ToUpperInvariant() + " " +
-                                  accepted.Image.Length / Number1024 + " KB.");
+                                  accepted.Image.Length / BytesPerKilobyte + " KB.");
         }
 
         if (RuleLog.IsOn())

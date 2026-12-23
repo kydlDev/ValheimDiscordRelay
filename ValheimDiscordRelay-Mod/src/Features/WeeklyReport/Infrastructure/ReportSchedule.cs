@@ -15,7 +15,7 @@ namespace ValheimDiscordRelay.Features.WeeklyReport.Infrastructure;
 internal static class ReportSchedule
 {
     private const double LogSeconds = 2d;
-    private const int Number14 = 14;
+    private const int DaysAhead = 14;
 
     /// <summary>
     ///     The first moment after <paramref name="periodStartUtc" /> that is the configured weekday at the configured
@@ -33,7 +33,7 @@ internal static class ReportSchedule
         DayOfWeek day = ReportConfig.ReportDay.Value;
         DateTimeOffset startLocal = periodStartUtc.ToLocalTime();
 
-        for (int offset = 0; offset <= Number14; offset++)
+        for (int offset = 0; offset <= DaysAhead; offset++)
         {
             DateTimeOffset date = startLocal.Date.AddDays(offset);
             if (date.DayOfWeek != day)

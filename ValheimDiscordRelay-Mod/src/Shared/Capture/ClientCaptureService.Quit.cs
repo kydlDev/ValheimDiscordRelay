@@ -32,7 +32,7 @@ internal sealed partial class ClientCaptureService
     private const int QuitWorkerWaitMilliseconds = 3000;
 
     /// <summary>Marks the source line of the flush in its log message.</summary>
-    private const int Number80 = 80;
+    private const int LogLine = 80;
 
     private bool QuitRequested => Volatile.Read(ref _quitState) != 0;
 
@@ -99,7 +99,7 @@ internal sealed partial class ClientCaptureService
 
         if (RuleLog.IsOn())
         {
-            ModLog.Verbose($"ClientCaptureService.FlushDeferredBossAnnouncements: done (line {Number80})");
+            ModLog.Verbose($"ClientCaptureService.FlushDeferredBossAnnouncements: done (line {LogLine})");
         }
     }
 

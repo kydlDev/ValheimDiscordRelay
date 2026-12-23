@@ -13,31 +13,37 @@ namespace ValheimDiscordRelay.Features.WeeklyReport.Infrastructure;
 
 internal static partial class ReportStats
 {
-    private const int Number2Int = 2;
-    private const int Number5 = 5;
-    private const int Number4 = 4;
-    private const int Number6 = 6;
-    private const int Number3 = 3;
-    private const int Number8 = 8;
-    private const int Number7 = 7;
+    private const int ThirdPart = 2;
+    private const int TwoFields = 2;
+    private const int SixthPart = 5;
+    private const int FiveFields = 5;
+    private const int FifthPart = 4;
+    private const int FourFields = 4;
+    private const int SixFields = 6;
+    private const int FourthPart = 3;
+    private const int ThreeFields = 3;
+    private const int SeventhPart = 6;
+    private const int EighthPart = 7;
+    private const int NinthPart = 8;
+    private const int SevenFields = 7;
 
     private static readonly Dictionary<string, LineHandler> LineHandlers = BuildHandlers();
 
     private static Dictionary<string, LineHandler> BuildHandlers()
     {
         var handlers = new Dictionary<string, LineHandler>();
-        Register(handlers, "start", Number2Int, LoadStart);
-        Register(handlers, "reported", Number2Int, LoadReported);
-        Register(handlers, "player", Number6, LoadPlayer);
-        Register(handlers, "hit", Number5, LoadHit);
-        Register(handlers, "mobkill", Number4, LoadMobKill);
-        Register(handlers, "mobdeath", Number4, LoadMobDeath);
-        Register(handlers, "mobhit", Number4, LoadMobHit);
-        Register(handlers, "deathhit", Number5, LoadDeathHit);
-        Register(handlers, "deathcause", Number4, LoadDeathCause);
-        Register(handlers, "boss", Number4, LoadBoss);
-        Register(handlers, "bossfight", Number7, LoadBossFight);
-        Register(handlers, "bosskey", Number3, LoadBossKey);
+        Register(handlers, "start", TwoFields, LoadStart);
+        Register(handlers, "reported", TwoFields, LoadReported);
+        Register(handlers, "player", SixFields, LoadPlayer);
+        Register(handlers, "hit", FiveFields, LoadHit);
+        Register(handlers, "mobkill", FourFields, LoadMobKill);
+        Register(handlers, "mobdeath", FourFields, LoadMobDeath);
+        Register(handlers, "mobhit", FourFields, LoadMobHit);
+        Register(handlers, "deathhit", FiveFields, LoadDeathHit);
+        Register(handlers, "deathcause", FourFields, LoadDeathCause);
+        Register(handlers, "boss", FourFields, LoadBoss);
+        Register(handlers, "bossfight", SevenFields, LoadBossFight);
+        Register(handlers, "bosskey", ThreeFields, LoadBossKey);
         if (RuleLog.IsOn())
         {
             ModLog.Verbose($"ReportStats.BuildHandlers: built {handlers.Count} line readers");
@@ -314,10 +320,10 @@ internal static partial class ReportStats
         ReportPlayer player = PlayerFor(parts[1]);
         if (player != null)
         {
-            player.Joined = parts[Number2Int] == "1";
-            player.MobKills = Math.Max(0, ParseInt(parts[Number3]));
-            player.Deaths = Math.Max(0, ParseInt(parts[Number4]));
-            player.Damage = SafeDamage(ParseDouble(parts[Number5]));
+            player.Joined = parts[ThirdPart] == "1";
+            player.MobKills = Math.Max(0, ParseInt(parts[FourthPart]));
+            player.Deaths = Math.Max(0, ParseInt(parts[FifthPart]));
+            player.Damage = SafeDamage(ParseDouble(parts[SixthPart]));
         }
 
         if (RuleLog.IsOn())
@@ -329,7 +335,7 @@ internal static partial class ReportStats
     private static void LoadHit(string[] parts, LoadState state)
     {
         string name = NormalizeName(Unescape(parts[1]));
-        double hitDamage = ParseDouble(parts[Number2Int]);
+        double hitDamage = ParseDouble(parts[ThirdPart]);
         ReportPlayer player = null;
         if (name != null && ValidHit(hitDamage))
         {
@@ -339,9 +345,9 @@ internal static partial class ReportStats
         if (player != null)
         {
             player.HighestHitDamage = Math.Min(hitDamage, MaxDamagePerEntry);
-            player.HighestHitWeapon = Unescape(parts[Number3]);
+            player.HighestHitWeapon = Unescape(parts[FourthPart]);
             // A file from an earlier build may hold a prefab name or key: shown in English from now on.
-            player.HighestHitEnemy = CreatureLabel(Unescape(parts[Number4]), null, "Unknown enemy");
+            player.HighestHitEnemy = CreatureLabel(Unescape(parts[FifthPart]), null, "Unknown enemy");
         }
 
         if (RuleLog.IsOn())
@@ -354,10 +360,10 @@ internal static partial class ReportStats
     private static bool TryCount(string[] parts, out ReportPlayer player, out string label, out int count)
     {
         string name = NormalizeName(Unescape(parts[1]));
-        count = ParseInt(parts[Number3]);
+        count = ParseInt(parts[FourthPart]);
         player = name != null && count > 0 ? GetOrAddLocked(name) : null;
         // Files from an earlier build hold prefab names ("Greydwarf_Elite"): converted to English here.
-        label = player == null ? null : CreatureLabel(Unescape(parts[Number2Int]), null, null);
+        label = player == null ? null : CreatureLabel(Unescape(parts[ThirdPart]), null, null);
         bool usable = player != null && label != null;
         if (RuleLog.IsOn())
         {

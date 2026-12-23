@@ -12,9 +12,9 @@ namespace ValheimDiscordRelay.Presentation.Report;
 internal sealed partial class ReportStyleSheet
 {
     private const double LogSeconds = 2d;
-    private const float Number255 = 255f;
-    private const float Number100 = 100f;
-    private const int Number22 = 2;
+    private const float ByteMax = 255f;
+    private const float PercentScale = 100f;
+    private const int BluePart = 2;
     private const int AlphaIndex = 3;
 
     /// <summary>
@@ -282,7 +282,7 @@ internal sealed partial class ReportStyleSheet
         string[] parts = RgbParts(lower);
 
         bool ok = parts.Length > 0 && TryParseNumber(parts[0], out r) && TryParseNumber(parts[1], out g) &&
-                  TryParseNumber(parts[Number22], out b);
+                  TryParseNumber(parts[BluePart], out b);
         if (ok && parts.Length == 4)
         {
             ok = TryParseAlpha(parts[AlphaIndex], out a);
@@ -290,8 +290,8 @@ internal sealed partial class ReportStyleSheet
 
         if (ok)
         {
-            color = new Color(Mathf.Clamp01(r / Number255), Mathf.Clamp01(g / Number255),
-                Mathf.Clamp01(b / Number255), Mathf.Clamp01(a));
+            color = new Color(Mathf.Clamp01(r / ByteMax), Mathf.Clamp01(g / ByteMax),
+                Mathf.Clamp01(b / ByteMax), Mathf.Clamp01(a));
         }
 
         if (RuleLog.IsOn())
@@ -335,7 +335,7 @@ internal sealed partial class ReportStyleSheet
         bool ok = TryParseNumber(percent ? alpha.Substring(0, alpha.Length - 1) : alpha, out a);
         if (ok && percent)
         {
-            a /= Number100;
+            a /= PercentScale;
         }
 
         if (RuleLog.IsOn())

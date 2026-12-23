@@ -14,7 +14,7 @@ namespace ValheimDiscordRelay.Shared;
 internal static class ClientTextUtils
 {
     private const double LogSeconds = 2d;
-    private const int Number80 = 80;
+    private const int LongestName = 80;
 
     /// <summary>
     ///     True while the player is typing into the game: the chat box has focus, the console is open, or a text-entry
@@ -151,7 +151,7 @@ internal static class ClientTextUtils
         s = s.Replace("@everyone", "@\u200beveryone")
             .Replace("@here", "@\u200bhere")
             .Trim();
-        s = TextLimit.WithEllipsis(s, Number80);
+        s = TextLimit.WithEllipsis(s, LongestName);
         {
             string sanitizeUsername = s;
             if (RuleLog.IsOn())

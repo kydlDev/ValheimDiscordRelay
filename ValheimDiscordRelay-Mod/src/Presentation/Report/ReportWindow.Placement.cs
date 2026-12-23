@@ -12,8 +12,7 @@ namespace ValheimDiscordRelay.Presentation.Report;
 
 public sealed partial class ReportWindow
 {
-    private const float Number0p01 = 0.01f;
-    private const float Number44 = 44f;
+    private const float NotConfigured = 0.01f;
 
     // ---------------------------------------------------------------- window placement
 
@@ -44,8 +43,8 @@ public sealed partial class ReportWindow
 
         if (!_rectPlaced)
         {
-            _rect.x = (availableWidth - _rect.width) * Number0p5;
-            _rect.y = (availableHeight - _rect.height) * Number0p5;
+            _rect.x = (availableWidth - _rect.width) * MovedPixels;
+            _rect.y = (availableHeight - _rect.height) * MovedPixels;
             _rectPlaced = true;
         }
 
@@ -267,16 +266,16 @@ public sealed partial class ReportWindow
         _rect.height = Mathf.Clamp(_rect.height, minHeight, maxHeight);
 
         // A tab whose content needs more room must not push the bottom (and the buttons) off the screen.
-        if (!_resizing && _lastHeight > 0f && _rect.height > _lastHeight + Number0p5 &&
-            _rect.yMax > availableHeight - Number12)
+        if (!_resizing && _lastHeight > 0f && _rect.height > _lastHeight + MovedPixels &&
+            _rect.yMax > availableHeight - GroupGap)
         {
-            _rect.y = Mathf.Max(0f, availableHeight - Number122 - _rect.height);
+            _rect.y = Mathf.Max(0f, availableHeight - GripLongTop - _rect.height);
         }
 
         _lastHeight = _rect.height;
 
         _rect.x = Mathf.Clamp(_rect.x, minVisible - _rect.width, availableWidth - minVisible);
-        _rect.y = Mathf.Clamp(_rect.y, 0f, Mathf.Max(0f, availableHeight - Number44));
+        _rect.y = Mathf.Clamp(_rect.y, 0f, Mathf.Max(0f, availableHeight - TitleBarHeight));
     }
 
     private static float GetScale()
@@ -284,7 +283,7 @@ public sealed partial class ReportWindow
         float configured = ReportConfig.WindowScale != null ? ReportConfig.WindowScale.Value : 0f;
 
         // 0 = automatic: 1.0 at 1080p, bigger on taller screens so the text stays readable.
-        if (configured <= Number0p01)
+        if (configured <= NotConfigured)
         {
             float clamp = Mathf.Clamp(Screen.height / 1080f, 0.85f, 2f);
             if (RuleLog.IsOn())

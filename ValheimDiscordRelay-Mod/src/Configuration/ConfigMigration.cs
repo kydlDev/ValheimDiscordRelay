@@ -12,7 +12,7 @@ namespace ValheimDiscordRelay.Configuration;
 /// <summary>Reads values from the settings of older versions (split out of ModSettings, release gate G04).</summary>
 internal static class ConfigMigration
 {
-    private const int Number2 = 2;
+    private const int PairSize = 2;
 
     /// The value the player had in an entry that moved (still in the file as an orphan before DropRemoved deletes it):
     /// the first of the given (section, key, section, key, ...) pairs that holds a bool; true when there is none.
@@ -27,7 +27,7 @@ internal static class ConfigMigration
         // way)
         PropertyInfo orphans = AccessTools.Property(typeof(ConfigFile), "OrphanedEntries");
         IDictionary dict = orphans != null ? orphans.GetValue(c, null) as IDictionary : null;
-        for (int i = 0; dict != null && i + 1 < sectionAndKey.Length; i += Number2)
+        for (int i = 0; dict != null && i + 1 < sectionAndKey.Length; i += PairSize)
         {
             var def = new ConfigDefinition(sectionAndKey[i], sectionAndKey[i + 1]);
             bool b;

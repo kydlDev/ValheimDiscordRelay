@@ -7,8 +7,8 @@ namespace ValheimDiscordRelay.Features.PlayerDeaths.Infrastructure;
 
 internal static partial class DeathCauseNames
 {
-    private const int Number119 = 119;
-    private const int Number120 = 120;
+    private const int CutLength = 119;
+    private const int LongestText = 120;
 
     internal static string SanitizePlainText(string value)
     {
@@ -30,9 +30,9 @@ internal static partial class DeathCauseNames
         }
 
         string s = value.Replace("\r", " ").Replace("\n", " ").Trim();
-        if (s.Length > Number120)
+        if (s.Length > LongestText)
         {
-            s = s.Substring(0, Number119) + "…";
+            s = s.Substring(0, CutLength) + "…";
         }
 
         {

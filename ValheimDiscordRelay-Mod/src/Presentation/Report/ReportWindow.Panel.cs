@@ -14,10 +14,10 @@ namespace ValheimDiscordRelay.Presentation.Report;
 
 public sealed partial class ReportWindow
 {
-    private const int Number16Int = 16;
-    private const int Number4Int = 4;
-    private const int Number22Int = 2;
-    private const int Number3 = 3;
+    private const int FontSize = 16;
+    private const int TopDamageTile = 4;
+    private const int DeathsTile = 2;
+    private const int BossesTile = 3;
 
     // ---------------------------------------------------------------- per-frame UI update
 
@@ -105,10 +105,10 @@ public sealed partial class ReportWindow
 
         _tileValues[0].text = _tileJoined;
         _tileValues[1].text = _tileKills;
-        _tileValues[Number22Int].text = _tileDeaths;
-        _tileValues[Number3].text = _tileBosses;
-        _tileValues[Number4Int].text = _tileTopValue;
-        _tileCaptions[Number4Int].text = _tileTopCaption;
+        _tileValues[DeathsTile].text = _tileDeaths;
+        _tileValues[BossesTile].text = _tileBosses;
+        _tileValues[TopDamageTile].text = _tileTopValue;
+        _tileCaptions[TopDamageTile].text = _tileTopCaption;
         if (RuleLog.IsOn())
         {
             ModLog.Every("ReportWindow.UpdateTiles", LogSeconds,
@@ -403,7 +403,7 @@ public sealed partial class ReportWindow
             try
             {
                 font = Font.CreateDynamicFontFromOSFont(new[] { "Segoe UI", "Arial", "Liberation Sans", "DejaVu Sans" },
-                    Number16Int);
+                    FontSize);
             }
             catch (Exception caught)
             {

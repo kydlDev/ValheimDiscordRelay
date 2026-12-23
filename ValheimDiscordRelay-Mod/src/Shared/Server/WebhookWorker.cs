@@ -14,12 +14,12 @@ namespace ValheimDiscordRelay.Shared.Server;
 /// </summary>
 internal sealed partial class WebhookWorker
 {
-    private const int Number100 = 100;
+    private const int ShortJoinMs = 100;
 
-    private const int Number50 = 50;
-    private const int Number25 = 25;
-    private const int Number1500 = 1500;
-    private const int Number250 = 250;
+    private const int ShortestPauseMs = 50;
+    private const int IdlePauseMs = 25;
+    private const int LongJoinMs = 1500;
+    private const int ExtraJoinMs = 250;
 
     // Oldest first. A list rather than a Queue because a full queue evicts the oldest item that is NOT exempt, which
     // can sit behind exempt ones.
@@ -82,7 +82,7 @@ internal sealed partial class WebhookWorker
             _drainDeadline = unchecked(Environment.TickCount + drainMs);
             _draining = true;
             _signal.Set();
-            thread.Join(drainMs + Number250);
+            thread.Join(drainMs + ExtraJoinMs);
         }
 
         _stopping = true;
@@ -90,7 +90,7 @@ internal sealed partial class WebhookWorker
 
         if (thread != null && thread.IsAlive)
         {
-            thread.Join(drainMs > 0 ? Number100 : Number1500);
+            thread.Join(drainMs > 0 ? ShortJoinMs : LongJoinMs);
         }
 
         _thread = null;
@@ -309,7 +309,7 @@ internal sealed partial class WebhookWorker
                 return false;
             }
 
-            Thread.Sleep(Number25);
+            Thread.Sleep(IdlePauseMs);
         }
     }
 
@@ -342,7 +342,7 @@ internal sealed partial class WebhookWorker
                     break;
                 }
 
-                _signal.WaitOne(Number1000);
+                _signal.WaitOne(ShortestTimeoutMs);
                 continue;
             }
 
@@ -373,7 +373,7 @@ internal sealed partial class WebhookWorker
                 }
             }
 
-            Thread.Sleep(Math.Max(Number50, ServerConfig.SendIntervalMs.Value));
+            Thread.Sleep(Math.Max(ShortestPauseMs, ServerConfig.SendIntervalMs.Value));
         }
     }
 

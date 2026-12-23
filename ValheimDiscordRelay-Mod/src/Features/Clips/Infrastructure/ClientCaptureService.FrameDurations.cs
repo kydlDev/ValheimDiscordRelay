@@ -16,7 +16,8 @@ namespace ValheimDiscordRelay.Shared.Capture;
 /// </summary>
 internal sealed partial class ClientCaptureService
 {
-    private const int Number22 = 2;
+    private const int FewestFrames = 2;
+    private const int ShortestDeathVideoSeconds = 2;
 
     /// <summary>
     ///     Largest difference, in seconds, between the footage a clip was meant to hold and what the buffer delivered.
@@ -62,7 +63,7 @@ internal sealed partial class ClientCaptureService
         }
 
         int[] durations = FrameTiming.ComputeDurationsMs(captureTimes, targetFps);
-        if (count < Number22)
+        if (count < FewestFrames)
         {
             RelayDiagnostics.Debug(
                 $"[{label}] Too few frames to measure the capture rate; each frame keeps its default duration.");

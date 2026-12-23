@@ -13,12 +13,11 @@ namespace ValheimDiscordRelay.Features.Screenshots.Infrastructure;
 /// </summary>
 internal static class PixelOps
 {
-    private const int Number23 = 2;
+    private const int BlueOffset = 2;
 
     private const double LogSeconds = 2d;
-    private const int Number4 = 4;
-    private const int Number3 = 3;
-    private const int Number22 = 2;
+    private const int RgbaBytes = 4;
+    private const int RgbBytes = 3;
 
     /// <summary>
     ///     Converts tightly-packed RGBA32 to tightly-packed RGB24, dropping alpha, optionally reversing the row order.
@@ -47,9 +46,9 @@ internal static class PixelOps
             {
                 rgb[d] = rgba[s];
                 rgb[d + 1] = rgba[s + 1];
-                rgb[d + Number22] = rgba[s + Number23];
-                d += Number3;
-                s += Number4;
+                rgb[d + BlueOffset] = rgba[s + BlueOffset];
+                d += RgbBytes;
+                s += RgbaBytes;
             }
         }
     }

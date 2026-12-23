@@ -9,7 +9,7 @@ namespace ValheimDiscordRelay.Presentation.Report;
 
 public sealed partial class ReportWindow
 {
-    private const float Number0p5 = 0.5f;
+    private const float MovedPixels = 0.5f;
 
     private bool IsInsideButton(VisualElement element)
     {
@@ -140,8 +140,8 @@ public sealed partial class ReportWindow
 
         // Only a real resize is remembered: a click on a grip that moved nothing must not turn a temporary enlargement
         // (more content than usual) into the player's chosen size.
-        if (Mathf.Abs(_rect.width - _resizeStartRect.width) > Number0p5 ||
-            Mathf.Abs(_rect.height - _resizeStartRect.height) > Number0p5)
+        if (Mathf.Abs(_rect.width - _resizeStartRect.width) > MovedPixels ||
+            Mathf.Abs(_rect.height - _resizeStartRect.height) > MovedPixels)
         {
             _prefWidth = _rect.width;
             _prefHeight = _rect.height;

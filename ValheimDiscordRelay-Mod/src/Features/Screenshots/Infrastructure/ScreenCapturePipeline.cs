@@ -15,7 +15,7 @@ namespace ValheimDiscordRelay.Features.Screenshots.Infrastructure;
 /// </summary>
 internal sealed partial class ScreenCapturePipeline : IDisposable
 {
-    private const int Number4 = 4;
+    private const int RgbaBytes = 4;
 
     private static bool _environmentLogged;
 
@@ -301,10 +301,10 @@ internal sealed partial class ScreenCapturePipeline : IDisposable
     private void DeliverNativeRgba(NativeArray<byte> data, int width, int height, Action<byte[], int, int> onComplete,
         Action onFailure)
     {
-        if (data.Length != width * height * Number4)
+        if (data.Length != width * height * RgbaBytes)
         {
             RelayDiagnostics.Error("Native RGBA32 readback returned " + data.Length + " bytes, expected " +
-                                   width * height * Number4 + ".");
+                                   width * height * RgbaBytes + ".");
             onFailure?.Invoke();
         }
         else

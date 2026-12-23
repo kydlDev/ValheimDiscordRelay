@@ -8,7 +8,7 @@ namespace ValheimDiscordRelay.Features.Chat.Domain;
 
 internal static class ChatRateLimiter
 {
-    private const double Number30 = 30.0;
+    private const double WarnEverySeconds = 30.0;
     private const double LogSeconds = 2d;
 
     /// <summary>A player may send a burst of this many chat lines to Discord ...</summary>
@@ -81,7 +81,7 @@ internal static class ChatRateLimiter
             }
         }
 
-        if ((now - bucket.LastWarnUtc).TotalSeconds >= Number30)
+        if ((now - bucket.LastWarnUtc).TotalSeconds >= WarnEverySeconds)
         {
             bucket.LastWarnUtc = now;
             warn("Chat relay from '" + playerName + "' (" + sender +

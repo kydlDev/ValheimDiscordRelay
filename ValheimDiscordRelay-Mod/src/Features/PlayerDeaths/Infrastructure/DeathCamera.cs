@@ -23,9 +23,9 @@ namespace ValheimDiscordRelay.Features.PlayerDeaths.Infrastructure;
 internal static class DeathCamera
 {
     private const double LogSeconds = 2d;
-    private const float Number60 = 60f;
-    private const float Number0p01 = 0.01f;
-    private const float Number15 = 15f;
+    private const float DefaultFieldOfView = 60f;
+    private const float SamePlace = 0.01f;
+    private const float HighestRise = 15f;
 
     /// <summary>
     ///     Share of the post-death recording window the move takes; the rest is a short hold on the final shot.
@@ -123,7 +123,7 @@ internal static class DeathCamera
             _haveStart = false;
             _beginTime = Time.unscaledTime;
             _duration = Mathf.Max(1f, postDurationSeconds * TravelFraction);
-            _rise = Mathf.Clamp(ClientConfig.DeathCameraHeight.Value, 1f, Number15);
+            _rise = Mathf.Clamp(ClientConfig.DeathCameraHeight.Value, 1f, HighestRise);
             _loggedFailure = false;
             _active = true;
 
@@ -270,7 +270,7 @@ internal static class DeathCamera
 
         Vector3 position = _startPosition + Vector3.up * (_rise * eased);
         Vector3 toBody = body - position;
-        if (toBody.sqrMagnitude >= Number0p01)
+        if (toBody.sqrMagnitude >= SamePlace)
         {
             var target = Quaternion.LookRotation(LookDirection(toBody, position, eased), Vector3.up);
             float settle = SmoothStep(Mathf.Clamp01(elapsed / (_duration * SettleFraction)));
@@ -296,7 +296,7 @@ internal static class DeathCamera
             Vector3 toKiller = _killerPosition - position;
             float killerDistanceSqr = toKiller.sqrMagnitude;
 
-            if (killerDistanceSqr > Number0p01 && killerDistanceSqr <= MaxKillerDistance * MaxKillerDistance)
+            if (killerDistanceSqr > SamePlace && killerDistanceSqr <= MaxKillerDistance * MaxKillerDistance)
             {
                 Vector3 killerDirection = toKiller.normalized;
                 float turn = Mathf.Min(
@@ -456,7 +456,7 @@ internal static class DeathCamera
                     $"DeathCamera.NarrowFieldOfView: returns 60f (line 274) - when camera == null: camera={camera}");
             }
 
-            return Number60;
+            return DefaultFieldOfView;
         }
 
         float vertical = camera.fieldOfView;

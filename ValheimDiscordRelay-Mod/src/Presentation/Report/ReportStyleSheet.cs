@@ -36,7 +36,7 @@ namespace ValheimDiscordRelay.Presentation.Report;
 /// </summary>
 internal sealed partial class ReportStyleSheet
 {
-    private const float Number30 = 30f;
+    private const float FailureLogSeconds = 30f;
 
     private const int MaxWarningsPerSource = 25;
 
@@ -327,7 +327,7 @@ internal sealed partial class ReportStyleSheet
             return;
         }
 
-        _nextApplyFailureLog = now + Number30;
+        _nextApplyFailureLog = now + FailureLogSeconds;
         RelayDiagnostics.Warning("[Report] The style property '" + property + "' could not be applied: " + ex.Message);
     }
 

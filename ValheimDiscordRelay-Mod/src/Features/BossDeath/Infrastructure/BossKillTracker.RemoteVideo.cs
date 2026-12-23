@@ -14,8 +14,8 @@ namespace ValheimDiscordRelay.Features.BossDeath.Infrastructure;
 
 internal static partial class BossKillTracker
 {
-    private const float Number600 = 600f;
-    private const int Number16 = 16;
+    private const float VideoMemorySeconds = 600f;
+    private const int MostCancelled = 16;
 
     /// <summary>
     ///     A last attacker whose hit is older than this before the kill is not trusted to be facing the boss.
@@ -206,7 +206,7 @@ internal static partial class BossKillTracker
 
         lock (RemoteCancelled)
         {
-            if (RemoteCancelled.Count >= Number16)
+            if (RemoteCancelled.Count >= MostCancelled)
             {
                 RemoteCancelled.Clear();
             }
@@ -307,7 +307,7 @@ internal static partial class BossKillTracker
         var stale = new List<string>();
         foreach (KeyValuePair<string, LastAttackerInfo> pair in LastAttackers)
         {
-            if (now - pair.Value.Time > Number600)
+            if (now - pair.Value.Time > VideoMemorySeconds)
             {
                 stale.Add(pair.Key);
             }

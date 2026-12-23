@@ -16,15 +16,16 @@ namespace ValheimDiscordRelay.Shared.Video;
 /// </summary>
 internal static class WebPAnimationMerger
 {
-    private const int Number2 = 2;
-    private const int Number4 = 4;
-    private const int Number6 = 6;
-    private const int Number7 = 7;
-    private const int Number8 = 8;
-    private const int Number10 = 10;
-    private const int Number12 = 12;
-    private const int Number16 = 16;
-    private const int Number24 = 24;
+    private const int ThirdByte = 2;
+    private const int FieldOffset = 4;
+    private const int LoopChunkBytes = 6;
+    private const int HeightOffset = 7;
+    private const int ChunkHeaderBytes = 8;
+    private const int BitsPerByte = 8;
+    private const int CanvasChunkBytes = 10;
+    private const int FileHeaderBytes = 12;
+    private const int BitsPerTwoBytes = 16;
+    private const int BitsPerThreeBytes = 24;
     private const int ByteMask = 0xFF;
 
     // Bytes of the joined file that do not depend on the frames: "WEBP" + VP8X chunk + ANIM chunk.
@@ -131,7 +132,8 @@ internal static class WebPAnimationMerger
 
     private static bool HasWebPHeader(byte[] data)
     {
-        bool valid = data.Length >= Number12 && HasTag(data, 0, "RIFF") && HasTag(data, Number8, "WEBP");
+        bool valid = data.Length >= FileHeaderBytes && HasTag(data, 0, "RIFF") &&
+                     HasTag(data, ChunkHeaderBytes, "WEBP");
         if (RuleLog.IsOn())
         {
             RuleLog.Verbose($"WebPAnimationMerger.HasWebPHeader: returns {valid} (line 167) - bytes={data.Length}");
@@ -155,7 +157,7 @@ internal static class WebPAnimationMerger
     {
         string tag = new(new[]
         {
-            (char)data[offset], (char)data[offset + 1], (char)data[offset + Number2], (char)data[offset + 3]
+            (char)data[offset], (char)data[offset + 1], (char)data[offset + ThirdByte], (char)data[offset + 3]
         });
         if (RuleLog.IsOn())
         {
@@ -168,15 +170,15 @@ internal static class WebPAnimationMerger
     /// <summary>Walks the chunks of one part; returns the error text, or null when the part is usable.</summary>
     private static string ReadChunks(byte[] data, int p, MergeState state)
     {
-        long end = Math.Min(ReadUInt32(data, Number4) + 8L, data.Length);
-        long pos = Number12;
+        long end = Math.Min(ReadUInt32(data, FieldOffset) + 8L, data.Length);
+        long pos = FileHeaderBytes;
         string error = null;
         var scan = new PartScan();
 
-        while (error == null && pos + Number8 <= end)
+        while (error == null && pos + ChunkHeaderBytes <= end)
         {
-            long size = ReadUInt32(data, (int)pos + Number4);
-            long payloadEnd = pos + Number8 + size;
+            long size = ReadUInt32(data, (int)pos + FieldOffset);
+            long payloadEnd = pos + ChunkHeaderBytes + size;
             if (payloadEnd > end)
             {
                 error = "part " + p + " has a truncated chunk";
@@ -212,11 +214,11 @@ internal static class WebPAnimationMerger
         switch (TagAt(data, pos))
         {
             case "VP8X":
-                error = ReadHeaderChunk(data, p, pos + Number8, size, state);
+                error = ReadHeaderChunk(data, p, pos + ChunkHeaderBytes, size, state);
                 scan.SawHeader = scan.SawHeader || error == null;
                 break;
             case "ANIM":
-                KeepLoopSettings(data, p, pos + Number8, size, state);
+                KeepLoopSettings(data, p, pos + ChunkHeaderBytes, size, state);
                 break;
             case "ANMF":
                 AddFrame(data, pos, size, state);
@@ -237,7 +239,7 @@ internal static class WebPAnimationMerger
 
     private static string ReadHeaderChunk(byte[] data, int p, int payloadStart, long size, MergeState state)
     {
-        string error = size < Number10 ? "part " + p + " has a malformed VP8X chunk" : null;
+        string error = size < CanvasChunkBytes ? "part " + p + " has a malformed VP8X chunk" : null;
         if (error == null && (data[payloadStart] & AnimationFlag) == 0)
         {
             error = "part " + p + " is not an animation";
@@ -264,8 +266,8 @@ internal static class WebPAnimationMerger
     /// <summary>The first part sets the canvas size; every other part has to match it.</summary>
     private static string CheckCanvas(byte[] data, int p, int payloadStart, MergeState state)
     {
-        int width = 1 + ReadUInt24(data, payloadStart + Number4);
-        int height = 1 + ReadUInt24(data, payloadStart + Number7);
+        int width = 1 + ReadUInt24(data, payloadStart + FieldOffset);
+        int height = 1 + ReadUInt24(data, payloadStart + HeightOffset);
         string error = null;
         if (p == 0)
         {
@@ -293,11 +295,11 @@ internal static class WebPAnimationMerger
     /// <summary>Loop count and background colour come from the first part.</summary>
     private static void KeepLoopSettings(byte[] data, int p, int payloadStart, long size, MergeState state)
     {
-        bool keep = p == 0 && size >= Number6;
+        bool keep = p == 0 && size >= LoopChunkBytes;
         if (keep)
         {
-            state.Anim = new byte[Number6];
-            Buffer.BlockCopy(data, payloadStart, state.Anim, 0, Number6);
+            state.Anim = new byte[LoopChunkBytes];
+            Buffer.BlockCopy(data, payloadStart, state.Anim, 0, LoopChunkBytes);
         }
 
         if (RuleLog.IsOn())
@@ -309,7 +311,7 @@ internal static class WebPAnimationMerger
     /// <summary>Header + payload + the pad byte RIFF adds after an odd-sized chunk.</summary>
     private static void AddFrame(byte[] data, int pos, long size, MergeState state)
     {
-        int length = (int)(Number8 + size);
+        int length = (int)(ChunkHeaderBytes + size);
         byte[] chunk = new byte[length + (int)(size & 1)];
         Buffer.BlockCopy(data, pos, chunk, 0, length);
         state.Frames.Add(chunk);
@@ -328,7 +330,7 @@ internal static class WebPAnimationMerger
         }
 
         state.RiffPayload = riffPayload;
-        string error = riffPayload > uint.MaxValue - Number8
+        string error = riffPayload > uint.MaxValue - ChunkHeaderBytes
             ? "the joined animation would exceed the WebP size limit"
             : null;
         if (RuleLog.IsOn())
@@ -347,16 +349,16 @@ internal static class WebPAnimationMerger
             WriteUInt32(stream, (uint)state.RiffPayload);
             WriteTag(stream, "WEBP");
 
-            byte[] vp8x = new byte[Number10];
+            byte[] vp8x = new byte[CanvasChunkBytes];
             vp8x[0] = (byte)(state.Flags | AnimationFlag);
-            WriteUInt24(vp8x, Number4, state.CanvasWidth - 1);
-            WriteUInt24(vp8x, Number7, state.CanvasHeight - 1);
+            WriteUInt24(vp8x, FieldOffset, state.CanvasWidth - 1);
+            WriteUInt24(vp8x, HeightOffset, state.CanvasHeight - 1);
             WriteTag(stream, "VP8X");
-            WriteUInt32(stream, Number10);
+            WriteUInt32(stream, CanvasChunkBytes);
             stream.Write(vp8x, 0, vp8x.Length);
 
             WriteTag(stream, "ANIM");
-            WriteUInt32(stream, Number6);
+            WriteUInt32(stream, LoopChunkBytes);
             stream.Write(state.Anim, 0, state.Anim.Length);
 
             foreach (byte[] chunk in state.Frames)
@@ -383,8 +385,9 @@ internal static class WebPAnimationMerger
 
     internal static uint ReadUInt32(byte[] data, int offset)
     {
-        uint readUInt32 = (uint)(data[offset] | (data[offset + 1] << Number8) | (data[offset + Number2] << Number16) |
-                                 (data[offset + 3] << Number24));
+        uint readUInt32 = (uint)(data[offset] | (data[offset + 1] << BitsPerByte) |
+                                 (data[offset + ThirdByte] << BitsPerTwoBytes) |
+                                 (data[offset + 3] << BitsPerThreeBytes));
         if (RuleLog.IsOn())
         {
             RuleLog.Verbose($"WebPAnimationMerger.ReadUInt32: returns {readUInt32} (line 405) - offset={offset}");
@@ -395,7 +398,8 @@ internal static class WebPAnimationMerger
 
     internal static int ReadUInt24(byte[] data, int offset)
     {
-        int readUInt24 = data[offset] | (data[offset + 1] << Number8) | (data[offset + Number2] << Number16);
+        int readUInt24 = data[offset] | (data[offset + 1] << BitsPerByte) |
+                         (data[offset + ThirdByte] << BitsPerTwoBytes);
         if (RuleLog.IsOn())
         {
             RuleLog.Verbose($"WebPAnimationMerger.ReadUInt24: returns {readUInt24} (line 416) - offset={offset}");
@@ -407,9 +411,9 @@ internal static class WebPAnimationMerger
     private static void WriteUInt32(Stream stream, uint value)
     {
         stream.WriteByte((byte)(value & ByteMask));
-        stream.WriteByte((byte)((value >> Number8) & ByteMask));
-        stream.WriteByte((byte)((value >> Number16) & ByteMask));
-        stream.WriteByte((byte)((value >> Number24) & ByteMask));
+        stream.WriteByte((byte)((value >> BitsPerByte) & ByteMask));
+        stream.WriteByte((byte)((value >> BitsPerTwoBytes) & ByteMask));
+        stream.WriteByte((byte)((value >> BitsPerThreeBytes) & ByteMask));
         if (RuleLog.IsOn())
         {
             RuleLog.Verbose($"WebPAnimationMerger.WriteUInt32: value={value}");
@@ -419,8 +423,8 @@ internal static class WebPAnimationMerger
     private static void WriteUInt24(byte[] buffer, int offset, int value)
     {
         buffer[offset] = (byte)(value & ByteMask);
-        buffer[offset + 1] = (byte)((value >> Number8) & ByteMask);
-        buffer[offset + Number2] = (byte)((value >> Number16) & ByteMask);
+        buffer[offset + 1] = (byte)((value >> BitsPerByte) & ByteMask);
+        buffer[offset + ThirdByte] = (byte)((value >> BitsPerTwoBytes) & ByteMask);
         if (RuleLog.IsOn())
         {
             RuleLog.Verbose($"WebPAnimationMerger.WriteUInt24: offset={offset}, value={value}");

@@ -27,12 +27,12 @@ namespace ValheimDiscordRelay.Testing.TestHooks;
 /// </summary>
 internal static class ModTestHooks
 {
-    private const int Number2 = 2;
+    private const int HudAndPlayerHidden = 2;
 
-    private const int Number15000 = 15000;
-    private const int Number1500 = 1500;
-    private const double Number0p75 = 0.75d;
-    private const double Number0p1 = 0.1d;
+    private const int DrainMs = 15000;
+    private const int SendMs = 1500;
+    private const double FewestCaptured = 0.75d;
+    private const double RealTimeSlack = 0.1d;
 
     /// <summary>
     ///     Every test starts here (MIGRATION_DECISIONS C26): the player on the open arena spot 70 m from the lab start,
@@ -136,7 +136,7 @@ internal static class ModTestHooks
             case 1:
                 entry = ClientConfig.ScreenshotHudHiddenEnabled;
                 break;
-            case Number2:
+            case HudAndPlayerHidden:
                 entry = ClientConfig.ScreenshotHudPlayerHiddenEnabled;
                 break;
             default:
@@ -262,7 +262,7 @@ internal static class ModTestHooks
             return -1;
         }
 
-        return report.Value.PlaysInRealTime(Number0p1) ? 1 : 0;
+        return report.Value.PlaysInRealTime(RealTimeSlack) ? 1 : 0;
     }
 
     /// <summary>
@@ -278,7 +278,7 @@ internal static class ModTestHooks
             return -1;
         }
 
-        return report.Value.CapturedAtLeast(Number0p75) ? 1 : 0;
+        return report.Value.CapturedAtLeast(FewestCaptured) ? 1 : 0;
     }
 
     /// <summary>
@@ -309,8 +309,8 @@ internal static class ModTestHooks
         var worker = new WebhookWorker();
         worker.Start();
         worker.Enqueue(url, name, "[VDR test] chat line from player '" + name + "'");
-        Thread.Sleep(Number1500);
-        worker.Stop(Number15000); // keeps sending what is queued, for at most 15 seconds
+        Thread.Sleep(SendMs);
+        worker.Stop(DrainMs); // keeps sending what is queued, for at most 15 seconds
         return "ok sent";
     }
 

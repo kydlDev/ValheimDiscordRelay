@@ -10,7 +10,7 @@ namespace ValheimDiscordRelay.Presentation.Report;
 
 public sealed partial class ReportWindow
 {
-    private const int Number5Int = 5;
+    private const int TopRows = 5;
 
     private static Label MakeHeading(string text)
     {
@@ -46,7 +46,7 @@ public sealed partial class ReportWindow
             return byCount != 0 ? byCount : string.Compare(a.Key, b.Key, StringComparison.OrdinalIgnoreCase);
         });
 
-        cached = new KeyValuePair<string, int>[Math.Min(Number5Int, rows.Count)];
+        cached = new KeyValuePair<string, int>[Math.Min(TopRows, rows.Count)];
         for (int i = 0; i < cached.Length; i++)
         {
             cached[i] = rows[i];

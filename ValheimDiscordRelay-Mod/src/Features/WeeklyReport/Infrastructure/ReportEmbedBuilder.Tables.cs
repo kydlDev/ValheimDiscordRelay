@@ -13,7 +13,7 @@ namespace ValheimDiscordRelay.Features.WeeklyReport.Infrastructure;
 
 internal static partial class ReportEmbedBuilder
 {
-    private const int Number8 = 8;
+    private const int CodeFenceLength = 8;
 
     // ---------------------------------------------------------------- monospace tables
 
@@ -67,7 +67,7 @@ internal static partial class ReportEmbedBuilder
             string block = RenderRow(columns, cells);
 
             // 8 = the opening and closing code fences with their line breaks.
-            if (rowsInCurrent > 0 && current.Length + 1 + block.Length + Number8 > FieldValueBudget)
+            if (rowsInCurrent > 0 && current.Length + 1 + block.Length + CodeFenceLength > FieldValueBudget)
             {
                 chunks.Add(Fence(current.ToString()));
                 current.Length = 0;

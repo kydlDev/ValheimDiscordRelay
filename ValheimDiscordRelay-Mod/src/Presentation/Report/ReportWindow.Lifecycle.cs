@@ -13,7 +13,7 @@ namespace ValheimDiscordRelay.Presentation.Report;
 
 public sealed partial class ReportWindow
 {
-    private const int Number14 = 14;
+    private const int LongestTileName = 14;
 
     // ---------------------------------------------------------------- opening, closing, refreshing
 
@@ -328,7 +328,7 @@ public sealed partial class ReportWindow
         if (data.TopDamage > 0.0)
         {
             _tileTopValue = Math.Round(data.TopDamage).ToString("N0", Inv);
-            _tileTopCaption = Loc.T("vdr_top_damage_name", Truncate(data.TopDamageName, Number14));
+            _tileTopCaption = Loc.T("vdr_top_damage_name", Truncate(data.TopDamageName, LongestTileName));
         }
         else
         {

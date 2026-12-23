@@ -11,8 +11,8 @@ namespace ValheimDiscordRelay.Shared.Video;
 
 internal static class WebPProcessRunner
 {
-    private const int Number5000 = 5000;
-    private const int Number250 = 250;
+    private const int ReaderJoinMs = 5000;
+    private const int SlotWaitMs = 250;
 
     /// <summary>
     ///     At most a quarter of the machine's logical processors (at least one) may run encoder threads at the same
@@ -49,7 +49,7 @@ internal static class WebPProcessRunner
                 $"workingDirectory={workingDirectory}, output={output}, label={label})");
         }
 
-        while (!EncoderSlots.Wait(Number250))
+        while (!EncoderSlots.Wait(SlotWaitMs))
         {
             if (_cancelled)
             {
@@ -301,13 +301,13 @@ internal static class WebPProcessRunner
         else if (!exited)
         {
             success = AbandonTimedOut(process, toolPath, output, label);
-            stdoutThread.Join(Number5000);
-            stderrThread.Join(Number5000);
+            stdoutThread.Join(ReaderJoinMs);
+            stderrThread.Join(ReaderJoinMs);
         }
         else
         {
-            stdoutThread.Join(Number5000);
-            stderrThread.Join(Number5000);
+            stdoutThread.Join(ReaderJoinMs);
+            stderrThread.Join(ReaderJoinMs);
             success = JudgeFinished(process, output, label, stdout, stderr);
         }
 

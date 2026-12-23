@@ -350,7 +350,7 @@ internal static partial class BossAnnouncer
         float existing;
         if (fight.Damage.TryGetValue(player, out existing))
         {
-            fight.Damage[player] = Math.Min(MaxDamagePerEntry * Number10, existing + damage);
+            fight.Damage[player] = Math.Min(MaxDamagePerEntry * TotalPerEntry, existing + damage);
         }
         else if (fight.Damage.Count < MaxPlayersPerFight)
         {

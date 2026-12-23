@@ -8,13 +8,13 @@ namespace ValheimDiscordRelay.Presentation.Report;
 
 public sealed partial class ReportWindow
 {
-    private const float Number3Float = 3f;
-    private const float Number28 = 28f;
-    private const float Number20 = 20f;
-    private const float Number2p5 = 2.5f;
-    private const float Number50 = 50f;
-    private const float Number26 = 26f;
-    private const float Number42 = 4f;
+    private const float ThinSize = 3f;
+    private const float BadgeSize = 28f;
+    private const float BarBaseline = 20f;
+    private const float DiamondHalf = 2.5f;
+    private const float MiddlePercent = 50f;
+    private const float CloseHeight = 26f;
+    private const float BodyGap = 4f;
     private static readonly string CloseSign = "X";
 
     // ---------------------------------------------------------------- the element tree
@@ -52,7 +52,7 @@ public sealed partial class ReportWindow
         bodyHost.style.flexGrow = 1f;
         bodyHost.style.flexShrink = 1f;
         bodyHost.style.minHeight = 0f;
-        bodyHost.style.marginBottom = Number42;
+        bodyHost.style.marginBottom = BodyGap;
         bodyHost.style.flexDirection = FlexDirection.Column;
         bodyHost.Add(CreateEmptyBody());
         bodyHost.Add(CreateReportBody());
@@ -89,7 +89,7 @@ public sealed partial class ReportWindow
         bar.style.alignItems = Align.Center;
         bar.style.paddingLeft = Pad;
         bar.style.paddingRight = Pad;
-        bar.style.paddingTop = Number3Float;
+        bar.style.paddingTop = ThinSize;
 
         if (_modern)
         {
@@ -98,13 +98,13 @@ public sealed partial class ReportWindow
 
         Label title = MakeLabel(Loc.T("vdr_title"), "vdr-title");
         title.style.flexGrow = 1f;
-        title.style.height = Number30;
+        title.style.height = ButtonHeight;
         bar.Add(title);
 
         var close = new Btn(delegate { Guard(OnCloseClicked); }, "vdr-btn", "vdr-btn-close");
         close.Element.text = CloseSign;
-        close.Element.style.width = Number28;
-        close.Element.style.height = Number26;
+        close.Element.style.width = BadgeSize;
+        close.Element.style.height = CloseHeight;
         close.Element.style.flexShrink = 0f;
         bar.Add(close.Element);
 
@@ -166,11 +166,11 @@ public sealed partial class ReportWindow
         diamond.AddToClassList("vdr-diamond");
         ResetBox(diamond);
         diamond.style.position = Position.Absolute;
-        diamond.style.left = Percent(Number50);
-        diamond.style.marginLeft = -Number3Float;
-        diamond.style.top = -Number2p5;
-        diamond.style.width = Number6;
-        diamond.style.height = Number6;
+        diamond.style.left = Percent(MiddlePercent);
+        diamond.style.marginLeft = -ThinSize;
+        diamond.style.top = -DiamondHalf;
+        diamond.style.width = GripSideTop;
+        diamond.style.height = GripSideTop;
         diamond.style.rotate = new StyleRotate(new Rotate(45f));
         diamond.pickingMode = PickingMode.Ignore;
         line.Add(diamond);
@@ -186,10 +186,10 @@ public sealed partial class ReportWindow
         badge.AddToClassList("vdr-badge");
         ResetBox(badge);
         SetBorderWidth(badge, 1f);
-        badge.style.width = Number28;
-        badge.style.height = Number28;
+        badge.style.width = BadgeSize;
+        badge.style.height = BadgeSize;
         badge.style.flexShrink = 0f;
-        badge.style.marginRight = Number10;
+        badge.style.marginRight = GripShortTop;
         badge.pickingMode = PickingMode.Ignore;
 
         // Inside the 1 px frame the badge is 26 x 26; the bars sit on a baseline 6 px above its bottom edge.
@@ -200,10 +200,10 @@ public sealed partial class ReportWindow
             bar.AddToClassList("vdr-badge-bar");
             ResetBox(bar);
             bar.style.position = Position.Absolute;
-            bar.style.left = Number6 + i * Number5;
-            bar.style.width = Number3Float;
+            bar.style.left = GripSideTop + i * CaptionGap;
+            bar.style.width = ThinSize;
             bar.style.height = heights[i];
-            bar.style.top = Number20 - heights[i];
+            bar.style.top = BarBaseline - heights[i];
             bar.pickingMode = PickingMode.Ignore;
             badge.Add(bar);
         }
@@ -225,8 +225,8 @@ public sealed partial class ReportWindow
         var body = new VisualElement();
         ResetBox(body);
         body.style.marginTop = EmptyBodyTop - TitleBarHeight - 1f;
-        body.style.marginLeft = Pad + Number30;
-        body.style.marginRight = Pad + Number30;
+        body.style.marginLeft = Pad + ButtonHeight;
+        body.style.marginRight = Pad + ButtonHeight;
         body.style.height = EmptyBodyHeight;
         body.style.flexShrink = 0f;
         body.style.flexDirection = FlexDirection.Column;
@@ -338,7 +338,7 @@ public sealed partial class ReportWindow
             Loc.T("vdr_top_damage")
         };
 
-        for (int i = 0; i < Number5Int; i++)
+        for (int i = 0; i < TopRows; i++)
         {
             var tile = new VisualElement();
             tile.AddToClassList("vdr-tile");
@@ -347,7 +347,7 @@ public sealed partial class ReportWindow
             tile.style.flexDirection = FlexDirection.Column;
 
             // The last tile is wider: it carries a player name.
-            if (i < Number4Int)
+            if (i < TopDamageTile)
             {
                 tile.style.width = TileSmall;
                 tile.style.flexShrink = 0f;
@@ -363,13 +363,13 @@ public sealed partial class ReportWindow
             Label value = i == 2
                 ? MakeLabel("0", "vdr-tile-value", "vdr-tile-value-death")
                 : MakeLabel("0", "vdr-tile-value");
-            value.style.marginTop = Number6;
-            value.style.height = Number28;
+            value.style.marginTop = GripSideTop;
+            value.style.height = BadgeSize;
             tile.Add(value);
 
             Label caption = MakeLabel(captions[i], "vdr-tile-caption");
             caption.style.marginTop = 1f;
-            caption.style.height = Number18;
+            caption.style.height = LineHeight;
             tile.Add(caption);
 
             _tileValues[i] = value;

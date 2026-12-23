@@ -19,8 +19,8 @@ namespace ValheimDiscordRelay.Features.PlayerDeaths.Infrastructure;
 internal sealed class AttackerInfo
 {
     private const double LogSeconds = 2d;
-    private const int Number119 = 119;
-    private const int Number120 = 120;
+    private const int CutLength = 119;
+    private const int LongestText = 120;
 
     /// <summary>Highest star count shown, so modded high levels can't flood a message.</summary>
     private const int MaxStars = 5;
@@ -270,9 +270,9 @@ internal sealed class AttackerInfo
             .Replace("`", "'")
             .Trim();
 
-        if (s.Length > Number120)
+        if (s.Length > LongestText)
         {
-            s = s.Substring(0, Number119) + "…";
+            s = s.Substring(0, CutLength) + "…";
         }
 
         {

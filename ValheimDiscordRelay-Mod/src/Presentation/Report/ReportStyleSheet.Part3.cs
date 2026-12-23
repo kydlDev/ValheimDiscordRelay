@@ -9,8 +9,8 @@ namespace ValheimDiscordRelay.Presentation.Report;
 internal sealed partial class ReportStyleSheet
 {
     private const int SpecificityClassWeight = 100;
-    private const int Number10000 = 10000;
-    private const int Number8 = 8;
+    private const int IdWeight = 10000;
+    private const int MostPasses = 8;
 
     private static readonly string[] SupportedPseudos = { "hover", "active", "disabled", "enabled" };
 
@@ -21,7 +21,7 @@ internal sealed partial class ReportStyleSheet
     {
         string result = null;
         bool done = false;
-        for (int pass = 0; !done && pass < Number8; pass++)
+        for (int pass = 0; !done && pass < MostPasses; pass++)
         {
             int start = value.IndexOf("var(", StringComparison.Ordinal);
             if (start < 0)
@@ -412,7 +412,7 @@ internal sealed partial class ReportStyleSheet
         {
             if (part.Id != null)
             {
-                specificity += Number10000;
+                specificity += IdWeight;
             }
 
             specificity += (part.Classes.Count + part.Pseudos.Count) * SpecificityClassWeight;

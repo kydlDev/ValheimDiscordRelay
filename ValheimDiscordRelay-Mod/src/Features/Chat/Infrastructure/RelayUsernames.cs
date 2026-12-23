@@ -13,7 +13,7 @@ namespace ValheimDiscordRelay.Features.Chat.Infrastructure;
 internal static class RelayUsernames
 {
     private const double LogSeconds = 2d;
-    private const int Number80 = 80;
+    private const int LongestName = 80;
 
     internal static string BuildDiscordUsername(RelayMessage message)
     {
@@ -160,7 +160,7 @@ internal static class RelayUsernames
 
     internal static string LimitUsername(string value)
     {
-        string limited = value.Length <= Number80 ? value : TextLimit.WithEllipsis(value, 80);
+        string limited = value.Length <= LongestName ? value : TextLimit.WithEllipsis(value, 80);
 
         if (RuleLog.IsOn())
         {

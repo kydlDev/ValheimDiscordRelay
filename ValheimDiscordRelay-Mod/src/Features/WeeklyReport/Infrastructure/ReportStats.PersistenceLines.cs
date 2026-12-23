@@ -64,13 +64,13 @@ internal static partial class ReportStats
     private static void LoadMobHit(string[] parts, LoadState state)
     {
         string name = NormalizeName(Unescape(parts[1]));
-        double hitDamage = ParseDouble(parts[Number3]);
+        double hitDamage = ParseDouble(parts[FourthPart]);
         ReportPlayer player = null;
         string label = null;
         if (name != null && ValidHit(hitDamage))
         {
             player = GetOrAddLocked(name);
-            label = CreatureLabel(Unescape(parts[Number2Int]), null, null);
+            label = CreatureLabel(Unescape(parts[ThirdPart]), null, null);
         }
 
         if (player != null && label != null)
@@ -103,18 +103,18 @@ internal static partial class ReportStats
     private static void LoadDeathHit(string[] parts, LoadState state)
     {
         string name = NormalizeName(Unescape(parts[1]));
-        double hitDamage = ParseDouble(parts[Number3]);
+        double hitDamage = ParseDouble(parts[FourthPart]);
         ReportPlayer player = null;
         string label = null;
         if (name != null && ValidHit(hitDamage))
         {
             player = GetOrAddLocked(name);
-            label = CreatureLabel(Unescape(parts[Number2Int]), null, null);
+            label = CreatureLabel(Unescape(parts[ThirdPart]), null, null);
         }
 
         if (player != null && label != null)
         {
-            KeepBestDeathHit(player, label, Math.Min(hitDamage, MaxDamagePerEntry), DamageTypeOf(parts[Number4]));
+            KeepBestDeathHit(player, label, Math.Min(hitDamage, MaxDamagePerEntry), DamageTypeOf(parts[FifthPart]));
         }
 
         if (RuleLog.IsOn())
@@ -165,7 +165,7 @@ internal static partial class ReportStats
         if (room)
         {
             DateTimeOffset when;
-            if (!TryParseUtc(parts[Number3], out when))
+            if (!TryParseUtc(parts[FourthPart], out when))
             {
                 when = KyClock.UtcNow;
             }
@@ -173,7 +173,7 @@ internal static partial class ReportStats
             var kill = new ReportBossKill
             {
                 Boss = Unescape(parts[1]),
-                Killer = Unescape(parts[Number2Int]),
+                Killer = Unescape(parts[ThirdPart]),
                 TimeUtc = when
             };
 
@@ -195,11 +195,11 @@ internal static partial class ReportStats
 
     private static void FillBossKill(ReportBossKill kill, string[] parts)
     {
-        kill.InstanceKey = Unescape(parts[Number4]);
-        kill.PlayerKills = ClampKills(ParseInt(parts[Number5]));
-        kill.HighestHit = ClampHit(ParseDouble(parts[Number6]));
-        kill.HighestHitBy = Unescape(parts[Number7]);
-        kill.HighestHitWeapon = Unescape(parts[Number8]);
+        kill.InstanceKey = Unescape(parts[FifthPart]);
+        kill.PlayerKills = ClampKills(ParseInt(parts[SixthPart]));
+        kill.HighestHit = ClampHit(ParseDouble(parts[SeventhPart]));
+        kill.HighestHitBy = Unescape(parts[EighthPart]);
+        kill.HighestHitWeapon = Unescape(parts[NinthPart]);
         if (RuleLog.IsOn())
         {
             ModLog.Verbose($"ReportStats.FillBossKill: key={kill.InstanceKey} kills={kill.PlayerKills}");
@@ -225,17 +225,17 @@ internal static partial class ReportStats
     private static BossFight NewBossFight(string[] parts)
     {
         DateTimeOffset updated;
-        if (!TryParseUtc(parts[Number6], out updated))
+        if (!TryParseUtc(parts[SeventhPart], out updated))
         {
             updated = KyClock.UtcNow;
         }
 
         var fight = new BossFight
         {
-            PlayerKills = ClampKills(ParseInt(parts[Number2Int])),
-            HighestHit = ClampHit(ParseDouble(parts[Number3])),
-            HighestHitBy = Unescape(parts[Number4]),
-            HighestHitWeapon = Unescape(parts[Number5]),
+            PlayerKills = ClampKills(ParseInt(parts[ThirdPart])),
+            HighestHit = ClampHit(ParseDouble(parts[FourthPart])),
+            HighestHitBy = Unescape(parts[FifthPart]),
+            HighestHitWeapon = Unescape(parts[SixthPart]),
             LastUpdateUtc = updated
         };
         if (RuleLog.IsOn())
@@ -249,7 +249,7 @@ internal static partial class ReportStats
     private static void LoadBossKey(string[] parts, LoadState state)
     {
         // Entries too old, unreadable or repeated are skipped by the helper.
-        SeenBossKeys.TryLoad(Unescape(parts[1]), parts[Number2Int]);
+        SeenBossKeys.TryLoad(Unescape(parts[1]), parts[ThirdPart]);
         if (RuleLog.IsOn())
         {
             ModLog.Verbose($"ReportStats.LoadBossKey: key={parts[1]}");

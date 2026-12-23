@@ -19,12 +19,12 @@ namespace ValheimDiscordRelay.Configuration;
 internal static class ClientConfig
 {
     private const double LogSeconds = 2d;
-    private const int Number540 = 540;
-    private const int Number960 = 960;
+    private const int MediumHeight = 540;
+    private const int MediumWidth = 960;
     private const int FullTurnDegrees = 360;
-    private const int Number640 = 640;
-    private const int Number270 = 270;
-    private const int Number480 = 480;
+    private const int SmallWidth = 640;
+    private const int TinyHeight = 270;
+    private const int TinyWidth = 480;
 
     internal const string ChatSection = "Chat";
     internal const string ScreenshotsSection = "Screenshots";
@@ -195,14 +195,14 @@ internal static class ClientConfig
 
     internal static bool TryGetDeathResolution(out int width, out int height)
     {
-        width = Number960;
-        height = Number540;
+        width = MediumWidth;
+        height = MediumHeight;
 
         string value = DeathVideoResolution.Value;
         if (value == "480x270")
         {
-            width = Number480;
-            height = Number270;
+            width = TinyWidth;
+            height = TinyHeight;
             {
                 if (RuleLog.IsOn())
                 {
@@ -217,7 +217,7 @@ internal static class ClientConfig
 
         if (value == "640x360")
         {
-            width = Number640;
+            width = SmallWidth;
             height = FullTurnDegrees;
             {
                 if (RuleLog.IsOn())
@@ -233,8 +233,8 @@ internal static class ClientConfig
 
         if (value == "960x540")
         {
-            width = Number960;
-            height = Number540;
+            width = MediumWidth;
+            height = MediumHeight;
             {
                 if (RuleLog.IsOn())
                 {

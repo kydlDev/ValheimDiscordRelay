@@ -20,19 +20,18 @@ namespace ValheimDiscordRelay.Shared.Capture;
 /// </summary>
 internal sealed partial class ClientCaptureService
 {
-    private const int Number15000 = 15000;
+    private const int LongestDelayMs = 15000;
 
-    private const int Number200 = 200;
-    private const int Number599 = 599;
-    private const double Number1000 = 1000.0;
+    private const int StatusOk = 200;
+    private const int LastServerError = 599;
 
-    private const int Number300 = 300;
-    private const int Number3000 = 3000;
-    private const int Number500 = 500;
-    private const int Number2000 = 2000;
-    private const int Number429 = 429;
-    private const int Number413 = 413;
-    private const int Number30000 = 30000;
+    private const int StatusRedirect = 300;
+    private const int ServerErrorDelayMs = 3000;
+    private const int FirstServerError = 500;
+    private const int DefaultRetryDelayMs = 2000;
+    private const int TooManyRequests = 429;
+    private const int PayloadTooLarge = 413;
+    private const int RequestTimeoutMs = 30000;
 
     /// <summary>Set when the game is quitting; file uploads then refuse to start (see AbortActiveUploads).</summary>
     private static volatile bool _uploadsCancelled;
@@ -112,8 +111,8 @@ internal sealed partial class ClientCaptureService
         request.Method = "POST";
         request.ContentType = "multipart/form-data; boundary=" + boundary;
         request.UserAgent = "ValheimDiscordRelay/" + ValheimDiscordRelayPlugin.ModVersion;
-        request.Timeout = Number30000;
-        request.ReadWriteTimeout = Number30000;
+        request.Timeout = RequestTimeoutMs;
+        request.ReadWriteTimeout = RequestTimeoutMs;
         request.ContentLength = body.Length;
 
         // Registered so a quit can abort it; checked under the same lock AbortActiveUploads uses, so a quit that lands
@@ -197,7 +196,7 @@ internal sealed partial class ClientCaptureService
         using (var response = (HttpWebResponse)request.GetResponse())
         {
             int status = (int)response.StatusCode;
-            if (status < Number200 || status >= Number300)
+            if (status < StatusOk || status >= StatusRedirect)
             {
                 throw new InvalidOperationException("Discord webhook returned HTTP " + status + ".");
             }
@@ -312,7 +311,7 @@ internal sealed partial class ClientCaptureService
         var web = ex as WebException;
         HttpWebResponse response = web == null ? null : web.Response as HttpWebResponse;
         int status = response != null ? (int)response.StatusCode : 0;
-        tooLarge = web != null && status == Number413;
+        tooLarge = web != null && status == PayloadTooLarge;
         int delayMs = web != null && !tooLarge ? DelayFor(web, response, status) : 0;
         if (RuleLog.IsOn())
         {
@@ -327,17 +326,17 @@ internal sealed partial class ClientCaptureService
     private static int DelayFor(WebException web, HttpWebResponse response, int status)
     {
         int delayMs = 0;
-        if (status == Number429)
+        if (status == TooManyRequests)
         {
             delayMs = RetryAfterMs(response);
         }
-        else if (status >= Number500 && status <= Number599)
+        else if (status >= FirstServerError && status <= LastServerError)
         {
-            delayMs = Number3000;
+            delayMs = ServerErrorDelayMs;
         }
         else if (response == null && IsRequestNotSent(web.Status))
         {
-            delayMs = Number3000;
+            delayMs = ServerErrorDelayMs;
         }
         else if (response == null && web.Status == WebExceptionStatus.Timeout)
         {
@@ -377,13 +376,13 @@ internal sealed partial class ClientCaptureService
     /// <summary>The Retry-After wait of a rate-limit answer (0.5 to 15 seconds; 2 without a header).</summary>
     private static int RetryAfterMs(HttpWebResponse response)
     {
-        int delayMs = Number2000;
+        int delayMs = DefaultRetryDelayMs;
         double seconds;
         string retryAfter = response.Headers["Retry-After"];
         if (!string.IsNullOrWhiteSpace(retryAfter) &&
             double.TryParse(retryAfter, NumberStyles.Float, CultureInfo.InvariantCulture, out seconds))
         {
-            delayMs = Math.Max(Number500, Math.Min(Number15000, (int)(seconds * Number1000)));
+            delayMs = Math.Max(FirstServerError, Math.Min(LongestDelayMs, (int)(seconds * MillisecondsPerSecond)));
         }
 
         if (RuleLog.IsOn())

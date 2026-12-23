@@ -15,7 +15,7 @@ namespace ValheimDiscordRelay.Shared.Server;
 /// </summary>
 internal static class WebhookRules
 {
-    private const int Number2000 = 2000;
+    private const int DefaultDelayMs = 2000;
     private const double LogSeconds = 2d;
 
     internal static void Complete(WebhookItem item, bool success)
@@ -112,7 +112,7 @@ internal static class WebhookRules
                     $"SendOutcome.GetRetryAfterMilliseconds: returns 2000 (line 481) - inputs (response={response})");
             }
 
-            return Number2000;
+            return DefaultDelayMs;
         }
 
         string retryAfter = response.Headers["Retry-After"];
@@ -141,7 +141,7 @@ internal static class WebhookRules
                     $"SendOutcome.GetRetryAfterMilliseconds: returns 2000 (line 493) - inputs (response={response})");
             }
 
-            return Number2000;
+            return DefaultDelayMs;
         }
     }
 }

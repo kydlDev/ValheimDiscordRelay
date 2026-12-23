@@ -397,7 +397,7 @@ public sealed partial class ReportWindow : MonoBehaviour
         if (_open)
         {
             _failures++;
-            if (_failures >= Number3)
+            if (_failures >= BossesTile)
             {
                 _failures = 0;
                 SetOpen(false);

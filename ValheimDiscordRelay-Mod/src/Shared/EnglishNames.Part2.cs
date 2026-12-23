@@ -12,8 +12,8 @@ namespace ValheimDiscordRelay.Shared;
 internal static partial class EnglishNames
 {
     private const double LogSeconds = 2d;
-    private const int Number5 = 5;
-    private const int Number512 = 512;
+    private const int ItemPrefixLength = 5;
+    private const int MostCached = 512;
 
     /// <summary>
     ///     The game's English text for a key, or null when this game is not set to English or does not know the key.
@@ -75,7 +75,7 @@ internal static partial class EnglishNames
 
             cached = usable ? text : null;
 
-            if (GameCache.Count < Number512)
+            if (GameCache.Count < MostCached)
             {
                 GameCache[key] = cached;
             }
@@ -209,7 +209,7 @@ internal static partial class EnglishNames
         {
             if (s.StartsWith("item_", StringComparison.OrdinalIgnoreCase))
             {
-                stripped = s.Substring(Number5);
+                stripped = s.Substring(ItemPrefixLength);
             }
         }
         else

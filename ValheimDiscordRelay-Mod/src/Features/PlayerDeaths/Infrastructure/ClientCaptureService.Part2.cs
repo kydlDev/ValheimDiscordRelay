@@ -12,7 +12,6 @@ namespace ValheimDiscordRelay.Shared.Capture;
 
 internal sealed partial class ClientCaptureService
 {
-    private const int Number2Int = 2;
 
     private static string DescribeForTests(DeathMessage message)
     {
@@ -35,7 +34,7 @@ internal sealed partial class ClientCaptureService
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ClientCaptureService.DescribeForTests", Number2Int,
+            ModLog.Every("ClientCaptureService.DescribeForTests", LogSeconds,
                 $"ClientCaptureService.DescribeForTests: returns {description} (line 33) - inputs (message={message})");
         }
 
@@ -63,7 +62,7 @@ internal sealed partial class ClientCaptureService
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ClientCaptureService.NotifyDeath", Number2Int,
+            ModLog.Every("ClientCaptureService.NotifyDeath", LogSeconds,
                 $"ClientCaptureService.NotifyDeath: playerName={playerName}, text={gameText}, " +
                 $"teardown={SessionLifecycle.IsTearingDown}");
         }
@@ -93,7 +92,7 @@ internal sealed partial class ClientCaptureService
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ClientCaptureService.HandleDeath", Number2Int,
+            ModLog.Every("ClientCaptureService.HandleDeath", LogSeconds,
                 $"ClientCaptureService.HandleDeath: playerName={playerName}, deathCount={DeathCount}");
         }
     }
@@ -122,7 +121,7 @@ internal sealed partial class ClientCaptureService
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ClientCaptureService.BuildDeathReport", Number2Int,
+            ModLog.Every("ClientCaptureService.BuildDeathReport", LogSeconds,
                 $"ClientCaptureService.BuildDeathReport: returns {report.KillerPrefab} (line 105) - inputs " +
                 $"(playerName={playerName}, gameText={gameText})");
         }
@@ -153,7 +152,7 @@ internal sealed partial class ClientCaptureService
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ClientCaptureService.RouteDeath", Number2Int,
+            ModLog.Every("ClientCaptureService.RouteDeath", LogSeconds,
                 $"ClientCaptureService.RouteDeath: playerName={playerName}, deathMessage={deathMessage}");
         }
     }
@@ -172,7 +171,7 @@ internal sealed partial class ClientCaptureService
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ClientCaptureService.SendVideoOffMessage", Number2Int,
+            ModLog.Every("ClientCaptureService.SendVideoOffMessage", LogSeconds,
                 $"ClientCaptureService.SendVideoOffMessage: player={messageOnlyPlayer}, text={messageOnlyText}");
         }
     }
@@ -194,7 +193,7 @@ internal sealed partial class ClientCaptureService
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ClientCaptureService.RouteVideoDeath", Number2Int,
+            ModLog.Every("ClientCaptureService.RouteVideoDeath", LogSeconds,
                 $"ClientCaptureService.RouteVideoDeath: playerName={playerName}, repeat={repeatDeath}");
         }
     }
@@ -223,7 +222,7 @@ internal sealed partial class ClientCaptureService
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ClientCaptureService.SendRepeatDeathMessage", Number2Int,
+            ModLog.Every("ClientCaptureService.SendRepeatDeathMessage", LogSeconds,
                 $"ClientCaptureService.SendRepeatDeathMessage: playerName={playerName}, message={repeatMessage}");
         }
     }
@@ -252,13 +251,14 @@ internal sealed partial class ClientCaptureService
         // Only for a death that is actually being recorded: the camera move exists for the video.
         DeathCamera.Begin(
             message == null ? null : message.Killer,
-            Mathf.Clamp(ClientConfig.DeathVideoPostDuration.Value, Number2Int, Number4));
+            Mathf.Clamp(ClientConfig.DeathVideoPostDuration.Value, ShortestDeathVideoSeconds,
+                LongestDeathVideoSeconds));
 
         _host.StartCoroutine(FinishDeathRecording());
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ClientCaptureService.StartDeathRecording", Number2Int,
+            ModLog.Every("ClientCaptureService.StartDeathRecording", LogSeconds,
                 $"ClientCaptureService.StartDeathRecording: player={_deathPlayer}, time={_deathTime}");
         }
     }

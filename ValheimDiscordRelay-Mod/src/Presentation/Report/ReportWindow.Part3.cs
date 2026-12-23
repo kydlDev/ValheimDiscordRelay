@@ -98,7 +98,7 @@ public sealed partial class ReportWindow
             return;
         }
 
-        _nextFailureLog = now + Number30;
+        _nextFailureLog = now + ButtonHeight;
         RelayDiagnostics.Error("[Report] The in-game weekly report window failed.", ex);
     }
 

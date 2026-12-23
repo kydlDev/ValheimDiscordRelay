@@ -22,7 +22,7 @@ namespace ValheimDiscordRelay.Testing;
 /// </summary>
 internal static class InGameTests
 {
-    private const int Number60 = 60;
+    private const int FewestSettings = 60;
 
     /// KydlCore's plugin GUID as text: its Plugin.ModGuid is internal since KydlCore 1.3.0.
     private const string CoreGuid = "com.kydldev.KydlCore";
@@ -47,7 +47,7 @@ internal static class InGameTests
         var keys = info.Plugin.Config.Keys.ToList();
         bool file = info.Plugin.Config.ConfigFilePath.EndsWith(ValheimDiscordRelayPlugin.ModGuid + ".cfg",
             StringComparison.Ordinal);
-        return file && keys.Count >= Number60 && ModSettings.EnableMod != null
+        return file && keys.Count >= FewestSettings && ModSettings.EnableMod != null
             ? "PASS: " + keys.Count + " entries in " + Path.GetFileName(info.Plugin.Config.ConfigFilePath)
             : "FAIL: " + keys.Count + " entries (want >= 60) in " + info.Plugin.Config.ConfigFilePath;
     }

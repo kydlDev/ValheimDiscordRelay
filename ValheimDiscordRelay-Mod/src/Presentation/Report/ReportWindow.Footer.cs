@@ -9,25 +9,27 @@ namespace ValheimDiscordRelay.Presentation.Report;
 
 public sealed partial class ReportWindow
 {
-    private const float Number72 = 7f;
-    private const float Number62 = 6f;
+    private const float GripLongMark = 7f;
+    private const float GripShortMark = 6f;
 
-    private const float Number122 = 12f;
-    private const float Number9 = 9f;
-    private const float Number10 = 10f;
+    private const float GripLongTop = 12f;
+    private const float GripRight = 9f;
+    private const float GripShortTop = 10f;
 
-    private const float Number4 = 4f;
-    private const float Number6 = 6f;
-    private const float Number5 = 5f;
-    private const float Number30 = 30f;
-    private const float Number16 = 16f;
-    private const float Number12 = 12f;
-    private const float Number8 = 8f;
-    private const float Number11 = 11f;
-    private const float Number46 = 46f;
-    private const float Number18 = 18f;
-    private const float Number22 = 2f;
-    private const float Number7 = 7f;
+    private const float WarningGap = 4f;
+    private const float GripLeft = 4f;
+    private const float GripSideTop = 6f;
+    private const float CaptionGap = 5f;
+    private const float GripMiddle = 5f;
+    private const float ButtonHeight = 30f;
+    private const float KeyCapHeight = 16f;
+    private const float GroupGap = 12f;
+    private const float ButtonGap = 8f;
+    private const float ButtonRowGap = 11f;
+    private const float WarningHeight = 46f;
+    private const float LineHeight = 18f;
+    private const float LineGap = 2f;
+    private const float StatusGap = 7f;
 
     private VisualElement CreateFooter()
     {
@@ -55,7 +57,7 @@ public sealed partial class ReportWindow
         left.style.flexGrow = 1f;
         left.style.flexShrink = 1f;
         left.style.minWidth = 0f;
-        left.style.marginRight = Number12;
+        left.style.marginRight = GroupGap;
         left.style.flexDirection = FlexDirection.Column;
 
         _footerInfo = new VisualElement();
@@ -63,13 +65,13 @@ public sealed partial class ReportWindow
         _footerInfo.style.flexDirection = FlexDirection.Column;
 
         _statusLabel = MakeLabel(string.Empty, "vdr-status");
-        _statusLabel.style.marginTop = Number7;
-        _statusLabel.style.height = Number18;
+        _statusLabel.style.marginTop = StatusGap;
+        _statusLabel.style.height = LineHeight;
         _footerInfo.Add(_statusLabel);
 
         _hintLabel = MakeLabel(string.Empty, "vdr-hint");
-        _hintLabel.style.marginTop = Number22;
-        _hintLabel.style.height = Number18;
+        _hintLabel.style.marginTop = LineGap;
+        _hintLabel.style.height = LineHeight;
         _footerInfo.Add(_hintLabel);
 
         left.Add(_footerInfo);
@@ -82,8 +84,8 @@ public sealed partial class ReportWindow
             ResetBox(_keysRow);
             _keysRow.style.flexDirection = FlexDirection.Row;
             _keysRow.style.alignItems = Align.Center;
-            _keysRow.style.marginTop = Number22;
-            _keysRow.style.height = Number18;
+            _keysRow.style.marginTop = LineGap;
+            _keysRow.style.height = LineHeight;
 
             AddKeyHint(_keysRow, "Drag", "to move", false);
             AddKeyHint(_keysRow, "Esc", "to close", false);
@@ -92,8 +94,8 @@ public sealed partial class ReportWindow
         }
 
         _warnLabel = MakeLabel(string.Empty, "vdr-warn");
-        _warnLabel.style.marginTop = Number4;
-        _warnLabel.style.height = Number46;
+        _warnLabel.style.marginTop = WarningGap;
+        _warnLabel.style.height = WarningHeight;
         _warnLabel.style.whiteSpace = WhiteSpace.Normal;
         _warnLabel.style.textOverflow = TextOverflow.Clip;
         _warnLabel.style.display = DisplayStyle.None;
@@ -106,10 +108,10 @@ public sealed partial class ReportWindow
         buttons.style.flexShrink = 0f;
         buttons.style.flexDirection = FlexDirection.Row;
         buttons.style.alignItems = Align.FlexStart;
-        buttons.style.marginTop = Number11;
+        buttons.style.marginTop = ButtonRowGap;
 
         _refreshButton = MakeFooterButton(Loc.T("vdr_btn_refresh"), OnRefreshClicked, "vdr-btn-primary");
-        _refreshButton.Element.style.marginRight = Number8;
+        _refreshButton.Element.style.marginRight = ButtonGap;
         buttons.Add(_refreshButton.Element);
 
         Btn closeButton = MakeFooterButton(Loc.T("vdr_btn_close"), OnCloseClicked);
@@ -147,15 +149,15 @@ public sealed partial class ReportWindow
         group.style.flexDirection = FlexDirection.Row;
         group.style.alignItems = Align.Center;
         group.style.flexShrink = 0f;
-        group.style.marginRight = Number12;
+        group.style.marginRight = GroupGap;
 
         Label cap = MakeLabel(key, "vdr-key");
-        cap.style.height = Number16;
+        cap.style.height = KeyCapHeight;
         group.Add(cap);
 
         Label caption = MakeLabel(entry, "vdr-key-entry");
-        caption.style.marginLeft = Number5;
-        caption.style.height = Number16;
+        caption.style.marginLeft = CaptionGap;
+        caption.style.height = KeyCapHeight;
         group.Add(caption);
 
         if (keyIsConfigured)
@@ -194,7 +196,7 @@ public sealed partial class ReportWindow
         // The rune font of the Modern style reads best in capitals.
         button.Element.text = _modern ? text.ToUpperInvariant() : text;
         button.Element.style.width = ButtonWidth;
-        button.Element.style.height = Number30;
+        button.Element.style.height = ButtonHeight;
         button.Element.style.flexShrink = 0f;
         {
             Btn makeFooterButton = button;
@@ -226,9 +228,9 @@ public sealed partial class ReportWindow
             grip.style.bottom = 0f;
             grip.style.width = ResizeGrip;
             grip.style.height = ResizeGrip;
-            grip.Add(MakeMark(Number5, Number10, Number62, 1f));
-            grip.Add(MakeMark(Number9, Number6, 1f, Number62));
-            grip.Add(MakeMark(Number4, Number122, Number72, 1f));
+            grip.Add(MakeMark(GripMiddle, GripShortTop, GripShortMark, 1f));
+            grip.Add(MakeMark(GripRight, GripSideTop, 1f, GripShortMark));
+            grip.Add(MakeMark(GripLeft, GripLongTop, GripLongMark, 1f));
         }
         else if (kind == GripBottomEdge)
         {

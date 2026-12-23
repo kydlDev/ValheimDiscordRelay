@@ -19,7 +19,7 @@ namespace ValheimDiscordRelay.Features.BossDeath.Infrastructure;
 internal static partial class BossAnnouncer
 {
     private const double LogSeconds = 2d;
-    private const float Number10 = 10f;
+    private const float TotalPerEntry = 10f;
 
     /// <summary>
     ///     Builds and queues the death embed for a boss, using the damage collected so far.
@@ -174,7 +174,7 @@ internal static partial class BossAnnouncer
         {
             float existing;
             target.TryGetValue(entry.Key, out existing);
-            target[entry.Key] = Math.Min(MaxDamagePerEntry * Number10, existing + entry.Value);
+            target[entry.Key] = Math.Min(MaxDamagePerEntry * TotalPerEntry, existing + entry.Value);
         }
     }
 

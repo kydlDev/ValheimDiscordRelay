@@ -12,7 +12,7 @@ namespace ValheimDiscordRelay.Presentation.Report;
 
 internal sealed partial class ReportStyleSheet
 {
-    private const int Number4 = 4;
+    private const int MostBoxSides = 4;
 
     /// <summary>The short names for four sides, and the property of each side (top, right, bottom, left).</summary>
     private static readonly Dictionary<string, string[]> BoxSides = new(StringComparer.Ordinal)
@@ -134,7 +134,7 @@ internal sealed partial class ReportStyleSheet
     private bool ExpandBox(string[] properties, string value, List<Declaration> output, out string problem)
     {
         List<string> tokens = Tokenize(value);
-        bool valid = tokens.Count >= 1 && tokens.Count <= Number4;
+        bool valid = tokens.Count >= 1 && tokens.Count <= MostBoxSides;
         problem = valid ? null : "expected one to four values.";
 
         string[] values = valid ? FourValues(tokens) : Array.Empty<string>();

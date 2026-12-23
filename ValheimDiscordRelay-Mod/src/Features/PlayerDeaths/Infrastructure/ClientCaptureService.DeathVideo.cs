@@ -20,7 +20,7 @@ namespace ValheimDiscordRelay.Shared.Capture;
 /// </summary>
 internal sealed partial class ClientCaptureService
 {
-    private const int Number4 = 4;
+    private const int LongestDeathVideoSeconds = 4;
 
     private IEnumerator FinishDeathRecording()
     {
@@ -51,7 +51,8 @@ internal sealed partial class ClientCaptureService
             player = _deathPlayer;
             deathMessage = _deathMessage;
 
-            start = _deathTime - Mathf.Clamp(ClientConfig.DeathVideoPreDuration.Value, Number22, Number4);
+            start = _deathTime - Mathf.Clamp(ClientConfig.DeathVideoPreDuration.Value,
+                ShortestDeathVideoSeconds, LongestDeathVideoSeconds);
             float end = postEnd;
 
             // Copy, never remove: the rolling buffer keeps running and a boss clip may need the very same frames
