@@ -63,4 +63,13 @@ public class CaptureRateTests
             Assert.That(rate.ShareOfTarget, Is.EqualTo(1d).Within(0.0001));
         }
     }
+
+    [TestCase(0, 1d)]
+    [TestCase(1, 1d)]
+    [TestCase(2, 0d)]
+    [TestCase(0, 0d)]
+    public void TooFewFramesOrNoTime_HaveNoRate(int frames, double span)
+    {
+        Assert.That(new CaptureRate(frames, span, 30).EffectiveFps, Is.Zero);
+    }
 }

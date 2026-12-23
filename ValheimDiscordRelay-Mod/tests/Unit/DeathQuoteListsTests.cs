@@ -254,4 +254,39 @@ public class DeathQuoteListsTests
     {
         Assert.That(new RecentPicker().Next(1, new Random(1)), Is.EqualTo(0));
     }
+
+    [Test]
+    public void UnknownKind_IsNamedInTheError()
+    {
+        Assert.That(() => DeathQuoteLists.For((DeathQuoteKind)999),
+            Throws.TypeOf<ArgumentOutOfRangeException>().With.Message.Contains("No quote list")
+                .And.Message.Contains("999"));
+    }
+
+    [TestCase(0)]
+    [TestCase(-1)]
+    public void RecentPicker_WithoutEntries_IsRefused(int count)
+    {
+        Assert.That(() => new RecentPicker().Next(count, new Random(1)),
+            Throws.TypeOf<ArgumentOutOfRangeException>().With.Message.Contains("at least one entry"));
+    }
+
+    [Test]
+    public void RecentPicker_WhenTheListGetsShorter_ForgetsTheOldestChoices()
+    {
+        var picker = new RecentPicker();
+        var random = new Random(1);
+        for (int i = 0; i < 20; i++)
+        {
+            picker.Next(10, random);
+        }
+
+        var seen = new HashSet<int>();
+        for (int i = 0; i < 30; i++)
+        {
+            seen.Add(picker.Next(3, random));
+        }
+
+        Assert.That(seen, Is.EquivalentTo(new[] { 0, 1, 2 }));
+    }
 }

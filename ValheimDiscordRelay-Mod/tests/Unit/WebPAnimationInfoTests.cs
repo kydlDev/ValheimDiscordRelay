@@ -146,4 +146,50 @@ public class WebPAnimationInfoTests
     {
         Assert.That(() => WebPAnimationInfo.ReadFrameDurationsMs(null), Throws.ArgumentNullException);
     }
+
+    [Test]
+    public void TheStream_IsReadFromItsStart_WhereverItStands()
+    {
+        using MemoryStream stream = Animation(new[] { Chunk("ANMF", FramePayload(33, 2)) });
+        stream.Seek(0, SeekOrigin.End);
+
+        Assert.That(WebPAnimationInfo.ReadFrameDurationsMs(stream), Is.EqualTo(new[] { 33 }));
+    }
+
+    [TestCase(0, "RIFX")]
+    [TestCase(8, "WAVE")]
+    public void FramesInAnotherContainer_AreNotRead(int offset, string tag)
+    {
+        byte[] file = Animation(new[] { Chunk("ANMF", FramePayload(33, 2)) }).ToArray();
+        Encoding.ASCII.GetBytes(tag).CopyTo(file, offset);
+        using var stream = new MemoryStream(file);
+
+        Assert.That(WebPAnimationInfo.ReadFrameDurationsMs(stream), Is.Empty);
+    }
+
+    [Test]
+    public void DataBehindTheEndOfTheContainer_IsNotRead()
+    {
+        var file = new List<byte>(Animation(new[] { Chunk("ANMF", FramePayload(33, 2)) }).ToArray());
+        file.AddRange(Chunk("ANMF", FramePayload(66, 2)));
+        using var stream = new MemoryStream(file.ToArray());
+
+        Assert.That(WebPAnimationInfo.ReadFrameDurationsMs(stream), Is.EqualTo(new[] { 33 }));
+    }
+
+    [TestCase("AXMF")]
+    [TestCase("XNMF")]
+    [TestCase("XXMF")]
+    [TestCase("ANXF")]
+    [TestCase("ANMX")]
+    public void AChunkWithASimilarName_IsNoFrame(string tag)
+    {
+        using MemoryStream stream = Animation(new[]
+        {
+            Chunk(tag, FramePayload(99, 2)),
+            Chunk("ANMF", FramePayload(33, 2))
+        });
+
+        Assert.That(WebPAnimationInfo.ReadFrameDurationsMs(stream), Is.EqualTo(new[] { 33 }));
+    }
 }
