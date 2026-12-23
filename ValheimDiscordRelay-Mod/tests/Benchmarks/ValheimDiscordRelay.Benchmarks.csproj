@@ -10,6 +10,7 @@
   </PropertyGroup>
   <ItemGroup>
     <Using Include="KydlCore.Core.RuleLog" Alias="RuleLog" />
+    <Compile Include="$(MSBuildThisFileDirectory)..\..\..\..\KydlCore\KydlCore-Mod\src\Shared\Core\Logging\RuleLog.cs" Link="Kydl\RuleLog.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)..\..\..\..\KydlCore\KydlCore-Mod\src\Shared\Ui\ShownText.cs" Link="Kydl\Ui\ShownText.cs" />
     <Compile Include="..\..\src\Features\*\Domain\**\*.cs" Link="Mod\Domain\%(RecursiveDir)%(Filename)%(Extension)" />
   </ItemGroup>
