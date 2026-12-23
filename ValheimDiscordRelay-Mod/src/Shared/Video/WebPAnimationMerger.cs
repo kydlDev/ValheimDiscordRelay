@@ -210,19 +210,24 @@ internal static class WebPAnimationMerger
     private static string ReadChunk(byte[] data, int p, int pos, long size, MergeState state, PartScan scan)
     {
         string error = null;
-        switch (TagAt(data, pos))
+        string tag = TagAt(data, pos);
+        if (tag == "VP8X")
         {
-            case "VP8X":
-                error = ReadHeaderChunk(data, p, pos + ChunkHeaderBytes, size, state);
-                scan.SawHeader = scan.SawHeader || error == null;
-                break;
-            case "ANIM":
-                KeepLoopSettings(data, p, pos + ChunkHeaderBytes, size, state);
-                break;
-            case "ANMF":
-                AddFrame(data, pos, size, state);
-                scan.Frames++;
-                break;
+            error = ReadHeaderChunk(data, p, pos + ChunkHeaderBytes, size, state);
+            scan.SawHeader = scan.SawHeader || error == null;
+        }
+        else if (tag == "ANIM")
+        {
+            KeepLoopSettings(data, p, pos + ChunkHeaderBytes, size, state);
+        }
+        else if (tag == "ANMF")
+        {
+            AddFrame(data, pos, size, state);
+            scan.Frames++;
+        }
+        else
+        {
+            // every other chunk (colour profile, camera data) is left out of the joined file
         }
 
         if (RuleLog.IsOn())
