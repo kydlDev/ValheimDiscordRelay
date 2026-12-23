@@ -11,6 +11,7 @@
 - Clip and death video recording: every recorded frame is compressed in the background instead of while the game waits for it.
 
 ### Changed
+- The code that starts the mod, adds its F6 page and reads the settings of older versions comes from KydlCore 1.3.0 instead of an own copy. Nothing changes while you play.
 - Needs KydlCore 1.3.0 or newer. KydlCore 1.3.0 writes `config/ValheimDiscordRelay/translation/English.json` when the game starts; to translate the mod, copy it to `German.json`, `French.json` and so on and translate the right-hand side of each line.
 - The webhook addresses are blurred in the F6 menu (KydlCore 1.3.0). The eye next to the box shows the address, a second click hides it again.
 - Controller: the mod already has gamepad buttons for the screenshots and the clip (since 2.1.2); no new keys were added.
