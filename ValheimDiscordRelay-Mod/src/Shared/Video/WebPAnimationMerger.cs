@@ -224,9 +224,6 @@ internal static class WebPAnimationMerger
                 AddFrame(data, pos, size, state);
                 scan.Frames++;
                 break;
-            default:
-                // other chunks (colour profile, metadata) are not needed for the joined clip
-                break;
         }
 
         if (RuleLog.IsOn())

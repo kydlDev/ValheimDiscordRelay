@@ -12,7 +12,6 @@ namespace ValheimDiscordRelay.Shared.Capture;
 
 internal sealed partial class ClientCaptureService
 {
-
     private static string DescribeForTests(DeathMessage message)
     {
         AttackerInfo killer = message == null ? null : message.Killer;

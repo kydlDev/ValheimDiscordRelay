@@ -168,7 +168,7 @@ internal sealed partial class ReportStyleSheet
         if (RuleLog.IsOn())
         {
             ModLog.Every("ReportStyleSheet.StripComments", LogSeconds, $"ReportStyleSheet.StripComments: returns " +
-                $"{clean}");
+                                                                       $"{clean}");
         }
 
         return clean;

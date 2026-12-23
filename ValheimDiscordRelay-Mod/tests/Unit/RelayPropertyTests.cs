@@ -7,6 +7,7 @@ using FsCheck;
 using ValheimDiscordRelay.Core;
 using ValheimDiscordRelay.Features.Chat.Domain;
 using ValheimDiscordRelay.Features.PlayerDeaths.Domain;
+using Random = System.Random;
 
 namespace ValheimDiscordRelay.Tests.Unit;
 
@@ -54,11 +55,11 @@ public class RelayPropertyTests
     [Test]
     public void ChatLines_NeverExceedTheBurstPlusOnePerSecond()
     {
-        Gen<int[]> pauses = Gen.ArrayOf(200, Gen.Choose(0, 1500));
+        var pauses = Gen.ArrayOf(200, Gen.Choose(0, 1500));
         Props.Check(Prop.ForAll(pauses.ToArbitrary(), waits =>
         {
             ChatRateLimiter.Reset();
-            DateTimeOffset start = DateTimeOffset.FromUnixTimeSeconds(1_000_000);
+            var start = DateTimeOffset.FromUnixTimeSeconds(1_000_000);
             DateTimeOffset now = start;
             int sent = 0;
             foreach (int wait in waits)
@@ -76,7 +77,7 @@ public class RelayPropertyTests
     {
         Props.Check(Prop.ForAll(Gen.Choose(1, 40).ToArbitrary(), Arb.Default.Int32(), (count, seed) =>
         {
-            var random = new System.Random(seed);
+            var random = new Random(seed);
             var picker = new RecentPicker();
             var picks = new List<int>();
             for (int i = 0; i < 100; i++)

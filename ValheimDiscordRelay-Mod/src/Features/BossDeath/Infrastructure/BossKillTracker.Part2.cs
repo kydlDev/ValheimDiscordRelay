@@ -247,8 +247,8 @@ internal static partial class BossKillTracker
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("BossKillTracker.SendDeferredDeath", LogSeconds, $"BossKillTracker.SendDeferredDeath(key" +
-                $"={key})");
+            ModLog.Every("BossKillTracker.SendDeferredDeath", LogSeconds, $"BossKillTracker.SendDeferredDeath(key=" +
+                                                                          $"{key})");
         }
 
         DeferredDeath death;

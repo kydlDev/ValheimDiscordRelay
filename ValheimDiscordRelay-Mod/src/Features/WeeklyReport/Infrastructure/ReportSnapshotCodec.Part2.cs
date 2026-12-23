@@ -123,8 +123,8 @@ internal static partial class ReportSnapshotCodec
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportSnapshotCodec.TicksToUtc", LogSeconds, $"ReportSnapshotCodec.TicksToUtc(ticks" +
-                $"={ticks})");
+            ModLog.Every("ReportSnapshotCodec.TicksToUtc", LogSeconds, $"ReportSnapshotCodec.TicksToUtc(ticks={ticks}" +
+                                                                       $")");
         }
 
         if (ticks < DateTimeOffset.MinValue.Ticks || ticks > DateTimeOffset.MaxValue.Ticks)
@@ -155,8 +155,8 @@ internal static partial class ReportSnapshotCodec
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportSnapshotCodec.ClampCount", LogSeconds, $"ReportSnapshotCodec.ClampCount(value" +
-                $"={value})");
+            ModLog.Every("ReportSnapshotCodec.ClampCount", LogSeconds, $"ReportSnapshotCodec.ClampCount(value={value}" +
+                                                                       $")");
         }
 
         {
@@ -175,8 +175,8 @@ internal static partial class ReportSnapshotCodec
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportSnapshotCodec.ClampDamage", LogSeconds, $"ReportSnapshotCodec.ClampDamage(value" +
-                $"={value})");
+            ModLog.Every("ReportSnapshotCodec.ClampDamage", LogSeconds, $"ReportSnapshotCodec.ClampDamage(value=" +
+                                                                        $"{value})");
         }
 
         if (double.IsNaN(value) || double.IsInfinity(value) || value < 0.0)

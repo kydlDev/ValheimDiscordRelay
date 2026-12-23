@@ -45,8 +45,8 @@ internal static class ReportDamagePatch
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportDamagePatch.Postfix", LogSeconds, $"ReportDamagePatch.Postfix(__instance" +
-                $"={__instance})");
+            ModLog.Every("ReportDamagePatch.Postfix", LogSeconds, $"ReportDamagePatch.Postfix(__instance={__instance}" +
+                                                                  $")");
         }
 
         try

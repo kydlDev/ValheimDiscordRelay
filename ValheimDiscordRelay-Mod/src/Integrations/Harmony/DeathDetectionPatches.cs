@@ -157,8 +157,8 @@ internal static class PlayerOnDeathPatch
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("PlayerOnDeathPatch.Prefix", LogSeconds, $"PlayerOnDeathPatch.Prefix(__instance" +
-                $"={__instance})");
+            ModLog.Every("PlayerOnDeathPatch.Prefix", LogSeconds, $"PlayerOnDeathPatch.Prefix(__instance={__instance}" +
+                                                                  $")");
         }
 
         try

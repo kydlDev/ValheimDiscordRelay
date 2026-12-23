@@ -203,7 +203,7 @@ internal static partial class ReportTracker
         if (RuleLog.IsOn())
         {
             ModLog.Every("ReportTracker.HealthOf", LogSeconds, $"ReportTracker.HealthOf: state={state}: returns " +
-                $"{health}");
+                                                               $"{health}");
         }
 
         return health;
@@ -223,7 +223,7 @@ internal static partial class ReportTracker
         if (RuleLog.IsOn())
         {
             ModLog.Every("ReportTracker.ReportHit", LogSeconds, $"ReportTracker.ReportHit: state={state}, " +
-                $"size={hitSize}");
+                                                                $"size={hitSize}");
         }
     }
 

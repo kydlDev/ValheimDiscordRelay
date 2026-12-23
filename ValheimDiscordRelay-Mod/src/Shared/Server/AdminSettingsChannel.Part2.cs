@@ -38,8 +38,8 @@ internal static partial class AdminSettingsChannel
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("AdminSettingsChannel.IsAdminPeer", LogSeconds, $"AdminSettingsChannel.IsAdminPeer(peer" +
-                $"={peer})");
+            ModLog.Every("AdminSettingsChannel.IsAdminPeer", LogSeconds, $"AdminSettingsChannel.IsAdminPeer(peer=" +
+                                                                         $"{peer})");
         }
 
         try

@@ -158,9 +158,9 @@ internal static partial class ModSettings
             "ANSI escape sequence placed before normal chat.");
         ServerConfig.QueueLimit = SyncedConfig.Bind("Chat", "Server - Queue Limit",
             DefaultQueueLimit, new ConfigDescription(
-            "Maximum queued Discord messages. Oldest messages are discarded if the queue is full. The weekly " +
-            "report's messages are not counted and never discarded.",
-            new AcceptableValueRange<int>(10, 1000)));
+                "Maximum queued Discord messages. Oldest messages are discarded if the queue is full. The weekly " +
+                "report's messages are not counted and never discarded.",
+                new AcceptableValueRange<int>(10, 1000)));
         ServerConfig.SendIntervalMs = SyncedConfig.Bind("Chat", "Server - Minimum Send Interval Ms",
             DefaultSendIntervalMs,
             new ConfigDescription(
@@ -311,8 +311,8 @@ internal static partial class ModSettings
             "Death]).");
         ClientConfig.DeathVideoFps = c.Bind("Player Deaths", "Client - Video FPS",
             DefaultVideoFps, new ConfigDescription(
-            "Frames per second for death videos.",
-            new AcceptableValueList<int>(20, 30)));
+                "Frames per second for death videos.",
+                new AcceptableValueList<int>(20, 30)));
         ClientConfig.DeathVideoResolution = c.Bind("Player Deaths", "Client - Video Resolution", "960x540",
             new ConfigDescription(
                 "Death video resolution.",

@@ -171,7 +171,7 @@ internal static class BossQuotes
             if (RuleLog.IsOn())
             {
                 RuleLog.Every("BossQuotes.PickParty:119", LogSeconds, $"BossQuotes.PickParty: returns {fill} (line " +
-                    $"119)");
+                                                                      $"119)");
             }
 
             return fill;

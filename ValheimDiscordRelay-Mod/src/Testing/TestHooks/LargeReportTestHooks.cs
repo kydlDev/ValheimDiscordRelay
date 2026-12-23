@@ -96,8 +96,8 @@ internal static class LargeReportTestHooks
         List<string> messages = ReportEmbedBuilder.BuildMessages(snapshot, "Large", true);
         double discord = watch.Elapsed.TotalMilliseconds - window - write - read;
         string text = string.Format(CultureInfo.InvariantCulture,
-            "{0} players, {1} mobs: window {2:0.0} ms, write {3:0.0} ms, {4} bytes, read {5:0.0} ms, " +
-            "{6} messages {7:0.0} ms", players, mobs, window, write, bytes, read, messages.Count, discord);
+            "{0} players, {1} mobs: window {2:0.0} ms, write {3:0.0} ms, {4} bytes, read {5:0.0} ms, {6} messages " +
+            "{7:0.0} ms", players, mobs, window, write, bytes, read, messages.Count, discord);
         ModLog.Info("LargeReport: " + text);
         return text;
     }

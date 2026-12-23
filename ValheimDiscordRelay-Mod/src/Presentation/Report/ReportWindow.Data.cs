@@ -431,7 +431,7 @@ public sealed partial class ReportWindow
         if (RuleLog.IsOn())
         {
             ModLog.Every("ReportWindow.Truncate", LogSeconds, $"ReportWindow.Truncate(text={text}, " +
-                $"maxChars={maxChars})");
+                                                              $"maxChars={maxChars})");
         }
 
         if (string.IsNullOrEmpty(text))

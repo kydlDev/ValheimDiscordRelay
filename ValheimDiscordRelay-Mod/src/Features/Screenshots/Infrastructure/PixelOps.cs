@@ -140,7 +140,7 @@ internal static class PixelOps
             if (RuleLog.IsOn())
             {
                 ModLog.Every("PixelOps.GetBuffer:372", LogSeconds, $"PixelOps.GetBuffer: returns {getBuffer} (line " +
-                    $"372)");
+                                                                   $"372)");
             }
 
             return getBuffer;

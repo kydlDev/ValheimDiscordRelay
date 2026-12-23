@@ -78,8 +78,8 @@ internal static partial class BossKillTracker
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("BossKillTracker.IsVideoTakenOver", LogSeconds, $"BossKillTracker.IsVideoTakenOver(key" +
-                $"={key})");
+            ModLog.Every("BossKillTracker.IsVideoTakenOver", LogSeconds, $"BossKillTracker.IsVideoTakenOver(key={key}" +
+                                                                         $")");
         }
 
         RemoteRequest request;
@@ -219,8 +219,8 @@ internal static partial class BossKillTracker
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("BossKillTracker.IsRemoteCancelled", LogSeconds, $"BossKillTracker.IsRemoteCancelled(key" +
-                $"={key})");
+            ModLog.Every("BossKillTracker.IsRemoteCancelled", LogSeconds, $"BossKillTracker.IsRemoteCancelled(key=" +
+                                                                          $"{key})");
         }
 
         lock (RemoteCancelled)

@@ -246,8 +246,8 @@ internal static partial class DeathQuotes
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("DeathQuotes.IsAnimalPrefab", LogSeconds, $"DeathQuotes.IsAnimalPrefab(prefabName" +
-                $"={prefabName})");
+            ModLog.Every("DeathQuotes.IsAnimalPrefab", LogSeconds, $"DeathQuotes.IsAnimalPrefab(prefabName=" +
+                                                                   $"{prefabName})");
         }
 
         if (string.IsNullOrWhiteSpace(prefabName))
@@ -392,7 +392,7 @@ internal static partial class DeathQuotes
             if (RuleLog.IsOn())
             {
                 ModLog.Every("DeathQuotes.PickKind:300", LogSeconds, $"DeathQuotes.PickKind: returns {fill} (line " +
-                    $"300)");
+                                                                     $"300)");
             }
 
             return fill;

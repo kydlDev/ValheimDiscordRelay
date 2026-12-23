@@ -54,7 +54,7 @@ internal static class ReportEmbedText
             if (RuleLog.IsOn())
             {
                 ModLog.Every("Column.FormatWhen:388", LogSeconds, $"Column.FormatWhen: returns {formatWhen} (line " +
-                    $"388)");
+                                                                  $"388)");
             }
 
             return formatWhen;

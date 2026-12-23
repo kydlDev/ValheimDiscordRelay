@@ -381,8 +381,8 @@ internal sealed partial class ClientCaptureService : IDisposable
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ClientCaptureService.SafeDelete", LogSeconds, $"ClientCaptureService.SafeDelete(file" +
-                $"={file})");
+            ModLog.Every("ClientCaptureService.SafeDelete", LogSeconds, $"ClientCaptureService.SafeDelete(file={file}" +
+                                                                        $")");
         }
 
         if (string.IsNullOrWhiteSpace(file))

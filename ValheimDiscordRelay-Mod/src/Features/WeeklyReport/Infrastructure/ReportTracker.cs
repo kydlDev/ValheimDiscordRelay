@@ -340,8 +340,8 @@ internal static partial class ReportTracker
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportTracker.OnNativeDeath", LogSeconds, $"ReportTracker.OnNativeDeath(character" +
-                $"={character})");
+            ModLog.Every("ReportTracker.OnNativeDeath", LogSeconds, $"ReportTracker.OnNativeDeath(character=" +
+                                                                    $"{character})");
         }
 
         if (character == null || character is Player)

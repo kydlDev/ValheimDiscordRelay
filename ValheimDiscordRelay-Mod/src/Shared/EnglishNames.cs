@@ -341,8 +341,8 @@ internal static partial class EnglishNames
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("EnglishNames.FromCreatureTable", LogSeconds, $"EnglishNames.FromCreatureTable(prefab" +
-                $"={prefab})");
+            ModLog.Every("EnglishNames.FromCreatureTable", LogSeconds, $"EnglishNames.FromCreatureTable(prefab=" +
+                                                                       $"{prefab})");
         }
 
         if (string.IsNullOrEmpty(prefab))

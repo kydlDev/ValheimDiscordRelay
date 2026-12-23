@@ -161,7 +161,7 @@ internal static class DeathCamera
         if (RuleLog.IsOn())
         {
             ModLog.Every("DeathCamera.Apply", LogSeconds, $"DeathCamera.Apply(gameCamera={gameCamera}) " +
-                $"active={_active}");
+                                                          $"active={_active}");
         }
 
         if (_active)

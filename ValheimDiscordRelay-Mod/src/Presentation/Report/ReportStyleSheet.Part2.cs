@@ -201,8 +201,8 @@ internal sealed partial class ReportStyleSheet
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportStyleSheet.TryParseNumber", LogSeconds, $"ReportStyleSheet.TryParseNumber(text" +
-                $"={text})");
+            ModLog.Every("ReportStyleSheet.TryParseNumber", LogSeconds, $"ReportStyleSheet.TryParseNumber(text={text}" +
+                                                                        $")");
         }
 
         {

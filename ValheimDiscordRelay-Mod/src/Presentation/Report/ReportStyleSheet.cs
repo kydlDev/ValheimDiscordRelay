@@ -350,7 +350,7 @@ internal sealed partial class ReportStyleSheet
             if (RuleLog.IsOn())
             {
                 ModLog.Every("ElementInfo.GetInfo:262", LogSeconds, $"ElementInfo.GetInfo: returns {getInfo} (line " +
-                    $"262)");
+                                                                    $"262)");
             }
 
             return getInfo;

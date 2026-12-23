@@ -410,7 +410,7 @@ public sealed partial class ReportWindow
             if (RuleLog.IsOn())
             {
                 ModLog.Every("ReportWindow.Pixels:246", LogSeconds, $"ReportWindow.Pixels: returns {pixels} (line " +
-                    $"246)");
+                                                                    $"246)");
             }
 
             return pixels;

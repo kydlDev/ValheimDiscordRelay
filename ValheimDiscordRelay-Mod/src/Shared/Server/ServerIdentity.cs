@@ -132,7 +132,7 @@ internal static class ServerIdentity
         if (RuleLog.IsOn())
         {
             ModLog.Every("ServerIdentity.TakeText", LogSeconds, $"ServerIdentity.TakeText: path={path}: returns " +
-                $"{text}");
+                                                                $"{text}");
         }
 
         return text;

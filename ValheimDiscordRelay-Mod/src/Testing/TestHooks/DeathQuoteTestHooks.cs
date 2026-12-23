@@ -5,7 +5,6 @@ using System.Collections.Generic;
 using System.Linq;
 using HarmonyLib;
 using KydlCore.Common;
-using ValheimDiscordRelay.Core;
 using ValheimDiscordRelay.Features.PlayerDeaths.Domain;
 using ValheimDiscordRelay.Features.PlayerDeaths.Infrastructure;
 

@@ -150,8 +150,8 @@ internal static class PlayerNotifications
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("OnlinePlayer.OnPeerDisconnected", LogSeconds, $"OnlinePlayer.OnPeerDisconnected(peer" +
-                $"={peer})");
+            ModLog.Every("OnlinePlayer.OnPeerDisconnected", LogSeconds, $"OnlinePlayer.OnPeerDisconnected(peer={peer}" +
+                                                                        $")");
         }
     }
 
@@ -343,7 +343,7 @@ internal static class PlayerNotifications
         if (RuleLog.IsOn())
         {
             ModLog.Every("OnlinePlayer.Departures", LogSeconds, $"OnlinePlayer.Departures: returns {departed.Count} " +
-                $"gone");
+                                                                $"gone");
         }
 
         return departed;
@@ -367,7 +367,7 @@ internal static class PlayerNotifications
         if (RuleLog.IsOn())
         {
             ModLog.Every("OnlinePlayer.NoticeHost", LogSeconds, $"OnlinePlayer.NoticeHost(znet={znet}): " +
-                $"host={_hostName}");
+                                                                $"host={_hostName}");
         }
     }
 

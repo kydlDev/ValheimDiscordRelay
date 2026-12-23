@@ -166,7 +166,7 @@ internal static partial class DeathQuotes
             if (RuleLog.IsOn())
             {
                 ModLog.Every("DeathQuotes.Level:366", LogSeconds, $"DeathQuotes.Level: returns {levelResult} (line " +
-                    $"366)");
+                                                                  $"366)");
             }
 
             return levelResult;
@@ -178,7 +178,7 @@ internal static partial class DeathQuotes
             if (RuleLog.IsOn())
             {
                 ModLog.Every("DeathQuotes.Level:369", LogSeconds, $"DeathQuotes.Level: returns {levelValue} (line " +
-                    $"369)");
+                                                                  $"369)");
             }
 
             return levelValue;

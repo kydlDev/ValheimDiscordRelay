@@ -1,6 +1,7 @@
 // ClientCaptureService.Screenshot.cs - The manual hotkey screenshot path, with a built-in black-frame check and
 // automatic ...
 
+using System;
 using System.Collections;
 using KydlCore.Common;
 using UnityEngine;
@@ -131,7 +132,7 @@ internal sealed partial class ClientCaptureService
         RelayDiagnostics.Warning("Screenshot (" + _screenshotMode +
                                  ") requested, but no webhook is set for it and [Screenshots] Server - Webhook URL " +
                                  "is empty.");
-        var run = new ScreenshotRun { Order = System.Array.Empty<ScreenshotStrategy>() };
+        var run = new ScreenshotRun { Order = Array.Empty<ScreenshotStrategy>() };
         ModLog.Verbose($"ClientCaptureService.EmptyScreenshotRun: returns a run of {run.Order.Length} attempt(s)");
         return run;
     }

@@ -16,12 +16,6 @@ namespace ValheimDiscordRelay.Tests.Unit;
 [TestFixture]
 public class WebPAnimationMergerTests
 {
-    private const byte Animated = 0x02;
-    private const byte Alpha = 0x10;
-    private static readonly byte[] Loop = { 1, 2, 3, 4, 5, 6 };
-
-    private string _folder;
-
     [SetUp]
     public void MakeFolder()
     {
@@ -34,6 +28,12 @@ public class WebPAnimationMergerTests
     {
         Directory.Delete(_folder, true);
     }
+
+    private const byte Animated = 0x02;
+    private const byte Alpha = 0x10;
+    private static readonly byte[] Loop = { 1, 2, 3, 4, 5, 6 };
+
+    private string _folder;
 
     private static byte[] Chunk(string id, params byte[] payload)
     {

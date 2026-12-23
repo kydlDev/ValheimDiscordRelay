@@ -107,7 +107,6 @@ internal static class FrameMeasure
     /// </summary>
     internal record struct FrameStats
     {
-
         /// <summary>Highest colour-channel value (0-255) among the sampled pixels.</summary>
         internal int Max;
 

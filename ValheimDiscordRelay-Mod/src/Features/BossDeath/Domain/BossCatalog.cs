@@ -413,7 +413,7 @@ internal static partial class BossCatalog
             if (RuleLog.IsOn())
             {
                 RuleLog.Every("BossCatalog.TryGet:227", LogSeconds, $"BossCatalog.TryGet: returns {getValue} (line " +
-                    $"227)");
+                                                                    $"227)");
             }
 
             return getValue;

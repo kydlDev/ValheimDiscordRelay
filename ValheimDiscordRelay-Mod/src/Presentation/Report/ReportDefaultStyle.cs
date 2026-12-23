@@ -312,8 +312,8 @@ internal static class ReportDefaultStyle
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportDefaultStyle.BuiltInText", LogSeconds, $"ReportDefaultStyle.BuiltInText(style" +
-                $"={style})");
+            ModLog.Every("ReportDefaultStyle.BuiltInText", LogSeconds, $"ReportDefaultStyle.BuiltInText(style={style}" +
+                                                                       $")");
         }
 
         {
@@ -333,8 +333,8 @@ internal static class ReportDefaultStyle
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportDefaultStyle.FileNameFor", LogSeconds, $"ReportDefaultStyle.FileNameFor(style" +
-                $"={style})");
+            ModLog.Every("ReportDefaultStyle.FileNameFor", LogSeconds, $"ReportDefaultStyle.FileNameFor(style={style}" +
+                                                                       $")");
         }
 
         {
@@ -354,8 +354,8 @@ internal static class ReportDefaultStyle
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReportDefaultStyle.FileTextFor", LogSeconds, $"ReportDefaultStyle.FileTextFor(style" +
-                $"={style})");
+            ModLog.Every("ReportDefaultStyle.FileTextFor", LogSeconds, $"ReportDefaultStyle.FileTextFor(style={style}" +
+                                                                       $")");
         }
 
         {
