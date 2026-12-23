@@ -1,5 +1,6 @@
 // LargeEncodeTestHooks.cs - TEST ONLY: what does encoding video frames and a screenshot cost the main thread?
 
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -10,6 +11,7 @@ using KydlCore.Common;
 using UnityEngine;
 using ValheimDiscordRelay.Shared.Capture;
 using Random = System.Random;
+using Object = UnityEngine.Object;
 
 namespace ValheimDiscordRelay.Testing.TestHooks;
 
@@ -25,6 +27,8 @@ internal static class LargeEncodeTestHooks
     private const int JpegQuality = 85;
     private const int Channels = 3;
     private const int NoiseRange = 24;
+    private const int NoiseShift = 65536;
+    private const uint NoiseFactor = 1103515245;
     private const float GiveUpSeconds = 30f;
     private static readonly List<double> OldMs = new();
     private static readonly List<double> NewMs = new();
@@ -133,13 +137,14 @@ internal static class LargeEncodeTestHooks
     /// A gradient with noise, so the encoders have about as much to do as with a picture of the game.
     private static byte[] Picture(int width, int height)
     {
-        var random = new Random(1);
+        uint noise = 1;
         byte[] pixels = new byte[width * height * Channels];
         for (int i = 0; i < pixels.Length; i++)
         {
+            noise = unchecked(noise * NoiseFactor + 1);
             int position = i / Channels;
             int shade = (position % width + position / width) * byte.MaxValue / (width + height);
-            pixels[i] = (byte)Mathf.Clamp(shade + random.Next(NoiseRange), 0, byte.MaxValue);
+            pixels[i] = (byte)Math.Min(shade + noise / NoiseShift % NoiseRange, byte.MaxValue);
         }
 
         ModLog.Verbose($"LargeEncode.Picture: returns {pixels.Length} bytes");

@@ -1,24 +1,25 @@
-# SonarQube ValheimDiscordRelay - OK (Medium/High impact issues: 0; Sonar server gate: ERROR)
+# SonarQube ValheimDiscordRelay - ERROR (Medium/High impact issues: 1; Sonar server gate: ERROR)
 
-Run 2026-12-23 10:34:20, http://localhost:9000/dashboard?id=ValheimDiscordRelay
+Run 2026-12-23 10:48:16, http://localhost:9000/dashboard?id=ValheimDiscordRelay
 
 | Measure | Value |
 |---|---|
 | branch_coverage | 98.9 |
 | bugs | 0 |
-| code_smells | 385 |
+| code_smells | 382 |
 | coverage | 99.7 |
 | duplicated_lines_density | 0.7 |
 | line_coverage | 100.0 |
-| ncloc | 34586 |
+| ncloc | 34681 |
 | reliability_rating | 1.0 |
 | security_hotspots | 0 |
-| security_rating | 2.0 |
+| security_rating | 3.0 |
 | sqale_rating | 1.0 |
-| vulnerabilities | 6 |
+| vulnerabilities | 7 |
 
-## Open issues (391), most severe first
+## Open issues (389), most severe first
 
+- [MAJOR VULNERABILITY] ValheimDiscordRelay-Mod/src/Testing/TestHooks/LargeEncodeTestHooks.cs :136 - Use a cryptographically strong random number generator. (csharpsquid:S2245)
 - [MINOR CODE_SMELL] ValheimDiscordRelay-Mod/src/Features/WeeklyReport/Infrastructure/ReportWindowRpc.cs :220 - Extract this nested code block into a separate method. (csharpsquid:S1199)
 - [MINOR CODE_SMELL] ValheimDiscordRelay-Mod/src/Features/BossDeath/Infrastructure/BossIdentity.cs :223 - Extract this nested code block into a separate method. (csharpsquid:S1199)
 - [MINOR CODE_SMELL] ValheimDiscordRelay-Mod/src/Shared/ClientTextUtils.cs :119 - Extract this nested code block into a separate method. (csharpsquid:S1199)
@@ -30,7 +31,7 @@ Run 2026-12-23 10:34:20, http://localhost:9000/dashboard?id=ValheimDiscordRelay
 - [MINOR CODE_SMELL] ValheimDiscordRelay-Mod/src/Shared/Video/WebPFrameFiles.cs :32 - Define a constant instead of using this literal 'Frame ' 5 times. (csharpsquid:S1192)
 - [MINOR CODE_SMELL] ValheimDiscordRelay-Mod/src/Features/Clips/Domain/FrameTiming.cs :132 - Extract this nested code block into a separate method. (csharpsquid:S1199)
 - [MINOR CODE_SMELL] ValheimDiscordRelay-Mod/src/Features/Clips/Infrastructure/ClientCaptureService.Part2.cs :163 - Define a constant instead of using this literal 'WebP attempt ' 6 times. (csharpsquid:S1192)
-- [MINOR CODE_SMELL] ValheimDiscordRelay-Mod/src/Features/Screenshots/Infrastructure/ScreenCapturePipeline.cs :422 - Extract this nested code block into a separate method. (csharpsquid:S1199)
+- [MINOR CODE_SMELL] ValheimDiscordRelay-Mod/src/Features/Screenshots/Infrastructure/ScreenCapturePipeline.cs :429 - Extract this nested code block into a separate method. (csharpsquid:S1199)
 - [MINOR CODE_SMELL] ValheimDiscordRelay-Mod/src/Features/BossDeath/Infrastructure/BossQuotes.cs :191 - Extract this nested code block into a separate method. (csharpsquid:S1199)
 - [MINOR CODE_SMELL] ValheimDiscordRelay-Mod/src/Features/WeeklyReport/Infrastructure/ReportStats.cs :254 - Loops should be simplified using the "Where" LINQ method (csharpsquid:S3267)
 - [MINOR CODE_SMELL] ValheimDiscordRelay-Mod/src/Shared/Video/WebPProcessRunner.cs :83 - Extract this nested code block into a separate method. (csharpsquid:S1199)
@@ -90,7 +91,7 @@ Run 2026-12-23 10:34:20, http://localhost:9000/dashboard?id=ValheimDiscordRelay
 - [MINOR CODE_SMELL] ValheimDiscordRelay-Mod/src/Presentation/Report/ReportWindow.Placement.cs :225 - Extract this nested code block into a separate method. (csharpsquid:S1199)
 - [MINOR VULNERABILITY] ValheimDiscordRelay-Mod/src/Features/PlayerDeaths/Infrastructure/DeathQuotes.cs :229 - Pass a timeout to limit the execution time. (csharpsquid:S6444)
 - [MINOR CODE_SMELL] ValheimDiscordRelay-Mod/src/Shared/Server/AdminSettingsChannel.cs :331 - Extract this nested code block into a separate method. (csharpsquid:S1199)
-- [MINOR CODE_SMELL] ValheimDiscordRelay-Mod/src/Features/Screenshots/Infrastructure/ClientCaptureService.Screenshot.Part2.cs :451 - Extract this nested code block into a separate method. (csharpsquid:S1199)
+- [MINOR CODE_SMELL] ValheimDiscordRelay-Mod/src/Features/Screenshots/Infrastructure/ClientCaptureService.Screenshot.Part2.cs :455 - Extract this nested code block into a separate method. (csharpsquid:S1199)
 - [MINOR CODE_SMELL] ValheimDiscordRelay-Mod/src/Presentation/Report/ReportWindow.Tables.cs :139 - Make 'AddTableHeading' a static method. (csharpsquid:S2325)
 - [MINOR CODE_SMELL] ValheimDiscordRelay-Mod/src/Features/BossDeath/Infrastructure/BossKillTracker.cs :358 - Extract this nested code block into a separate method. (csharpsquid:S1199)
 - [MINOR CODE_SMELL] ValheimDiscordRelay-Mod/src/Features/Clips/Infrastructure/ClientCaptureService.Part2.cs :357 - Make 'ShowClipNotice' a static method. (csharpsquid:S2325)
@@ -112,10 +113,9 @@ Run 2026-12-23 10:34:20, http://localhost:9000/dashboard?id=ValheimDiscordRelay
 - [MINOR CODE_SMELL] ValheimDiscordRelay-Mod/src/Shared/Server/WebhookWorker.cs :122 - Extract this nested code block into a separate method. (csharpsquid:S1199)
 - [MINOR CODE_SMELL] ValheimDiscordRelay-Mod/src/Shared/Video/WebPTool.cs :218 - Loop should be simplified by calling Select(frame => frame.FilePath) (csharpsquid:S3267)
 - [MINOR CODE_SMELL] ValheimDiscordRelay-Mod/src/Features/WeeklyReport/Infrastructure/ReportScheduler.cs :346 - Extract this nested code block into a separate method. (csharpsquid:S1199)
-- [MINOR CODE_SMELL] ValheimDiscordRelay-Mod/src/Shared/Capture/ClientCaptureService.cs :421 - Make 'DebugLog' a static method. (csharpsquid:S2325)
+- [MINOR CODE_SMELL] ValheimDiscordRelay-Mod/src/Shared/Capture/ClientCaptureService.cs :397 - Make 'DebugLog' a static method. (csharpsquid:S2325)
 - [MINOR CODE_SMELL] ValheimDiscordRelay-Mod/src/Features/Clips/Domain/FrameTiming.cs :86 - Extract this nested code block into a separate method. (csharpsquid:S1199)
 - [MINOR CODE_SMELL] ValheimDiscordRelay-Mod/src/Shared/Video/WebPAnimationInfo.cs :170 - Extract this nested code block into a separate method. (csharpsquid:S1199)
 - [MINOR CODE_SMELL] ValheimDiscordRelay-Mod/src/Presentation/Report/ReportWindow.Elements.cs :167 - Extract this nested code block into a separate method. (csharpsquid:S1199)
 - [MINOR CODE_SMELL] ValheimDiscordRelay-Mod/src/Integrations/Harmony/ReportWindowPatches.cs :168 - Extract this nested code block into a separate method. (csharpsquid:S1199)
 - [MINOR CODE_SMELL] ValheimDiscordRelay-Mod/src/Features/Clips/Domain/StagedFrame.cs :52 - Extract this nested code block into a separate method. (csharpsquid:S1199)
-- [MINOR CODE_SMELL] ValheimDiscordRelay-Mod/src/Presentation/Report/ReportWindow.List.cs :319 - Extract this nested code block into a separate method. (csharpsquid:S1199)

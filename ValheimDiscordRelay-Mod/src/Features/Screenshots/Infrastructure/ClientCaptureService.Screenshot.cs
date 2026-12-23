@@ -93,7 +93,7 @@ internal sealed partial class ClientCaptureService
             {
                 // Screen capture is only reliable once the frame has finished rendering, so every attempt, including a
                 // retry, starts at the end of a frame.
-                for (int frame = HideSceneAgain() ? HiddenSettleFrames : 0; frame > 0; frame--)
+                for (int frame = HideSceneAgain(); frame > 0; frame--)
                 {
                     yield return null;
                 }
@@ -120,14 +120,26 @@ internal sealed partial class ClientCaptureService
         finally
         {
             ScreenshotRunning = false;
+            RestScreenshotPipeline();
+        }
+    }
 
-            if (_screenshotPipeline != null)
-            {
-                // The CPU scratch buffers go at once; the render texture stays for a minute in case another screenshot
-                // follows, then TickScreenshotIdleRelease frees it.
-                _screenshotPipeline.ReleaseScratchBuffers();
-                _screenshotIdleReleaseAt = Time.unscaledTime + ScreenshotIdleReleaseSeconds;
-            }
+    /// <summary>
+    ///     The CPU scratch buffers go at once; the render texture stays for a minute in case another screenshot
+    ///     follows, then TickScreenshotIdleRelease frees it.
+    /// </summary>
+    private void RestScreenshotPipeline()
+    {
+        if (_screenshotPipeline != null)
+        {
+            _screenshotPipeline.ReleaseScratchBuffers();
+            _screenshotIdleReleaseAt = Time.unscaledTime + ScreenshotIdleReleaseSeconds;
+        }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ClientCaptureService.RestScreenshotPipeline", LogSeconds,
+                $"ClientCaptureService.RestScreenshotPipeline: _screenshotIdleReleaseAt={_screenshotIdleReleaseAt}");
         }
     }
 
@@ -153,19 +165,21 @@ internal sealed partial class ClientCaptureService
     }
 
     /// <summary>
-    ///     Before a retry: hides the HUD again when the attempt before already brought it back. True when it did.
+    ///     Before a retry: hides the HUD again when the attempt before already brought it back. Returns how many frames
+    ///     to wait until it is gone (0 when nothing was hidden).
     /// </summary>
-    private bool HideSceneAgain()
+    private int HideSceneAgain()
     {
         bool hidden = _screenshotMode != ScreenshotMode.Normal && !_sceneHider.Active &&
                       _sceneHider.Apply(_screenshotMode);
+        int settleFrames = hidden ? HiddenSettleFrames : 0;
         if (RuleLog.IsOn())
         {
             ModLog.Every("ClientCaptureService.HideSceneAgain", LogSeconds,
-                $"ClientCaptureService.HideSceneAgain: returns {hidden} - mode={_screenshotMode}");
+                $"ClientCaptureService.HideSceneAgain: returns {settleFrames} - mode={_screenshotMode}");
         }
 
-        return hidden;
+        return settleFrames;
     }
 
     /// <summary>A run without any attempt: no webhook is set, so nothing is captured.</summary>
