@@ -61,7 +61,7 @@ internal static class FrameTiming
             if (RuleLog.IsOn())
             {
                 RuleLog.Every("FrameTiming.ComputeDurationsMs:48", LogSeconds,
-                    $"FrameTiming.ComputeDurationsMs: returns {computeDurationsMs} (line 48)");
+                    $"FrameTiming.ComputeDurationsMs: returns {computeDurationsMs}");
             }
 
             return computeDurationsMs;
@@ -88,7 +88,7 @@ internal static class FrameTiming
             if (RuleLog.IsOn())
             {
                 RuleLog.Every("FrameTiming.ComputeDurationsMs:66", LogSeconds,
-                    $"FrameTiming.ComputeDurationsMs: returns {computeDurationsMsResult} (line 66)");
+                    $"FrameTiming.ComputeDurationsMs: returns {computeDurationsMsResult}");
             }
 
             return computeDurationsMsResult;
@@ -111,7 +111,7 @@ internal static class FrameTiming
             if (RuleLog.IsOn())
             {
                 RuleLog.Every("FrameTiming.FallbackDurationMs:74", LogSeconds,
-                    $"FrameTiming.FallbackDurationMs: returns {clampDurationMs} (line 74)");
+                    $"FrameTiming.FallbackDurationMs: returns {clampDurationMs}");
             }
 
             return clampDurationMs;
@@ -134,7 +134,7 @@ internal static class FrameTiming
             if (RuleLog.IsOn())
             {
                 RuleLog.Every("FrameTiming.ClampDurationMs:81", LogSeconds,
-                    $"FrameTiming.ClampDurationMs: returns {min} (line 81)");
+                    $"FrameTiming.ClampDurationMs: returns {min}");
             }
 
             return min;
@@ -167,7 +167,7 @@ internal static class FrameTiming
             if (RuleLog.IsOn())
             {
                 RuleLog.Every("FrameTiming.MeasureRate:98", LogSeconds,
-                    $"FrameTiming.MeasureRate: returns {measureRate} (line 98)");
+                    $"FrameTiming.MeasureRate: returns {measureRate}");
             }
 
             return measureRate;
@@ -191,7 +191,7 @@ internal static class FrameTiming
             if (RuleLog.IsOn())
             {
                 RuleLog.Every("FrameTiming.GapMilliseconds:106", LogSeconds,
-                    $"FrameTiming.GapMilliseconds: returns {gapMilliseconds} (line 106)");
+                    $"FrameTiming.GapMilliseconds: returns {gapMilliseconds}");
             }
 
             return gapMilliseconds;

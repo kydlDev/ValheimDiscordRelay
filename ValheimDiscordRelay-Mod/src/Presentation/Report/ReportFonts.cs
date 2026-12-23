@@ -45,7 +45,7 @@ internal static class ReportFonts
             if (RuleLog.IsOn())
             {
                 ModLog.Every("ReportFonts.IsKeyword:39", LogSeconds,
-                    $"ReportFonts.IsKeyword: returns {isKeyword} (line 39)");
+                    $"ReportFonts.IsKeyword: returns {isKeyword}");
             }
 
             return isKeyword;
@@ -80,7 +80,7 @@ internal static class ReportFonts
             if (RuleLog.IsOn())
             {
                 ModLog.Every("ReportFonts.Get:55", LogSeconds,
-                    $"ReportFonts.Get: returns null (line 55) - inputs (keyword={keyword})");
+                    $"ReportFonts.Get: returns null - inputs (keyword={keyword})");
             }
 
             return null;
@@ -96,7 +96,7 @@ internal static class ReportFonts
             Font get = Cache.TryGetValue(keyword, out font) ? font : null;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ReportFonts.Get:61", LogSeconds, $"ReportFonts.Get: returns {get} (line 61)");
+                ModLog.Every("ReportFonts.Get:61", LogSeconds, $"ReportFonts.Get: returns {get}");
             }
 
             return get;

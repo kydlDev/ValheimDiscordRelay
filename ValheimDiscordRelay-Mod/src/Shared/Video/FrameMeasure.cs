@@ -48,7 +48,7 @@ internal static class FrameMeasure
             if (RuleLog.IsOn())
             {
                 RuleLog.Every("FrameStats.MeasureRgb24:63", LogSeconds,
-                    $"FrameStats.MeasureRgb24: returns {measureRgb24} (line 63)");
+                    $"FrameStats.MeasureRgb24: returns {measureRgb24}");
             }
 
             return measureRgb24;
@@ -95,7 +95,7 @@ internal static class FrameMeasure
             if (RuleLog.IsOn())
             {
                 RuleLog.Every("FrameStats.MeasureColors:93", LogSeconds,
-                    $"FrameStats.MeasureColors: returns {measureColors} (line 93)");
+                    $"FrameStats.MeasureColors: returns {measureColors}");
             }
 
             return measureColors;
@@ -132,7 +132,7 @@ internal static class FrameMeasure
                 if (RuleLog.IsOn())
                 {
                     RuleLog.Every("FrameStats.ToString:32", LogSeconds,
-                        $"FrameStats.ToString: returns {toString} (line 32)");
+                        $"FrameStats.ToString: returns {toString}");
                 }
 
                 return toString;

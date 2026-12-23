@@ -321,7 +321,7 @@ internal static class ReportDefaultStyle
             if (RuleLog.IsOn())
             {
                 ModLog.Every("ReportDefaultStyle.BuiltInText:313", LogSeconds,
-                    $"ReportDefaultStyle.BuiltInText: returns {builtInText} (line 313)");
+                    $"ReportDefaultStyle.BuiltInText: returns {builtInText}");
             }
 
             return builtInText;
@@ -342,7 +342,7 @@ internal static class ReportDefaultStyle
             if (RuleLog.IsOn())
             {
                 ModLog.Every("ReportDefaultStyle.FileNameFor:320", LogSeconds,
-                    $"ReportDefaultStyle.FileNameFor: returns {fileNameFor} (line 320)");
+                    $"ReportDefaultStyle.FileNameFor: returns {fileNameFor}");
             }
 
             return fileNameFor;
@@ -363,7 +363,7 @@ internal static class ReportDefaultStyle
             if (RuleLog.IsOn())
             {
                 ModLog.Every("ReportDefaultStyle.FileTextFor:327", LogSeconds,
-                    $"ReportDefaultStyle.FileTextFor: returns {fileTextFor} (line 327)");
+                    $"ReportDefaultStyle.FileTextFor: returns {fileTextFor}");
             }
 
             return fileTextFor;

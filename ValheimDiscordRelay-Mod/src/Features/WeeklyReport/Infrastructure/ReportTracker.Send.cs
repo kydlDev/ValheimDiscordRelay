@@ -30,7 +30,7 @@ internal static partial class ReportTracker
             if (RuleLog.IsOn())
             {
                 ModLog.Every("ReportTracker.SendHighestHit:23", LogSeconds,
-                    $"ReportTracker.SendHighestHit: returns {sendToServer} (line 23)");
+                    $"ReportTracker.SendHighestHit: returns {sendToServer}");
             }
 
             return sendToServer;
@@ -58,7 +58,7 @@ internal static partial class ReportTracker
             if (RuleLog.IsOn())
             {
                 ModLog.Every("ReportTracker.SendMobHit:37", LogSeconds,
-                    $"ReportTracker.SendMobHit: returns {sendToServer} (line 37)");
+                    $"ReportTracker.SendMobHit: returns {sendToServer}");
             }
 
             return sendToServer;
@@ -87,7 +87,7 @@ internal static partial class ReportTracker
             if (RuleLog.IsOn())
             {
                 ModLog.Every("ReportTracker.SendBossHit:51", LogSeconds,
-                    $"ReportTracker.SendBossHit: returns {sendToServer} (line 51)");
+                    $"ReportTracker.SendBossHit: returns {sendToServer}");
             }
 
             return sendToServer;
@@ -147,7 +147,7 @@ internal static partial class ReportTracker
                 if (RuleLog.IsOn())
                 {
                     ModLog.Every("ReportTracker.HasServerConnection:90", LogSeconds,
-                        $"ReportTracker.HasServerConnection: returns {hasServerConnection} (line 90)");
+                        $"ReportTracker.HasServerConnection: returns {hasServerConnection}");
                 }
 
                 return hasServerConnection;
@@ -164,7 +164,7 @@ internal static partial class ReportTracker
                 if (RuleLog.IsOn())
                 {
                     ModLog.Every("ReportTracker.HasServerConnection:94", LogSeconds,
-                        $"ReportTracker.HasServerConnection: returns false (line 94) - returns {false}");
+                        $"ReportTracker.HasServerConnection: returns false - returns {false}");
                 }
 
                 return false;
@@ -188,7 +188,7 @@ internal static partial class ReportTracker
                 if (RuleLog.IsOn())
                 {
                     ModLog.Every("ReportTracker.SendToServer:105", LogSeconds,
-                        $"ReportTracker.SendToServer: returns false (line 105) - inputs (rpcName={rpcName}, " +
+                        $"ReportTracker.SendToServer: returns false - inputs (rpcName={rpcName}, " +
                         $"package={package})");
                 }
 
@@ -201,7 +201,7 @@ internal static partial class ReportTracker
                 if (RuleLog.IsOn())
                 {
                     ModLog.Every("ReportTracker.SendToServer:109", LogSeconds,
-                        $"ReportTracker.SendToServer: returns false (line 109) - inputs (rpcName={rpcName}, " +
+                        $"ReportTracker.SendToServer: returns false - inputs (rpcName={rpcName}, " +
                         $"package={package})");
                 }
 
@@ -215,7 +215,7 @@ internal static partial class ReportTracker
                 if (RuleLog.IsOn())
                 {
                     ModLog.Every("ReportTracker.SendToServer:115", LogSeconds,
-                        $"ReportTracker.SendToServer: returns true (line 115) - inputs (rpcName={rpcName}, " +
+                        $"ReportTracker.SendToServer: returns true - inputs (rpcName={rpcName}, " +
                         $"package={package})");
                 }
 
@@ -234,7 +234,7 @@ internal static partial class ReportTracker
                 if (RuleLog.IsOn())
                 {
                     ModLog.Every("ReportTracker.SendToServer:120", LogSeconds,
-                        $"ReportTracker.SendToServer: returns false (line 120) - inputs (rpcName={rpcName}, " +
+                        $"ReportTracker.SendToServer: returns false - inputs (rpcName={rpcName}, " +
                         $"package={package})");
                 }
 

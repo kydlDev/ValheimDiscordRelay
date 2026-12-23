@@ -88,7 +88,7 @@ internal static partial class ReportStats
 
         if (RuleLog.IsOn())
         {
-            ModLog.Verbose($"ReportStats.Load: returns {ok} (line 92) - path={_path}");
+            ModLog.Verbose($"ReportStats.Load: returns {ok} - path={_path}");
         }
 
         return ok;
@@ -112,7 +112,7 @@ internal static partial class ReportStats
 
         if (RuleLog.IsOn())
         {
-            ModLog.Verbose($"ReportStats.LoadFile: returns {ok} (line 115) - path={_path}");
+            ModLog.Verbose($"ReportStats.LoadFile: returns {ok} - path={_path}");
         }
 
         return ok;
@@ -140,7 +140,7 @@ internal static partial class ReportStats
 
         if (RuleLog.IsOn())
         {
-            ModLog.Verbose($"ReportStats.TryReadDataLines: returns {usable} (line 143) - path={_path}");
+            ModLog.Verbose($"ReportStats.TryReadDataLines: returns {usable} - path={_path}");
         }
 
         return usable;
@@ -163,7 +163,7 @@ internal static partial class ReportStats
 
         if (RuleLog.IsOn())
         {
-            ModLog.Verbose($"ReportStats.FinishLoad: returns {ok} (line 165) - start={state.Start:O}");
+            ModLog.Verbose($"ReportStats.FinishLoad: returns {ok} - start={state.Start:O}");
         }
 
         return ok;
@@ -367,7 +367,7 @@ internal static partial class ReportStats
         bool usable = player != null && label != null;
         if (RuleLog.IsOn())
         {
-            ModLog.Verbose($"ReportStats.TryCount: returns {usable} (line 335) - name={name} count={count}");
+            ModLog.Verbose($"ReportStats.TryCount: returns {usable} - name={name} count={count}");
         }
 
         return usable;

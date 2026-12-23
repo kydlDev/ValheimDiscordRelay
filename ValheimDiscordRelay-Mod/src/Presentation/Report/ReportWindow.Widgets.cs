@@ -63,7 +63,7 @@ public sealed partial class ReportWindow
                 if (RuleLog.IsOn())
                 {
                     ModLog.Every("Btn.SetEnabled:52", LogSeconds,
-                        $"Btn.SetEnabled: returns false (line 52) - inputs (enabled={enabled})");
+                        $"Btn.SetEnabled: returns false - inputs (enabled={enabled})");
                 }
 
                 return false;
@@ -75,7 +75,7 @@ public sealed partial class ReportWindow
                 if (RuleLog.IsOn())
                 {
                     ModLog.Every("Btn.SetEnabled:56", LogSeconds,
-                        $"Btn.SetEnabled: returns true (line 56) - inputs (enabled={enabled})");
+                        $"Btn.SetEnabled: returns true - inputs (enabled={enabled})");
                 }
 
                 return true;
@@ -203,7 +203,7 @@ public sealed partial class ReportWindow
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Verbose($"ScrollPane.OnWheel: returns (line 160) - inputs (evt={evt})");
+                    ModLog.Verbose($"ScrollPane.OnWheel: returns - inputs (evt={evt})");
                 }
 
                 return;
@@ -225,7 +225,7 @@ public sealed partial class ReportWindow
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Verbose($"ScrollPane.OnTrackPointerDown: returns (line 171) - inputs (evt={evt})");
+                    ModLog.Verbose($"ScrollPane.OnTrackPointerDown: returns - inputs (evt={evt})");
                 }
 
                 return;
@@ -248,7 +248,7 @@ public sealed partial class ReportWindow
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Verbose($"ScrollPane.OnThumbPointerDown: returns (line 183) - inputs (evt={evt})");
+                    ModLog.Verbose($"ScrollPane.OnThumbPointerDown: returns - inputs (evt={evt})");
                 }
 
                 return;
@@ -272,7 +272,7 @@ public sealed partial class ReportWindow
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Verbose($"ScrollPane.OnThumbPointerMove: returns (line 196) - inputs (evt={evt})");
+                    ModLog.Verbose($"ScrollPane.OnThumbPointerMove: returns - inputs (evt={evt})");
                 }
 
                 return;
@@ -284,7 +284,7 @@ public sealed partial class ReportWindow
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Verbose($"ScrollPane.OnThumbPointerMove: returns (line 201) - inputs (evt={evt})");
+                    ModLog.Verbose($"ScrollPane.OnThumbPointerMove: returns - inputs (evt={evt})");
                 }
 
                 return;

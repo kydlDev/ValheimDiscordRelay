@@ -38,7 +38,7 @@ internal static class RelayUsernames
         if (RuleLog.IsOn())
         {
             ModLog.Every("RelayUsernames.BuildDiscordUsername", LogSeconds,
-                $"RelayUsernames.BuildDiscordUsername: returns {buildDiscordUsername} (line 33) - message={message}");
+                $"RelayUsernames.BuildDiscordUsername: returns {buildDiscordUsername} - message={message}");
         }
 
         return buildDiscordUsername;
@@ -51,7 +51,7 @@ internal static class RelayUsernames
         if (RuleLog.IsOn())
         {
             ModLog.Every("RelayUsernames.IdSuffix", LogSeconds,
-                $"RelayUsernames.IdSuffix: returns {suffix} (line 46) - id={id}");
+                $"RelayUsernames.IdSuffix: returns {suffix} - id={id}");
         }
 
         return suffix;
@@ -92,7 +92,7 @@ internal static class RelayUsernames
         if (RuleLog.IsOn())
         {
             ModLog.Every("RelayUsernames.GetDuplicateNameNumber", LogSeconds,
-                $"RelayUsernames.GetDuplicateNameNumber: returns {getDuplicateNameNumber} (line 135) - " +
+                $"RelayUsernames.GetDuplicateNameNumber: returns {getDuplicateNameNumber} - " +
                 $"ids={ids.Count}");
         }
 
@@ -152,7 +152,7 @@ internal static class RelayUsernames
         if (RuleLog.IsOn())
         {
             ModLog.Every("RelayUsernames.SanitizeUsername", LogSeconds,
-                $"RelayUsernames.SanitizeUsername: returns {sanitized} (line 161) - value={value}");
+                $"RelayUsernames.SanitizeUsername: returns {sanitized} - value={value}");
         }
 
         return sanitized;
@@ -165,7 +165,7 @@ internal static class RelayUsernames
         if (RuleLog.IsOn())
         {
             ModLog.Every("RelayUsernames.LimitUsername", LogSeconds,
-                $"RelayUsernames.LimitUsername: returns {limited} (line 188) - value={value}");
+                $"RelayUsernames.LimitUsername: returns {limited} - value={value}");
         }
 
         return limited;

@@ -86,7 +86,7 @@ internal static class ReportConfig
             if (RuleLog.IsOn())
             {
                 ModLog.Every("ReportConfig.GetReportTime:75", LogSeconds,
-                    $"ReportConfig.GetReportTime: returns {getReportTime} (line 75)");
+                    $"ReportConfig.GetReportTime: returns {getReportTime}");
             }
 
             return getReportTime;
@@ -104,7 +104,7 @@ internal static class ReportConfig
             if (RuleLog.IsOn())
             {
                 ModLog.Every("ReportConfig.GetReportTime:83", LogSeconds,
-                    $"ReportConfig.GetReportTime: returns {getReportTimeResult} (line 83)");
+                    $"ReportConfig.GetReportTime: returns {getReportTimeResult}");
             }
 
             return getReportTimeResult;

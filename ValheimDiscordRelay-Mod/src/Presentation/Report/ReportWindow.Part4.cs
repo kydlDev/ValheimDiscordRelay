@@ -24,7 +24,7 @@ public sealed partial class ReportWindow
             if (RuleLog.IsOn())
             {
                 ModLog.Every("ReportWindow.MakeHeading:304", LogSeconds,
-                    $"ReportWindow.MakeHeading: returns {makeHeading} (line 304)");
+                    $"ReportWindow.MakeHeading: returns {makeHeading}");
             }
 
             return makeHeading;
@@ -69,7 +69,7 @@ public sealed partial class ReportWindow
             if (RuleLog.IsOn())
             {
                 ModLog.Every("ReportWindow.BossesKilledBy:332", LogSeconds,
-                    $"ReportWindow.BossesKilledBy: returns {bossesKilledBy} (line 332)");
+                    $"ReportWindow.BossesKilledBy: returns {bossesKilledBy}");
             }
 
             return bossesKilledBy;
@@ -87,7 +87,7 @@ public sealed partial class ReportWindow
             bool isYou = _localName.Length > 0 && string.Equals(name, _localName, StringComparison.OrdinalIgnoreCase);
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ReportWindow.IsYou:338", LogSeconds, $"ReportWindow.IsYou: returns {isYou} (line 338)");
+                ModLog.Every("ReportWindow.IsYou:338", LogSeconds, $"ReportWindow.IsYou: returns {isYou}");
             }
 
             return isYou;
@@ -129,7 +129,7 @@ public sealed partial class ReportWindow
             if (RuleLog.IsOn())
             {
                 ModLog.Every("ReportWindow.MakeSortHeader:364", LogSeconds,
-                    $"ReportWindow.MakeSortHeader: returns {makeSortHeader} (line 364)");
+                    $"ReportWindow.MakeSortHeader: returns {makeSortHeader}");
             }
 
             return makeSortHeader;

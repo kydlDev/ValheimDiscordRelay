@@ -41,7 +41,7 @@ internal sealed partial class WebhookWorker
 
         if (RuleLog.IsOn())
         {
-            ModLog.Verbose($"Item.SendWithRetries: returns {sent} (line 370) - inputs (item={item})");
+            ModLog.Verbose($"Item.SendWithRetries: returns {sent} - inputs (item={item})");
         }
 
         return sent;
@@ -76,7 +76,7 @@ internal sealed partial class WebhookWorker
 
         if (RuleLog.IsOn())
         {
-            ModLog.Verbose($"Item.TryAttempt: returns {step} (line 356) - attempt={attempt}, timeoutMs={timeoutMs}");
+            ModLog.Verbose($"Item.TryAttempt: returns {step} - attempt={attempt}, timeoutMs={timeoutMs}");
         }
 
         return step;
@@ -98,7 +98,7 @@ internal sealed partial class WebhookWorker
 
         if (RuleLog.IsOn())
         {
-            ModLog.Verbose($"Item.AttemptTimeoutMs: returns {timeoutMs} (line 346)");
+            ModLog.Verbose($"Item.AttemptTimeoutMs: returns {timeoutMs}");
         }
 
         return timeoutMs;
@@ -125,7 +125,7 @@ internal sealed partial class WebhookWorker
 
         if (RuleLog.IsOn())
         {
-            ModLog.Verbose($"Item.WaitBeforeRetry: returns {step} (line 363) - delay={delay}, attempt={attempt}");
+            ModLog.Verbose($"Item.WaitBeforeRetry: returns {step} - delay={delay}, attempt={attempt}");
         }
 
         return step;
@@ -178,7 +178,7 @@ internal sealed partial class WebhookWorker
         if (RuleLog.IsOn())
         {
             ModLog.Every("SendOutcome.Send", LogSeconds,
-                $"SendOutcome.Send: returns {outcome} (line 468) - item={item}, timeoutMs={timeoutMs}");
+                $"SendOutcome.Send: returns {outcome} - item={item}, timeoutMs={timeoutMs}");
         }
 
         return outcome;
@@ -211,7 +211,7 @@ internal sealed partial class WebhookWorker
         if (RuleLog.IsOn())
         {
             ModLog.Every("WebhookWorker.Post", LogSeconds,
-                $"WebhookWorker.Post: returns {response} (line 410) - bytes={data.Length}, timeoutMs={timeoutMs}");
+                $"WebhookWorker.Post: returns {response} - bytes={data.Length}, timeoutMs={timeoutMs}");
         }
 
         return response;
@@ -243,7 +243,7 @@ internal sealed partial class WebhookWorker
         if (RuleLog.IsOn())
         {
             ModLog.Every("WebhookWorker.JudgeStatus", LogSeconds,
-                $"WebhookWorker.JudgeStatus: returns {outcome} (line 418) - status={status}");
+                $"WebhookWorker.JudgeStatus: returns {outcome} - status={status}");
         }
 
         return outcome;
@@ -274,7 +274,7 @@ internal sealed partial class WebhookWorker
         if (RuleLog.IsOn())
         {
             ModLog.Every("WebhookWorker.JudgeFailure", LogSeconds,
-                $"WebhookWorker.JudgeFailure: returns {outcome} (line 433) - status={status}");
+                $"WebhookWorker.JudgeFailure: returns {outcome} - status={status}");
         }
 
         return outcome;
@@ -317,7 +317,7 @@ internal sealed partial class WebhookWorker
         if (RuleLog.IsOn())
         {
             ModLog.Every("WebhookWorker.FallbackOrFail", LogSeconds,
-                $"WebhookWorker.FallbackOrFail: returns {outcome} (line 452) - status={status}, fallback={fallback}");
+                $"WebhookWorker.FallbackOrFail: returns {outcome} - status={status}, fallback={fallback}");
         }
 
         return outcome;

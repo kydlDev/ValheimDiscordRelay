@@ -51,7 +51,7 @@ internal static class BossVideoRpc
             if (RuleLog.IsOn())
             {
                 ModLog.Every("BossVideoRpc.Register:46", LogSeconds,
-                    $"BossVideoRpc.Register: returns (line 46) - when rpc == null || ReferenceEquals(rpc, " +
+                    $"BossVideoRpc.Register: returns - when rpc == null || ReferenceEquals(rpc, " +
                     $"_registeredOn): rpc={rpc}, _registeredOn={_registeredOn}");
             }
 
@@ -95,7 +95,7 @@ internal static class BossVideoRpc
             if (RuleLog.IsOn())
             {
                 ModLog.Every("BossVideoRpc.SendRequest:71", LogSeconds,
-                    $"BossVideoRpc.SendRequest: returns {sendRequest} (line 71)");
+                    $"BossVideoRpc.SendRequest: returns {sendRequest}");
             }
 
             return sendRequest;
@@ -154,7 +154,7 @@ internal static class BossVideoRpc
                 if (RuleLog.IsOn())
                 {
                     ModLog.Every("BossVideoRpc.Send:106", LogSeconds,
-                        $"BossVideoRpc.Send: returns false (line 106) - inputs (target={target}, rpcName={rpcName}, " +
+                        $"BossVideoRpc.Send: returns false - inputs (target={target}, rpcName={rpcName}, " +
                         $"package={package})");
                 }
 
@@ -166,7 +166,7 @@ internal static class BossVideoRpc
                 if (RuleLog.IsOn())
                 {
                     ModLog.Every("BossVideoRpc.Send:109", LogSeconds,
-                        $"BossVideoRpc.Send: returns true (line 109) - inputs (target={target}, rpcName={rpcName}, " +
+                        $"BossVideoRpc.Send: returns true - inputs (target={target}, rpcName={rpcName}, " +
                         $"package={package})");
                 }
 
@@ -185,7 +185,7 @@ internal static class BossVideoRpc
                 if (RuleLog.IsOn())
                 {
                     ModLog.Every("BossVideoRpc.Send:114", LogSeconds,
-                        $"BossVideoRpc.Send: returns false (line 114) - inputs (target={target}, rpcName={rpcName}, " +
+                        $"BossVideoRpc.Send: returns false - inputs (target={target}, rpcName={rpcName}, " +
                         $"package={package})");
                 }
 
@@ -259,7 +259,7 @@ internal static class BossVideoRpc
             if (RuleLog.IsOn())
             {
                 ModLog.Verbose(
-                    $"BossVideoRpc.TryAccept: returns false (line 161) - inputs (owner={owner}, key={key}, " +
+                    $"BossVideoRpc.TryAccept: returns false - inputs (owner={owner}, key={key}, " +
                     $"prefab={prefab}, hoverName={hoverName})");
             }
 
@@ -272,7 +272,7 @@ internal static class BossVideoRpc
             if (RuleLog.IsOn())
             {
                 ModLog.Verbose(
-                    $"BossVideoRpc.TryAccept: returns false (line 165) - inputs (owner={owner}, key={key}, " +
+                    $"BossVideoRpc.TryAccept: returns false - inputs (owner={owner}, key={key}, " +
                     $"prefab={prefab}, hoverName={hoverName})");
             }
 
@@ -296,7 +296,7 @@ internal static class BossVideoRpc
             bool tryAccept = accepted;
             if (RuleLog.IsOn())
             {
-                ModLog.Verbose($"BossVideoRpc.TryAccept: returns {tryAccept} (line 179)");
+                ModLog.Verbose($"BossVideoRpc.TryAccept: returns {tryAccept}");
             }
 
             return tryAccept;
@@ -320,7 +320,7 @@ internal static class BossVideoRpc
                 if (RuleLog.IsOn())
                 {
                     ModLog.Verbose(
-                        $"BossVideoRpc.OnReply: returns (line 191) - inputs (sender={sender}, package={package})");
+                        $"BossVideoRpc.OnReply: returns - inputs (sender={sender}, package={package})");
                 }
 
                 return;
@@ -334,7 +334,7 @@ internal static class BossVideoRpc
                 if (RuleLog.IsOn())
                 {
                     ModLog.Verbose(
-                        $"BossVideoRpc.OnReply: returns (line 197) - inputs (sender={sender}, package={package})");
+                        $"BossVideoRpc.OnReply: returns - inputs (sender={sender}, package={package})");
                 }
 
                 return;

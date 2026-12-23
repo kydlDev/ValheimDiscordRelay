@@ -57,7 +57,7 @@ internal sealed class RememberedKeys
             if (RuleLog.IsOn())
             {
                 ModLog.Every("RememberedKeys.Contains:48", LogSeconds,
-                    $"RememberedKeys.Contains: returns {contains} (line 48)");
+                    $"RememberedKeys.Contains: returns {contains}");
             }
 
             return contains;
@@ -79,7 +79,7 @@ internal sealed class RememberedKeys
             bool add = Add(key, KyClock.UtcNow);
             if (RuleLog.IsOn())
             {
-                ModLog.Every("RememberedKeys.Add:56", LogSeconds, $"RememberedKeys.Add: returns {add} (line 56)");
+                ModLog.Every("RememberedKeys.Add:56", LogSeconds, $"RememberedKeys.Add: returns {add}");
             }
 
             return add;
@@ -98,7 +98,7 @@ internal sealed class RememberedKeys
             if (RuleLog.IsOn())
             {
                 ModLog.Every("RememberedKeys.Add:63", LogSeconds,
-                    $"RememberedKeys.Add: returns false (line 63) - inputs (key={key}, whenUtc={whenUtc})");
+                    $"RememberedKeys.Add: returns false - inputs (key={key}, whenUtc={whenUtc})");
             }
 
             return false;
@@ -114,7 +114,7 @@ internal sealed class RememberedKeys
             if (RuleLog.IsOn())
             {
                 ModLog.Every("RememberedKeys.Add:69", LogSeconds,
-                    $"RememberedKeys.Add: returns true (line 69) - inputs (key={key}, whenUtc={whenUtc})");
+                    $"RememberedKeys.Add: returns true - inputs (key={key}, whenUtc={whenUtc})");
             }
 
             return true;
@@ -176,7 +176,7 @@ internal sealed class RememberedKeys
             if (RuleLog.IsOn())
             {
                 ModLog.Every("RememberedKeys.FormatTime:115", LogSeconds,
-                    $"RememberedKeys.FormatTime: returns {formatTime} (line 115)");
+                    $"RememberedKeys.FormatTime: returns {formatTime}");
             }
 
             return formatTime;

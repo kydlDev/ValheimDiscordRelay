@@ -108,7 +108,7 @@ internal static class ReportWindowCursorPatch
             if (RuleLog.IsOn())
             {
                 ModLog.Every("ReportWindowCursorPatch.Prefix:71", LogSeconds,
-                    $"ReportWindowCursorPatch.Prefix: returns true (line 71) - when !ReportWindow.IsOpen: " +
+                    $"ReportWindowCursorPatch.Prefix: returns true - when !ReportWindow.IsOpen: " +
                     $"ReportWindow.IsOpen={ReportWindow.IsOpen}");
             }
 
@@ -121,7 +121,7 @@ internal static class ReportWindowCursorPatch
             if (RuleLog.IsOn())
             {
                 ModLog.Every("ReportWindowCursorPatch.Prefix:75", LogSeconds,
-                    $"ReportWindowCursorPatch.Prefix: returns false (line 75) - returns {false}");
+                    $"ReportWindowCursorPatch.Prefix: returns false - returns {false}");
             }
 
             return false;
@@ -144,7 +144,7 @@ internal static class ReportWindowEscapePatch
             if (RuleLog.IsOn())
             {
                 ModLog.Every("ReportWindowEscapePatch.Prefix:89", LogSeconds,
-                    $"ReportWindowEscapePatch.Prefix: returns true (line 89) - when !ReportWindow.IsOpen: " +
+                    $"ReportWindowEscapePatch.Prefix: returns true - when !ReportWindow.IsOpen: " +
                     $"ReportWindow.IsOpen={ReportWindow.IsOpen}");
             }
 
@@ -158,7 +158,7 @@ internal static class ReportWindowEscapePatch
                 if (RuleLog.IsOn())
                 {
                     ModLog.Every("ReportWindowEscapePatch.Prefix:94", LogSeconds,
-                        $"ReportWindowEscapePatch.Prefix: returns false (line 94) - returns {false}");
+                        $"ReportWindowEscapePatch.Prefix: returns false - returns {false}");
                 }
 
                 return false;
@@ -169,7 +169,7 @@ internal static class ReportWindowEscapePatch
             if (RuleLog.IsOn())
             {
                 ModLog.Every("ReportWindowEscapePatch.Prefix:97", LogSeconds,
-                    $"ReportWindowEscapePatch.Prefix: returns true (line 97) - returns {true}");
+                    $"ReportWindowEscapePatch.Prefix: returns true - returns {true}");
             }
 
             return true;

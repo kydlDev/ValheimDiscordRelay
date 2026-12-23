@@ -143,7 +143,7 @@ internal static partial class BossCatalog
             if (RuleLog.IsOn())
             {
                 RuleLog.Every("BossCatalog.CenteredPhoto:105", LogSeconds,
-                    $"BossCatalog.CenteredPhoto: returns {centeredPhotoUrl} (line 105)");
+                    $"BossCatalog.CenteredPhoto: returns {centeredPhotoUrl}");
             }
 
             return centeredPhotoUrl;
@@ -177,7 +177,7 @@ internal static partial class BossCatalog
             if (RuleLog.IsOn())
             {
                 RuleLog.Every("BossCatalog.InstanceKey:134", LogSeconds,
-                    $"BossCatalog.InstanceKey: returns {instanceKey} (line 134)");
+                    $"BossCatalog.InstanceKey: returns {instanceKey}");
             }
 
             return instanceKey;
@@ -203,7 +203,7 @@ internal static partial class BossCatalog
             if (RuleLog.IsOn())
             {
                 RuleLog.Every("BossCatalog.InstanceKeyForName:146", LogSeconds,
-                    $"BossCatalog.InstanceKeyForName: returns {instanceKeyForName} (line 146)");
+                    $"BossCatalog.InstanceKeyForName: returns {instanceKeyForName}");
             }
 
             return instanceKeyForName;
@@ -219,7 +219,7 @@ internal static partial class BossCatalog
                 if (RuleLog.IsOn())
                 {
                     RuleLog.Every("BossCatalog.InstanceKeyForName:153", LogSeconds,
-                        $"BossCatalog.InstanceKeyForName: returns {instanceKeyForNameResult} (line 153)");
+                        $"BossCatalog.InstanceKeyForName: returns {instanceKeyForNameResult}");
                 }
 
                 return instanceKeyForNameResult;
@@ -231,7 +231,7 @@ internal static partial class BossCatalog
             if (RuleLog.IsOn())
             {
                 RuleLog.Every("BossCatalog.InstanceKeyForName:156", LogSeconds,
-                    $"BossCatalog.InstanceKeyForName: returns {instanceKeyForNameValue} (line 156)");
+                    $"BossCatalog.InstanceKeyForName: returns {instanceKeyForNameValue}");
             }
 
             return instanceKeyForNameValue;
@@ -251,7 +251,7 @@ internal static partial class BossCatalog
             if (RuleLog.IsOn())
             {
                 RuleLog.Every("BossCatalog.PhaseFamilyOfPrefab:165", LogSeconds,
-                    $"BossCatalog.PhaseFamilyOfPrefab: returns null (line 165) - inputs (prefab={prefab})");
+                    $"BossCatalog.PhaseFamilyOfPrefab: returns null - inputs (prefab={prefab})");
             }
 
             return null;
@@ -266,7 +266,7 @@ internal static partial class BossCatalog
                 if (RuleLog.IsOn())
                 {
                     RuleLog.Every("BossCatalog.PhaseFamilyOfPrefab:171", LogSeconds,
-                        $"BossCatalog.PhaseFamilyOfPrefab: returns {phaseFamilyOfPrefab} (line 171)");
+                        $"BossCatalog.PhaseFamilyOfPrefab: returns {phaseFamilyOfPrefab}");
                 }
 
                 return phaseFamilyOfPrefab;
@@ -277,7 +277,7 @@ internal static partial class BossCatalog
             if (RuleLog.IsOn())
             {
                 RuleLog.Every("BossCatalog.PhaseFamilyOfPrefab:174", LogSeconds,
-                    $"BossCatalog.PhaseFamilyOfPrefab: returns null (line 174) - inputs (prefab={prefab})");
+                    $"BossCatalog.PhaseFamilyOfPrefab: returns null - inputs (prefab={prefab})");
             }
 
             return null;
@@ -301,7 +301,7 @@ internal static partial class BossCatalog
             if (RuleLog.IsOn())
             {
                 RuleLog.Every("BossCatalog.IsIntermediatePhase:185", LogSeconds,
-                    $"BossCatalog.IsIntermediatePhase: returns false (line 185) - inputs (prefab={prefab})");
+                    $"BossCatalog.IsIntermediatePhase: returns false - inputs (prefab={prefab})");
             }
 
             return false;
@@ -316,7 +316,7 @@ internal static partial class BossCatalog
                 if (RuleLog.IsOn())
                 {
                     RuleLog.Every("BossCatalog.IsIntermediatePhase:192", LogSeconds,
-                        $"BossCatalog.IsIntermediatePhase: returns true (line 192) - inputs (prefab={prefab})");
+                        $"BossCatalog.IsIntermediatePhase: returns true - inputs (prefab={prefab})");
                 }
 
                 return true;
@@ -327,7 +327,7 @@ internal static partial class BossCatalog
             if (RuleLog.IsOn())
             {
                 RuleLog.Every("BossCatalog.IsIntermediatePhase:195", LogSeconds,
-                    $"BossCatalog.IsIntermediatePhase: returns false (line 195) - inputs (prefab={prefab})");
+                    $"BossCatalog.IsIntermediatePhase: returns false - inputs (prefab={prefab})");
             }
 
             return false;
@@ -352,7 +352,7 @@ internal static partial class BossCatalog
             if (RuleLog.IsOn())
             {
                 RuleLog.Every("BossCatalog.IsSamePhaseFamily:206", LogSeconds,
-                    $"BossCatalog.IsSamePhaseFamily: returns false (line 206) - inputs (prefabA={prefabA}, " +
+                    $"BossCatalog.IsSamePhaseFamily: returns false - inputs (prefabA={prefabA}, " +
                     $"prefabB={prefabB})");
             }
 
@@ -369,7 +369,7 @@ internal static partial class BossCatalog
                 if (RuleLog.IsOn())
                 {
                     RuleLog.Every("BossCatalog.IsSamePhaseFamily:214", LogSeconds,
-                        $"BossCatalog.IsSamePhaseFamily: returns true (line 214) - inputs (prefabA={prefabA}, " +
+                        $"BossCatalog.IsSamePhaseFamily: returns true - inputs (prefabA={prefabA}, " +
                         $"prefabB={prefabB})");
                 }
 
@@ -381,7 +381,7 @@ internal static partial class BossCatalog
             if (RuleLog.IsOn())
             {
                 RuleLog.Every("BossCatalog.IsSamePhaseFamily:217", LogSeconds,
-                    $"BossCatalog.IsSamePhaseFamily: returns false (line 217) - inputs (prefabA={prefabA}, " +
+                    $"BossCatalog.IsSamePhaseFamily: returns false - inputs (prefabA={prefabA}, " +
                     $"prefabB={prefabB})");
             }
 
@@ -402,7 +402,7 @@ internal static partial class BossCatalog
             if (RuleLog.IsOn())
             {
                 RuleLog.Every("BossCatalog.TryGet:225", LogSeconds,
-                    $"BossCatalog.TryGet: returns false (line 225) - inputs (prefab={prefab})");
+                    $"BossCatalog.TryGet: returns false - inputs (prefab={prefab})");
             }
 
             return false;
@@ -436,7 +436,7 @@ internal static partial class BossCatalog
             if (RuleLog.IsOn())
             {
                 RuleLog.Every("BossCatalog.CleanPrefabName:237", LogSeconds,
-                    $"BossCatalog.CleanPrefabName: returns {cleanPrefabName} (line 237)");
+                    $"BossCatalog.CleanPrefabName: returns {cleanPrefabName}");
             }
 
             return cleanPrefabName;
@@ -453,7 +453,7 @@ internal static partial class BossCatalog
             if (RuleLog.IsOn())
             {
                 RuleLog.Every("BossCatalog.CleanPrefabName:243", LogSeconds,
-                    $"BossCatalog.CleanPrefabName: returns {trim} (line 243)");
+                    $"BossCatalog.CleanPrefabName: returns {trim}");
             }
 
             return trim;

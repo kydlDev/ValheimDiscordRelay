@@ -77,7 +77,7 @@ internal static partial class ReportEmbedBuilder
             if (RuleLog.IsOn())
             {
                 ModLog.Every("Column.BuildDescription:403", LogSeconds,
-                    $"Column.BuildDescription: returns {buildDescription} (line 403)");
+                    $"Column.BuildDescription: returns {buildDescription}");
             }
 
             return buildDescription;
@@ -102,7 +102,7 @@ internal static partial class ReportEmbedBuilder
                 if (RuleLog.IsOn())
                 {
                     ModLog.Every("Column.SortByDeaths:487", LogSeconds,
-                        $"Column.SortByDeaths: returns {sortByDeaths} (line 487)");
+                        $"Column.SortByDeaths: returns {sortByDeaths}");
                 }
 
                 return sortByDeaths;

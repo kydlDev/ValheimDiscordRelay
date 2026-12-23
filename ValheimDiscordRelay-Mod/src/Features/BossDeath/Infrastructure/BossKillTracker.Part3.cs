@@ -153,7 +153,7 @@ internal static partial class BossKillTracker
             if (RuleLog.IsOn())
             {
                 ModLog.Every("HitState.SendDamage:455", LogSeconds,
-                    $"HitState.SendDamage: returns (line 455) - inputs (pending={pending})");
+                    $"HitState.SendDamage: returns - inputs (pending={pending})");
             }
 
             return;
@@ -208,7 +208,7 @@ internal static partial class BossKillTracker
                 if (RuleLog.IsOn())
                 {
                     ModLog.Every("HitState.SendToServer:492", LogSeconds,
-                        $"HitState.SendToServer: returns (line 492) - inputs (rpcName={rpcName}, package={package})");
+                        $"HitState.SendToServer: returns - inputs (rpcName={rpcName}, package={package})");
                 }
 
                 return;
@@ -220,7 +220,7 @@ internal static partial class BossKillTracker
                 if (RuleLog.IsOn())
                 {
                     ModLog.Every("HitState.SendToServer:496", LogSeconds,
-                        $"HitState.SendToServer: returns (line 496) - inputs (rpcName={rpcName}, package={package})");
+                        $"HitState.SendToServer: returns - inputs (rpcName={rpcName}, package={package})");
                 }
 
                 return;

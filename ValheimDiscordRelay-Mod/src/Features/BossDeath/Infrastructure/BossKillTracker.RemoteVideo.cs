@@ -62,7 +62,7 @@ internal static partial class BossKillTracker
             if (RuleLog.IsOn())
             {
                 ModLog.Every("BossKillTracker.IsRemoteReplyPending:23", LogSeconds,
-                    $"BossKillTracker.IsRemoteReplyPending: returns {getValue} (line 23)");
+                    $"BossKillTracker.IsRemoteReplyPending: returns {getValue}");
             }
 
             return getValue;
@@ -88,7 +88,7 @@ internal static partial class BossKillTracker
             if (RuleLog.IsOn())
             {
                 ModLog.Every("BossKillTracker.IsVideoTakenOver:36", LogSeconds,
-                    $"BossKillTracker.IsVideoTakenOver: returns false (line 36) - inputs (key={key})");
+                    $"BossKillTracker.IsVideoTakenOver: returns false - inputs (key={key})");
             }
 
             return false;
@@ -99,7 +99,7 @@ internal static partial class BossKillTracker
             if (RuleLog.IsOn())
             {
                 ModLog.Every("BossKillTracker.IsVideoTakenOver:39", LogSeconds,
-                    $"BossKillTracker.IsVideoTakenOver: returns true (line 39) - inputs (key={key})");
+                    $"BossKillTracker.IsVideoTakenOver: returns true - inputs (key={key})");
             }
 
             return true;
@@ -116,7 +116,7 @@ internal static partial class BossKillTracker
             if (RuleLog.IsOn())
             {
                 ModLog.Every("BossKillTracker.IsVideoTakenOver:48", LogSeconds,
-                    $"BossKillTracker.IsVideoTakenOver: returns false (line 48) - inputs (key={key})");
+                    $"BossKillTracker.IsVideoTakenOver: returns false - inputs (key={key})");
             }
 
             return false;
@@ -230,7 +230,7 @@ internal static partial class BossKillTracker
                 if (RuleLog.IsOn())
                 {
                     ModLog.Every("BossKillTracker.IsRemoteCancelled:111", LogSeconds,
-                        $"BossKillTracker.IsRemoteCancelled: returns {contains} (line 111)");
+                        $"BossKillTracker.IsRemoteCancelled: returns {contains}");
                 }
 
                 return contains;
@@ -295,7 +295,7 @@ internal static partial class BossKillTracker
         if (RuleLog.IsOn())
         {
             ModLog.Every("BossKillTracker.AttackerUid", LogSeconds,
-                $"BossKillTracker.AttackerUid: returns {uid} (line 266)");
+                $"BossKillTracker.AttackerUid: returns {uid}");
         }
 
         return uid;
@@ -352,7 +352,7 @@ internal static partial class BossKillTracker
         if (RuleLog.IsOn())
         {
             ModLog.Every("BossKillTracker.IsLocalPlayerUid", LogSeconds,
-                $"BossKillTracker.IsLocalPlayerUid: returns {isLocalPlayerUid} (line 362) - uid={uid}");
+                $"BossKillTracker.IsLocalPlayerUid: returns {isLocalPlayerUid} - uid={uid}");
         }
 
         return isLocalPlayerUid;

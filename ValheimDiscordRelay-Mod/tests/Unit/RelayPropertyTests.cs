@@ -1,6 +1,7 @@
 // RelayPropertyTests.cs - Property tests (FsCheck): text limits, chat limit and quote picker hold for any input
 
 using System;
+using System.Text.RegularExpressions;
 using System.Collections.Generic;
 using System.Linq;
 using FsCheck;
@@ -23,21 +24,11 @@ public class RelayPropertyTests
 
     private static readonly Gen<string> Texts = Gen.ArrayOf(Gen.Elements(Pieces)).Select(p => string.Concat(p));
 
+    /// Every first half of an emoji has its second half behind it, and no second half stands alone.
     private static bool HasHalfAnEmoji(string text)
     {
-        for (int i = 0; i < text.Length; i++)
-        {
-            if (char.IsHighSurrogate(text[i]) && i + 1 < text.Length && char.IsLowSurrogate(text[i + 1]))
-            {
-                i++;
-            }
-            else if (char.IsSurrogate(text[i]))
-            {
-                return true;
-            }
-        }
-
-        return false;
+        string whole = Regex.Replace(text, "[\\uD800-\\uDBFF][\\uDC00-\\uDFFF]", "");
+        return whole.Any(char.IsSurrogate);
     }
 
     [Test]

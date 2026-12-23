@@ -166,7 +166,7 @@ internal static partial class ServerRelay
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ServerRelay.AnyRelayOn", LogSeconds, $"ServerRelay.AnyRelayOn: returns {anyOn} (line 140)");
+            ModLog.Every("ServerRelay.AnyRelayOn", LogSeconds, $"ServerRelay.AnyRelayOn: returns {anyOn}");
         }
 
         return anyOn;
@@ -227,7 +227,7 @@ internal static partial class ServerRelay
         if (RuleLog.IsOn())
         {
             ModLog.Every("ServerRelay.EnqueueJson", LogSeconds,
-                $"ServerRelay.EnqueueJson: returns {queued} (line 144) - label={label}, " +
+                $"ServerRelay.EnqueueJson: returns {queued} - label={label}, " +
                 $"exemptFromLimit={exemptFromLimit}");
         }
 
@@ -344,7 +344,7 @@ internal static partial class ServerRelay
 
         if (RuleLog.IsOn())
         {
-            ModLog.Verbose($"ServerRelay.ReadChatFields: returns {reject} (line 180) - rawType={rawType}");
+            ModLog.Verbose($"ServerRelay.ReadChatFields: returns {reject} - rawType={rawType}");
         }
 
         return reject;

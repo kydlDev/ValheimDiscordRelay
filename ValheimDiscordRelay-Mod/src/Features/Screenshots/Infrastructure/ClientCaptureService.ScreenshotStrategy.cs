@@ -30,7 +30,7 @@ internal sealed partial class ClientCaptureService
             if (RuleLog.IsOn())
             {
                 ModLog.Every("ClientCaptureService.CurrentGraphicsSignature:31", LogSeconds,
-                    $"ClientCaptureService.CurrentGraphicsSignature: returns {currentGraphicsSignature} (line 31)");
+                    $"ClientCaptureService.CurrentGraphicsSignature: returns {currentGraphicsSignature}");
             }
 
             return currentGraphicsSignature;
@@ -151,7 +151,7 @@ internal sealed partial class ClientCaptureService
 
         if (RuleLog.IsOn())
         {
-            ModLog.Verbose($"ClientCaptureService.TrySplitStrategyLine: returns {ok} (line 100) - key={key}");
+            ModLog.Verbose($"ClientCaptureService.TrySplitStrategyLine: returns {ok} - key={key}");
         }
 
         return ok;
@@ -166,7 +166,7 @@ internal sealed partial class ClientCaptureService
 
         if (RuleLog.IsOn())
         {
-            ModLog.Verbose($"ClientCaptureService.IsUsableStrategy: returns {valid} (line 118) - parsed={parsed}");
+            ModLog.Verbose($"ClientCaptureService.IsUsableStrategy: returns {valid} - parsed={parsed}");
         }
 
         return valid;
@@ -278,7 +278,7 @@ internal sealed partial class ClientCaptureService
             if (RuleLog.IsOn())
             {
                 ModLog.Every("ClientCaptureService.TickScreenshotIdleRelease:151", LogSeconds,
-                    $"ClientCaptureService.TickScreenshotIdleRelease: returns (line 151) - when " +
+                    $"ClientCaptureService.TickScreenshotIdleRelease: returns - when " +
                     $"_screenshotIdleReleaseAt <= 0f || _screenshotInProgress || Time.unscaledTime < _: " +
                     $"_screenshotIdleReleaseAt={_screenshotIdleReleaseAt}, " +
                     $"_screenshotInProgress={ScreenshotRunning}, Time.unscaledTime={Time.unscaledTime}");

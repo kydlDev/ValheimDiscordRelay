@@ -122,7 +122,7 @@ internal static partial class ServerRelay
         if (RuleLog.IsOn())
         {
             ModLog.Every("ServerRelay.LifecycleMessage", LogSeconds,
-                $"ServerRelay.LifecycleMessage: returns {notice} (line 127) - eventName={eventName}");
+                $"ServerRelay.LifecycleMessage: returns {notice} - eventName={eventName}");
         }
 
         return notice;
@@ -181,7 +181,7 @@ internal static partial class ServerRelay
         if (RuleLog.IsOn())
         {
             ModLog.Every("ServerRelay.GetPlatformId", LogSeconds,
-                $"ServerRelay.GetPlatformId: returns {platformId} (line 192) - peer={peer}");
+                $"ServerRelay.GetPlatformId: returns {platformId} - peer={peer}");
         }
 
         return platformId;

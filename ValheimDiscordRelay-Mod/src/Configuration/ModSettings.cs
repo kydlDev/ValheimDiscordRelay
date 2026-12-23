@@ -58,7 +58,7 @@ internal static partial class ModSettings
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Verbose($"ModSettings.Bind: returns (line 40) - inputs (c={c})");
+                ModLog.Verbose($"ModSettings.Bind: returns - inputs (c={c})");
             }
 
             return;

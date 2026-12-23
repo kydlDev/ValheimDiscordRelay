@@ -25,7 +25,7 @@ internal static partial class BossCatalog
             if (RuleLog.IsOn())
             {
                 RuleLog.Every("BossCatalog.StripTags:253", LogSeconds,
-                    $"BossCatalog.StripTags: returns {stripTags} (line 253)");
+                    $"BossCatalog.StripTags: returns {stripTags}");
             }
 
             return stripTags;
@@ -54,7 +54,7 @@ internal static partial class BossCatalog
             if (RuleLog.IsOn())
             {
                 RuleLog.Every("BossCatalog.CapitalizeFirst:269", LogSeconds,
-                    $"BossCatalog.CapitalizeFirst: returns {capitalizeFirst} (line 269)");
+                    $"BossCatalog.CapitalizeFirst: returns {capitalizeFirst}");
             }
 
             return capitalizeFirst;
@@ -66,7 +66,7 @@ internal static partial class BossCatalog
             if (RuleLog.IsOn())
             {
                 RuleLog.Every("BossCatalog.CapitalizeFirst:272", LogSeconds,
-                    $"BossCatalog.CapitalizeFirst: returns {toUpperInvariant} (line 272)");
+                    $"BossCatalog.CapitalizeFirst: returns {toUpperInvariant}");
             }
 
             return toUpperInvariant;
@@ -114,7 +114,7 @@ internal static partial class BossCatalog
         if (RuleLog.IsOn())
         {
             RuleLog.Every("BossCatalog.EscapeDiscordMarkdown", LogSeconds,
-                $"BossCatalog.EscapeDiscordMarkdown: returns {escaped} (line 350) - value={value}");
+                $"BossCatalog.EscapeDiscordMarkdown: returns {escaped} - value={value}");
         }
 
         return escaped;
@@ -154,7 +154,7 @@ internal static partial class BossCatalog
         if (RuleLog.IsOn())
         {
             RuleLog.Every("BossCatalog.AppendEscaped", LogSeconds,
-                $"BossCatalog.AppendEscaped: returns {last} (line 330) - index={index}, atLineStart={atLineStart}");
+                $"BossCatalog.AppendEscaped: returns {last} - index={index}, atLineStart={atLineStart}");
         }
 
         return last;
@@ -174,7 +174,7 @@ internal static partial class BossCatalog
         if (RuleLog.IsOn())
         {
             RuleLog.Every("BossCatalog.NumberedListDot", LogSeconds,
-                $"BossCatalog.NumberedListDot: returns {dot} (line 345) - start={start}");
+                $"BossCatalog.NumberedListDot: returns {dot} - start={start}");
         }
 
         return dot;

@@ -74,7 +74,7 @@ internal static partial class ReportSnapshotCodec
         if (RuleLog.IsOn())
         {
             ModLog.Every("ReportSnapshotCodec.BestMobHit", LogSeconds,
-                $"ReportSnapshotCodec.BestMobHit: returns {best} (line 277) - mob={mob}");
+                $"ReportSnapshotCodec.BestMobHit: returns {best} - mob={mob}");
         }
 
         return best;
@@ -127,7 +127,7 @@ internal static partial class ReportSnapshotCodec
         if (RuleLog.IsOn())
         {
             ModLog.Every("ReportSnapshotCodec.BestFinishingHit", LogSeconds,
-                $"ReportSnapshotCodec.BestFinishingHit: returns {best} (line 300) - cause={cause}");
+                $"ReportSnapshotCodec.BestFinishingHit: returns {best} - cause={cause}");
         }
 
         return best;
@@ -189,7 +189,7 @@ internal static partial class ReportSnapshotCodec
         if (RuleLog.IsOn())
         {
             ModLog.Every("ReportSnapshotCodec.MostDeathsBy", LogSeconds,
-                $"ReportSnapshotCodec.MostDeathsBy: returns {mostDeathsBy} (line 408) - mob={mob}");
+                $"ReportSnapshotCodec.MostDeathsBy: returns {mostDeathsBy} - mob={mob}");
         }
 
         return mostDeathsBy;
@@ -222,7 +222,7 @@ internal static partial class ReportSnapshotCodec
         if (RuleLog.IsOn())
         {
             ModLog.Every("ReportSnapshotCodec.TopDeathNames", LogSeconds,
-                $"ReportSnapshotCodec.TopDeathNames: returns {names.Count} names (line 364) - mob={mob}, best={best}");
+                $"ReportSnapshotCodec.TopDeathNames: returns {names.Count} names - mob={mob}, best={best}");
         }
 
         return names;

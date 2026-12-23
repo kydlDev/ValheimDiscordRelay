@@ -71,7 +71,7 @@ internal sealed partial class ReportStyleSheet
             if (RuleLog.IsOn())
             {
                 ModLog.Every("ElementInfo.Apply:123", LogSeconds,
-                    $"ElementInfo.Apply: returns (line 123) - inputs (root={root})");
+                    $"ElementInfo.Apply: returns - inputs (root={root})");
             }
 
             return;
@@ -154,7 +154,7 @@ internal sealed partial class ReportStyleSheet
         if (RuleLog.IsOn())
         {
             ModLog.Every("ReportStyleSheet.CompareRules", LogSeconds,
-                $"ReportStyleSheet.CompareRules: returns {applyTo} (line 152)");
+                $"ReportStyleSheet.CompareRules: returns {applyTo}");
         }
 
         return applyTo;
@@ -191,7 +191,7 @@ internal sealed partial class ReportStyleSheet
         if (RuleLog.IsOn())
         {
             ModLog.Every("ReportStyleSheet.CollectMatchingDeclarations", LogSeconds,
-                $"ReportStyleSheet.CollectMatchingDeclarations: returns {hasPseudoRule} (line 160) - " +
+                $"ReportStyleSheet.CollectMatchingDeclarations: returns {hasPseudoRule} - " +
                 $"properties={final.Count}");
         }
 
@@ -321,7 +321,7 @@ internal sealed partial class ReportStyleSheet
             if (RuleLog.IsOn())
             {
                 ModLog.Every("ElementInfo.LogApplyFailure:246", LogSeconds,
-                    $"ElementInfo.LogApplyFailure: returns (line 246) - inputs (property={property}, ex={ex})");
+                    $"ElementInfo.LogApplyFailure: returns - inputs (property={property}, ex={ex})");
             }
 
             return;
@@ -421,7 +421,7 @@ internal sealed partial class ReportStyleSheet
         if (RuleLog.IsOn())
         {
             ModLog.Every("ElementInfo.MatchesCompound", LogSeconds,
-                $"ElementInfo.MatchesCompound: returns {matches} (line 325) - compound={compound}, element={element}");
+                $"ElementInfo.MatchesCompound: returns {matches} - compound={compound}, element={element}");
         }
 
         return matches;

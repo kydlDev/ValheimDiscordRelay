@@ -27,7 +27,7 @@ internal static partial class ReportStats
             if (RuleLog.IsOn())
             {
                 ModLog.Every("BossFight.NormalizeName:332", LogSeconds,
-                    $"BossFight.NormalizeName: returns null (line 332) - inputs (raw={raw})");
+                    $"BossFight.NormalizeName: returns null - inputs (raw={raw})");
             }
 
             return null;
@@ -43,7 +43,7 @@ internal static partial class ReportStats
             if (RuleLog.IsOn())
             {
                 ModLog.Every("BossFight.NormalizeName:337", LogSeconds,
-                    $"BossFight.NormalizeName: returns {normalizeName} (line 337)");
+                    $"BossFight.NormalizeName: returns {normalizeName}");
             }
 
             return normalizeName;
@@ -74,7 +74,7 @@ internal static partial class ReportStats
             if (RuleLog.IsOn())
             {
                 ModLog.Every("BossFight.CreatureLabel:351", LogSeconds,
-                    $"BossFight.CreatureLabel: returns {creatureLabel} (line 351)");
+                    $"BossFight.CreatureLabel: returns {creatureLabel}");
             }
 
             return creatureLabel;
@@ -109,7 +109,7 @@ internal static partial class ReportStats
             if (RuleLog.IsOn())
             {
                 ModLog.Every("BossFight.GetOrAddLocked:368", LogSeconds,
-                    $"BossFight.GetOrAddLocked: returns {getOrAddLocked} (line 368)");
+                    $"BossFight.GetOrAddLocked: returns {getOrAddLocked}");
             }
 
             return getOrAddLocked;
@@ -120,7 +120,7 @@ internal static partial class ReportStats
             if (RuleLog.IsOn())
             {
                 ModLog.Every("BossFight.GetOrAddLocked:371", LogSeconds,
-                    $"BossFight.GetOrAddLocked: returns null (line 371) - inputs (cleanName={cleanName})");
+                    $"BossFight.GetOrAddLocked: returns null - inputs (cleanName={cleanName})");
             }
 
             return null;
@@ -133,7 +133,7 @@ internal static partial class ReportStats
             if (RuleLog.IsOn())
             {
                 ModLog.Every("BossFight.GetOrAddLocked:375", LogSeconds,
-                    $"BossFight.GetOrAddLocked: returns {getOrAddLockedResult} (line 375)");
+                    $"BossFight.GetOrAddLocked: returns {getOrAddLockedResult}");
             }
 
             return getOrAddLockedResult;

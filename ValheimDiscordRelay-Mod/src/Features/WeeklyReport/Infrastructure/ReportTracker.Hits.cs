@@ -61,7 +61,7 @@ internal static partial class ReportTracker
         if (RuleLog.IsOn())
         {
             ModLog.Every("ReportTracker.BossNameOf", LogSeconds,
-                $"ReportTracker.BossNameOf: returns {bossName} (line 33) - prefab={state.Prefab}");
+                $"ReportTracker.BossNameOf: returns {bossName} - prefab={state.Prefab}");
         }
 
         return bossName;
@@ -145,7 +145,7 @@ internal static partial class ReportTracker
         if (RuleLog.IsOn())
         {
             ModLog.Every("ReportTracker.PendingBossToBeat", LogSeconds,
-                $"ReportTracker.PendingBossToBeat: returns {result} (line 95) - key={instanceKey}, damage={damage}");
+                $"ReportTracker.PendingBossToBeat: returns {result} - key={instanceKey}, damage={damage}");
         }
 
         return result;
@@ -230,7 +230,7 @@ internal static partial class ReportTracker
         if (RuleLog.IsOn())
         {
             ModLog.Every("ReportTracker.PendingMobToBeat", LogSeconds,
-                $"ReportTracker.PendingMobToBeat: returns {result} (line 150) - key={key}, damage={damage}");
+                $"ReportTracker.PendingMobToBeat: returns {result} - key={key}, damage={damage}");
         }
 
         return result;
@@ -252,7 +252,7 @@ internal static partial class ReportTracker
             if (RuleLog.IsOn())
             {
                 ModLog.Every("ReportTracker.MobHitKey:141", LogSeconds,
-                    $"ReportTracker.MobHitKey: returns {mobHitKey} (line 141)");
+                    $"ReportTracker.MobHitKey: returns {mobHitKey}");
             }
 
             return mobHitKey;

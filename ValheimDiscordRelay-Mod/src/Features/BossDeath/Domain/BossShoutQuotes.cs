@@ -33,7 +33,7 @@ internal static class BossShoutQuotes
             string pick = Pool.Pick().Replace("{Boss}", boss);
             if (RuleLog.IsOn())
             {
-                RuleLog.Every("BossShoutQuotes.Pick:23", LogSeconds, $"BossShoutQuotes.Pick: returns {pick} (line 23)");
+                RuleLog.Every("BossShoutQuotes.Pick:23", LogSeconds, $"BossShoutQuotes.Pick: returns {pick}");
             }
 
             return pick;

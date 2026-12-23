@@ -173,7 +173,7 @@ internal sealed class ReportSnapshot
             if (RuleLog.IsOn())
             {
                 ModLog.Every("ReportSnapshot.TopDamage:148", LogSeconds,
-                    $"ReportSnapshot.TopDamage: returns {topDamage} (line 148)");
+                    $"ReportSnapshot.TopDamage: returns {topDamage}");
             }
 
             return topDamage;

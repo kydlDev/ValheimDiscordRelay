@@ -37,7 +37,7 @@ internal sealed partial class ClientCaptureService
                 if (RuleLog.IsOn())
                 {
                     ModLog.Every("ClientCaptureService.CreateSlotRelease:27", LogSeconds,
-                        $"ClientCaptureService.CreateSlotRelease: returns (line 27) - inputs (scheduler={scheduler})");
+                        $"ClientCaptureService.CreateSlotRelease: returns - inputs (scheduler={scheduler})");
                 }
 
                 return;

@@ -118,7 +118,7 @@ internal static partial class ReportTracker
         if (RuleLog.IsOn())
         {
             ModLog.Every("ReportTracker.IsOwnedLiveTarget", LogSeconds,
-                $"ReportTracker.IsOwnedLiveTarget: returns {wanted} (line 105) - character={character}");
+                $"ReportTracker.IsOwnedLiveTarget: returns {wanted} - character={character}");
         }
 
         return wanted;
@@ -151,7 +151,7 @@ internal static partial class ReportTracker
         if (RuleLog.IsOn())
         {
             ModLog.Every("ReportTracker.NewHitState", LogSeconds,
-                $"ReportTracker.NewHitState: returns {state} (line 204) - attacker={attacker}, prefab={state.Prefab}");
+                $"ReportTracker.NewHitState: returns {state} - attacker={attacker}, prefab={state.Prefab}");
         }
 
         return state;
@@ -176,7 +176,7 @@ internal static partial class ReportTracker
         if (RuleLog.IsOn())
         {
             ModLog.Every("ReportTracker.IsBossCharacter", LogSeconds,
-                $"ReportTracker.IsBossCharacter: returns {isBoss} (line 158)");
+                $"ReportTracker.IsBossCharacter: returns {isBoss}");
         }
 
         return isBoss;
@@ -203,7 +203,7 @@ internal static partial class ReportTracker
         if (RuleLog.IsOn())
         {
             ModLog.Every("ReportTracker.PrefabOf", LogSeconds,
-                $"ReportTracker.PrefabOf: returns {prefab} (line 173)");
+                $"ReportTracker.PrefabOf: returns {prefab}");
         }
 
         return prefab;
@@ -254,7 +254,7 @@ internal static partial class ReportTracker
                 if (RuleLog.IsOn())
                 {
                     ModLog.Every("ReportTracker.ResolveEnemyName:153", LogSeconds,
-                        $"ReportTracker.ResolveEnemyName: returns {resolveEnemyName} (line 153)");
+                        $"ReportTracker.ResolveEnemyName: returns {resolveEnemyName}");
                 }
 
                 return resolveEnemyName;
@@ -265,7 +265,7 @@ internal static partial class ReportTracker
                 if (RuleLog.IsOn())
                 {
                     ModLog.Every("ReportTracker.ResolveEnemyName:155", LogSeconds,
-                        $"ReportTracker.ResolveEnemyName: returns {creatureFromGame} (line 155)");
+                        $"ReportTracker.ResolveEnemyName: returns {creatureFromGame}");
                 }
 
                 return creatureFromGame;
@@ -283,7 +283,7 @@ internal static partial class ReportTracker
                 if (RuleLog.IsOn())
                 {
                     ModLog.Every("ReportTracker.ResolveEnemyName:159", LogSeconds,
-                        $"ReportTracker.ResolveEnemyName: returns {resolveEnemyNameResult} (line 159)");
+                        $"ReportTracker.ResolveEnemyName: returns {resolveEnemyNameResult}");
                 }
 
                 return resolveEnemyNameResult;
@@ -309,7 +309,7 @@ internal static partial class ReportTracker
             if (RuleLog.IsOn())
             {
                 ModLog.Every("ReportTracker.EndDamage:173", LogSeconds,
-                    $"ReportTracker.EndDamage: returns (line 173) - inputs (character={character})");
+                    $"ReportTracker.EndDamage: returns - inputs (character={character})");
             }
 
             return;
@@ -323,7 +323,7 @@ internal static partial class ReportTracker
             if (RuleLog.IsOn())
             {
                 ModLog.Every("ReportTracker.EndDamage:179", LogSeconds,
-                    $"ReportTracker.EndDamage: returns (line 179) - inputs (character={character})");
+                    $"ReportTracker.EndDamage: returns - inputs (character={character})");
             }
 
             return;
@@ -349,7 +349,7 @@ internal static partial class ReportTracker
             if (RuleLog.IsOn())
             {
                 ModLog.Every("ReportTracker.OnNativeDeath:192", LogSeconds,
-                    $"ReportTracker.OnNativeDeath: returns (line 192) - inputs (character={character})");
+                    $"ReportTracker.OnNativeDeath: returns - inputs (character={character})");
             }
 
             return;
@@ -362,7 +362,7 @@ internal static partial class ReportTracker
             if (RuleLog.IsOn())
             {
                 ModLog.Every("ReportTracker.OnNativeDeath:196", LogSeconds,
-                    $"ReportTracker.OnNativeDeath: returns (line 196) - inputs (character={character})");
+                    $"ReportTracker.OnNativeDeath: returns - inputs (character={character})");
             }
 
             return;
@@ -482,7 +482,7 @@ internal static partial class ReportTracker
         if (RuleLog.IsOn())
         {
             ModLog.Every("ReportTracker.DescribeFinishingHit", LogSeconds,
-                $"ReportTracker.DescribeFinishingHit: returns {described} (line 397)");
+                $"ReportTracker.DescribeFinishingHit: returns {described}");
         }
 
         return described;

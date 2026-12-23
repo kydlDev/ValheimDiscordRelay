@@ -79,7 +79,7 @@ public sealed partial class ReportWindow
             if (RuleLog.IsOn())
             {
                 ModLog.Every("ReportWindow.CanStayOpen:63", LogSeconds,
-                    $"ReportWindow.CanStayOpen: returns false (line 63) - when Player.m_localPlayer == null: " +
+                    $"ReportWindow.CanStayOpen: returns false - when Player.m_localPlayer == null: " +
                     $"Player.m_localPlayer={Player.m_localPlayer}");
             }
 
@@ -91,7 +91,7 @@ public sealed partial class ReportWindow
             if (RuleLog.IsOn())
             {
                 ModLog.Every("ReportWindow.CanStayOpen:66", LogSeconds,
-                    $"ReportWindow.CanStayOpen: returns false (line 66) - returns {false}");
+                    $"ReportWindow.CanStayOpen: returns false - returns {false}");
             }
 
             return false;
@@ -101,7 +101,7 @@ public sealed partial class ReportWindow
             if (RuleLog.IsOn())
             {
                 ModLog.Every("ReportWindow.CanStayOpen:68", LogSeconds,
-                    $"ReportWindow.CanStayOpen: returns true (line 68) - returns {true}");
+                    $"ReportWindow.CanStayOpen: returns true - returns {true}");
             }
 
             return true;
@@ -115,7 +115,7 @@ public sealed partial class ReportWindow
             if (RuleLog.IsOn())
             {
                 ModLog.Every("ReportWindow.TryOpen:75", LogSeconds,
-                    $"ReportWindow.TryOpen: returns (line 75) - when ZNet.instance == null || !CanStayOpen(): " +
+                    $"ReportWindow.TryOpen: returns - when ZNet.instance == null || !CanStayOpen(): " +
                     $"ZNet.instance={ZNet.instance}");
             }
 
@@ -129,7 +129,7 @@ public sealed partial class ReportWindow
                 if (RuleLog.IsOn())
                 {
                     ModLog.Every("ReportWindow.TryOpen:80", LogSeconds,
-                        $"ReportWindow.TryOpen: returns (line 80) - when !ReportConfig.On: " +
+                        $"ReportWindow.TryOpen: returns - when !ReportConfig.On: " +
                         $"ReportConfig.On={ReportConfig.On}");
                 }
 
@@ -144,7 +144,7 @@ public sealed partial class ReportWindow
                 if (RuleLog.IsOn())
                 {
                     ModLog.Every("ReportWindow.TryOpen:86", LogSeconds,
-                        $"ReportWindow.TryOpen: returns (line 86) - when !ReportConfig.WindowOn: " +
+                        $"ReportWindow.TryOpen: returns - when !ReportConfig.WindowOn: " +
                         $"ReportConfig.WindowOn={ReportConfig.WindowOn}");
                 }
 

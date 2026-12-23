@@ -134,7 +134,7 @@ internal sealed partial class ClientCaptureService
         if (RuleLog.IsOn())
         {
             ModLog.Every("ClientCaptureService.OwnerTookVideoBack", LogSeconds,
-                $"ClientCaptureService.OwnerTookVideoBack: returns {cancelled} (line 124) - inputs " +
+                $"ClientCaptureService.OwnerTookVideoBack: returns {cancelled} - inputs " +
                 $"(announceKey={job.AnnounceKey}, remoteOwner={job.RemoteOwner})");
         }
 
@@ -173,7 +173,7 @@ internal sealed partial class ClientCaptureService
         if (RuleLog.IsOn())
         {
             ModLog.Every("ClientCaptureService.TryBossAttempt", LogSeconds,
-                $"ClientCaptureService.TryBossAttempt: returns {result} (line 150) - attempt={attempt}, " +
+                $"ClientCaptureService.TryBossAttempt: returns {result} - attempt={attempt}, " +
                 $"quality={quality}, method={method}");
         }
 
@@ -205,7 +205,7 @@ internal sealed partial class ClientCaptureService
         if (RuleLog.IsOn())
         {
             ModLog.Every("ClientCaptureService.JudgeBossFile", LogSeconds,
-                $"ClientCaptureService.JudgeBossFile: returns {result} (line 178) - attempt={attempt}, size={size}");
+                $"ClientCaptureService.JudgeBossFile: returns {result} - attempt={attempt}, size={size}");
         }
 
         return result;
@@ -239,7 +239,7 @@ internal sealed partial class ClientCaptureService
         if (RuleLog.IsOn())
         {
             ModLog.Every("ClientCaptureService.UploadBossFile", LogSeconds,
-                $"ClientCaptureService.UploadBossFile: returns {result} (line 210) - attempt={attempt}, " +
+                $"ClientCaptureService.UploadBossFile: returns {result} - attempt={attempt}, " +
                 $"bytes={fileBytes.Length}");
         }
 

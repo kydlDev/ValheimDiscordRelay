@@ -23,7 +23,7 @@ internal static partial class DeathCauseNames
             if (RuleLog.IsOn())
             {
                 ModLog.Every("DeathCauseNames.SanitizePlainText:515", LogSeconds,
-                    $"DeathCauseNames.SanitizePlainText: returns \"Unknown\" (line 515) - inputs (value={value})");
+                    $"DeathCauseNames.SanitizePlainText: returns \"Unknown\" - inputs (value={value})");
             }
 
             return "Unknown";
@@ -40,7 +40,7 @@ internal static partial class DeathCauseNames
             if (RuleLog.IsOn())
             {
                 ModLog.Every("DeathCauseNames.SanitizePlainText:520", LogSeconds,
-                    $"DeathCauseNames.SanitizePlainText: returns {sanitizePlainText} (line 520)");
+                    $"DeathCauseNames.SanitizePlainText: returns {sanitizePlainText}");
             }
 
             return sanitizePlainText;

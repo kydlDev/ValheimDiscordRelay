@@ -30,7 +30,7 @@ internal static class HttpSecurity
             if (RuleLog.IsOn())
             {
                 ModLog.Every("HttpSecurity.EnsureTls12:26", LogSeconds,
-                    $"HttpSecurity.EnsureTls12: returns (line 26) - when _done: _done={_done}");
+                    $"HttpSecurity.EnsureTls12: returns - when _done: _done={_done}");
             }
 
             return;
@@ -43,7 +43,7 @@ internal static class HttpSecurity
                 if (RuleLog.IsOn())
                 {
                     ModLog.Every("HttpSecurity.EnsureTls12:31", LogSeconds,
-                        $"HttpSecurity.EnsureTls12: returns (line 31) - when _done: _done={_done}");
+                        $"HttpSecurity.EnsureTls12: returns - when _done: _done={_done}");
                 }
 
                 return;

@@ -40,7 +40,7 @@ internal static class ConfigOrder
                 new ConfigurationManagerAttributes { Order = FirstOrder });
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ConfigOrder.First:24", LogSeconds, $"ConfigOrder.First: returns {firstResult} (line 24)");
+                ModLog.Every("ConfigOrder.First:24", LogSeconds, $"ConfigOrder.First: returns {firstResult}");
             }
 
             return firstResult;
@@ -59,7 +59,7 @@ internal static class ConfigOrder
                 new ConfigurationManagerAttributes { Order = LastOrder });
             if (RuleLog.IsOn())
             {
-                ModLog.Verbose($"ConfigOrder.Last: returns {last} (line 30)");
+                ModLog.Verbose($"ConfigOrder.Last: returns {last}");
             }
 
             return last;

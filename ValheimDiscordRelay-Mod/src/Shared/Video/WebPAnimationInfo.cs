@@ -135,7 +135,7 @@ internal static class WebPAnimationInfo
                                 chunkHeader[3] == 'F';
             if (RuleLog.IsOn())
             {
-                RuleLog.Verbose($"WebPAnimationInfo.IsFrameChunk: returns {isFrameChunk} (line 80)");
+                RuleLog.Verbose($"WebPAnimationInfo.IsFrameChunk: returns {isFrameChunk}");
             }
 
             return isFrameChunk;
@@ -158,7 +158,7 @@ internal static class WebPAnimationInfo
                 bool tryReadExactly = total == buffer.Length;
                 if (RuleLog.IsOn())
                 {
-                    RuleLog.Verbose($"WebPAnimationInfo.TryReadExactly: returns {tryReadExactly} (line 91)");
+                    RuleLog.Verbose($"WebPAnimationInfo.TryReadExactly: returns {tryReadExactly}");
                 }
 
                 return tryReadExactly;
@@ -171,7 +171,7 @@ internal static class WebPAnimationInfo
             bool tryReadExactlyResult = total == buffer.Length;
             if (RuleLog.IsOn())
             {
-                RuleLog.Verbose($"WebPAnimationInfo.TryReadExactly: returns {tryReadExactlyResult} (line 96)");
+                RuleLog.Verbose($"WebPAnimationInfo.TryReadExactly: returns {tryReadExactlyResult}");
             }
 
             return tryReadExactlyResult;

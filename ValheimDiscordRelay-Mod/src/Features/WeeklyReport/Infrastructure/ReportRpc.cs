@@ -133,7 +133,7 @@ internal static class ReportRpc
 
         if (RuleLog.IsOn())
         {
-            ModLog.Verbose($"ReportRpc.KnownPeer: returns {peer} (line 54) - sender={sender}, what={what}");
+            ModLog.Verbose($"ReportRpc.KnownPeer: returns {peer} - sender={sender}, what={what}");
         }
 
         return peer;
@@ -155,7 +155,7 @@ internal static class ReportRpc
                 if (RuleLog.IsOn())
                 {
                     ModLog.Every("ReportRpc.BroadcastPeriodReset:91", LogSeconds,
-                        $"ReportRpc.BroadcastPeriodReset: returns (line 91) - when znet == null || rpc == null || " +
+                        $"ReportRpc.BroadcastPeriodReset: returns - when znet == null || rpc == null || " +
                         $"!znet.IsServer(): znet={znet}, rpc={rpc}");
                 }
 
@@ -204,7 +204,7 @@ internal static class ReportRpc
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Verbose($"ReportRpc.AllowSnapshotRequest: returns false (line 120) - inputs (sender={sender})");
+                ModLog.Verbose($"ReportRpc.AllowSnapshotRequest: returns false - inputs (sender={sender})");
             }
 
             return false;
@@ -220,7 +220,7 @@ internal static class ReportRpc
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Verbose($"ReportRpc.AllowSnapshotRequest: returns true (line 127) - inputs (sender={sender})");
+                ModLog.Verbose($"ReportRpc.AllowSnapshotRequest: returns true - inputs (sender={sender})");
             }
 
             return true;
@@ -411,7 +411,7 @@ internal static class ReportRpc
 
         if (RuleLog.IsOn())
         {
-            ModLog.Verbose($"ReportRpc.HitterOf: returns {hitter} (line 230) - named={named}, senderName={senderName}");
+            ModLog.Verbose($"ReportRpc.HitterOf: returns {hitter} - named={named}, senderName={senderName}");
         }
 
         return hitter;

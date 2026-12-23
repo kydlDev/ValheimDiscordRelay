@@ -39,7 +39,7 @@ internal static partial class ReportEmbedBuilder
         if (RuleLog.IsOn())
         {
             ModLog.Every("ReportEmbedBuilder.BuildMobsKilledTab", LogSeconds,
-                $"ReportEmbedBuilder.BuildMobsKilledTab: returns {tab} (line 28) - inputs (snapshot={snapshot})");
+                $"ReportEmbedBuilder.BuildMobsKilledTab: returns {tab} - inputs (snapshot={snapshot})");
         }
 
         return tab;
@@ -126,7 +126,7 @@ internal static partial class ReportEmbedBuilder
         if (RuleLog.IsOn())
         {
             ModLog.Every("ReportEmbedBuilder.PlayersWhere", LogSeconds,
-                $"ReportEmbedBuilder.PlayersWhere: returns {players.Count} players (line 120)");
+                $"ReportEmbedBuilder.PlayersWhere: returns {players.Count} players");
         }
 
         return players;
@@ -186,7 +186,7 @@ internal static partial class ReportEmbedBuilder
         if (RuleLog.IsOn())
         {
             ModLog.Every("ReportEmbedBuilder.BestMobHit", LogSeconds,
-                $"ReportEmbedBuilder.BestMobHit: returns {found} (line 116) - mob={mob}, damage={damage}, by={by}");
+                $"ReportEmbedBuilder.BestMobHit: returns {found} - mob={mob}, damage={damage}, by={by}");
         }
 
         return found;
@@ -221,7 +221,7 @@ internal static partial class ReportEmbedBuilder
         if (RuleLog.IsOn())
         {
             ModLog.Every("ReportEmbedBuilder.BuildKillerMobsTab", LogSeconds,
-                $"ReportEmbedBuilder.BuildKillerMobsTab: returns {tab} (line 195) - inputs (snapshot={snapshot})");
+                $"ReportEmbedBuilder.BuildKillerMobsTab: returns {tab} - inputs (snapshot={snapshot})");
         }
 
         return tab;
@@ -309,7 +309,7 @@ internal static partial class ReportEmbedBuilder
         if (RuleLog.IsOn())
         {
             ModLog.Every("ReportEmbedBuilder.BuildDeathCausesTab", LogSeconds,
-                $"ReportEmbedBuilder.BuildDeathCausesTab: returns {tab} (line 296) - inputs (snapshot={snapshot})");
+                $"ReportEmbedBuilder.BuildDeathCausesTab: returns {tab} - inputs (snapshot={snapshot})");
         }
 
         return tab;
@@ -368,7 +368,7 @@ internal static partial class ReportEmbedBuilder
         if (RuleLog.IsOn())
         {
             ModLog.Every("ReportEmbedBuilder.BiggestFinishingHit", LogSeconds,
-                $"ReportEmbedBuilder.BiggestFinishingHit: returns {best} (line 330) - inputs (cause={cause})");
+                $"ReportEmbedBuilder.BiggestFinishingHit: returns {best} - inputs (cause={cause})");
         }
 
         return best;

@@ -31,7 +31,7 @@ internal static class WebhookRules
             if (RuleLog.IsOn())
             {
                 ModLog.Every("Item.Complete:116", LogSeconds,
-                    $"Item.Complete: returns (line 116) - inputs (item={item}, success={success})");
+                    $"Item.Complete: returns - inputs (item={item}, success={success})");
             }
 
             return;
@@ -65,7 +65,7 @@ internal static class WebhookRules
             bool isLimited = !item.ExemptFromLimit;
             if (RuleLog.IsOn())
             {
-                ModLog.Verbose($"Item.IsLimited: returns {isLimited} (line 185)");
+                ModLog.Verbose($"Item.IsLimited: returns {isLimited}");
             }
 
             return isLimited;
@@ -84,7 +84,7 @@ internal static class WebhookRules
             if (RuleLog.IsOn())
             {
                 ModLog.Every("Item.CompleteAll:192", LogSeconds,
-                    $"Item.CompleteAll: returns (line 192) - inputs (items={items})");
+                    $"Item.CompleteAll: returns - inputs (items={items})");
             }
 
             return;
@@ -109,7 +109,7 @@ internal static class WebhookRules
             if (RuleLog.IsOn())
             {
                 ModLog.Every("SendOutcome.GetRetryAfterMilliseconds:481", LogSeconds,
-                    $"SendOutcome.GetRetryAfterMilliseconds: returns 2000 (line 481) - inputs (response={response})");
+                    $"SendOutcome.GetRetryAfterMilliseconds: returns 2000 - inputs (response={response})");
             }
 
             return DefaultDelayMs;
@@ -127,7 +127,7 @@ internal static class WebhookRules
                 if (RuleLog.IsOn())
                 {
                     ModLog.Every("SendOutcome.GetRetryAfterMilliseconds:490", LogSeconds,
-                        $"SendOutcome.GetRetryAfterMilliseconds: returns {getRetryAfterMilliseconds} (line 490)");
+                        $"SendOutcome.GetRetryAfterMilliseconds: returns {getRetryAfterMilliseconds}");
                 }
 
                 return getRetryAfterMilliseconds;
@@ -138,7 +138,7 @@ internal static class WebhookRules
             if (RuleLog.IsOn())
             {
                 ModLog.Every("SendOutcome.GetRetryAfterMilliseconds:493", LogSeconds,
-                    $"SendOutcome.GetRetryAfterMilliseconds: returns 2000 (line 493) - inputs (response={response})");
+                    $"SendOutcome.GetRetryAfterMilliseconds: returns 2000 - inputs (response={response})");
             }
 
             return DefaultDelayMs;

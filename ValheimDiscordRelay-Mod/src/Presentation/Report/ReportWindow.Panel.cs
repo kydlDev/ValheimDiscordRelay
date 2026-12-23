@@ -28,7 +28,7 @@ public sealed partial class ReportWindow
             if (RuleLog.IsOn())
             {
                 ModLog.Every("ReportWindow.UpdateUi:22", LogSeconds,
-                    $"ReportWindow.UpdateUi: returns (line 22) - when _window == null: _window={_window}");
+                    $"ReportWindow.UpdateUi: returns - when _window == null: _window={_window}");
             }
 
             return;
@@ -191,7 +191,7 @@ public sealed partial class ReportWindow
             if (RuleLog.IsOn())
             {
                 ModLog.Every("ReportWindow.UpdateToggleKeyHint:135", LogSeconds,
-                    $"ReportWindow.UpdateToggleKeyHint: returns (line 135) - when _toggleKeyLabel == null || " +
+                    $"ReportWindow.UpdateToggleKeyHint: returns - when _toggleKeyLabel == null || " +
                     $"_toggleKeyGroup == null: _toggleKeyLabel={_toggleKeyLabel}, _toggleKeyGroup={_toggleKeyGroup}");
             }
 
@@ -232,7 +232,7 @@ public sealed partial class ReportWindow
             if (RuleLog.IsOn())
             {
                 ModLog.Every("ReportWindow.EnsureUi:160", LogSeconds,
-                    $"ReportWindow.EnsureUi: returns true (line 160) - when _window != null && _document != null: " +
+                    $"ReportWindow.EnsureUi: returns true - when _window != null && _document != null: " +
                     $"_window={_window}, _document={_document}");
             }
 
@@ -246,7 +246,7 @@ public sealed partial class ReportWindow
                 if (RuleLog.IsOn())
                 {
                     ModLog.Every("ReportWindow.EnsureUi:165", LogSeconds,
-                        $"ReportWindow.EnsureUi: returns true (line 165) - returns {true}");
+                        $"ReportWindow.EnsureUi: returns true - returns {true}");
                 }
 
                 return true;
@@ -265,7 +265,7 @@ public sealed partial class ReportWindow
                 if (RuleLog.IsOn())
                 {
                     ModLog.Every("ReportWindow.EnsureUi:171", LogSeconds,
-                        $"ReportWindow.EnsureUi: returns false (line 171) - returns {false}");
+                        $"ReportWindow.EnsureUi: returns false - returns {false}");
                 }
 
                 return false;
@@ -283,7 +283,7 @@ public sealed partial class ReportWindow
             if (RuleLog.IsOn())
             {
                 ModLog.Every("ReportWindow.CurrentStyle:179", LogSeconds,
-                    $"ReportWindow.CurrentStyle: returns {currentStyle} (line 179)");
+                    $"ReportWindow.CurrentStyle: returns {currentStyle}");
             }
 
             return currentStyle;
@@ -420,7 +420,7 @@ public sealed partial class ReportWindow
             if (RuleLog.IsOn())
             {
                 ModLog.Every("ReportWindow.LoadFont:280", LogSeconds,
-                    $"ReportWindow.LoadFont: returns {loadFont} (line 280)");
+                    $"ReportWindow.LoadFont: returns {loadFont}");
             }
 
             return loadFont;
@@ -444,7 +444,7 @@ public sealed partial class ReportWindow
             if (RuleLog.IsOn())
             {
                 ModLog.Every("ReportWindow.StylePath:292", LogSeconds,
-                    $"ReportWindow.StylePath: returns {stylePath} (line 292)");
+                    $"ReportWindow.StylePath: returns {stylePath}");
             }
 
             return stylePath;

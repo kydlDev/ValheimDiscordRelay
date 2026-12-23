@@ -35,7 +35,7 @@ internal static class RelayProtocol
             if (RuleLog.IsOn())
             {
                 ModLog.Every("RelayProtocol.IsRelayedType:24", LogSeconds,
-                    $"RelayProtocol.IsRelayedType: returns {isRelayedType} (line 24)");
+                    $"RelayProtocol.IsRelayedType: returns {isRelayedType}");
             }
 
             return isRelayedType;
@@ -66,7 +66,7 @@ internal static class RelayProtocol
             if (RuleLog.IsOn())
             {
                 ModLog.Every("RelayProtocol.ReadSafeString:36", LogSeconds,
-                    $"RelayProtocol.ReadSafeString: returns {readSafeString} (line 36)");
+                    $"RelayProtocol.ReadSafeString: returns {readSafeString}");
             }
 
             return readSafeString;
@@ -127,7 +127,7 @@ internal static class DiscordFormatting
             if (RuleLog.IsOn())
             {
                 ModLog.Every("DiscordFormatting.BuildContent:69", LogSeconds,
-                    $"DiscordFormatting.BuildContent: returns {buildContent} (line 69)");
+                    $"DiscordFormatting.BuildContent: returns {buildContent}");
             }
 
             return buildContent;
@@ -147,7 +147,7 @@ internal static class DiscordFormatting
             if (RuleLog.IsOn())
             {
                 ModLog.Every("DiscordFormatting.JsonEscape:76", LogSeconds,
-                    $"DiscordFormatting.JsonEscape: returns {jsonEscape} (line 76)");
+                    $"DiscordFormatting.JsonEscape: returns {jsonEscape}");
             }
 
             return jsonEscape;
@@ -164,7 +164,7 @@ internal static class DiscordFormatting
             if (RuleLog.IsOn())
             {
                 ModLog.Every("DiscordFormatting.JsonEscape:98", LogSeconds,
-                    $"DiscordFormatting.JsonEscape: returns {toString} (line 98)");
+                    $"DiscordFormatting.JsonEscape: returns {toString}");
             }
 
             return toString;
@@ -202,7 +202,7 @@ internal static class DiscordFormatting
             if (RuleLog.IsOn())
             {
                 ModLog.Every("DiscordFormatting.BuildWebhookJson:104", LogSeconds,
-                    $"DiscordFormatting.BuildWebhookJson: returns {buildWebhookJson} (line 104)");
+                    $"DiscordFormatting.BuildWebhookJson: returns {buildWebhookJson}");
             }
 
             return buildWebhookJson;
@@ -241,7 +241,7 @@ internal static class DiscordFormatting
             if (RuleLog.IsOn())
             {
                 ModLog.Every("DiscordFormatting.BuildWebhookJson:125", LogSeconds,
-                    $"DiscordFormatting.BuildWebhookJson: returns {toString} (line 125)");
+                    $"DiscordFormatting.BuildWebhookJson: returns {toString}");
             }
 
             return toString;

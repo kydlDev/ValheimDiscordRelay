@@ -115,7 +115,7 @@ internal sealed partial class ReportStyleSheet
             if (RuleLog.IsOn())
             {
                 ModLog.Every("ReportStyleSheet.IsRoot:89", LogSeconds,
-                    $"ReportStyleSheet.IsRoot: returns {equals} (line 89)");
+                    $"ReportStyleSheet.IsRoot: returns {equals}");
             }
 
             return equals;
@@ -137,7 +137,7 @@ internal sealed partial class ReportStyleSheet
             if (RuleLog.IsOn())
             {
                 ModLog.Every("ReportStyleSheet.Warn:98", LogSeconds,
-                    $"ReportStyleSheet.Warn: returns (line 98) - inputs (source={source}, line={line}, " +
+                    $"ReportStyleSheet.Warn: returns - inputs (source={source}, line={line}, " +
                     $"problem={problem})");
             }
 
@@ -218,7 +218,7 @@ internal sealed partial class ReportStyleSheet
             if (RuleLog.IsOn())
             {
                 ModLog.Every("ReportStyleSheet.CountLines:143", LogSeconds,
-                    $"ReportStyleSheet.CountLines: returns {countLines} (line 143)");
+                    $"ReportStyleSheet.CountLines: returns {countLines}");
             }
 
             return countLines;
@@ -269,7 +269,7 @@ internal sealed partial class ReportStyleSheet
             if (RuleLog.IsOn())
             {
                 ModLog.Every("ReportStyleSheet.SplitBlocks:178", LogSeconds,
-                    $"ReportStyleSheet.SplitBlocks: returns {splitBlocks} (line 178)");
+                    $"ReportStyleSheet.SplitBlocks: returns {splitBlocks}");
             }
 
             return splitBlocks;
@@ -311,7 +311,7 @@ internal sealed partial class ReportStyleSheet
             if (RuleLog.IsOn())
             {
                 ModLog.Every("ReportStyleSheet.SplitBlocks:211", LogSeconds,
-                    $"ReportStyleSheet.SplitBlocks: returns {splitDeclarations} (line 211)");
+                    $"ReportStyleSheet.SplitBlocks: returns {splitDeclarations}");
             }
 
             return splitDeclarations;
@@ -368,7 +368,7 @@ internal sealed partial class ReportStyleSheet
             if (RuleLog.IsOn())
             {
                 ModLog.Every("ReportStyleSheet.ReadDeclarations:252", LogSeconds,
-                    $"ReportStyleSheet.ReadDeclarations: returns {readDeclarations} (line 252)");
+                    $"ReportStyleSheet.ReadDeclarations: returns {readDeclarations}");
             }
 
             return readDeclarations;

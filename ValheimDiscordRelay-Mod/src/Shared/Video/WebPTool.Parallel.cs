@@ -60,7 +60,7 @@ internal static partial class WebPTool
 
         if (RuleLog.IsOn())
         {
-            RuleLog.Verbose($"WebPTool.EncodeInParallel: returns {joined} (line 270) - chunks={chunkCount}");
+            RuleLog.Verbose($"WebPTool.EncodeInParallel: returns {joined} - chunks={chunkCount}");
         }
 
         return joined;
@@ -124,7 +124,7 @@ internal static partial class WebPTool
 
         if (RuleLog.IsOn())
         {
-            RuleLog.Verbose($"WebPTool.RunChunkEncoders: returns {results.Length} results (line 250) - " +
+            RuleLog.Verbose($"WebPTool.RunChunkEncoders: returns {results.Length} results - " +
                             $"chunks={chunkCount}");
         }
 
@@ -158,7 +158,7 @@ internal static partial class WebPTool
 
         if (RuleLog.IsOn())
         {
-            RuleLog.Verbose($"WebPTool.StartChunkThread: returns {thread.Name} (line 235) - label={label}");
+            RuleLog.Verbose($"WebPTool.StartChunkThread: returns {thread.Name} - label={label}");
         }
 
         return thread;

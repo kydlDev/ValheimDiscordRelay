@@ -255,7 +255,7 @@ internal static partial class DeathQuotes
             if (RuleLog.IsOn())
             {
                 ModLog.Every("DeathQuotes.IsAnimalPrefab:221", LogSeconds,
-                    $"DeathQuotes.IsAnimalPrefab: returns false (line 221) - inputs (prefabName={prefabName})");
+                    $"DeathQuotes.IsAnimalPrefab: returns false - inputs (prefabName={prefabName})");
             }
 
             return false;
@@ -267,7 +267,7 @@ internal static partial class DeathQuotes
             if (RuleLog.IsOn())
             {
                 ModLog.Every("DeathQuotes.IsAnimalPrefab:224", LogSeconds,
-                    $"DeathQuotes.IsAnimalPrefab: returns {contains} (line 224)");
+                    $"DeathQuotes.IsAnimalPrefab: returns {contains}");
             }
 
             return contains;
@@ -338,7 +338,7 @@ internal static partial class DeathQuotes
             if (RuleLog.IsOn())
             {
                 ModLog.Every("DeathQuotes.PickEnvironmental:266", LogSeconds,
-                    $"DeathQuotes.PickEnvironmental: returns {fill} (line 266)");
+                    $"DeathQuotes.PickEnvironmental: returns {fill}");
             }
 
             return fill;
@@ -413,7 +413,7 @@ internal static partial class DeathQuotes
             string pick = quotes[recent.Next(quotes.Length, Rng)];
             if (RuleLog.IsOn())
             {
-                ModLog.Every("DeathQuotes.Pick:309", LogSeconds, $"DeathQuotes.Pick: returns {pick} (line 309)");
+                ModLog.Every("DeathQuotes.Pick:309", LogSeconds, $"DeathQuotes.Pick: returns {pick}");
             }
 
             return pick;

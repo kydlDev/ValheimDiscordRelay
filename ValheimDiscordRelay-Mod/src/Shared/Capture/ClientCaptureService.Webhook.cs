@@ -87,7 +87,7 @@ internal sealed partial class ClientCaptureService
         if (RuleLog.IsOn())
         {
             ModLog.Every("ClientCaptureService.WebhookUri", LogSeconds,
-                $"ClientCaptureService.WebhookUri: returns {uri.Host} (line 80)");
+                $"ClientCaptureService.WebhookUri: returns {uri.Host}");
         }
 
         return uri;
@@ -179,7 +179,7 @@ internal sealed partial class ClientCaptureService
         if (RuleLog.IsOn())
         {
             ModLog.Every("ClientCaptureService.BuildFileBody", LogSeconds,
-                $"ClientCaptureService.BuildFileBody: returns {body.Length} bytes (line 120) - filename={filename}");
+                $"ClientCaptureService.BuildFileBody: returns {body.Length} bytes - filename={filename}");
         }
 
         return body;
@@ -235,7 +235,7 @@ internal sealed partial class ClientCaptureService
         if (RuleLog.IsOn())
         {
             ModLog.Every("ClientCaptureService.UploadWithRetry:180", LogSeconds,
-                $"ClientCaptureService.UploadWithRetry: returns {ok} (line 180) - outcome={outcome}, " +
+                $"ClientCaptureService.UploadWithRetry: returns {ok} - outcome={outcome}, " +
                 $"tooLarge={tooLarge}");
         }
 
@@ -263,7 +263,7 @@ internal sealed partial class ClientCaptureService
         if (RuleLog.IsOn())
         {
             ModLog.Every("ClientCaptureService.AttemptUpload", LogSeconds,
-                $"ClientCaptureService.AttemptUpload: returns {outcome} (line 207) - attempt={attempt}");
+                $"ClientCaptureService.AttemptUpload: returns {outcome} - attempt={attempt}");
         }
 
         return outcome;
@@ -299,7 +299,7 @@ internal sealed partial class ClientCaptureService
         if (RuleLog.IsOn())
         {
             ModLog.Every("ClientCaptureService.JudgeFailure", LogSeconds,
-                $"ClientCaptureService.JudgeFailure: returns {outcome} (line 244) - attempt={attempt}");
+                $"ClientCaptureService.JudgeFailure: returns {outcome} - attempt={attempt}");
         }
 
         return outcome;
@@ -316,7 +316,7 @@ internal sealed partial class ClientCaptureService
         if (RuleLog.IsOn())
         {
             ModLog.Every("ClientCaptureService.RetryDelayMs", LogSeconds,
-                $"ClientCaptureService.RetryDelayMs: returns {delayMs} (line 262) - status={status}, " +
+                $"ClientCaptureService.RetryDelayMs: returns {delayMs} - status={status}, " +
                 $"tooLarge={tooLarge}");
         }
 
@@ -352,7 +352,7 @@ internal sealed partial class ClientCaptureService
         if (RuleLog.IsOn())
         {
             ModLog.Every("ClientCaptureService.DelayFor", LogSeconds,
-                $"ClientCaptureService.DelayFor: returns {delayMs} (line 296) - status={status}");
+                $"ClientCaptureService.DelayFor: returns {delayMs} - status={status}");
         }
 
         return delayMs;
@@ -367,7 +367,7 @@ internal sealed partial class ClientCaptureService
         if (RuleLog.IsOn())
         {
             ModLog.Every("ClientCaptureService.IsRequestNotSent", LogSeconds,
-                $"ClientCaptureService.IsRequestNotSent: returns {notSent} (line 310) - status={status}");
+                $"ClientCaptureService.IsRequestNotSent: returns {notSent} - status={status}");
         }
 
         return notSent;
@@ -388,7 +388,7 @@ internal sealed partial class ClientCaptureService
         if (RuleLog.IsOn())
         {
             ModLog.Every("ClientCaptureService.RetryAfterMs", LogSeconds,
-                $"ClientCaptureService.RetryAfterMs: returns {delayMs} (line 330) - header={retryAfter}");
+                $"ClientCaptureService.RetryAfterMs: returns {delayMs} - header={retryAfter}");
         }
 
         return delayMs;

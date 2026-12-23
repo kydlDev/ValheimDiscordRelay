@@ -56,7 +56,7 @@ internal static class WebPProcessRunner
                 if (RuleLog.IsOn())
                 {
                     RuleLog.Verbose(
-                        $"WebPProcessRunner.RunEncoder: returns false (line 23) - inputs (toolPath={toolPath}, " +
+                        $"WebPProcessRunner.RunEncoder: returns false - inputs (toolPath={toolPath}, " +
                         $"commandLine={commandLine}, workingDirectory={workingDirectory}, output={output}, " +
                         $"label={label})");
                 }
@@ -72,7 +72,7 @@ internal static class WebPProcessRunner
                 if (RuleLog.IsOn())
                 {
                     RuleLog.Verbose(
-                        $"WebPProcessRunner.RunEncoder: returns false (line 29) - inputs (toolPath={toolPath}, " +
+                        $"WebPProcessRunner.RunEncoder: returns false - inputs (toolPath={toolPath}, " +
                         $"commandLine={commandLine}, workingDirectory={workingDirectory}, output={output}, " +
                         $"label={label})");
                 }
@@ -84,7 +84,7 @@ internal static class WebPProcessRunner
                 bool runEncoderProcess = RunEncoderProcess(toolPath, commandLine, workingDirectory, output, label);
                 if (RuleLog.IsOn())
                 {
-                    RuleLog.Verbose($"WebPProcessRunner.RunEncoder: returns {runEncoderProcess} (line 31)");
+                    RuleLog.Verbose($"WebPProcessRunner.RunEncoder: returns {runEncoderProcess}");
                 }
 
                 return runEncoderProcess;
@@ -136,7 +136,7 @@ internal static class WebPProcessRunner
         if (RuleLog.IsOn())
         {
             RuleLog.Verbose(
-                $"WebPProcessRunner.RunEncoderProcess: returns {success} (line 172) - inputs (toolPath={toolPath}, " +
+                $"WebPProcessRunner.RunEncoderProcess: returns {success} - inputs (toolPath={toolPath}, " +
                 $"commandLine={commandLine}, workingDirectory={workingDirectory}, output={output}, label={label})");
         }
 
@@ -168,7 +168,7 @@ internal static class WebPProcessRunner
 
         if (RuleLog.IsOn())
         {
-            RuleLog.Verbose($"WebPProcessRunner.TryStart: returns {started} (line 62) - label={label}");
+            RuleLog.Verbose($"WebPProcessRunner.TryStart: returns {started} - label={label}");
         }
 
         return started;
@@ -247,7 +247,7 @@ internal static class WebPProcessRunner
         if (RuleLog.IsOn())
         {
             RuleLog.Verbose(
-                $"WebPProcessRunner.TryKill: returns {failure} (line 122) - onlyIfRunning={onlyIfRunning}");
+                $"WebPProcessRunner.TryKill: returns {failure} - onlyIfRunning={onlyIfRunning}");
         }
 
         return failure;
@@ -277,7 +277,7 @@ internal static class WebPProcessRunner
 
         if (RuleLog.IsOn())
         {
-            RuleLog.Verbose($"WebPProcessRunner.StartReader: returns {thread} (line 106)");
+            RuleLog.Verbose($"WebPProcessRunner.StartReader: returns {thread}");
         }
 
         return thread;
@@ -313,7 +313,7 @@ internal static class WebPProcessRunner
 
         if (RuleLog.IsOn())
         {
-            RuleLog.Verbose($"WebPProcessRunner.AwaitEncoder: returns {success} (line 138) - label={label}");
+            RuleLog.Verbose($"WebPProcessRunner.AwaitEncoder: returns {success} - label={label}");
         }
 
         return success;
@@ -331,7 +331,7 @@ internal static class WebPProcessRunner
 
         if (RuleLog.IsOn())
         {
-            RuleLog.Verbose($"WebPProcessRunner.AbandonCancelled: returns false (line 123) - output={output}");
+            RuleLog.Verbose($"WebPProcessRunner.AbandonCancelled: returns false - output={output}");
         }
 
         return false;
@@ -352,7 +352,7 @@ internal static class WebPProcessRunner
 
         if (RuleLog.IsOn())
         {
-            RuleLog.Verbose($"WebPProcessRunner.AbandonTimedOut: returns false (line 138) - output={output}");
+            RuleLog.Verbose($"WebPProcessRunner.AbandonTimedOut: returns false - output={output}");
         }
 
         return false;
@@ -388,7 +388,7 @@ internal static class WebPProcessRunner
 
         if (RuleLog.IsOn())
         {
-            RuleLog.Verbose($"WebPProcessRunner.JudgeFinished: returns {success} (line 172) - exitCode={exitCode}");
+            RuleLog.Verbose($"WebPProcessRunner.JudgeFinished: returns {success} - exitCode={exitCode}");
         }
 
         return success;

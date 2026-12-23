@@ -26,7 +26,7 @@ internal sealed class BossDeathFeature : IFeature
             bool isEnabled = Functions.IsOn(ModSettings.On, BossConfig.Enabled != null && BossConfig.Enabled.Value);
             if (RuleLog.IsOn())
             {
-                ModLog.Verbose($"BossDeathFeature.IsEnabled: returns {isEnabled} (line 24)");
+                ModLog.Verbose($"BossDeathFeature.IsEnabled: returns {isEnabled}");
             }
 
             return isEnabled;

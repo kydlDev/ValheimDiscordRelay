@@ -73,7 +73,7 @@ internal static class ChatRateLimiter
                 if (RuleLog.IsOn())
                 {
                     RuleLog.Verbose(
-                        $"ChatBucket.Allow: returns true (line 72) - inputs (sender={sender}, " +
+                        $"ChatBucket.Allow: returns true - inputs (sender={sender}, " +
                         $"playerName={playerName}, now={now}, warn={warn})");
                 }
 
@@ -92,7 +92,7 @@ internal static class ChatRateLimiter
             if (RuleLog.IsOn())
             {
                 RuleLog.Verbose(
-                    $"ChatBucket.Allow: returns false (line 81) - inputs (sender={sender}, playerName={playerName}, " +
+                    $"ChatBucket.Allow: returns false - inputs (sender={sender}, playerName={playerName}, " +
                     $"now={now}, warn={warn})");
             }
 

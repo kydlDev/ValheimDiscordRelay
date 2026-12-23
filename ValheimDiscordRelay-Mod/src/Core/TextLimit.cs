@@ -31,7 +31,7 @@ internal static class TextLimit
             if (RuleLog.IsOn())
             {
                 RuleLog.Every("TextLimit.WithEllipsis:19", LogSeconds,
-                    $"TextLimit.WithEllipsis: returns {withEllipsis} (line 19)");
+                    $"TextLimit.WithEllipsis: returns {withEllipsis}");
             }
 
             return withEllipsis;
@@ -48,7 +48,7 @@ internal static class TextLimit
             if (RuleLog.IsOn())
             {
                 RuleLog.Every("TextLimit.WithEllipsis:25", LogSeconds,
-                    $"TextLimit.WithEllipsis: returns {withEllipsisResult} (line 25)");
+                    $"TextLimit.WithEllipsis: returns {withEllipsisResult}");
             }
 
             return withEllipsisResult;

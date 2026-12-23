@@ -23,7 +23,7 @@ internal static partial class ReportTracker
             if (RuleLog.IsOn())
             {
                 ModLog.Every("ReportTracker.Tick:21", LogSeconds,
-                    $"ReportTracker.Tick: returns (line 21) - when Pending.Count == 0 && PendingHits.Count == 0 && " +
+                    $"ReportTracker.Tick: returns - when Pending.Count == 0 && PendingHits.Count == 0 && " +
                     $"PendingBossHits.Count == 0 && Pe: Pending.Count={Pending.Count}, " +
                     $"PendingHits.Count={PendingHits.Count}, PendingBossHits.Count={PendingBossHits.Count}, " +
                     $"PendingMobHits.Count={PendingMobHits.Count}");
@@ -38,7 +38,7 @@ internal static partial class ReportTracker
             if (RuleLog.IsOn())
             {
                 ModLog.Every("ReportTracker.Tick:25", LogSeconds,
-                    $"ReportTracker.Tick: returns (line 25) - when now < _nextFlushTime: now={now}, " +
+                    $"ReportTracker.Tick: returns - when now < _nextFlushTime: now={now}, " +
                     $"_nextFlushTime={_nextFlushTime}");
             }
 
@@ -130,7 +130,7 @@ internal static partial class ReportTracker
             if (RuleLog.IsOn())
             {
                 ModLog.Every("ReportTracker.IsServerProcess:86", LogSeconds,
-                    $"ReportTracker.IsServerProcess: returns {isServerProcess} (line 86)");
+                    $"ReportTracker.IsServerProcess: returns {isServerProcess}");
             }
 
             return isServerProcess;
@@ -281,7 +281,7 @@ internal static partial class ReportTracker
                 if (RuleLog.IsOn())
                 {
                     ModLog.Every("ReportTracker.FullHitDamage:158", LogSeconds,
-                        $"ReportTracker.FullHitDamage: returns 0f (line 158) - inputs (state={state})");
+                        $"ReportTracker.FullHitDamage: returns 0f - inputs (state={state})");
                 }
 
                 return 0f;
@@ -293,7 +293,7 @@ internal static partial class ReportTracker
                 if (RuleLog.IsOn())
                 {
                     ModLog.Every("ReportTracker.FullHitDamage:161", LogSeconds,
-                        $"ReportTracker.FullHitDamage: returns {fullHitDamage} (line 161)");
+                        $"ReportTracker.FullHitDamage: returns {fullHitDamage}");
                 }
 
                 return fullHitDamage;
@@ -310,7 +310,7 @@ internal static partial class ReportTracker
                 if (RuleLog.IsOn())
                 {
                     ModLog.Every("ReportTracker.FullHitDamage:165", LogSeconds,
-                        $"ReportTracker.FullHitDamage: returns 0f (line 165) - inputs (state={state})");
+                        $"ReportTracker.FullHitDamage: returns 0f - inputs (state={state})");
                 }
 
                 return 0f;
@@ -331,7 +331,7 @@ internal static partial class ReportTracker
             if (RuleLog.IsOn())
             {
                 ModLog.Every("ReportTracker.AddActivity:173", LogSeconds,
-                    $"ReportTracker.AddActivity: returns (line 173) - inputs (player={player}, damage={damage}, " +
+                    $"ReportTracker.AddActivity: returns - inputs (player={player}, damage={damage}, " +
                     $"mobKills={mobKills})");
             }
 
@@ -345,7 +345,7 @@ internal static partial class ReportTracker
                 if (RuleLog.IsOn())
                 {
                     ModLog.Every("ReportTracker.AddActivity:178", LogSeconds,
-                        $"ReportTracker.AddActivity: returns (line 178) - inputs (player={player}, damage={damage}, " +
+                        $"ReportTracker.AddActivity: returns - inputs (player={player}, damage={damage}, " +
                         $"mobKills={mobKills})");
                 }
 
@@ -361,7 +361,7 @@ internal static partial class ReportTracker
                 if (RuleLog.IsOn())
                 {
                     ModLog.Every("ReportTracker.AddActivity:185", LogSeconds,
-                        $"ReportTracker.AddActivity: returns (line 185) - inputs (player={player}, damage={damage}, " +
+                        $"ReportTracker.AddActivity: returns - inputs (player={player}, damage={damage}, " +
                         $"mobKills={mobKills})");
                 }
 

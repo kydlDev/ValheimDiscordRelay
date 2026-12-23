@@ -160,7 +160,7 @@ internal static class ClientConfig
             if (RuleLog.IsOn())
             {
                 ModLog.Every("ClientConfig.ScreenshotKindActive:93", LogSeconds,
-                    $"ClientConfig.ScreenshotKindActive: returns false (line 93) - inputs (mode={mode})");
+                    $"ClientConfig.ScreenshotKindActive: returns false - inputs (mode={mode})");
             }
 
             return false;
@@ -185,7 +185,7 @@ internal static class ClientConfig
             if (RuleLog.IsOn())
             {
                 ModLog.Every("ClientConfig.ScreenshotKindActive:99", LogSeconds,
-                    $"ClientConfig.ScreenshotKindActive: returns {screenshotKindActive} (line 99)");
+                    $"ClientConfig.ScreenshotKindActive: returns {screenshotKindActive}");
             }
 
             return screenshotKindActive;
@@ -207,7 +207,7 @@ internal static class ClientConfig
                 if (RuleLog.IsOn())
                 {
                     ModLog.Every("ClientConfig.TryGetDeathResolution:127", LogSeconds,
-                        $"ClientConfig.TryGetDeathResolution: returns true (line 127) - when value == '480x270': " +
+                        $"ClientConfig.TryGetDeathResolution: returns true - when value == '480x270': " +
                         $"value={value}");
                 }
 
@@ -223,7 +223,7 @@ internal static class ClientConfig
                 if (RuleLog.IsOn())
                 {
                     ModLog.Every("ClientConfig.TryGetDeathResolution:128", LogSeconds,
-                        $"ClientConfig.TryGetDeathResolution: returns true (line 128) - when value == '640x360': " +
+                        $"ClientConfig.TryGetDeathResolution: returns true - when value == '640x360': " +
                         $"value={value}");
                 }
 
@@ -239,7 +239,7 @@ internal static class ClientConfig
                 if (RuleLog.IsOn())
                 {
                     ModLog.Every("ClientConfig.TryGetDeathResolution:129", LogSeconds,
-                        $"ClientConfig.TryGetDeathResolution: returns true (line 129) - when value == '960x540': " +
+                        $"ClientConfig.TryGetDeathResolution: returns true - when value == '960x540': " +
                         $"value={value}");
                 }
 
@@ -252,7 +252,7 @@ internal static class ClientConfig
             if (RuleLog.IsOn())
             {
                 ModLog.Every("ClientConfig.TryGetDeathResolution:132", LogSeconds,
-                    $"ClientConfig.TryGetDeathResolution: returns true (line 132) - returns {true}");
+                    $"ClientConfig.TryGetDeathResolution: returns true - returns {true}");
             }
 
             return true;

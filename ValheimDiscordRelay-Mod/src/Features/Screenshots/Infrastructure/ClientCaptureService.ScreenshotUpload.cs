@@ -39,7 +39,7 @@ internal sealed partial class ClientCaptureService
             if (RuleLog.IsOn())
             {
                 ModLog.Every("ClientCaptureService.EncodeScreenshotPng:30", LogSeconds,
-                    $"ClientCaptureService.EncodeScreenshotPng: returns {encodeScreenshotPng} (line 30)");
+                    $"ClientCaptureService.EncodeScreenshotPng: returns {encodeScreenshotPng}");
             }
 
             return encodeScreenshotPng;
@@ -93,7 +93,7 @@ internal sealed partial class ClientCaptureService
             if (RuleLog.IsOn())
             {
                 ModLog.Every("ClientCaptureService.EnsureScreenshotEncodeTexture:55", LogSeconds,
-                    $"ClientCaptureService.EnsureScreenshotEncodeTexture: returns (line 55) - inputs (width={width}, " +
+                    $"ClientCaptureService.EnsureScreenshotEncodeTexture: returns - inputs (width={width}, " +
                     $"height={height})");
             }
 

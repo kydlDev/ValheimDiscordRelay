@@ -43,7 +43,7 @@ internal sealed class RecentPicker
             if (RuleLog.IsOn())
             {
                 RuleLog.Every("RecentPicker.Next:30", LogSeconds,
-                    $"RecentPicker.Next: returns 0 (line 30) - inputs (count={count}, random={random})");
+                    $"RecentPicker.Next: returns 0 - inputs (count={count}, random={random})");
             }
 
             return 0;
@@ -75,7 +75,7 @@ internal sealed class RecentPicker
             int nextResult = index;
             if (RuleLog.IsOn())
             {
-                RuleLog.Every("RecentPicker.Next:48", LogSeconds, $"RecentPicker.Next: returns {nextResult} (line 48)");
+                RuleLog.Every("RecentPicker.Next:48", LogSeconds, $"RecentPicker.Next: returns {nextResult}");
             }
 
             return nextResult;

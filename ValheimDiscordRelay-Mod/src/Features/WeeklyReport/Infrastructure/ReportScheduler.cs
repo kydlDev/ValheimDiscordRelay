@@ -326,7 +326,7 @@ internal static partial class ReportScheduler
             if (RuleLog.IsOn())
             {
                 ModLog.Every("DeliveryBatch.HandleDeliveryResult:262", LogSeconds,
-                    $"DeliveryBatch.HandleDeliveryResult: returns (line 262) - when result == DeliveryWaiting: " +
+                    $"DeliveryBatch.HandleDeliveryResult: returns - when result == DeliveryWaiting: " +
                     $"result={result}, DeliveryWaiting={DeliveryWaiting}");
             }
 
@@ -347,7 +347,7 @@ internal static partial class ReportScheduler
                 if (RuleLog.IsOn())
                 {
                     ModLog.Every("DeliveryBatch.HandleDeliveryResult:274", LogSeconds,
-                        $"DeliveryBatch.HandleDeliveryResult: returns (line 274) - when result == DeliveryDelivered: " +
+                        $"DeliveryBatch.HandleDeliveryResult: returns - when result == DeliveryDelivered: " +
                         $"result={result}, DeliveryDelivered={DeliveryDelivered}");
                 }
 
@@ -368,7 +368,7 @@ internal static partial class ReportScheduler
                 if (RuleLog.IsOn())
                 {
                     ModLog.Every("DeliveryBatch.HandleDeliveryResult:286", LogSeconds,
-                        $"DeliveryBatch.HandleDeliveryResult: returns (line 286) - when _deliveryAttempts >= " +
+                        $"DeliveryBatch.HandleDeliveryResult: returns - when _deliveryAttempts >= " +
                         $"MaxDeliveryAttempts: _deliveryAttempts={_deliveryAttempts}, " +
                         $"MaxDeliveryAttempts={MaxDeliveryAttempts}");
                 }

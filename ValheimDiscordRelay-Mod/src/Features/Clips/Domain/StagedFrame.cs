@@ -54,7 +54,7 @@ internal readonly record struct StagedFrame
             if (RuleLog.IsOn())
             {
                 RuleLog.Every("StagedFrame.WithAddedDuration:36", LogEverySeconds,
-                    $"StagedFrame.WithAddedDuration: returns {withAddedDuration} (line 36)");
+                    $"StagedFrame.WithAddedDuration: returns {withAddedDuration}");
             }
 
             return withAddedDuration;
@@ -73,7 +73,7 @@ internal readonly record struct StagedFrame
             int compareByFilePath = string.Compare(left.FilePath, right.FilePath, StringComparison.OrdinalIgnoreCase);
             if (RuleLog.IsOn())
             {
-                RuleLog.Verbose($"StagedFrame.CompareByFilePath: returns {compareByFilePath} (line 43)");
+                RuleLog.Verbose($"StagedFrame.CompareByFilePath: returns {compareByFilePath}");
             }
 
             return compareByFilePath;

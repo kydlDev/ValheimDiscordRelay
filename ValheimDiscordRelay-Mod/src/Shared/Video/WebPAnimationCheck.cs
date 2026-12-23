@@ -37,7 +37,7 @@ internal static class WebPAnimationCheck
             long totalDurationMs = total;
             if (RuleLog.IsOn())
             {
-                RuleLog.Verbose($"WebPAnimationCheck.TotalDurationMs: returns {totalDurationMs} (line 25)");
+                RuleLog.Verbose($"WebPAnimationCheck.TotalDurationMs: returns {totalDurationMs}");
             }
 
             return totalDurationMs;
@@ -106,7 +106,7 @@ internal static class WebPAnimationCheck
             bool checkLength = confirmed;
             if (RuleLog.IsOn())
             {
-                RuleLog.Verbose($"WebPAnimationCheck.CheckLength: returns {checkLength} (line 65)");
+                RuleLog.Verbose($"WebPAnimationCheck.CheckLength: returns {checkLength}");
             }
 
             return checkLength;

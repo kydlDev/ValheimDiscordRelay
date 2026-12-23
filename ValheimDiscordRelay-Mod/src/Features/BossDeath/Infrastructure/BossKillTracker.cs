@@ -67,7 +67,7 @@ internal static partial class BossKillTracker
             if (RuleLog.IsOn())
             {
                 ModLog.Every("HitState.BeginDamage:94", LogSeconds,
-                    $"HitState.BeginDamage: returns (line 94) - inputs (character={character}, hit={hit})");
+                    $"HitState.BeginDamage: returns - inputs (character={character}, hit={hit})");
             }
 
             return;
@@ -100,7 +100,7 @@ internal static partial class BossKillTracker
             if (RuleLog.IsOn())
             {
                 ModLog.Every("HitState.EndDamage:115", LogSeconds,
-                    $"HitState.EndDamage: returns (line 115) - inputs (boss={boss})");
+                    $"HitState.EndDamage: returns - inputs (boss={boss})");
             }
 
             return;
@@ -262,7 +262,7 @@ internal static partial class BossKillTracker
             if (RuleLog.IsOn())
             {
                 ModLog.Every("HitState.Tick:206", LogSeconds,
-                    $"HitState.Tick: returns (line 206) - when Pending.Count == 0: Pending.Count={Pending.Count}");
+                    $"HitState.Tick: returns - when Pending.Count == 0: Pending.Count={Pending.Count}");
             }
 
             return;
@@ -274,7 +274,7 @@ internal static partial class BossKillTracker
             if (RuleLog.IsOn())
             {
                 ModLog.Every("HitState.Tick:210", LogSeconds,
-                    $"HitState.Tick: returns (line 210) - when now < _nextFlushTime: now={now}, " +
+                    $"HitState.Tick: returns - when now < _nextFlushTime: now={now}, " +
                     $"_nextFlushTime={_nextFlushTime}");
             }
 
@@ -326,7 +326,7 @@ internal static partial class BossKillTracker
             if (RuleLog.IsOn())
             {
                 ModLog.Every("HitState.ReleaseDeath:242", LogSeconds,
-                    $"HitState.ReleaseDeath: returns (line 242) - inputs (key={key}, remoteOwner={remoteOwner})");
+                    $"HitState.ReleaseDeath: returns - inputs (key={key}, remoteOwner={remoteOwner})");
             }
 
             return;
@@ -360,7 +360,7 @@ internal static partial class BossKillTracker
                 if (RuleLog.IsOn())
                 {
                     ModLog.Every("HitState.AddDamage:361", LogSeconds,
-                        $"HitState.AddDamage: returns (line 361) - inputs (key={key}, user={user}, id={id}, " +
+                        $"HitState.AddDamage: returns - inputs (key={key}, user={user}, id={id}, " +
                         $"prefab={prefab}, player={player}, dealt={dealt})");
                 }
 

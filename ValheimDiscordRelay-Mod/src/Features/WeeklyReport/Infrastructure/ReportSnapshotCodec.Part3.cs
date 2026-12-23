@@ -37,7 +37,7 @@ internal static partial class ReportSnapshotCodec
         if (RuleLog.IsOn())
         {
             ModLog.Every("ReportSnapshotCodec.ReadKillerMobExtension", LogSeconds,
-                $"ReportSnapshotCodec.ReadKillerMobExtension: returns {applied} (line 235) - inputs " +
+                $"ReportSnapshotCodec.ReadKillerMobExtension: returns {applied} - inputs " +
                 $"(package={package}, data={data})");
         }
 
@@ -59,7 +59,7 @@ internal static partial class ReportSnapshotCodec
         if (RuleLog.IsOn())
         {
             ModLog.Every("ReportSnapshotCodec.ApplyKillerMobBlock", LogSeconds,
-                $"ReportSnapshotCodec.ApplyKillerMobBlock: returns {applied} (line 230) - count={count}");
+                $"ReportSnapshotCodec.ApplyKillerMobBlock: returns {applied} - count={count}");
         }
 
         return applied;
@@ -83,7 +83,7 @@ internal static partial class ReportSnapshotCodec
         if (RuleLog.IsOn())
         {
             ModLog.Every("ReportSnapshotCodec.ReadNamePairs", LogSeconds,
-                $"ReportSnapshotCodec.ReadNamePairs: returns {pairs.Count} pairs (line 225) - count={count}");
+                $"ReportSnapshotCodec.ReadNamePairs: returns {pairs.Count} pairs - count={count}");
         }
 
         return pairs;
@@ -199,7 +199,7 @@ internal static partial class ReportSnapshotCodec
         if (RuleLog.IsOn())
         {
             ModLog.Every("ReportSnapshotCodec.TryReadDeathCauseBlock", LogSeconds,
-                $"ReportSnapshotCodec.TryReadDeathCauseBlock: returns {ok} (line 265) - players={players}");
+                $"ReportSnapshotCodec.TryReadDeathCauseBlock: returns {ok} - players={players}");
         }
 
         return ok;
@@ -227,7 +227,7 @@ internal static partial class ReportSnapshotCodec
         if (RuleLog.IsOn())
         {
             ModLog.Every("ReportSnapshotCodec.TryReadDeathHits", LogSeconds,
-                $"ReportSnapshotCodec.TryReadDeathHits: returns {believable} (line 314) - count={count}");
+                $"ReportSnapshotCodec.TryReadDeathHits: returns {believable} - count={count}");
         }
 
         return believable;

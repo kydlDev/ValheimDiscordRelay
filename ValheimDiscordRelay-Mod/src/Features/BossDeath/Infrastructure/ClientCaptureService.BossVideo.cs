@@ -85,7 +85,7 @@ internal sealed partial class ClientCaptureService
             if (RuleLog.IsOn())
             {
                 ModLog.Every("ClientCaptureService.UsesSharedDeathFrames:74", LogSeconds,
-                    $"ClientCaptureService.UsesSharedDeathFrames: returns {usesSharedDeathFrames} (line 74)");
+                    $"ClientCaptureService.UsesSharedDeathFrames: returns {usesSharedDeathFrames}");
             }
 
             return usesSharedDeathFrames;
@@ -157,7 +157,7 @@ internal sealed partial class ClientCaptureService
         if (RuleLog.IsOn())
         {
             ModLog.Every("ClientCaptureService.BossCaptureActive", LogSeconds,
-                $"ClientCaptureService.BossCaptureActive: returns {active} (line 150) - wanted={wanted}");
+                $"ClientCaptureService.BossCaptureActive: returns {active} - wanted={wanted}");
         }
 
         return active;
@@ -302,7 +302,7 @@ internal sealed partial class ClientCaptureService
             if (RuleLog.IsOn())
             {
                 ModLog.Every("ClientCaptureService.EnsureBossEncodeTexture:206", LogSeconds,
-                    $"ClientCaptureService.EnsureBossEncodeTexture: returns (line 206) - inputs (width={width}, " +
+                    $"ClientCaptureService.EnsureBossEncodeTexture: returns - inputs (width={width}, " +
                     $"height={height})");
             }
 

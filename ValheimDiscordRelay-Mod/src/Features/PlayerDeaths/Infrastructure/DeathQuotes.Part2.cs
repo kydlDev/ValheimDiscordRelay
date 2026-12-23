@@ -86,7 +86,7 @@ internal static partial class DeathQuotes
             if (RuleLog.IsOn())
             {
                 ModLog.Every("DeathQuotes.IsColoredBoss:342", LogSeconds,
-                    $"DeathQuotes.IsColoredBoss: returns {isColoredBoss} (line 342)");
+                    $"DeathQuotes.IsColoredBoss: returns {isColoredBoss}");
             }
 
             return isColoredBoss;
@@ -106,7 +106,7 @@ internal static partial class DeathQuotes
             if (RuleLog.IsOn())
             {
                 ModLog.Every("DeathQuotes.CreatureName:349", LogSeconds,
-                    $"DeathQuotes.CreatureName: returns \"creature\" (line 349) - inputs (attacker={attacker}, " +
+                    $"DeathQuotes.CreatureName: returns \"creature\" - inputs (attacker={attacker}, " +
                     $"sentenceStart={sentenceStart})");
             }
 
@@ -120,7 +120,7 @@ internal static partial class DeathQuotes
             if (RuleLog.IsOn())
             {
                 ModLog.Every("DeathQuotes.CreatureName:353", LogSeconds,
-                    $"DeathQuotes.CreatureName: returns {creatureName} (line 353)");
+                    $"DeathQuotes.CreatureName: returns {creatureName}");
             }
 
             return creatureName;
@@ -132,7 +132,7 @@ internal static partial class DeathQuotes
             if (RuleLog.IsOn())
             {
                 ModLog.Every("DeathQuotes.CreatureName:356", LogSeconds,
-                    $"DeathQuotes.CreatureName: returns {creatureNameResult} (line 356)");
+                    $"DeathQuotes.CreatureName: returns {creatureNameResult}");
             }
 
             return creatureNameResult;
@@ -146,7 +146,7 @@ internal static partial class DeathQuotes
             if (RuleLog.IsOn())
             {
                 ModLog.Every("DeathQuotes.CreatureName:359", LogSeconds,
-                    $"DeathQuotes.CreatureName: returns {creatureNameValue} (line 359)");
+                    $"DeathQuotes.CreatureName: returns {creatureNameValue}");
             }
 
             return creatureNameValue;
@@ -216,7 +216,7 @@ internal static partial class DeathQuotes
             if (RuleLog.IsOn())
             {
                 ModLog.Every("DeathQuotes.StartsSentence:385", LogSeconds,
-                    $"DeathQuotes.StartsSentence: returns {startsSentence} (line 385)");
+                    $"DeathQuotes.StartsSentence: returns {startsSentence}");
             }
 
             return startsSentence;

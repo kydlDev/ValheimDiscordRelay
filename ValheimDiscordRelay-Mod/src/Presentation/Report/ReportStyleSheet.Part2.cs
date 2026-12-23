@@ -43,7 +43,7 @@ internal sealed partial class ReportStyleSheet
         if (RuleLog.IsOn())
         {
             ModLog.Every("ReportStyleSheet.ParseValue:244", LogSeconds,
-                $"ReportStyleSheet.ParseValue: returns {parsed} (line 244) - inputs (styleType={styleType}, " +
+                $"ReportStyleSheet.ParseValue: returns {parsed} - inputs (styleType={styleType}, " +
                 $"value={value})");
         }
 
@@ -85,7 +85,7 @@ internal sealed partial class ReportStyleSheet
         if (RuleLog.IsOn())
         {
             ModLog.Every("ReportStyleSheet.ParseTyped", LogSeconds,
-                $"ReportStyleSheet.ParseTyped: returns {parsed} (line 185) - inputs (styleType={styleType}, " +
+                $"ReportStyleSheet.ParseTyped: returns {parsed} - inputs (styleType={styleType}, " +
                 $"lower={lower})");
         }
 
@@ -99,7 +99,7 @@ internal sealed partial class ReportStyleSheet
         if (RuleLog.IsOn())
         {
             ModLog.Every("ReportStyleSheet.ParseColorValue", LogSeconds,
-                $"ReportStyleSheet.ParseColorValue: returns {parsed} (line 190) - inputs (value={value})");
+                $"ReportStyleSheet.ParseColorValue: returns {parsed} - inputs (value={value})");
         }
 
         return parsed;
@@ -125,7 +125,7 @@ internal sealed partial class ReportStyleSheet
         if (RuleLog.IsOn())
         {
             ModLog.Every("ReportStyleSheet.ParseLengthValue", LogSeconds,
-                $"ReportStyleSheet.ParseLengthValue: returns {parsed} (line 196) - inputs (lower={lower})");
+                $"ReportStyleSheet.ParseLengthValue: returns {parsed} - inputs (lower={lower})");
         }
 
         return parsed;
@@ -143,7 +143,7 @@ internal sealed partial class ReportStyleSheet
         if (RuleLog.IsOn())
         {
             ModLog.Every("ReportStyleSheet.ParseFloatValue", LogSeconds,
-                $"ReportStyleSheet.ParseFloatValue: returns {parsed} (line 211) - inputs (lower={lower})");
+                $"ReportStyleSheet.ParseFloatValue: returns {parsed} - inputs (lower={lower})");
         }
 
         return parsed;
@@ -167,7 +167,7 @@ internal sealed partial class ReportStyleSheet
         if (RuleLog.IsOn())
         {
             ModLog.Every("ReportStyleSheet.ParseFontValue", LogSeconds,
-                $"ReportStyleSheet.ParseFontValue: returns {parsed} (line 219) - inputs (lower={lower})");
+                $"ReportStyleSheet.ParseFontValue: returns {parsed} - inputs (lower={lower})");
         }
 
         return parsed;
@@ -191,7 +191,7 @@ internal sealed partial class ReportStyleSheet
         if (RuleLog.IsOn())
         {
             ModLog.Every("ReportStyleSheet.ParseEnumValue", LogSeconds,
-                $"ReportStyleSheet.ParseEnumValue: returns {parsed} (line 235) - inputs (lower={lower})");
+                $"ReportStyleSheet.ParseEnumValue: returns {parsed} - inputs (lower={lower})");
         }
 
         return parsed;
@@ -210,7 +210,7 @@ internal sealed partial class ReportStyleSheet
             if (RuleLog.IsOn())
             {
                 ModLog.Every("ReportStyleSheet.TryParseNumber:250", LogSeconds,
-                    $"ReportStyleSheet.TryParseNumber: returns {parse} (line 250)");
+                    $"ReportStyleSheet.TryParseNumber: returns {parse}");
             }
 
             return parse;
@@ -246,7 +246,7 @@ internal sealed partial class ReportStyleSheet
         if (RuleLog.IsOn())
         {
             ModLog.Every("ReportStyleSheet.TryParseLength:273", LogSeconds,
-                $"ReportStyleSheet.TryParseLength: returns {ok} (line 273) - inputs (lower={lower})");
+                $"ReportStyleSheet.TryParseLength: returns {ok} - inputs (lower={lower})");
         }
 
         return ok;
@@ -265,7 +265,7 @@ internal sealed partial class ReportStyleSheet
         if (RuleLog.IsOn())
         {
             ModLog.Every("ReportStyleSheet.TryParseColor:318", LogSeconds,
-                $"ReportStyleSheet.TryParseColor: returns {ok} (line 318) - inputs (text={text})");
+                $"ReportStyleSheet.TryParseColor: returns {ok} - inputs (text={text})");
         }
 
         return ok;
@@ -297,7 +297,7 @@ internal sealed partial class ReportStyleSheet
         if (RuleLog.IsOn())
         {
             ModLog.Every("ReportStyleSheet.TryParseRgb", LogSeconds,
-                $"ReportStyleSheet.TryParseRgb: returns {ok} (line 315) - inputs (lower={lower})");
+                $"ReportStyleSheet.TryParseRgb: returns {ok} - inputs (lower={lower})");
         }
 
         return ok;
@@ -322,7 +322,7 @@ internal sealed partial class ReportStyleSheet
         if (RuleLog.IsOn())
         {
             ModLog.Every("ReportStyleSheet.RgbParts", LogSeconds,
-                $"ReportStyleSheet.RgbParts: returns {parts.Length} parts (line 288) - inputs (lower={lower})");
+                $"ReportStyleSheet.RgbParts: returns {parts.Length} parts - inputs (lower={lower})");
         }
 
         return parts;
@@ -341,7 +341,7 @@ internal sealed partial class ReportStyleSheet
         if (RuleLog.IsOn())
         {
             ModLog.Every("ReportStyleSheet.TryParseAlpha", LogSeconds,
-                $"ReportStyleSheet.TryParseAlpha: returns {ok} (line 308) - inputs (alpha={alpha}, a={a})");
+                $"ReportStyleSheet.TryParseAlpha: returns {ok} - inputs (alpha={alpha}, a={a})");
         }
 
         return ok;

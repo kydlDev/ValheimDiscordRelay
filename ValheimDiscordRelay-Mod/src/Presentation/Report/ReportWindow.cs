@@ -433,7 +433,7 @@ public sealed partial class ReportWindow : MonoBehaviour
             if (RuleLog.IsOn())
             {
                 ModLog.Every("ReportWindow.Create:295", LogSeconds,
-                    $"ReportWindow.Create: returns (line 295) - inputs (host={host})");
+                    $"ReportWindow.Create: returns - inputs (host={host})");
             }
 
             return;

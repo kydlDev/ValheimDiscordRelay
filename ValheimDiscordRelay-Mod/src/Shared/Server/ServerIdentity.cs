@@ -34,7 +34,7 @@ internal static class ServerIdentity
             if (RuleLog.IsOn())
             {
                 ModLog.Every("ServerIdentity.BoldServerName:341", LogSeconds,
-                    $"ServerIdentity.BoldServerName: returns {boldServerName} (line 341)");
+                    $"ServerIdentity.BoldServerName: returns {boldServerName}");
             }
 
             return boldServerName;
@@ -58,7 +58,7 @@ internal static class ServerIdentity
                 if (RuleLog.IsOn())
                 {
                     ModLog.Every("ServerIdentity.GetServerDisplayName:359", LogSeconds,
-                        $"ServerIdentity.GetServerDisplayName: returns {sanitizeUsername} (line 359)");
+                        $"ServerIdentity.GetServerDisplayName: returns {sanitizeUsername}");
                 }
 
                 return sanitizeUsername;
@@ -78,7 +78,7 @@ internal static class ServerIdentity
             if (RuleLog.IsOn())
             {
                 ModLog.Every("ServerIdentity.GetServerDisplayName:366", LogSeconds,
-                    $"ServerIdentity.GetServerDisplayName: returns \"Valheim Server\" (line 366) - no usable server " +
+                    $"ServerIdentity.GetServerDisplayName: returns \"Valheim Server\" - no usable server " +
                     $"name (ZNet present={ZNet.instance != null})");
             }
 

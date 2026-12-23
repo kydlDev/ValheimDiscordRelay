@@ -48,7 +48,7 @@ internal static partial class BossKillTracker
         if (RuleLog.IsOn())
         {
             ModLog.Every("BossKillTracker.TryRequestRemoteVideo", LogSeconds,
-                $"BossKillTracker.TryRequestRemoteVideo: returns {requested} (line 113) - key={key}, " +
+                $"BossKillTracker.TryRequestRemoteVideo: returns {requested} - key={key}, " +
                 $"prefab={prefab}, ownVideo={ownVideo}");
         }
 
@@ -80,7 +80,7 @@ internal static partial class BossKillTracker
         if (RuleLog.IsOn())
         {
             ModLog.Every("BossKillTracker.TakeLastAttacker", LogSeconds,
-                $"BossKillTracker.TakeLastAttacker: returns {attacker} (line 73) - key={key}");
+                $"BossKillTracker.TakeLastAttacker: returns {attacker} - key={key}");
         }
 
         return attacker;
@@ -174,7 +174,7 @@ internal static partial class BossKillTracker
             if (RuleLog.IsOn())
             {
                 ModLog.Every("BossKillTracker.FlushDeferredDeaths:284", LogSeconds,
-                    $"BossKillTracker.FlushDeferredDeaths: returns (line 284) - when Deferred.Count == 0: " +
+                    $"BossKillTracker.FlushDeferredDeaths: returns - when Deferred.Count == 0: " +
                     $"Deferred.Count={Deferred.Count}");
             }
 
@@ -200,7 +200,7 @@ internal static partial class BossKillTracker
             if (RuleLog.IsOn())
             {
                 ModLog.Every("BossKillTracker.ProcessDeferredDeaths:298", LogSeconds,
-                    $"BossKillTracker.ProcessDeferredDeaths: returns (line 298) - when Deferred.Count == 0: " +
+                    $"BossKillTracker.ProcessDeferredDeaths: returns - when Deferred.Count == 0: " +
                     $"Deferred.Count={Deferred.Count}");
             }
 
@@ -228,7 +228,7 @@ internal static partial class BossKillTracker
             if (RuleLog.IsOn())
             {
                 ModLog.Every("BossKillTracker.ProcessDeferredDeaths:314", LogSeconds,
-                    $"BossKillTracker.ProcessDeferredDeaths: returns (line 314) - when overdue == null: " +
+                    $"BossKillTracker.ProcessDeferredDeaths: returns - when overdue == null: " +
                     $"overdue={overdue}");
             }
 
@@ -257,7 +257,7 @@ internal static partial class BossKillTracker
             if (RuleLog.IsOn())
             {
                 ModLog.Every("BossKillTracker.SendDeferredDeath:328", LogSeconds,
-                    $"BossKillTracker.SendDeferredDeath: returns (line 328) - inputs (key={key})");
+                    $"BossKillTracker.SendDeferredDeath: returns - inputs (key={key})");
             }
 
             return;
@@ -287,7 +287,7 @@ internal static partial class BossKillTracker
                 if (RuleLog.IsOn())
                 {
                     ModLog.Every("BossKillTracker.AnnounceDeath:344", LogSeconds,
-                        $"BossKillTracker.AnnounceDeath: returns (line 344) - inputs (key={key}, user={user}, " +
+                        $"BossKillTracker.AnnounceDeath: returns - inputs (key={key}, user={user}, " +
                         $"id={id}, prefab={prefab}, hoverName={hoverName})");
                 }
 

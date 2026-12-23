@@ -27,7 +27,7 @@ internal sealed class ClipsFeature : IFeature
                 ClipConfig.ServerEnabled != null && ClipConfig.ServerEnabled.Value);
             if (RuleLog.IsOn())
             {
-                ModLog.Verbose($"ClipsFeature.IsEnabled: returns {isEnabled} (line 24)");
+                ModLog.Verbose($"ClipsFeature.IsEnabled: returns {isEnabled}");
             }
 
             return isEnabled;

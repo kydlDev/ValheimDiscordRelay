@@ -166,7 +166,7 @@ public sealed class ValheimDiscordRelayPlugin : BaseUnityPlugin, IDisposable
 
         if (RuleLog.IsOn())
         {
-            ModLog.Verbose($"ValheimDiscordRelayPlugin.DescribeBuild: returns {describeBuild} (line 61)");
+            ModLog.Verbose($"ValheimDiscordRelayPlugin.DescribeBuild: returns {describeBuild}");
         }
 
         return describeBuild;

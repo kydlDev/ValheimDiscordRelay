@@ -77,7 +77,7 @@ internal sealed class CaptureScheduler
             if (RuleLog.IsOn())
             {
                 RuleLog.Every("CaptureScheduler.TryBegin:60", LogSeconds,
-                    $"CaptureScheduler.TryBegin: returns false (line 60) - inputs (nowSeconds={nowSeconds}, " +
+                    $"CaptureScheduler.TryBegin: returns false - inputs (nowSeconds={nowSeconds}, " +
                     $"targetFps={targetFps})");
             }
 
@@ -91,7 +91,7 @@ internal sealed class CaptureScheduler
             if (RuleLog.IsOn())
             {
                 RuleLog.Every("CaptureScheduler.TryBegin:65", LogSeconds,
-                    $"CaptureScheduler.TryBegin: returns false (line 65) - inputs (nowSeconds={nowSeconds}, " +
+                    $"CaptureScheduler.TryBegin: returns false - inputs (nowSeconds={nowSeconds}, " +
                     $"targetFps={targetFps})");
             }
 
@@ -112,7 +112,7 @@ internal sealed class CaptureScheduler
             if (RuleLog.IsOn())
             {
                 RuleLog.Every("CaptureScheduler.TryBegin:75", LogSeconds,
-                    $"CaptureScheduler.TryBegin: returns true (line 75) - inputs (nowSeconds={nowSeconds}, " +
+                    $"CaptureScheduler.TryBegin: returns true - inputs (nowSeconds={nowSeconds}, " +
                     $"targetFps={targetFps})");
             }
 

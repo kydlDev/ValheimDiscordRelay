@@ -37,7 +37,7 @@ internal static class ConfigMigration
                     bool old = b;
                     if (RuleLog.IsOn())
                     {
-                        ModLog.Verbose($"ConfigMigration.Old: returns {old} (line 86)");
+                        ModLog.Verbose($"ConfigMigration.Old: returns {old}");
                     }
 
                     return old;
@@ -48,7 +48,7 @@ internal static class ConfigMigration
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Verbose($"ConfigMigration.Old: returns true (line 90) - inputs (c={c})");
+                ModLog.Verbose($"ConfigMigration.Old: returns true - inputs (c={c})");
             }
 
             return true;

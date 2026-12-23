@@ -20,7 +20,7 @@ internal static class Functions
             bool isOn = enableAll && own;
             if (RuleLog.IsOn())
             {
-                RuleLog.Verbose($"Functions.IsOn: returns {isOn} (line 14)");
+                RuleLog.Verbose($"Functions.IsOn: returns {isOn}");
             }
 
             return isOn;

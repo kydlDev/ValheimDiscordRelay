@@ -69,7 +69,7 @@ internal static partial class DeathCauseNames
         if (RuleLog.IsOn())
         {
             ModLog.Every("DeathCauseNames.EnvironmentalCauseName", LogSeconds,
-                $"DeathCauseNames.EnvironmentalCauseName: returns {name} (line 462) - type={type}");
+                $"DeathCauseNames.EnvironmentalCauseName: returns {name} - type={type}");
         }
 
         return name;
@@ -90,7 +90,7 @@ internal static partial class DeathCauseNames
         if (RuleLog.IsOn())
         {
             ModLog.Every("DeathCauseNames.DescribeCause", LogSeconds,
-                $"DeathCauseNames.DescribeCause: returns {phrase} (line 497) - type={type}");
+                $"DeathCauseNames.DescribeCause: returns {phrase} - type={type}");
         }
 
         return phrase;

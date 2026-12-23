@@ -111,7 +111,7 @@ public sealed partial class ReportWindow
             if (RuleLog.IsOn())
             {
                 ModLog.Every("ReportWindow.BuildPlayersTab:99", LogSeconds,
-                    $"ReportWindow.BuildPlayersTab: returns false (line 99) - when count == 0: count={count}");
+                    $"ReportWindow.BuildPlayersTab: returns false - when count == 0: count={count}");
             }
 
             return false;
@@ -134,7 +134,7 @@ public sealed partial class ReportWindow
             if (RuleLog.IsOn())
             {
                 ModLog.Every("ReportWindow.BuildPlayersTab:112", LogSeconds,
-                    $"ReportWindow.BuildPlayersTab: returns true (line 112) - returns {true}");
+                    $"ReportWindow.BuildPlayersTab: returns true - returns {true}");
             }
 
             return true;
@@ -182,7 +182,7 @@ public sealed partial class ReportWindow
             if (RuleLog.IsOn())
             {
                 ModLog.Every("ReportWindow.MakePlayerRow:132", LogSeconds,
-                    $"ReportWindow.MakePlayerRow: returns {makePlayerRow} (line 132)");
+                    $"ReportWindow.MakePlayerRow: returns {makePlayerRow}");
             }
 
             return makePlayerRow;
@@ -291,7 +291,7 @@ public sealed partial class ReportWindow
             if (RuleLog.IsOn())
             {
                 ModLog.Every("ReportWindow.BuildHighestHits:224", LogSeconds,
-                    $"ReportWindow.BuildHighestHits: returns false (line 224) - when count == 0: count={count}");
+                    $"ReportWindow.BuildHighestHits: returns false - when count == 0: count={count}");
             }
 
             return false;
@@ -320,7 +320,7 @@ public sealed partial class ReportWindow
             if (RuleLog.IsOn())
             {
                 ModLog.Every("ReportWindow.BuildHighestHits:244", LogSeconds,
-                    $"ReportWindow.BuildHighestHits: returns true (line 244) - returns {true}");
+                    $"ReportWindow.BuildHighestHits: returns true - returns {true}");
             }
 
             return true;

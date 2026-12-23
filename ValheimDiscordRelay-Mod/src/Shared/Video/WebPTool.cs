@@ -46,7 +46,7 @@ internal static partial class WebPTool
             if (RuleLog.IsOn())
             {
                 RuleLog.Every("WebPTool.IsAvailable:37", LogSeconds,
-                    $"WebPTool.IsAvailable: returns {isAvailable} (line 37)");
+                    $"WebPTool.IsAvailable: returns {isAvailable}");
             }
 
             return isAvailable;
@@ -100,7 +100,7 @@ internal static partial class WebPTool
 
         if (RuleLog.IsOn())
         {
-            RuleLog.Verbose($"WebPTool.EncodeAnimation: returns {encoded} (line 170) - output={output}");
+            RuleLog.Verbose($"WebPTool.EncodeAnimation: returns {encoded} - output={output}");
         }
 
         return encoded;
@@ -137,7 +137,7 @@ internal static partial class WebPTool
 
         if (RuleLog.IsOn())
         {
-            RuleLog.Verbose($"WebPTool.InputIsUsable: returns {problem == null} (line 90) - problem={problem}");
+            RuleLog.Verbose($"WebPTool.InputIsUsable: returns {problem == null} - problem={problem}");
         }
 
         return problem == null;
@@ -174,7 +174,7 @@ internal static partial class WebPTool
 
         if (RuleLog.IsOn())
         {
-            RuleLog.Verbose($"WebPTool.EncodePrepared: returns {encoded} (line 120) - output={output}");
+            RuleLog.Verbose($"WebPTool.EncodePrepared: returns {encoded} - output={output}");
         }
 
         return encoded;
@@ -204,7 +204,7 @@ internal static partial class WebPTool
 
         if (RuleLog.IsOn())
         {
-            RuleLog.Verbose($"WebPTool.RemoveExistingOutput: returns {removed} (line 100) - output={output}");
+            RuleLog.Verbose($"WebPTool.RemoveExistingOutput: returns {removed} - output={output}");
         }
 
         return removed;
@@ -236,7 +236,7 @@ internal static partial class WebPTool
         if (RuleLog.IsOn())
         {
             RuleLog.Verbose(
-                $"WebPTool.InputsAreConsistent: returns {consistent} (line 125) - frameDirectory={frameDirectory}");
+                $"WebPTool.InputsAreConsistent: returns {consistent} - frameDirectory={frameDirectory}");
         }
 
         return consistent;
@@ -289,7 +289,7 @@ internal static partial class WebPTool
 
         if (RuleLog.IsOn())
         {
-            RuleLog.Verbose($"WebPTool.EncodeFrames: returns {encoded} (line 160) - chunks={chunkCount}");
+            RuleLog.Verbose($"WebPTool.EncodeFrames: returns {encoded} - chunks={chunkCount}");
         }
 
         return encoded;
@@ -314,7 +314,7 @@ internal static partial class WebPTool
 
         if (RuleLog.IsOn())
         {
-            RuleLog.Verbose($"WebPTool.EncodeSinglePiece: returns {encoded} (line 155) - output={output}");
+            RuleLog.Verbose($"WebPTool.EncodeSinglePiece: returns {encoded} - output={output}");
         }
 
         return encoded;
@@ -350,7 +350,7 @@ internal static partial class WebPTool
             string toString = args.ToString();
             if (RuleLog.IsOn())
             {
-                RuleLog.Verbose($"EncodeSettings.BuildArguments: returns {toString} (line 292)");
+                RuleLog.Verbose($"EncodeSettings.BuildArguments: returns {toString}");
             }
 
             return toString;
@@ -385,7 +385,7 @@ internal static partial class WebPTool
             bool verifyOutput = length > 0;
             if (RuleLog.IsOn())
             {
-                RuleLog.Verbose($"EncodeSettings.VerifyOutput: returns {verifyOutput} (line 315)");
+                RuleLog.Verbose($"EncodeSettings.VerifyOutput: returns {verifyOutput}");
             }
 
             return verifyOutput;

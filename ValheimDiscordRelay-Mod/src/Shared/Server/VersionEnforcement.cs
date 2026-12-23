@@ -75,7 +75,7 @@ internal static class VersionEnforcement
             if (RuleLog.IsOn())
             {
                 ModLog.Every("VersionEnforcement.Apply:54", LogSeconds,
-                    $"VersionEnforcement.Apply: returns (line 54) - inputs (isServer={isServer})");
+                    $"VersionEnforcement.Apply: returns - inputs (isServer={isServer})");
             }
 
             return;
@@ -91,7 +91,7 @@ internal static class VersionEnforcement
                 if (RuleLog.IsOn())
                 {
                     ModLog.Every("VersionEnforcement.Apply:60", LogSeconds,
-                        $"VersionEnforcement.Apply: returns (line 60) - inputs (isServer={isServer})");
+                        $"VersionEnforcement.Apply: returns - inputs (isServer={isServer})");
                 }
 
                 return;

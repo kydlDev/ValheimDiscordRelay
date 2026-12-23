@@ -75,7 +75,7 @@ internal sealed partial class ScreenCapturePipeline : IDisposable
             if (RuleLog.IsOn())
             {
                 ModLog.Every("ScreenCapturePipeline.LogEnvironmentOnce:66", LogSeconds,
-                    $"ScreenCapturePipeline.LogEnvironmentOnce: returns (line 66) - when _environmentLogged: " +
+                    $"ScreenCapturePipeline.LogEnvironmentOnce: returns - when _environmentLogged: " +
                     $"_environmentLogged={_environmentLogged}");
             }
 
@@ -374,7 +374,7 @@ internal sealed partial class ScreenCapturePipeline : IDisposable
             if (RuleLog.IsOn())
             {
                 ModLog.Every("ScreenCapturePipeline.FlipRowsVertically:274", LogSeconds,
-                    $"ScreenCapturePipeline.FlipRowsVertically: returns {flipRowsVertically} (line 274)");
+                    $"ScreenCapturePipeline.FlipRowsVertically: returns {flipRowsVertically}");
             }
 
             return flipRowsVertically;
@@ -424,7 +424,7 @@ internal sealed partial class ScreenCapturePipeline : IDisposable
             if (RuleLog.IsOn())
             {
                 ModLog.Every("ScreenCapturePipeline.Letterbox:308", LogSeconds,
-                    $"ScreenCapturePipeline.Letterbox: returns {letterbox} (line 308)");
+                    $"ScreenCapturePipeline.Letterbox: returns {letterbox}");
             }
 
             return letterbox;

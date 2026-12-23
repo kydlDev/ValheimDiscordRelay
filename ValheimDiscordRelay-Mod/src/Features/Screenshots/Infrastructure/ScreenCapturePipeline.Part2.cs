@@ -22,7 +22,7 @@ internal sealed partial class ScreenCapturePipeline : IDisposable
             if (RuleLog.IsOn())
             {
                 ModLog.Every("ScreenCapturePipeline.EnsureFullResTexture:382", LogSeconds,
-                    $"ScreenCapturePipeline.EnsureFullResTexture: returns (line 382) - when _fullResTexture != null " +
+                    $"ScreenCapturePipeline.EnsureFullResTexture: returns - when _fullResTexture != null " +
                     $"&& _fullResTexture.width == width && _fullResTexture.hei: _fullResTexture={_fullResTexture}, " +
                     $"width={width}, height={height}");
             }
@@ -49,7 +49,7 @@ internal sealed partial class ScreenCapturePipeline : IDisposable
             if (RuleLog.IsOn())
             {
                 ModLog.Every("ScreenCapturePipeline.EnsureFitTexture:394", LogSeconds,
-                    $"ScreenCapturePipeline.EnsureFitTexture: returns (line 394) - inputs (width={width}, " +
+                    $"ScreenCapturePipeline.EnsureFitTexture: returns - inputs (width={width}, " +
                     $"height={height})");
             }
 
@@ -109,7 +109,7 @@ internal sealed partial class ScreenCapturePipeline : IDisposable
             if (RuleLog.IsOn())
             {
                 ModLog.Every("ScreenCapturePipeline.DescribeTextures:453", LogSeconds,
-                    $"ScreenCapturePipeline.DescribeTextures: returns \"captureTexture=none\" (line 453) - when " +
+                    $"ScreenCapturePipeline.DescribeTextures: returns \"captureTexture=none\" - when " +
                     $"_fullResTexture == null: _fullResTexture={_fullResTexture}");
             }
 
@@ -134,7 +134,7 @@ internal sealed partial class ScreenCapturePipeline : IDisposable
             if (RuleLog.IsOn())
             {
                 ModLog.Every("ScreenCapturePipeline.DescribeTextures:468", LogSeconds,
-                    $"ScreenCapturePipeline.DescribeTextures: returns {describeTextures} (line 468)");
+                    $"ScreenCapturePipeline.DescribeTextures: returns {describeTextures}");
             }
 
             return describeTextures;

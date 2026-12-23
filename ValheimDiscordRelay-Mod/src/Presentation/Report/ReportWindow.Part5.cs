@@ -25,7 +25,7 @@ public sealed partial class ReportWindow
                 if (RuleLog.IsOn())
                 {
                     ModLog.Verbose(
-                        $"ReportWindow.IsInsideButton: returns true (line 250) - inputs (element={element})");
+                        $"ReportWindow.IsInsideButton: returns true - inputs (element={element})");
                 }
 
                 return true;
@@ -37,7 +37,7 @@ public sealed partial class ReportWindow
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Verbose($"ReportWindow.IsInsideButton: returns false (line 255) - inputs (element={element})");
+                ModLog.Verbose($"ReportWindow.IsInsideButton: returns false - inputs (element={element})");
             }
 
             return false;
@@ -56,7 +56,7 @@ public sealed partial class ReportWindow
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Verbose($"ReportWindow.OnGripPointerDown: returns (line 263) - inputs (evt={evt})");
+                ModLog.Verbose($"ReportWindow.OnGripPointerDown: returns - inputs (evt={evt})");
             }
 
             return;
@@ -81,7 +81,7 @@ public sealed partial class ReportWindow
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Verbose($"ReportWindow.OnGripPointerMove: returns (line 277) - inputs (evt={evt})");
+                ModLog.Verbose($"ReportWindow.OnGripPointerMove: returns - inputs (evt={evt})");
             }
 
             return;
@@ -130,7 +130,7 @@ public sealed partial class ReportWindow
             if (RuleLog.IsOn())
             {
                 ModLog.Every("ReportWindow.FinishResize:313", LogSeconds,
-                    $"ReportWindow.FinishResize: returns (line 313) - when !_resizing: _resizing={_resizing}");
+                    $"ReportWindow.FinishResize: returns - when !_resizing: _resizing={_resizing}");
             }
 
             return;

@@ -81,7 +81,7 @@ internal static class ScreenshotHubPage
                 if (RuleLog.IsOn())
                 {
                     ModLog.Every("ScreenshotHubPage.Build:52", LogSeconds,
-                        $"ScreenshotHubPage.Build: returns {build} (line 52)");
+                        $"ScreenshotHubPage.Build: returns {build}");
                 }
 
                 return build;
@@ -111,7 +111,7 @@ internal static class ScreenshotHubPage
             if (RuleLog.IsOn())
             {
                 ModLog.Every("ScreenshotHubPage.Build:66", LogSeconds,
-                    $"ScreenshotHubPage.Build: returns {buildResult} (line 66)");
+                    $"ScreenshotHubPage.Build: returns {buildResult}");
             }
 
             return buildResult;
@@ -142,7 +142,7 @@ internal static class ScreenshotHubPage
             int visibleButtonCount = count;
             if (RuleLog.IsOn())
             {
-                ModLog.Verbose($"ScreenshotHubPage.VisibleButtonCount: returns {visibleButtonCount} (line 83)");
+                ModLog.Verbose($"ScreenshotHubPage.VisibleButtonCount: returns {visibleButtonCount}");
             }
 
             return visibleButtonCount;
@@ -189,7 +189,7 @@ internal static class ScreenshotHubPage
             if (RuleLog.IsOn())
             {
                 ModLog.Every("ScreenshotHubPage.KeyText:103", LogSeconds,
-                    $"ScreenshotHubPage.KeyText: returns {keyText} (line 103)");
+                    $"ScreenshotHubPage.KeyText: returns {keyText}");
             }
 
             return keyText;

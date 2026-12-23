@@ -139,7 +139,7 @@ internal sealed class ScreenshotSceneHider
             if (RuleLog.IsOn())
             {
                 ModLog.Every("ScreenshotSceneHider.HidePlayer:109", LogSeconds,
-                    $"ScreenshotSceneHider.HidePlayer: returns (line 109) - when player == null: player={player}");
+                    $"ScreenshotSceneHider.HidePlayer: returns - when player == null: player={player}");
             }
 
             return;

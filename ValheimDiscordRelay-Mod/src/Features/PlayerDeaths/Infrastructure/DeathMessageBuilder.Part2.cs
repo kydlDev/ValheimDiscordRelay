@@ -33,7 +33,7 @@ internal static partial class DeathMessageBuilder
             if (RuleLog.IsOn())
             {
                 ModLog.Every("DeathMessageBuilder.WrapForDiscord:332", LogSeconds,
-                    $"DeathMessageBuilder.WrapForDiscord: returns {wrapForDiscord} (line 332)");
+                    $"DeathMessageBuilder.WrapForDiscord: returns {wrapForDiscord}");
             }
 
             return wrapForDiscord;
@@ -46,7 +46,7 @@ internal static partial class DeathMessageBuilder
             if (RuleLog.IsOn())
             {
                 ModLog.Every("DeathMessageBuilder.WrapForDiscord:336", LogSeconds,
-                    $"DeathMessageBuilder.WrapForDiscord: returns {wrapForDiscordResult} (line 336)");
+                    $"DeathMessageBuilder.WrapForDiscord: returns {wrapForDiscordResult}");
             }
 
             return wrapForDiscordResult;
@@ -65,7 +65,7 @@ internal static partial class DeathMessageBuilder
             if (RuleLog.IsOn())
             {
                 ModLog.Every("DeathMessageBuilder.FindLastHitField:347", LogSeconds,
-                    $"DeathMessageBuilder.FindLastHitField: returns {findLastHitField} (line 347)");
+                    $"DeathMessageBuilder.FindLastHitField: returns {findLastHitField}");
             }
 
             return findLastHitField;
@@ -85,7 +85,7 @@ internal static partial class DeathMessageBuilder
             if (RuleLog.IsOn())
             {
                 ModLog.Every("DeathMessageBuilder.FindLastHitField:370", LogSeconds,
-                    $"DeathMessageBuilder.FindLastHitField: returns {findLastHitFieldResult} (line 370)");
+                    $"DeathMessageBuilder.FindLastHitField: returns {findLastHitFieldResult}");
             }
 
             return findLastHitFieldResult;
@@ -110,7 +110,7 @@ internal static partial class DeathMessageBuilder
             if (RuleLog.IsOn())
             {
                 ModLog.Every("DeathMessageBuilder.GetNativeLastHit:382", LogSeconds,
-                    $"DeathMessageBuilder.GetNativeLastHit: returns null (line 382) - inputs " +
+                    $"DeathMessageBuilder.GetNativeLastHit: returns null - inputs " +
                     $"(playerObject={playerObject})");
             }
 
@@ -125,7 +125,7 @@ internal static partial class DeathMessageBuilder
                 if (RuleLog.IsOn())
                 {
                     ModLog.Every("DeathMessageBuilder.GetNativeLastHit:387", LogSeconds,
-                        $"DeathMessageBuilder.GetNativeLastHit: returns {getNativeLastHit} (line 387)");
+                        $"DeathMessageBuilder.GetNativeLastHit: returns {getNativeLastHit}");
                 }
 
                 return getNativeLastHit;
@@ -143,7 +143,7 @@ internal static partial class DeathMessageBuilder
                 if (RuleLog.IsOn())
                 {
                     ModLog.Every("DeathMessageBuilder.GetNativeLastHit:392", LogSeconds,
-                        $"DeathMessageBuilder.GetNativeLastHit: returns null (line 392) - inputs " +
+                        $"DeathMessageBuilder.GetNativeLastHit: returns null - inputs " +
                         $"(playerObject={playerObject})");
                 }
 

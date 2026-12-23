@@ -36,7 +36,7 @@ public sealed partial class ReportWindow
             {
                 ModLog.Every("ReportWindow.StatusText:254", LogSeconds,
                     $"ReportWindow.StatusText: returns \"The server admin has turned off the in-game weekly " +
-                    $"report.\" (line 254) - inputs (status={status})");
+                    $"report.\" - inputs (status={status})");
             }
 
             return Loc.T("vdr_report_admin_off");
@@ -47,7 +47,7 @@ public sealed partial class ReportWindow
             if (RuleLog.IsOn())
             {
                 ModLog.Every("ReportWindow.StatusText:256", LogSeconds,
-                    $"ReportWindow.StatusText: returns {statusText} (line 256)");
+                    $"ReportWindow.StatusText: returns {statusText}");
             }
 
             return statusText;
@@ -92,7 +92,7 @@ public sealed partial class ReportWindow
             if (RuleLog.IsOn())
             {
                 ModLog.Every("ReportWindow.ReportFailure:279", LogSeconds,
-                    $"ReportWindow.ReportFailure: returns (line 279) - inputs (ex={ex})");
+                    $"ReportWindow.ReportFailure: returns - inputs (ex={ex})");
             }
 
             return;
@@ -139,7 +139,7 @@ public sealed partial class ReportWindow
             if (RuleLog.IsOn())
             {
                 ModLog.Every("ReportWindow.OnTabClicked:307", LogSeconds,
-                    $"ReportWindow.OnTabClicked: returns (line 307) - inputs (tab={tab})");
+                    $"ReportWindow.OnTabClicked: returns - inputs (tab={tab})");
             }
 
             return;

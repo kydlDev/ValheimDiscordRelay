@@ -26,7 +26,7 @@ internal sealed class WeeklyReportFeature : IFeature
             bool isEnabled = Functions.IsOn(ModSettings.On, ReportConfig.Enabled != null && ReportConfig.Enabled.Value);
             if (RuleLog.IsOn())
             {
-                ModLog.Verbose($"WeeklyReportFeature.IsEnabled: returns {isEnabled} (line 24)");
+                ModLog.Verbose($"WeeklyReportFeature.IsEnabled: returns {isEnabled}");
             }
 
             return isEnabled;

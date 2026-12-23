@@ -92,7 +92,7 @@ internal sealed partial class ClientCaptureService
             if (RuleLog.IsOn())
             {
                 ModLog.Every("ClientCaptureService.TickClip:80", LogSeconds,
-                    $"ClientCaptureService.TickClip: returns (line 80) - when !ClipConfig.Active: " +
+                    $"ClientCaptureService.TickClip: returns - when !ClipConfig.Active: " +
                     $"ClipConfig.Active={ClipConfig.Active}");
             }
 
@@ -104,7 +104,7 @@ internal sealed partial class ClientCaptureService
             if (RuleLog.IsOn())
             {
                 ModLog.Every("ClientCaptureService.TickClip:83", LogSeconds,
-                    $"ClientCaptureService.TickClip: returns (line 83) - when " +
+                    $"ClientCaptureService.TickClip: returns - when " +
                     $"!IsHotkeyComboDown(ClipConfig.Key.Value): ClipConfig.Key.Value={ClipConfig.Key.Value}");
             }
 
@@ -117,7 +117,7 @@ internal sealed partial class ClientCaptureService
             if (RuleLog.IsOn())
             {
                 ModLog.Every("ClientCaptureService.TickClip:87", LogSeconds,
-                    $"ClientCaptureService.TickClip: returns (line 87) - typing in game: " +
+                    $"ClientCaptureService.TickClip: returns - typing in game: " +
                     $"{ClientTextUtils.IsTypingInGame()}");
             }
 
@@ -146,7 +146,7 @@ internal sealed partial class ClientCaptureService
             if (RuleLog.IsOn())
             {
                 ModLog.Every("ClientCaptureService.IsHotkeyComboDown:102", LogSeconds,
-                    $"ClientCaptureService.IsHotkeyComboDown: returns false (line 102) - inputs (shortcut={shortcut})");
+                    $"ClientCaptureService.IsHotkeyComboDown: returns false - inputs (shortcut={shortcut})");
             }
 
             return false;
@@ -173,7 +173,7 @@ internal sealed partial class ClientCaptureService
             if (RuleLog.IsOn())
             {
                 ModLog.Every("ClientCaptureService.IsHotkeyComboDown:116", LogSeconds,
-                    $"ClientCaptureService.IsHotkeyComboDown: returns {isHotkeyComboDown} (line 116)");
+                    $"ClientCaptureService.IsHotkeyComboDown: returns {isHotkeyComboDown}");
             }
 
             return isHotkeyComboDown;
@@ -195,7 +195,7 @@ internal sealed partial class ClientCaptureService
             if (RuleLog.IsOn())
             {
                 ModLog.Verbose(
-                    $"ClientCaptureService.RequestClip: returns false (line 131) - when !ClipConfig.Active: " +
+                    $"ClientCaptureService.RequestClip: returns false - when !ClipConfig.Active: " +
                     $"ClipConfig.Active={ClipConfig.Active}");
             }
 
@@ -207,7 +207,7 @@ internal sealed partial class ClientCaptureService
             bool requestClip = _clipRecording;
             if (RuleLog.IsOn())
             {
-                ModLog.Verbose($"ClientCaptureService.RequestClip: returns {requestClip} (line 134)");
+                ModLog.Verbose($"ClientCaptureService.RequestClip: returns {requestClip}");
             }
 
             return requestClip;
@@ -262,7 +262,7 @@ internal sealed partial class ClientCaptureService
         if (RuleLog.IsOn())
         {
             ModLog.Every("ClientCaptureService.CanBeginClip", LogSeconds,
-                $"ClientCaptureService.CanBeginClip: returns {can} (line 150) - quit={QuitRequested}");
+                $"ClientCaptureService.CanBeginClip: returns {can} - quit={QuitRequested}");
         }
 
         return can;

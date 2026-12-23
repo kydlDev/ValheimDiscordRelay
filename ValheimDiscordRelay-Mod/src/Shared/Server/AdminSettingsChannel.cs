@@ -38,14 +38,14 @@ internal static class AdminOnly
             ConfigEntry<T> bind = Bind(section, key, defaultValue, new ConfigDescription(description));
             if (RuleLog.IsOn())
             {
-                ModLog.Verbose($"AdminOnly.Bind: returns {bind} (line 41)");
+                ModLog.Verbose($"AdminOnly.Bind: returns {bind}");
             }
 
             {
                 ConfigEntry<T> bindResult = bind;
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Verbose($"AdminOnly.Bind: returns {bindResult} (line 44)");
+                    ModLog.Verbose($"AdminOnly.Bind: returns {bindResult}");
                 }
 
                 return bindResult;
@@ -69,14 +69,14 @@ internal static class AdminOnly
             ConfigEntry<T> bind = entry;
             if (RuleLog.IsOn())
             {
-                ModLog.Verbose($"AdminOnly.Bind: returns {bind} (line 64)");
+                ModLog.Verbose($"AdminOnly.Bind: returns {bind}");
             }
 
             {
                 ConfigEntry<T> bindResult = bind;
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Verbose($"AdminOnly.Bind: returns {bindResult} (line 67)");
+                    ModLog.Verbose($"AdminOnly.Bind: returns {bindResult}");
                 }
 
                 return bindResult;
@@ -147,14 +147,14 @@ internal static partial class AdminSettingsChannel
             if (RuleLog.IsOn())
             {
                 ModLog.Every("AdminSettingsChannel.ServerUid:77", LogSeconds,
-                    $"AdminSettingsChannel.ServerUid: returns {serverUid} (line 134)");
+                    $"AdminSettingsChannel.ServerUid: returns {serverUid}");
             }
 
             {
                 long serverUidResult = serverUid;
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Verbose($"AdminSettingsChannel.ServerUid: returns {serverUidResult} (line 137)");
+                    ModLog.Verbose($"AdminSettingsChannel.ServerUid: returns {serverUidResult}");
                 }
 
                 return serverUidResult;
@@ -190,14 +190,14 @@ internal static partial class AdminSettingsChannel
             if (RuleLog.IsOn())
             {
                 ModLog.Verbose(
-                    $"AdminSettingsChannel.OnSettingChanged: returns (line 169) - inputs (sender={sender}, e={e})");
+                    $"AdminSettingsChannel.OnSettingChanged: returns - inputs (sender={sender}, e={e})");
             }
 
             {
                 if (RuleLog.IsOn())
                 {
                     ModLog.Verbose(
-                        $"AdminSettingsChannel.OnSettingChanged: returns (line 172) - inputs (sender={sender}, e={e})");
+                        $"AdminSettingsChannel.OnSettingChanged: returns - inputs (sender={sender}, e={e})");
                 }
 
                 return;
@@ -223,7 +223,7 @@ internal static partial class AdminSettingsChannel
             if (RuleLog.IsOn())
             {
                 ModLog.Every("AdminSettingsChannel.Register:109", LogSeconds,
-                    $"AdminSettingsChannel.Register: returns (line 194) - when rpc == null || rpc == _registeredRpc: " +
+                    $"AdminSettingsChannel.Register: returns - when rpc == null || rpc == _registeredRpc: " +
                     $"rpc={rpc}, _registeredRpc={_registeredRpc}");
             }
 
@@ -325,14 +325,14 @@ internal static partial class AdminSettingsChannel
                 if (RuleLog.IsOn())
                 {
                     ModLog.Every("AdminSettingsChannel.TakeDirty:158", LogSeconds,
-                        $"AdminSettingsChannel.TakeDirty: returns {takeDirty} (line 282)");
+                        $"AdminSettingsChannel.TakeDirty: returns {takeDirty}");
                 }
 
                 {
                     List<ConfigEntryBase> takeDirtyResult = takeDirty;
                     if (RuleLog.IsOn())
                     {
-                        ModLog.Verbose($"AdminSettingsChannel.TakeDirty: returns {takeDirtyResult} (line 285)");
+                        ModLog.Verbose($"AdminSettingsChannel.TakeDirty: returns {takeDirtyResult}");
                     }
 
                     return takeDirtyResult;
@@ -350,14 +350,14 @@ internal static partial class AdminSettingsChannel
             if (RuleLog.IsOn())
             {
                 ModLog.Every("AdminSettingsChannel.Header:167", LogSeconds,
-                    $"AdminSettingsChannel.Header: returns {header} (line 299)");
+                    $"AdminSettingsChannel.Header: returns {header}");
             }
 
             {
                 ZPackage headerResult = header;
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Verbose($"AdminSettingsChannel.Header: returns {headerResult} (line 302)");
+                    ModLog.Verbose($"AdminSettingsChannel.Header: returns {headerResult}");
                 }
 
                 return headerResult;
@@ -385,14 +385,14 @@ internal static partial class AdminSettingsChannel
             if (RuleLog.IsOn())
             {
                 ModLog.Every("AdminSettingsChannel.Pack:180", LogSeconds,
-                    $"AdminSettingsChannel.Pack: returns {pack} (line 326)");
+                    $"AdminSettingsChannel.Pack: returns {pack}");
             }
 
             {
                 ZPackage packResult = pack;
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Verbose($"AdminSettingsChannel.Pack: returns {packResult} (line 329)");
+                    ModLog.Verbose($"AdminSettingsChannel.Pack: returns {packResult}");
                 }
 
                 return packResult;
@@ -411,7 +411,7 @@ internal static partial class AdminSettingsChannel
             string idResult = e.Definition.Section + "/" + e.Definition.Key;
             if (RuleLog.IsOn())
             {
-                ModLog.Verbose($"AdminSettingsChannel.Id: returns {idResult} (line 336)");
+                ModLog.Verbose($"AdminSettingsChannel.Id: returns {idResult}");
             }
 
             return idResult;
@@ -429,7 +429,7 @@ internal static partial class AdminSettingsChannel
                 if (RuleLog.IsOn())
                 {
                     ModLog.Verbose(
-                        $"AdminSettingsChannel.OnGet: returns (line 350) - inputs (sender={sender}, " +
+                        $"AdminSettingsChannel.OnGet: returns - inputs (sender={sender}, " +
                         $"package={package})");
                 }
 
@@ -437,7 +437,7 @@ internal static partial class AdminSettingsChannel
                     if (RuleLog.IsOn())
                     {
                         ModLog.Verbose(
-                            $"AdminSettingsChannel.OnGet: returns (line 354) - inputs (sender={sender}, " +
+                            $"AdminSettingsChannel.OnGet: returns - inputs (sender={sender}, " +
                             $"package={package})");
                     }
 
@@ -462,7 +462,7 @@ internal static partial class AdminSettingsChannel
                 if (RuleLog.IsOn())
                 {
                     ModLog.Verbose(
-                        $"AdminSettingsChannel.OnSet: returns (line 374) - inputs (sender={sender}, " +
+                        $"AdminSettingsChannel.OnSet: returns - inputs (sender={sender}, " +
                         $"package={package})");
                 }
 
@@ -470,7 +470,7 @@ internal static partial class AdminSettingsChannel
                     if (RuleLog.IsOn())
                     {
                         ModLog.Verbose(
-                            $"AdminSettingsChannel.OnSet: returns (line 378) - inputs (sender={sender}, " +
+                            $"AdminSettingsChannel.OnSet: returns - inputs (sender={sender}, " +
                             $"package={package})");
                     }
 
@@ -503,14 +503,14 @@ internal static partial class AdminSettingsChannel
             bool acceptsFrom = package.ReadInt() == ProtocolVersion;
             if (RuleLog.IsOn())
             {
-                ModLog.Verbose($"AdminSettingsChannel.AcceptsFrom: returns {acceptsFrom} (line 406)");
+                ModLog.Verbose($"AdminSettingsChannel.AcceptsFrom: returns {acceptsFrom}");
             }
 
             {
                 bool acceptsFromResult = acceptsFrom;
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Verbose($"AdminSettingsChannel.AcceptsFrom: returns {acceptsFromResult} (line 409)");
+                    ModLog.Verbose($"AdminSettingsChannel.AcceptsFrom: returns {acceptsFromResult}");
                 }
 
                 return acceptsFromResult;

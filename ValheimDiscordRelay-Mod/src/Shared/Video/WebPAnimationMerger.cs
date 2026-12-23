@@ -56,7 +56,7 @@ internal static class WebPAnimationMerger
         if (RuleLog.IsOn())
         {
             RuleLog.Verbose(
-                $"WebPAnimationMerger.TryMerge: returns {ok} (line 94) - inputs (parts={parts}, output={output}, " +
+                $"WebPAnimationMerger.TryMerge: returns {ok} - inputs (parts={parts}, output={output}, " +
                 $"error={error})");
         }
 
@@ -85,7 +85,7 @@ internal static class WebPAnimationMerger
 
         if (RuleLog.IsOn())
         {
-            RuleLog.Verbose($"WebPAnimationMerger.MergeAll: returns {error} (line 118) - output={output}");
+            RuleLog.Verbose($"WebPAnimationMerger.MergeAll: returns {error} - output={output}");
         }
 
         return error;
@@ -124,7 +124,7 @@ internal static class WebPAnimationMerger
 
         if (RuleLog.IsOn())
         {
-            RuleLog.Verbose($"WebPAnimationMerger.ReadPart: returns {error} (line 156) - part={p}");
+            RuleLog.Verbose($"WebPAnimationMerger.ReadPart: returns {error} - part={p}");
         }
 
         return error;
@@ -136,7 +136,7 @@ internal static class WebPAnimationMerger
                      HasTag(data, ChunkHeaderBytes, "WEBP");
         if (RuleLog.IsOn())
         {
-            RuleLog.Verbose($"WebPAnimationMerger.HasWebPHeader: returns {valid} (line 167) - bytes={data.Length}");
+            RuleLog.Verbose($"WebPAnimationMerger.HasWebPHeader: returns {valid} - bytes={data.Length}");
         }
 
         return valid;
@@ -147,7 +147,7 @@ internal static class WebPAnimationMerger
         bool same = string.Equals(TagAt(data, offset), tag, StringComparison.Ordinal);
         if (RuleLog.IsOn())
         {
-            RuleLog.Verbose($"WebPAnimationMerger.HasTag: returns {same} (line 177) - offset={offset}, tag={tag}");
+            RuleLog.Verbose($"WebPAnimationMerger.HasTag: returns {same} - offset={offset}, tag={tag}");
         }
 
         return same;
@@ -161,7 +161,7 @@ internal static class WebPAnimationMerger
         });
         if (RuleLog.IsOn())
         {
-            RuleLog.Verbose($"WebPAnimationMerger.TagAt: returns {tag} (line 190) - offset={offset}");
+            RuleLog.Verbose($"WebPAnimationMerger.TagAt: returns {tag} - offset={offset}");
         }
 
         return tag;
@@ -202,7 +202,7 @@ internal static class WebPAnimationMerger
 
         if (RuleLog.IsOn())
         {
-            RuleLog.Verbose($"WebPAnimationMerger.ReadChunks: returns {error} (line 226) - part={p}");
+            RuleLog.Verbose($"WebPAnimationMerger.ReadChunks: returns {error} - part={p}");
         }
 
         return error;
@@ -224,11 +224,14 @@ internal static class WebPAnimationMerger
                 AddFrame(data, pos, size, state);
                 scan.Frames++;
                 break;
+            default:
+                // every other chunk (colour profile, camera data) is left out of the joined file
+                break;
         }
 
         if (RuleLog.IsOn())
         {
-            RuleLog.Verbose($"WebPAnimationMerger.ReadChunk: returns {error} (line 253) - part={p}, pos={pos}");
+            RuleLog.Verbose($"WebPAnimationMerger.ReadChunk: returns {error} - part={p}, pos={pos}");
         }
 
         return error;
@@ -254,7 +257,7 @@ internal static class WebPAnimationMerger
 
         if (RuleLog.IsOn())
         {
-            RuleLog.Verbose($"WebPAnimationMerger.ReadHeaderChunk: returns {error} (line 277) - part={p}, size={size}");
+            RuleLog.Verbose($"WebPAnimationMerger.ReadHeaderChunk: returns {error} - part={p}, size={size}");
         }
 
         return error;
@@ -283,7 +286,7 @@ internal static class WebPAnimationMerger
 
         if (RuleLog.IsOn())
         {
-            RuleLog.Verbose($"WebPAnimationMerger.CheckCanvas: returns {error} (line 304) - size={width}x{height}");
+            RuleLog.Verbose($"WebPAnimationMerger.CheckCanvas: returns {error} - size={width}x{height}");
         }
 
         return error;
@@ -332,7 +335,7 @@ internal static class WebPAnimationMerger
             : null;
         if (RuleLog.IsOn())
         {
-            RuleLog.Verbose($"WebPAnimationMerger.CheckSize: returns {error} (line 352) - riffPayload={riffPayload}");
+            RuleLog.Verbose($"WebPAnimationMerger.CheckSize: returns {error} - riffPayload={riffPayload}");
         }
 
         return error;
@@ -387,7 +390,7 @@ internal static class WebPAnimationMerger
                                  (data[offset + 3] << BitsPerThreeBytes));
         if (RuleLog.IsOn())
         {
-            RuleLog.Verbose($"WebPAnimationMerger.ReadUInt32: returns {readUInt32} (line 405) - offset={offset}");
+            RuleLog.Verbose($"WebPAnimationMerger.ReadUInt32: returns {readUInt32} - offset={offset}");
         }
 
         return readUInt32;
@@ -399,7 +402,7 @@ internal static class WebPAnimationMerger
                          (data[offset + ThirdByte] << BitsPerTwoBytes);
         if (RuleLog.IsOn())
         {
-            RuleLog.Verbose($"WebPAnimationMerger.ReadUInt24: returns {readUInt24} (line 416) - offset={offset}");
+            RuleLog.Verbose($"WebPAnimationMerger.ReadUInt24: returns {readUInt24} - offset={offset}");
         }
 
         return readUInt24;

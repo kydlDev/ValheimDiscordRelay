@@ -45,7 +45,7 @@ public sealed partial class ReportWindow
             if (RuleLog.IsOn())
             {
                 ModLog.Every("ReportWindow.BuildMobsKilled:41", LogSeconds,
-                    $"ReportWindow.BuildMobsKilled: returns true (line 41) - returns {true}");
+                    $"ReportWindow.BuildMobsKilled: returns true - returns {true}");
             }
 
             return true;
@@ -129,7 +129,7 @@ public sealed partial class ReportWindow
         if (RuleLog.IsOn())
         {
             ModLog.Every("ReportWindow.UsableMobHit", LogSeconds,
-                $"ReportWindow.UsableMobHit: returns {usable} (line 101) - key={key}, details={details}");
+                $"ReportWindow.UsableMobHit: returns {usable} - key={key}, details={details}");
         }
 
         return usable;
@@ -167,7 +167,7 @@ public sealed partial class ReportWindow
         if (RuleLog.IsOn())
         {
             ModLog.Every("ReportWindow.NameColumnWidth", LogSeconds,
-                $"ReportWindow.NameColumnWidth: returns {width} (line 80) - rows={top.Length}");
+                $"ReportWindow.NameColumnWidth: returns {width} - rows={top.Length}");
         }
 
         return width;
@@ -192,7 +192,7 @@ public sealed partial class ReportWindow
         if (RuleLog.IsOn())
         {
             ModLog.Every("ReportWindow.RowStyle", LogSeconds,
-                $"ReportWindow.RowStyle: returns {style} (line 90) - index={index}");
+                $"ReportWindow.RowStyle: returns {style} - index={index}");
         }
 
         return style;
@@ -212,7 +212,7 @@ public sealed partial class ReportWindow
         if (RuleLog.IsOn())
         {
             ModLog.Every("ReportWindow.NamedIn", LogSeconds,
-                $"ReportWindow.NamedIn: returns {named} (line 120) - key={key}, details={details}");
+                $"ReportWindow.NamedIn: returns {named} - key={key}, details={details}");
         }
 
         return named;
@@ -235,7 +235,7 @@ public sealed partial class ReportWindow
             if (RuleLog.IsOn())
             {
                 ModLog.Every("ReportWindow.MobsKilledContentHeight:110", LogSeconds,
-                    $"ReportWindow.MobsKilledContentHeight: returns {mobsKilledContentHeight} (line 110)");
+                    $"ReportWindow.MobsKilledContentHeight: returns {mobsKilledContentHeight}");
             }
 
             return mobsKilledContentHeight;
@@ -254,7 +254,7 @@ public sealed partial class ReportWindow
             if (RuleLog.IsOn())
             {
                 ModLog.Every("ReportWindow.MobsTableHeight:116", LogSeconds,
-                    $"ReportWindow.MobsTableHeight: returns {mobsTableHeight} (line 116)");
+                    $"ReportWindow.MobsTableHeight: returns {mobsTableHeight}");
             }
 
             return mobsTableHeight;
@@ -273,7 +273,7 @@ public sealed partial class ReportWindow
             if (RuleLog.IsOn())
             {
                 ModLog.Every("ReportWindow.EstimateTextWidth:122", LogSeconds,
-                    $"ReportWindow.EstimateTextWidth: returns {estimateTextWidth} (line 122)");
+                    $"ReportWindow.EstimateTextWidth: returns {estimateTextWidth}");
             }
 
             return estimateTextWidth;
@@ -304,7 +304,7 @@ public sealed partial class ReportWindow
             if (RuleLog.IsOn())
             {
                 ModLog.Every("ReportWindow.BuildKillerMobs:144", LogSeconds,
-                    $"ReportWindow.BuildKillerMobs: returns true (line 144) - returns {true}");
+                    $"ReportWindow.BuildKillerMobs: returns true - returns {true}");
             }
 
             return true;
@@ -391,7 +391,7 @@ public sealed partial class ReportWindow
             if (RuleLog.IsOn())
             {
                 ModLog.Every("ReportWindow.KillerMobsContentHeight:207", LogSeconds,
-                    $"ReportWindow.KillerMobsContentHeight: returns {killerMobsContentHeight} (line 207)");
+                    $"ReportWindow.KillerMobsContentHeight: returns {killerMobsContentHeight}");
             }
 
             return killerMobsContentHeight;

@@ -27,7 +27,7 @@ internal static partial class ReportEmbedBuilder
             if (RuleLog.IsOn())
             {
                 ModLog.Every("ReportEmbedBuilder.FormatFinishingHit:304", LogSeconds,
-                    $"ReportEmbedBuilder.FormatFinishingHit: returns \"-\" (line 304) - inputs (hit={hit})");
+                    $"ReportEmbedBuilder.FormatFinishingHit: returns \"-\" - inputs (hit={hit})");
             }
 
             return "-";
@@ -39,7 +39,7 @@ internal static partial class ReportEmbedBuilder
             if (RuleLog.IsOn())
             {
                 ModLog.Every("ReportEmbedBuilder.FormatFinishingHit:306", LogSeconds,
-                    $"ReportEmbedBuilder.FormatFinishingHit: returns {formatFinishingHit} (line 306)");
+                    $"ReportEmbedBuilder.FormatFinishingHit: returns {formatFinishingHit}");
             }
 
             return formatFinishingHit;

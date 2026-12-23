@@ -125,7 +125,7 @@ internal static class PlayerDeathStatePatch
                 if (RuleLog.IsOn())
                 {
                     ModLog.Every("PlayerDeathStatePatch.Postfix:86", LogSeconds,
-                        $"PlayerDeathStatePatch.Postfix: returns (line 86) - inputs (__instance={__instance})");
+                        $"PlayerDeathStatePatch.Postfix: returns - inputs (__instance={__instance})");
                 }
 
                 return;
@@ -168,7 +168,7 @@ internal static class PlayerOnDeathPatch
                 if (RuleLog.IsOn())
                 {
                     ModLog.Every("PlayerOnDeathPatch.Prefix:109", LogSeconds,
-                        $"PlayerOnDeathPatch.Prefix: returns (line 109) - inputs (__instance={__instance})");
+                        $"PlayerOnDeathPatch.Prefix: returns - inputs (__instance={__instance})");
                 }
 
                 return;
@@ -209,7 +209,7 @@ internal static class PlayerDamagePatch
                 if (RuleLog.IsOn())
                 {
                     ModLog.Every("PlayerDamagePatch.Postfix:130", LogSeconds,
-                        $"PlayerDamagePatch.Postfix: returns (line 130) - inputs (__instance={__instance}, hit={hit})");
+                        $"PlayerDamagePatch.Postfix: returns - inputs (__instance={__instance}, hit={hit})");
                 }
 
                 return;

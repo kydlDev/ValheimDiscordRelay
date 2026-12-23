@@ -130,7 +130,7 @@ internal sealed partial class ClientCaptureService
         if (RuleLog.IsOn())
         {
             ModLog.Every("ClientCaptureService.ReadbackStyleFor", LogSeconds,
-                $"ClientCaptureService.ReadbackStyleFor: returns {style} (line 100) - inputs (strategy={strategy})");
+                $"ClientCaptureService.ReadbackStyleFor: returns {style} - inputs (strategy={strategy})");
         }
 
         return style;
@@ -368,7 +368,7 @@ internal sealed partial class ClientCaptureService
         if (RuleLog.IsOn())
         {
             ModLog.Every("ClientCaptureService.UsableBufferedFrame", LogSeconds,
-                $"ClientCaptureService.UsableBufferedFrame: returns {usable} (line 180) - problem={problem}");
+                $"ClientCaptureService.UsableBufferedFrame: returns {usable} - problem={problem}");
         }
 
         return usable;
@@ -453,7 +453,7 @@ internal sealed partial class ClientCaptureService
                 if (RuleLog.IsOn())
                 {
                     ModLog.Every("ClientCaptureService.GetNewestBufferedFrame:247", LogSeconds,
-                        $"ClientCaptureService.GetNewestBufferedFrame: returns {getNewestBufferedFrame} (line 247)");
+                        $"ClientCaptureService.GetNewestBufferedFrame: returns {getNewestBufferedFrame}");
                 }
 
                 return getNewestBufferedFrame;

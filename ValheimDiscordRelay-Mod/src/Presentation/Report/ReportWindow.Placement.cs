@@ -83,7 +83,7 @@ public sealed partial class ReportWindow
                 if (RuleLog.IsOn())
                 {
                     ModLog.Every("ReportWindow.SavePreferredSize:72", LogSeconds,
-                        $"ReportWindow.SavePreferredSize: returns (line 72) - when widthEntry == null || heightEntry " +
+                        $"ReportWindow.SavePreferredSize: returns - when widthEntry == null || heightEntry " +
                         $"== null: widthEntry={widthEntry}, heightEntry={heightEntry}");
                 }
 
@@ -98,7 +98,7 @@ public sealed partial class ReportWindow
                 if (RuleLog.IsOn())
                 {
                     ModLog.Every("ReportWindow.SavePreferredSize:78", LogSeconds,
-                        $"ReportWindow.SavePreferredSize: returns (line 78) - when " +
+                        $"ReportWindow.SavePreferredSize: returns - when " +
                         $"Mathf.Approximately(widthEntry.Value, width) && Mathf.Approximately(heightEntry.: " +
                         $"widthEntry.Value={widthEntry.Value}, width={width}, heightEntry.Value={heightEntry.Value}, " +
                         $"height={height}");
@@ -146,7 +146,7 @@ public sealed partial class ReportWindow
             if (RuleLog.IsOn())
             {
                 ModLog.Every("ReportWindow.TabIsRankings:110", LogSeconds,
-                    $"ReportWindow.TabIsRankings: returns {tabIsRankings} (line 110)");
+                    $"ReportWindow.TabIsRankings: returns {tabIsRankings}");
             }
 
             return tabIsRankings;
@@ -215,7 +215,7 @@ public sealed partial class ReportWindow
             if (RuleLog.IsOn())
             {
                 ModLog.Every("ReportWindow.RequiredHeight:153", LogSeconds,
-                    $"ReportWindow.RequiredHeight: returns {requiredHeight} (line 153)");
+                    $"ReportWindow.RequiredHeight: returns {requiredHeight}");
             }
 
             return requiredHeight;
@@ -228,7 +228,7 @@ public sealed partial class ReportWindow
             if (RuleLog.IsOn())
             {
                 ModLog.Every("ReportWindow.RequiredHeight:157", LogSeconds,
-                    $"ReportWindow.RequiredHeight: returns {requiredHeightResult} (line 157)");
+                    $"ReportWindow.RequiredHeight: returns {requiredHeightResult}");
             }
 
             return requiredHeightResult;
@@ -289,7 +289,7 @@ public sealed partial class ReportWindow
             if (RuleLog.IsOn())
             {
                 ModLog.Every("ReportWindow.GetScale:203", LogSeconds,
-                    $"ReportWindow.GetScale: returns {clamp} (line 203)");
+                    $"ReportWindow.GetScale: returns {clamp}");
             }
 
             return clamp;
@@ -300,7 +300,7 @@ public sealed partial class ReportWindow
             if (RuleLog.IsOn())
             {
                 ModLog.Every("ReportWindow.GetScale:205", LogSeconds,
-                    $"ReportWindow.GetScale: returns {getScale} (line 205)");
+                    $"ReportWindow.GetScale: returns {getScale}");
             }
 
             return getScale;
@@ -320,7 +320,7 @@ public sealed partial class ReportWindow
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Verbose($"ReportWindow.OnTitlePointerDown: returns (line 214) - inputs (evt={evt})");
+                ModLog.Verbose($"ReportWindow.OnTitlePointerDown: returns - inputs (evt={evt})");
             }
 
             return;
@@ -344,7 +344,7 @@ public sealed partial class ReportWindow
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Verbose($"ReportWindow.OnTitlePointerMove: returns (line 227) - inputs (evt={evt})");
+                ModLog.Verbose($"ReportWindow.OnTitlePointerMove: returns - inputs (evt={evt})");
             }
 
             return;

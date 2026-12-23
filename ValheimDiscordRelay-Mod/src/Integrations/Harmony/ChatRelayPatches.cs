@@ -41,7 +41,7 @@ internal static class ArrivalTextDetector
             if (RuleLog.IsOn())
             {
                 ModLog.Every("ArrivalTextDetector.IsPlayerArrivedShout:24", LogSeconds,
-                    $"ArrivalTextDetector.IsPlayerArrivedShout: returns false (line 24) - inputs (type={type}, " +
+                    $"ArrivalTextDetector.IsPlayerArrivedShout: returns false - inputs (type={type}, " +
                     $"text={text})");
             }
 
@@ -73,7 +73,7 @@ internal static class ArrivalTextDetector
             if (RuleLog.IsOn())
             {
                 ModLog.Every("ArrivalTextDetector.IsPlayerArrivedShout:40", LogSeconds,
-                    $"ArrivalTextDetector.IsPlayerArrivedShout: returns {equals} (line 40)");
+                    $"ArrivalTextDetector.IsPlayerArrivedShout: returns {equals}");
             }
 
             return equals;

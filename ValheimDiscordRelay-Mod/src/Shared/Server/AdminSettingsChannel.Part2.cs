@@ -54,14 +54,14 @@ internal static partial class AdminSettingsChannel
                 if (RuleLog.IsOn())
                 {
                     ModLog.Every("AdminSettingsChannel.IsAdminPeer:249", LogSeconds,
-                        $"AdminSettingsChannel.IsAdminPeer: returns {isAdminPeer} (line 453)");
+                        $"AdminSettingsChannel.IsAdminPeer: returns {isAdminPeer}");
                 }
 
                 {
                     bool isAdminPeerValue = isAdminPeer;
                     if (RuleLog.IsOn())
                     {
-                        ModLog.Verbose($"AdminSettingsChannel.IsAdminPeer: returns {isAdminPeerValue} (line 456)");
+                        ModLog.Verbose($"AdminSettingsChannel.IsAdminPeer: returns {isAdminPeerValue}");
                     }
 
                     return isAdminPeerValue;
@@ -74,14 +74,14 @@ internal static partial class AdminSettingsChannel
                 if (RuleLog.IsOn())
                 {
                     ModLog.Every("AdminSettingsChannel.IsAdminPeer:250", LogSeconds,
-                        $"AdminSettingsChannel.IsAdminPeer: returns {isAdminPeerResult} (line 465)");
+                        $"AdminSettingsChannel.IsAdminPeer: returns {isAdminPeerResult}");
                 }
 
                 {
                     bool isAdminPeer2 = isAdminPeerResult;
                     if (RuleLog.IsOn())
                     {
-                        ModLog.Verbose($"AdminSettingsChannel.IsAdminPeer: returns {isAdminPeer2} (line 468)");
+                        ModLog.Verbose($"AdminSettingsChannel.IsAdminPeer: returns {isAdminPeer2}");
                     }
 
                     return isAdminPeer2;
@@ -99,14 +99,14 @@ internal static partial class AdminSettingsChannel
                 if (RuleLog.IsOn())
                 {
                     ModLog.Every("AdminSettingsChannel.IsAdminPeer:254", LogSeconds,
-                        $"AdminSettingsChannel.IsAdminPeer: returns false (line 482) - inputs (peer={peer})");
+                        $"AdminSettingsChannel.IsAdminPeer: returns false - inputs (peer={peer})");
                 }
 
                 {
                     if (RuleLog.IsOn())
                     {
                         ModLog.Verbose(
-                            $"AdminSettingsChannel.IsAdminPeer: returns false (line 485) - inputs (peer={peer})");
+                            $"AdminSettingsChannel.IsAdminPeer: returns false - inputs (peer={peer})");
                     }
 
                     return false;
@@ -126,7 +126,7 @@ internal static partial class AdminSettingsChannel
                 if (RuleLog.IsOn())
                 {
                     ModLog.Verbose(
-                        $"AdminSettingsChannel.OnValues: returns (line 501) - inputs (sender={sender}, " +
+                        $"AdminSettingsChannel.OnValues: returns - inputs (sender={sender}, " +
                         $"package={package})");
                 }
 
@@ -134,7 +134,7 @@ internal static partial class AdminSettingsChannel
                     if (RuleLog.IsOn())
                     {
                         ModLog.Verbose(
-                            $"AdminSettingsChannel.OnValues: returns (line 505) - inputs (sender={sender}, " +
+                            $"AdminSettingsChannel.OnValues: returns - inputs (sender={sender}, " +
                             $"package={package})");
                     }
 

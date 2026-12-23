@@ -56,7 +56,7 @@ internal sealed class QuotePool
             string pick = _quotes[_recent.Next(_quotes.Length, Rng)];
             if (RuleLog.IsOn())
             {
-                RuleLog.Every("QuotePool.Pick:40", LogSeconds, $"QuotePool.Pick: returns {pick} (line 40)");
+                RuleLog.Every("QuotePool.Pick:40", LogSeconds, $"QuotePool.Pick: returns {pick}");
             }
 
             return pick;

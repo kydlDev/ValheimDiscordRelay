@@ -72,7 +72,7 @@ internal sealed partial class ClientCaptureService
                 if (RuleLog.IsOn())
                 {
                     ModLog.Every("ClientCaptureService.PlanFrameDurations:47", LogSeconds,
-                        $"ClientCaptureService.PlanFrameDurations: returns {planFrameDurations} (line 47)");
+                        $"ClientCaptureService.PlanFrameDurations: returns {planFrameDurations}");
                 }
 
                 return planFrameDurations;
@@ -97,7 +97,7 @@ internal sealed partial class ClientCaptureService
             if (RuleLog.IsOn())
             {
                 ModLog.Every("ClientCaptureService.PlanFrameDurations:60", LogSeconds,
-                    $"ClientCaptureService.PlanFrameDurations: returns {planFrameDurationsResult} (line 60)");
+                    $"ClientCaptureService.PlanFrameDurations: returns {planFrameDurationsResult}");
             }
 
             return planFrameDurationsResult;
@@ -125,7 +125,7 @@ internal sealed partial class ClientCaptureService
                 if (RuleLog.IsOn())
                 {
                     ModLog.Every("ClientCaptureService.GiveDurationToPreviousFrame:74", LogSeconds,
-                        $"ClientCaptureService.GiveDurationToPreviousFrame: returns (line 74) - inputs " +
+                        $"ClientCaptureService.GiveDurationToPreviousFrame: returns - inputs " +
                         $"(staged={staged}, durationMs={durationMs})");
                 }
 
@@ -157,7 +157,7 @@ internal sealed partial class ClientCaptureService
             if (RuleLog.IsOn())
             {
                 ModLog.Every("ClientCaptureService.SumMilliseconds:88", LogSeconds,
-                    $"ClientCaptureService.SumMilliseconds: returns {sumMilliseconds} (line 88)");
+                    $"ClientCaptureService.SumMilliseconds: returns {sumMilliseconds}");
             }
 
             return sumMilliseconds;

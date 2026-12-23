@@ -26,7 +26,7 @@ internal sealed class ChatFeature : IFeature
             bool isEnabled = Functions.IsOn(ModSettings.On, ServerConfig.Enabled != null && ServerConfig.Enabled.Value);
             if (RuleLog.IsOn())
             {
-                ModLog.Verbose($"ChatFeature.IsEnabled: returns {isEnabled} (line 24)");
+                ModLog.Verbose($"ChatFeature.IsEnabled: returns {isEnabled}");
             }
 
             return isEnabled;

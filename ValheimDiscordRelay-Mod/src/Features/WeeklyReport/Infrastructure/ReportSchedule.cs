@@ -48,7 +48,7 @@ internal static class ReportSchedule
                 if (RuleLog.IsOn())
                 {
                     ModLog.Every("DeliveryBatch.NextDueUtc:204", LogSeconds,
-                        $"DeliveryBatch.NextDueUtc: returns {toUniversalTime} (line 204)");
+                        $"DeliveryBatch.NextDueUtc: returns {toUniversalTime}");
                 }
 
                 return toUniversalTime;
@@ -60,7 +60,7 @@ internal static class ReportSchedule
             if (RuleLog.IsOn())
             {
                 ModLog.Every("DeliveryBatch.NextDueUtc:207", LogSeconds,
-                    $"DeliveryBatch.NextDueUtc: returns {addDays} (line 207)");
+                    $"DeliveryBatch.NextDueUtc: returns {addDays}");
             }
 
             return addDays;
@@ -81,7 +81,7 @@ internal static class ReportSchedule
                 if (RuleLog.IsOn())
                 {
                     ModLog.Every("DeliveryBatch.AnyTrue:422", LogSeconds,
-                        $"DeliveryBatch.AnyTrue: returns true (line 422) - inputs (values={values})");
+                        $"DeliveryBatch.AnyTrue: returns true - inputs (values={values})");
                 }
 
                 return true;
@@ -92,7 +92,7 @@ internal static class ReportSchedule
             if (RuleLog.IsOn())
             {
                 ModLog.Every("DeliveryBatch.AnyTrue:425", LogSeconds,
-                    $"DeliveryBatch.AnyTrue: returns false (line 425) - inputs (values={values})");
+                    $"DeliveryBatch.AnyTrue: returns false - inputs (values={values})");
             }
 
             return false;

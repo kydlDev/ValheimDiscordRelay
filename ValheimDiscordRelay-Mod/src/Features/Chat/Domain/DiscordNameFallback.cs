@@ -43,7 +43,7 @@ internal static class DiscordNameFallback
             if (RuleLog.IsOn())
             {
                 RuleLog.Every("DiscordNameFallback.TryBuild:34", LogSeconds,
-                    $"DiscordNameFallback.TryBuild: returns false (line 34) - inputs (username={username}, " +
+                    $"DiscordNameFallback.TryBuild: returns false - inputs (username={username}, " +
                     $"content={content})");
             }
 
@@ -61,7 +61,7 @@ internal static class DiscordNameFallback
             if (RuleLog.IsOn())
             {
                 RuleLog.Every("DiscordNameFallback.TryBuild:41", LogSeconds,
-                    $"DiscordNameFallback.TryBuild: returns true (line 41) - inputs (username={username}, " +
+                    $"DiscordNameFallback.TryBuild: returns true - inputs (username={username}, " +
                     $"content={content})");
             }
 

@@ -196,7 +196,7 @@ internal static partial class ReportStats
                 if (RuleLog.IsOn())
                 {
                     ModLog.Every("BossFight.MarkReportDelivered:170", LogSeconds,
-                        $"BossFight.MarkReportDelivered: returns (line 170) - inputs " +
+                        $"BossFight.MarkReportDelivered: returns - inputs " +
                         $"(periodStartUtc={periodStartUtc})");
                 }
 
@@ -426,7 +426,7 @@ internal static partial class ReportStats
             if (RuleLog.IsOn())
             {
                 ModLog.Every("BossFight.Collecting:320", LogSeconds,
-                    $"BossFight.Collecting: returns {collecting} (line 320)");
+                    $"BossFight.Collecting: returns {collecting}");
             }
 
             return collecting;

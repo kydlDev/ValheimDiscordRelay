@@ -137,7 +137,7 @@ internal static partial class EnglishNames
             if (RuleLog.IsOn())
             {
                 ModLog.Every("EnglishNames.FromGame:68", LogSeconds,
-                    $"EnglishNames.FromGame: returns {toEnglish} (line 68)");
+                    $"EnglishNames.FromGame: returns {toEnglish}");
             }
 
             return toEnglish;
@@ -149,7 +149,7 @@ internal static partial class EnglishNames
             if (RuleLog.IsOn())
             {
                 ModLog.Every("EnglishNames.FromGame:71", LogSeconds,
-                    $"EnglishNames.FromGame: returns {fromGame} (line 71)");
+                    $"EnglishNames.FromGame: returns {fromGame}");
             }
 
             return fromGame;
@@ -161,7 +161,7 @@ internal static partial class EnglishNames
             if (RuleLog.IsOn())
             {
                 ModLog.Every("EnglishNames.FromGame:74", LogSeconds,
-                    $"EnglishNames.FromGame: returns {fromGameResult} (line 74)");
+                    $"EnglishNames.FromGame: returns {fromGameResult}");
             }
 
             return fromGameResult;
@@ -188,7 +188,7 @@ internal static partial class EnglishNames
             if (RuleLog.IsOn())
             {
                 ModLog.Every("EnglishNames.ToEnglish:88", LogSeconds,
-                    $"EnglishNames.ToEnglish: returns {toEnglish} (line 88)");
+                    $"EnglishNames.ToEnglish: returns {toEnglish}");
             }
 
             return toEnglish;
@@ -200,7 +200,7 @@ internal static partial class EnglishNames
             if (RuleLog.IsOn())
             {
                 ModLog.Every("EnglishNames.ToEnglish:91", LogSeconds,
-                    $"EnglishNames.ToEnglish: returns {toEnglishResult} (line 91)");
+                    $"EnglishNames.ToEnglish: returns {toEnglishResult}");
             }
 
             return toEnglishResult;
@@ -212,7 +212,7 @@ internal static partial class EnglishNames
             if (RuleLog.IsOn())
             {
                 ModLog.Every("EnglishNames.ToEnglish:94", LogSeconds,
-                    $"EnglishNames.ToEnglish: returns {toEnglishValue} (line 94)");
+                    $"EnglishNames.ToEnglish: returns {toEnglishValue}");
             }
 
             return toEnglishValue;
@@ -223,7 +223,7 @@ internal static partial class EnglishNames
             if (RuleLog.IsOn())
             {
                 ModLog.Every("EnglishNames.ToEnglish:96", LogSeconds,
-                    $"EnglishNames.ToEnglish: returns {toEnglish2} (line 96)");
+                    $"EnglishNames.ToEnglish: returns {toEnglish2}");
             }
 
             return toEnglish2;
@@ -256,7 +256,7 @@ internal static partial class EnglishNames
             if (RuleLog.IsOn())
             {
                 ModLog.Every("EnglishNames.CreatureFromGame:178", LogSeconds,
-                    $"EnglishNames.CreatureFromGame: returns {creatureToEnglish} (line 178)");
+                    $"EnglishNames.CreatureFromGame: returns {creatureToEnglish}");
             }
 
             return creatureToEnglish;
@@ -268,7 +268,7 @@ internal static partial class EnglishNames
             if (RuleLog.IsOn())
             {
                 ModLog.Every("EnglishNames.CreatureFromGame:181", LogSeconds,
-                    $"EnglishNames.CreatureFromGame: returns {creatureFromGame} (line 181)");
+                    $"EnglishNames.CreatureFromGame: returns {creatureFromGame}");
             }
 
             return creatureFromGame;
@@ -281,7 +281,7 @@ internal static partial class EnglishNames
             if (RuleLog.IsOn())
             {
                 ModLog.Every("EnglishNames.CreatureFromGame:185", LogSeconds,
-                    $"EnglishNames.CreatureFromGame: returns {creatureFromGameResult} (line 185)");
+                    $"EnglishNames.CreatureFromGame: returns {creatureFromGameResult}");
             }
 
             return creatureFromGameResult;
@@ -293,7 +293,7 @@ internal static partial class EnglishNames
             if (RuleLog.IsOn())
             {
                 ModLog.Every("EnglishNames.CreatureFromGame:188", LogSeconds,
-                    $"EnglishNames.CreatureFromGame: returns {creatureFromGameValue} (line 188)");
+                    $"EnglishNames.CreatureFromGame: returns {creatureFromGameValue}");
             }
 
             return creatureFromGameValue;
@@ -350,7 +350,7 @@ internal static partial class EnglishNames
             if (RuleLog.IsOn())
             {
                 ModLog.Every("EnglishNames.FromCreatureTable:230", LogSeconds,
-                    $"EnglishNames.FromCreatureTable: returns null (line 230) - inputs (prefab={prefab})");
+                    $"EnglishNames.FromCreatureTable: returns null - inputs (prefab={prefab})");
             }
 
             return null;
@@ -363,7 +363,7 @@ internal static partial class EnglishNames
             if (RuleLog.IsOn())
             {
                 ModLog.Every("EnglishNames.FromCreatureTable:234", LogSeconds,
-                    $"EnglishNames.FromCreatureTable: returns {fromCreatureTable} (line 234)");
+                    $"EnglishNames.FromCreatureTable: returns {fromCreatureTable}");
             }
 
             return fromCreatureTable;
@@ -376,7 +376,7 @@ internal static partial class EnglishNames
             if (RuleLog.IsOn())
             {
                 ModLog.Every("EnglishNames.FromCreatureTable:238", LogSeconds,
-                    $"EnglishNames.FromCreatureTable: returns {fromCreatureTableResult} (line 238)");
+                    $"EnglishNames.FromCreatureTable: returns {fromCreatureTableResult}");
             }
 
             return fromCreatureTableResult;
@@ -386,7 +386,7 @@ internal static partial class EnglishNames
             if (RuleLog.IsOn())
             {
                 ModLog.Every("EnglishNames.FromCreatureTable:240", LogSeconds,
-                    $"EnglishNames.FromCreatureTable: returns null (line 240) - inputs (prefab={prefab})");
+                    $"EnglishNames.FromCreatureTable: returns null - inputs (prefab={prefab})");
             }
 
             return null;

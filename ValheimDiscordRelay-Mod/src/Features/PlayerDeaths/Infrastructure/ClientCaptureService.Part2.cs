@@ -34,7 +34,7 @@ internal sealed partial class ClientCaptureService
         if (RuleLog.IsOn())
         {
             ModLog.Every("ClientCaptureService.DescribeForTests", LogSeconds,
-                $"ClientCaptureService.DescribeForTests: returns {description} (line 33) - inputs (message={message})");
+                $"ClientCaptureService.DescribeForTests: returns {description} - inputs (message={message})");
         }
 
         return description;
@@ -121,7 +121,7 @@ internal sealed partial class ClientCaptureService
         if (RuleLog.IsOn())
         {
             ModLog.Every("ClientCaptureService.BuildDeathReport", LogSeconds,
-                $"ClientCaptureService.BuildDeathReport: returns {report.KillerPrefab} (line 105) - inputs " +
+                $"ClientCaptureService.BuildDeathReport: returns {report.KillerPrefab} - inputs " +
                 $"(playerName={playerName}, gameText={gameText})");
         }
 

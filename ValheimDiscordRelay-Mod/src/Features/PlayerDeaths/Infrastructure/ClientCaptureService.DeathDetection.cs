@@ -47,7 +47,7 @@ internal sealed partial class ClientCaptureService
             if (RuleLog.IsOn())
             {
                 ModLog.Every("ClientCaptureService.RecordLocalPlayerHit:23", LogSeconds,
-                    $"ClientCaptureService.RecordLocalPlayerHit: returns (line 23) - inputs (hit={hit})");
+                    $"ClientCaptureService.RecordLocalPlayerHit: returns - inputs (hit={hit})");
             }
 
             return;
@@ -120,7 +120,7 @@ internal sealed partial class ClientCaptureService
         if (RuleLog.IsOn())
         {
             ModLog.Every("ClientCaptureService.SnapshotAttackerOf", LogSeconds,
-                $"ClientCaptureService.SnapshotAttackerOf: returns {attacker} (line 104) - inputs (hit={hit})");
+                $"ClientCaptureService.SnapshotAttackerOf: returns {attacker} - inputs (hit={hit})");
         }
 
         return attacker;
@@ -174,7 +174,7 @@ internal sealed partial class ClientCaptureService
         if (RuleLog.IsOn())
         {
             ModLog.Every("ClientCaptureService.HealthIsZero", LogSeconds,
-                $"ClientCaptureService.HealthIsZero: returns {zero} (line 150) - inputs (player={player})");
+                $"ClientCaptureService.HealthIsZero: returns {zero} - inputs (player={player})");
         }
 
         return zero;
@@ -202,7 +202,7 @@ internal sealed partial class ClientCaptureService
         if (RuleLog.IsOn())
         {
             ModLog.Every("ClientCaptureService.DeathHitHasSettled", LogSeconds,
-                $"ClientCaptureService.DeathHitHasSettled: returns {settled} (line 176) - inputs " +
+                $"ClientCaptureService.DeathHitHasSettled: returns {settled} - inputs " +
                 $"(fromOnDeathSignal={fromOnDeathSignal}, pendingDeathFrame={_pendingDeathFrame})");
         }
 
@@ -267,7 +267,7 @@ internal sealed partial class ClientCaptureService
         if (RuleLog.IsOn())
         {
             ModLog.Every("ClientCaptureService.LeaveTeardown", LogSeconds,
-                $"ClientCaptureService.LeaveTeardown: returns {carryOn} (line 240) - inputs (current={current}, " +
+                $"ClientCaptureService.LeaveTeardown: returns {carryOn} - inputs (current={current}, " +
                 $"gameStillShuttingDown={gameStillShuttingDown})");
         }
 
@@ -341,7 +341,7 @@ internal sealed partial class ClientCaptureService
             if (RuleLog.IsOn())
             {
                 ModLog.Every("ClientCaptureService.HandleDeathIndependentOfHitData:191", LogSeconds,
-                    $"ClientCaptureService.HandleDeathIndependentOfHitData: returns (line 191) - inputs " +
+                    $"ClientCaptureService.HandleDeathIndependentOfHitData: returns - inputs " +
                     $"(player={player})");
             }
 

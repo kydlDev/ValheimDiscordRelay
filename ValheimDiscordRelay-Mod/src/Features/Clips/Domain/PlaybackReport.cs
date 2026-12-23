@@ -62,7 +62,7 @@ internal readonly record struct PlaybackReport
             bool playsInRealTime = ratio > 0d && Math.Abs(ratio - 1d) <= tolerance;
             if (RuleLog.IsOn())
             {
-                RuleLog.Verbose($"PlaybackReport.PlaysInRealTime: returns {playsInRealTime} (line 45)");
+                RuleLog.Verbose($"PlaybackReport.PlaysInRealTime: returns {playsInRealTime}");
             }
 
             return playsInRealTime;
@@ -85,7 +85,7 @@ internal readonly record struct PlaybackReport
             bool capturedAtLeast = Rate.ShareOfTarget >= minimumShare;
             if (RuleLog.IsOn())
             {
-                RuleLog.Verbose($"PlaybackReport.CapturedAtLeast: returns {capturedAtLeast} (line 56)");
+                RuleLog.Verbose($"PlaybackReport.CapturedAtLeast: returns {capturedAtLeast}");
             }
 
             return capturedAtLeast;

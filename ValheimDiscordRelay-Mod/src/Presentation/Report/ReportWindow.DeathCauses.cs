@@ -36,7 +36,7 @@ public partial class ReportWindow
             if (RuleLog.IsOn())
             {
                 ModLog.Every("ReportWindow.BuildDeathCauses:229", LogSeconds,
-                    $"ReportWindow.BuildDeathCauses: returns true (line 229) - returns {true}");
+                    $"ReportWindow.BuildDeathCauses: returns true - returns {true}");
             }
 
             return true;
@@ -123,7 +123,7 @@ public partial class ReportWindow
         if (RuleLog.IsOn())
         {
             ModLog.Every("ReportWindow.UsableDeathHit", LogSeconds,
-                $"ReportWindow.UsableDeathHit: returns {usable} (line 384) - key={key}, details={details}");
+                $"ReportWindow.UsableDeathHit: returns {usable} - key={key}, details={details}");
         }
 
         return usable;
@@ -141,7 +141,7 @@ public partial class ReportWindow
         if (RuleLog.IsOn())
         {
             ModLog.Every("ReportWindow.DeathHitText", LogSeconds,
-                $"ReportWindow.DeathHitText: returns {text} (line 390)");
+                $"ReportWindow.DeathHitText: returns {text}");
         }
 
         return text;
@@ -164,7 +164,7 @@ public partial class ReportWindow
             if (RuleLog.IsOn())
             {
                 ModLog.Every("ReportWindow.DeathCausesContentHeight:298", LogSeconds,
-                    $"ReportWindow.DeathCausesContentHeight: returns {deathCausesContentHeight} (line 298)");
+                    $"ReportWindow.DeathCausesContentHeight: returns {deathCausesContentHeight}");
             }
 
             return deathCausesContentHeight;

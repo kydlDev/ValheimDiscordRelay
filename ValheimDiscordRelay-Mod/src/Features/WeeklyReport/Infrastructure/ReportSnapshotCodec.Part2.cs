@@ -46,7 +46,7 @@ internal static partial class ReportSnapshotCodec
             if (RuleLog.IsOn())
             {
                 ModLog.Every("ReportSnapshotCodec.CopyTop:320", LogSeconds,
-                    $"ReportSnapshotCodec.CopyTop: returns (line 320) - inputs (from={from}, into={into})");
+                    $"ReportSnapshotCodec.CopyTop: returns - inputs (from={from}, into={into})");
             }
 
             return;
@@ -61,7 +61,7 @@ internal static partial class ReportSnapshotCodec
                 if (RuleLog.IsOn())
                 {
                     ModLog.Every("ReportSnapshotCodec.CopyTop:326", LogSeconds,
-                        $"ReportSnapshotCodec.CopyTop: returns {copyTop} (line 326)");
+                        $"ReportSnapshotCodec.CopyTop: returns {copyTop}");
                 }
 
                 return copyTop;
@@ -133,7 +133,7 @@ internal static partial class ReportSnapshotCodec
             if (RuleLog.IsOn())
             {
                 ModLog.Every("ReportSnapshotCodec.TicksToUtc:357", LogSeconds,
-                    $"ReportSnapshotCodec.TicksToUtc: returns {ticksToUtc} (line 357)");
+                    $"ReportSnapshotCodec.TicksToUtc: returns {ticksToUtc}");
             }
 
             return ticksToUtc;
@@ -144,7 +144,7 @@ internal static partial class ReportSnapshotCodec
             if (RuleLog.IsOn())
             {
                 ModLog.Every("ReportSnapshotCodec.TicksToUtc:359", LogSeconds,
-                    $"ReportSnapshotCodec.TicksToUtc: returns {ticksToUtcResult} (line 359)");
+                    $"ReportSnapshotCodec.TicksToUtc: returns {ticksToUtcResult}");
             }
 
             return ticksToUtcResult;
@@ -164,7 +164,7 @@ internal static partial class ReportSnapshotCodec
             if (RuleLog.IsOn())
             {
                 ModLog.Every("ReportSnapshotCodec.ClampCount:365", LogSeconds,
-                    $"ReportSnapshotCodec.ClampCount: returns {max} (line 365)");
+                    $"ReportSnapshotCodec.ClampCount: returns {max}");
             }
 
             return max;
@@ -184,7 +184,7 @@ internal static partial class ReportSnapshotCodec
             if (RuleLog.IsOn())
             {
                 ModLog.Every("ReportSnapshotCodec.ClampDamage:372", LogSeconds,
-                    $"ReportSnapshotCodec.ClampDamage: returns 0.0 (line 372) - inputs (value={value})");
+                    $"ReportSnapshotCodec.ClampDamage: returns 0.0 - inputs (value={value})");
             }
 
             return 0.0;
@@ -195,7 +195,7 @@ internal static partial class ReportSnapshotCodec
             if (RuleLog.IsOn())
             {
                 ModLog.Every("ReportSnapshotCodec.ClampDamage:374", LogSeconds,
-                    $"ReportSnapshotCodec.ClampDamage: returns {clampDamage} (line 374)");
+                    $"ReportSnapshotCodec.ClampDamage: returns {clampDamage}");
             }
 
             return clampDamage;

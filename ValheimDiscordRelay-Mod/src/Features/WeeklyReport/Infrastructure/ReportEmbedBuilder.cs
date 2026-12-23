@@ -110,7 +110,7 @@ internal static partial class ReportEmbedBuilder
         if (RuleLog.IsOn())
         {
             ModLog.Every("Column.BuildMessages", LogSeconds,
-                $"Column.BuildMessages: returns {messages} (line 171) - messages={messages.Count}, " +
+                $"Column.BuildMessages: returns {messages} - messages={messages.Count}, " +
                 $"pages={totalPages}, isTest={isTest}");
         }
 
@@ -164,7 +164,7 @@ internal static partial class ReportEmbedBuilder
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("Column.PageOf", LogSeconds, $"Column.PageOf: returns {text} (line 140)");
+            ModLog.Every("Column.PageOf", LogSeconds, $"Column.PageOf: returns {text}");
         }
 
         return text;
@@ -210,7 +210,7 @@ internal static partial class ReportEmbedBuilder
             List<List<EmbedField>> paginate = pages;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("Column.Paginate:205", LogSeconds, $"Column.Paginate: returns {paginate} (line 205)");
+                ModLog.Every("Column.Paginate:205", LogSeconds, $"Column.Paginate: returns {paginate}");
             }
 
             return paginate;
@@ -257,7 +257,7 @@ internal static partial class ReportEmbedBuilder
             if (RuleLog.IsOn())
             {
                 ModLog.Every("Column.BuildPayload:232", LogSeconds,
-                    $"Column.BuildPayload: returns {toString} (line 232)");
+                    $"Column.BuildPayload: returns {toString}");
             }
 
             return toString;
@@ -296,7 +296,7 @@ internal static partial class ReportEmbedBuilder
         if (RuleLog.IsOn())
         {
             ModLog.Every("Column.BuildPlayersTab", LogSeconds,
-                $"Column.BuildPlayersTab: returns {tab} (line 317) - rows={rows.Count}");
+                $"Column.BuildPlayersTab: returns {tab} - rows={rows.Count}");
         }
 
         return tab;
@@ -320,7 +320,7 @@ internal static partial class ReportEmbedBuilder
         if (RuleLog.IsOn())
         {
             ModLog.Every("Column.ActivePlayers", LogSeconds,
-                $"Column.ActivePlayers: returns {rows.Count} players (line 250)");
+                $"Column.ActivePlayers: returns {rows.Count} players");
         }
 
         return rows;
@@ -343,7 +343,7 @@ internal static partial class ReportEmbedBuilder
         if (RuleLog.IsOn())
         {
             ModLog.Every("Column.ComparePlayers", LogSeconds,
-                $"Column.ComparePlayers: returns {result} (line 270) - a={a.Name}, b={b.Name}");
+                $"Column.ComparePlayers: returns {result} - a={a.Name}, b={b.Name}");
         }
 
         return result;

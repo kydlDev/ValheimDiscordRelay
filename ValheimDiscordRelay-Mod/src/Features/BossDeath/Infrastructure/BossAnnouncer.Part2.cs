@@ -221,7 +221,7 @@ internal static partial class BossAnnouncer
             string round = Math.Round(damage).ToString("N0", CultureInfo.InvariantCulture);
             if (RuleLog.IsOn())
             {
-                ModLog.Every("Fight.FormatDamage:369", LogSeconds, $"Fight.FormatDamage: returns {round} (line 369)");
+                ModLog.Every("Fight.FormatDamage:369", LogSeconds, $"Fight.FormatDamage: returns {round}");
             }
 
             return round;
@@ -236,7 +236,7 @@ internal static partial class BossAnnouncer
             if (RuleLog.IsOn())
             {
                 ModLog.Verbose(
-                    $"Fight.LoadAnnouncedLocked: returns (line 382) - when string.IsNullOrEmpty(_announcedPath) || " +
+                    $"Fight.LoadAnnouncedLocked: returns - when string.IsNullOrEmpty(_announcedPath) || " +
                     $"!File.Exists(_announcedPath): _announcedPath={_announcedPath}");
             }
 
@@ -251,7 +251,7 @@ internal static partial class BossAnnouncer
                 if (RuleLog.IsOn())
                 {
                     ModLog.Verbose(
-                        $"Fight.LoadAnnouncedLocked: returns (line 388) - when lines.Length == 0 || " +
+                        $"Fight.LoadAnnouncedLocked: returns - when lines.Length == 0 || " +
                         $"!string.Equals(lines[0].Trim(), AnnouncedFileHeader, String: lines.Length={lines.Length}, " +
                         $"lines={lines}, AnnouncedFileHeader={AnnouncedFileHeader}, " +
                         $"StringComparison.Ordinal={StringComparison.Ordinal}");
@@ -284,7 +284,7 @@ internal static partial class BossAnnouncer
             if (RuleLog.IsOn())
             {
                 ModLog.Every("Fight.SaveAnnouncedLocked:409", LogSeconds,
-                    $"Fight.SaveAnnouncedLocked: returns (line 409) - when string.IsNullOrEmpty(_announcedPath): " +
+                    $"Fight.SaveAnnouncedLocked: returns - when string.IsNullOrEmpty(_announcedPath): " +
                     $"_announcedPath={_announcedPath}");
             }
 
@@ -327,7 +327,7 @@ internal static partial class BossAnnouncer
             if (RuleLog.IsOn())
             {
                 ModLog.Every("Fight.PurgeStaleFightsLocked:439", LogSeconds,
-                    $"Fight.PurgeStaleFightsLocked: returns (line 439) - when Fights.Count == 0: " +
+                    $"Fight.PurgeStaleFightsLocked: returns - when Fights.Count == 0: " +
                     $"Fights.Count={Fights.Count}");
             }
 
@@ -355,7 +355,7 @@ internal static partial class BossAnnouncer
             if (RuleLog.IsOn())
             {
                 ModLog.Every("Fight.PurgeStaleFightsLocked:455", LogSeconds,
-                    $"Fight.PurgeStaleFightsLocked: returns (line 455) - when stale == null: stale={stale}");
+                    $"Fight.PurgeStaleFightsLocked: returns - when stale == null: stale={stale}");
             }
 
             return;

@@ -139,7 +139,7 @@ internal static class BossQuotes
             string fill = Fill(template, boss, player, damage);
             if (RuleLog.IsOn())
             {
-                RuleLog.Every("BossQuotes.PickSolo:103", LogSeconds, $"BossQuotes.PickSolo: returns {fill} (line 103)");
+                RuleLog.Every("BossQuotes.PickSolo:103", LogSeconds, $"BossQuotes.PickSolo: returns {fill}");
             }
 
             return fill;
@@ -192,7 +192,7 @@ internal static class BossQuotes
             string pick = quotes[recent.Next(quotes.Length, Rng)];
             if (RuleLog.IsOn())
             {
-                RuleLog.Every("BossQuotes.Pick:128", LogSeconds, $"BossQuotes.Pick: returns {pick} (line 128)");
+                RuleLog.Every("BossQuotes.Pick:128", LogSeconds, $"BossQuotes.Pick: returns {pick}");
             }
 
             return pick;
@@ -216,7 +216,7 @@ internal static class BossQuotes
                     string fill = boss;
                     if (RuleLog.IsOn())
                     {
-                        RuleLog.Every("BossQuotes.Fill:138", LogSeconds, $"BossQuotes.Fill: returns {fill} (line 138)");
+                        RuleLog.Every("BossQuotes.Fill:138", LogSeconds, $"BossQuotes.Fill: returns {fill}");
                     }
 
                     return fill;
@@ -227,7 +227,7 @@ internal static class BossQuotes
                     if (RuleLog.IsOn())
                     {
                         RuleLog.Every("BossQuotes.Fill:139", LogSeconds,
-                            $"BossQuotes.Fill: returns {fillResult} (line 139)");
+                            $"BossQuotes.Fill: returns {fillResult}");
                     }
 
                     return fillResult;
@@ -238,7 +238,7 @@ internal static class BossQuotes
                     if (RuleLog.IsOn())
                     {
                         RuleLog.Every("BossQuotes.Fill:140", LogSeconds,
-                            $"BossQuotes.Fill: returns {fillValue} (line 140)");
+                            $"BossQuotes.Fill: returns {fillValue}");
                     }
 
                     return fillValue;

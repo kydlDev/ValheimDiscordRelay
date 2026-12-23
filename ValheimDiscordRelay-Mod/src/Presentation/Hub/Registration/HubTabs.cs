@@ -35,7 +35,7 @@ internal static class HubTabs
             bool unregisterModPage = !KyHub.HasTab(ValheimDiscordRelayPlugin.ModGuid, SettingsId);
             if (RuleLog.IsOn())
             {
-                ModLog.Verbose($"HubTabs.UnregisterModPage: returns {unregisterModPage} (line 28)");
+                ModLog.Verbose($"HubTabs.UnregisterModPage: returns {unregisterModPage}");
             }
 
             return unregisterModPage;

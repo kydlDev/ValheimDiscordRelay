@@ -55,7 +55,7 @@ internal static class ImageConversionCompat
             if (RuleLog.IsOn())
             {
                 ModLog.Every("ImageConversionCompat.LoadImage:39", LogSeconds,
-                    $"ImageConversionCompat.LoadImage: returns {loadImage} (line 39)");
+                    $"ImageConversionCompat.LoadImage: returns {loadImage}");
             }
 
             return loadImage;

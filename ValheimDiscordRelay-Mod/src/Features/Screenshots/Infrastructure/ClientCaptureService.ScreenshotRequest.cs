@@ -46,7 +46,7 @@ internal sealed partial class ClientCaptureService
             if (RuleLog.IsOn())
             {
                 ModLog.Every("ClientCaptureService.ModeFileSuffix:30", LogSeconds,
-                    $"ClientCaptureService.ModeFileSuffix: returns \"-nohud\" (line 30) - inputs (mode={mode})");
+                    $"ClientCaptureService.ModeFileSuffix: returns \"-nohud\" - inputs (mode={mode})");
             }
 
             return "-nohud";
@@ -57,7 +57,7 @@ internal sealed partial class ClientCaptureService
             if (RuleLog.IsOn())
             {
                 ModLog.Every("ClientCaptureService.ModeFileSuffix:32", LogSeconds,
-                    $"ClientCaptureService.ModeFileSuffix: returns {modeFileSuffix} (line 32)");
+                    $"ClientCaptureService.ModeFileSuffix: returns {modeFileSuffix}");
             }
 
             return modeFileSuffix;
@@ -124,7 +124,7 @@ internal sealed partial class ClientCaptureService
         if (RuleLog.IsOn())
         {
             ModLog.Every("ClientCaptureService.PressedScreenshotMode", LogSeconds,
-                $"ClientCaptureService.PressedScreenshotMode: returns {mode} (line 85)");
+                $"ClientCaptureService.PressedScreenshotMode: returns {mode}");
         }
 
         return mode;
@@ -139,7 +139,7 @@ internal sealed partial class ClientCaptureService
         if (RuleLog.IsOn())
         {
             ModLog.Every("ClientCaptureService.CanStartHotkeyScreenshot", LogSeconds,
-                $"ClientCaptureService.CanStartHotkeyScreenshot: returns {can} (line 100) - inputs (mode={mode})");
+                $"ClientCaptureService.CanStartHotkeyScreenshot: returns {can} - inputs (mode={mode})");
         }
 
         return can;
@@ -161,7 +161,7 @@ internal sealed partial class ClientCaptureService
         if (RuleLog.IsOn())
         {
             ModLog.Every("ClientCaptureService.IsScreenshotHotkeyDown", LogSeconds,
-                $"ClientCaptureService.IsScreenshotHotkeyDown: returns {down} (line 118) - inputs " +
+                $"ClientCaptureService.IsScreenshotHotkeyDown: returns {down} - inputs " +
                 $"(shortcut={shortcut})");
         }
 
@@ -180,7 +180,7 @@ internal sealed partial class ClientCaptureService
         if (RuleLog.IsOn())
         {
             ModLog.Every("ClientCaptureService.AllModifiersHeld", LogSeconds,
-                $"ClientCaptureService.AllModifiersHeld: returns {allHeld} (line 135) - inputs (shortcut={shortcut})");
+                $"ClientCaptureService.AllModifiersHeld: returns {allHeld} - inputs (shortcut={shortcut})");
         }
 
         return allHeld;
@@ -199,7 +199,7 @@ internal sealed partial class ClientCaptureService
         if (RuleLog.IsOn())
         {
             ModLog.Every("ClientCaptureService.SiblingModifierHeld", LogSeconds,
-                $"ClientCaptureService.SiblingModifierHeld: returns {held} (line 152) - inputs (mainKey={mainKey})");
+                $"ClientCaptureService.SiblingModifierHeld: returns {held} - inputs (mainKey={mainKey})");
         }
 
         return held;
@@ -217,7 +217,7 @@ internal sealed partial class ClientCaptureService
         if (RuleLog.IsOn())
         {
             ModLog.Every("ClientCaptureService.ExtraModifierHeld", LogSeconds,
-                $"ClientCaptureService.ExtraModifierHeld: returns {held} (line 168) - inputs (other={other})");
+                $"ClientCaptureService.ExtraModifierHeld: returns {held} - inputs (other={other})");
         }
 
         return held;
@@ -230,7 +230,7 @@ internal sealed partial class ClientCaptureService
         if (RuleLog.IsOn())
         {
             ModLog.Every("ClientCaptureService.IsHeld", LogSeconds,
-                $"ClientCaptureService.IsHeld: returns {held} (line 181) - inputs (key={key})");
+                $"ClientCaptureService.IsHeld: returns {held} - inputs (key={key})");
         }
 
         return held;
@@ -269,7 +269,7 @@ internal sealed partial class ClientCaptureService
         if (RuleLog.IsOn())
         {
             ModLog.Every("ClientCaptureService.OtherSide", LogSeconds,
-                $"ClientCaptureService.OtherSide: returns {other} (line 200) - inputs (key={key})");
+                $"ClientCaptureService.OtherSide: returns {other} - inputs (key={key})");
         }
 
         return other;
@@ -307,7 +307,7 @@ internal sealed partial class ClientCaptureService
         if (RuleLog.IsOn())
         {
             ModLog.Every("ClientCaptureService.RequestScreenshot", LogSeconds,
-                $"ClientCaptureService.RequestScreenshot: returns {started} (line 138) - inputs (mode={mode}, " +
+                $"ClientCaptureService.RequestScreenshot: returns {started} - inputs (mode={mode}, " +
                 $"delaySeconds={delaySeconds})");
         }
 

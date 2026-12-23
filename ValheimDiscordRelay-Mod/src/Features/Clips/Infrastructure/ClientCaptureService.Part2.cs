@@ -77,7 +77,7 @@ internal sealed partial class ClientCaptureService
         if (RuleLog.IsOn())
         {
             ModLog.Every("ClientCaptureService.ClipOutputPath", LogSeconds,
-                $"ClientCaptureService.ClipOutputPath: returns {path} (line 66)");
+                $"ClientCaptureService.ClipOutputPath: returns {path}");
         }
 
         return path;
@@ -150,7 +150,7 @@ internal sealed partial class ClientCaptureService
         if (RuleLog.IsOn())
         {
             ModLog.Every("ClientCaptureService.EncodeAndUploadClip", LogSeconds,
-                $"ClientCaptureService.EncodeAndUploadClip: returns {uploaded} (line 124) - outcome={outcome}");
+                $"ClientCaptureService.EncodeAndUploadClip: returns {uploaded} - outcome={outcome}");
         }
 
         return uploaded;
@@ -179,7 +179,7 @@ internal sealed partial class ClientCaptureService
         if (RuleLog.IsOn())
         {
             ModLog.Every("ClientCaptureService.TryClipAttempt", LogSeconds,
-                $"ClientCaptureService.TryClipAttempt: returns {result} (line 150) - attempt={attempt}, " +
+                $"ClientCaptureService.TryClipAttempt: returns {result} - attempt={attempt}, " +
                 $"quality={quality}, method={method}");
         }
 
@@ -204,7 +204,7 @@ internal sealed partial class ClientCaptureService
         if (RuleLog.IsOn())
         {
             ModLog.Every("ClientCaptureService.UploadClipFile", LogSeconds,
-                $"ClientCaptureService.UploadClipFile: returns {result} (line 175) - attempt={attempt}, size={size}");
+                $"ClientCaptureService.UploadClipFile: returns {result} - attempt={attempt}, size={size}");
         }
 
         return result;
@@ -235,7 +235,7 @@ internal sealed partial class ClientCaptureService
         if (RuleLog.IsOn())
         {
             ModLog.Every("ClientCaptureService.SendEncodedClip", LogSeconds,
-                $"ClientCaptureService.SendEncodedClip: returns {result} (line 200) - attempt={attempt}, " +
+                $"ClientCaptureService.SendEncodedClip: returns {result} - attempt={attempt}, " +
                 $"bytes={fileBytes.Length}");
         }
 
@@ -286,7 +286,7 @@ internal sealed partial class ClientCaptureService
         if (RuleLog.IsOn())
         {
             ModLog.Every("ClientCaptureService.IsBadRequest:390", LogSeconds,
-                $"ClientCaptureService.IsBadRequest: returns {isBadRequest} (line 390) - inputs (ex={ex})");
+                $"ClientCaptureService.IsBadRequest: returns {isBadRequest} - inputs (ex={ex})");
         }
 
         return isBadRequest;

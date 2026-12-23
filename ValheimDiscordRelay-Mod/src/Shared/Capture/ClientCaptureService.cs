@@ -250,7 +250,7 @@ internal sealed partial class ClientCaptureService : IDisposable
             if (RuleLog.IsOn())
             {
                 ModLog.Every("ClientCaptureService.Tick:156", LogSeconds,
-                    $"ClientCaptureService.Tick: returns (line 156) - when !RollingBufferWanted: " +
+                    $"ClientCaptureService.Tick: returns - when !RollingBufferWanted: " +
                     $"RollingBufferWanted={RollingBufferWanted}");
             }
 
@@ -390,7 +390,7 @@ internal sealed partial class ClientCaptureService : IDisposable
             if (RuleLog.IsOn())
             {
                 ModLog.Every("ClientCaptureService.SafeDelete:230", LogSeconds,
-                    $"ClientCaptureService.SafeDelete: returns (line 230) - inputs (file={file})");
+                    $"ClientCaptureService.SafeDelete: returns - inputs (file={file})");
             }
 
             return;

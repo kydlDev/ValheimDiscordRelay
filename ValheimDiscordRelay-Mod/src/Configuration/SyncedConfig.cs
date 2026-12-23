@@ -59,7 +59,7 @@ internal static class SyncedConfig
             ConfigEntry<T> bind = entry;
             if (RuleLog.IsOn())
             {
-                ModLog.Verbose($"SyncedConfig.Bind: returns {bind} (line 51)");
+                ModLog.Verbose($"SyncedConfig.Bind: returns {bind}");
             }
 
             return bind;
@@ -79,7 +79,7 @@ internal static class SyncedConfig
             ConfigEntry<T> bind = Bind(section, key, defaultValue, new ConfigDescription(description));
             if (RuleLog.IsOn())
             {
-                ModLog.Verbose($"SyncedConfig.Bind: returns {bind} (line 57)");
+                ModLog.Verbose($"SyncedConfig.Bind: returns {bind}");
             }
 
             return bind;
@@ -103,7 +103,7 @@ internal static class SyncedConfig
             ConfigEntry<bool> bindLock = entry;
             if (RuleLog.IsOn())
             {
-                ModLog.Verbose($"SyncedConfig.BindLock: returns {bindLock} (line 67)");
+                ModLog.Verbose($"SyncedConfig.BindLock: returns {bindLock}");
             }
 
             return bindLock;

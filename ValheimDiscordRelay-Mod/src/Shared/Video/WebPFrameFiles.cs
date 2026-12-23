@@ -103,7 +103,7 @@ internal static class WebPFrameFiles
                     if (RuleLog.IsOn())
                     {
                         RuleLog.Verbose(
-                            $"WebPFrameFiles.HasValidImageSignature: returns false (line 56) - inputs (path={path})");
+                            $"WebPFrameFiles.HasValidImageSignature: returns false - inputs (path={path})");
                     }
 
                     return false;
@@ -119,7 +119,7 @@ internal static class WebPFrameFiles
             bool hasValidImageSignature = png || jpg;
             if (RuleLog.IsOn())
             {
-                RuleLog.Verbose($"WebPFrameFiles.HasValidImageSignature: returns {hasValidImageSignature} (line 66)");
+                RuleLog.Verbose($"WebPFrameFiles.HasValidImageSignature: returns {hasValidImageSignature}");
             }
 
             return hasValidImageSignature;
@@ -137,7 +137,7 @@ internal static class WebPFrameFiles
         {
             if (RuleLog.IsOn())
             {
-                RuleLog.Verbose($"WebPFrameFiles.QuoteArgument: returns {EmptyArgument} (line 73)");
+                RuleLog.Verbose($"WebPFrameFiles.QuoteArgument: returns {EmptyArgument}");
             }
 
             return EmptyArgument;
@@ -174,7 +174,7 @@ internal static class WebPFrameFiles
             string quoteArgumentResult = result.ToString();
             if (RuleLog.IsOn())
             {
-                RuleLog.Verbose($"WebPFrameFiles.QuoteArgument: returns {quoteArgumentResult} (line 102)");
+                RuleLog.Verbose($"WebPFrameFiles.QuoteArgument: returns {quoteArgumentResult}");
             }
 
             return quoteArgumentResult;

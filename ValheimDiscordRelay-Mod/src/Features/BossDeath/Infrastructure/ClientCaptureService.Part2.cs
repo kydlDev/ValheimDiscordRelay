@@ -40,7 +40,7 @@ internal sealed partial class ClientCaptureService
         if (RuleLog.IsOn())
         {
             ModLog.Every("ClientCaptureService.BeginBossVideo", LogSeconds,
-                $"ClientCaptureService.BeginBossVideo: returns {started} (line 31) - inputs (bossName={bossName}, " +
+                $"ClientCaptureService.BeginBossVideo: returns {started} - inputs (bossName={bossName}, " +
                 $"avatar={avatar}, announceKey={announceKey}, remoteOwner={remoteOwner})");
         }
 
@@ -138,7 +138,7 @@ internal sealed partial class ClientCaptureService
         if (RuleLog.IsOn())
         {
             ModLog.Every("ClientCaptureService.CanRecordAsLastAttacker", LogSeconds,
-                $"ClientCaptureService.CanRecordAsLastAttacker: returns {can} (line 112) - inputs " +
+                $"ClientCaptureService.CanRecordAsLastAttacker: returns {can} - inputs " +
                 $"(bossName={bossName}, haveFrames={haveFrames})");
         }
 
@@ -312,7 +312,7 @@ internal sealed partial class ClientCaptureService
         if (RuleLog.IsOn())
         {
             ModLog.Every("ClientCaptureService.SelectSharedBossFrames", LogSeconds,
-                $"ClientCaptureService.SelectSharedBossFrames: returns {selected.Count} frames (line 292)");
+                $"ClientCaptureService.SelectSharedBossFrames: returns {selected.Count} frames");
         }
 
         return selected;
@@ -341,7 +341,7 @@ internal sealed partial class ClientCaptureService
         if (RuleLog.IsOn())
         {
             ModLog.Every("ClientCaptureService.TakeOwnBossFrames", LogSeconds,
-                $"ClientCaptureService.TakeOwnBossFrames: returns {selected.Count} frames (line 318)");
+                $"ClientCaptureService.TakeOwnBossFrames: returns {selected.Count} frames");
         }
 
         return selected;

@@ -29,7 +29,7 @@ internal static class ClientTextUtils
                 if (RuleLog.IsOn())
                 {
                     ModLog.Every("ClientTextUtils.IsTypingInGame:24", LogSeconds,
-                        $"ClientTextUtils.IsTypingInGame: returns true (line 24) - when Chat.instance != null && " +
+                        $"ClientTextUtils.IsTypingInGame: returns true - when Chat.instance != null && " +
                         $"Chat.instance.HasFocus(): Chat.instance={Chat.instance}");
                 }
 
@@ -41,7 +41,7 @@ internal static class ClientTextUtils
                 if (RuleLog.IsOn())
                 {
                     ModLog.Every("ClientTextUtils.IsTypingInGame:27", LogSeconds,
-                        $"ClientTextUtils.IsTypingInGame: returns true (line 27) - returns {true}");
+                        $"ClientTextUtils.IsTypingInGame: returns true - returns {true}");
                 }
 
                 return true;
@@ -52,7 +52,7 @@ internal static class ClientTextUtils
                 if (RuleLog.IsOn())
                 {
                     ModLog.Every("ClientTextUtils.IsTypingInGame:30", LogSeconds,
-                        $"ClientTextUtils.IsTypingInGame: returns true (line 30) - returns {true}");
+                        $"ClientTextUtils.IsTypingInGame: returns true - returns {true}");
                 }
 
                 return true;
@@ -71,7 +71,7 @@ internal static class ClientTextUtils
             if (RuleLog.IsOn())
             {
                 ModLog.Every("ClientTextUtils.IsTypingInGame:37", LogSeconds,
-                    $"ClientTextUtils.IsTypingInGame: returns false (line 37) - returns {false}");
+                    $"ClientTextUtils.IsTypingInGame: returns false - returns {false}");
             }
 
             return false;
@@ -85,7 +85,7 @@ internal static class ClientTextUtils
             if (RuleLog.IsOn())
             {
                 ModLog.Every("ClientTextUtils.GetLocalPlayerName:44", LogSeconds,
-                    $"ClientTextUtils.GetLocalPlayerName: returns \"Valheim Player\" (line 44) - when " +
+                    $"ClientTextUtils.GetLocalPlayerName: returns \"Valheim Player\" - when " +
                     $"Player.m_localPlayer == null: Player.m_localPlayer={Player.m_localPlayer}");
             }
 
@@ -101,7 +101,7 @@ internal static class ClientTextUtils
                 if (RuleLog.IsOn())
                 {
                     ModLog.Every("ClientTextUtils.GetLocalPlayerName:50", LogSeconds,
-                        $"ClientTextUtils.GetLocalPlayerName: returns {sanitizeUsername} (line 50)");
+                        $"ClientTextUtils.GetLocalPlayerName: returns {sanitizeUsername}");
                 }
 
                 return sanitizeUsername;
@@ -120,7 +120,7 @@ internal static class ClientTextUtils
             if (RuleLog.IsOn())
             {
                 ModLog.Every("ClientTextUtils.GetLocalPlayerName:54", LogSeconds,
-                    $"ClientTextUtils.GetLocalPlayerName: returns \"Valheim Player\" (line 54) - the name was empty " +
+                    $"ClientTextUtils.GetLocalPlayerName: returns \"Valheim Player\" - the name was empty " +
                     $"or not readable (player present={Player.m_localPlayer != null})");
             }
 
@@ -141,7 +141,7 @@ internal static class ClientTextUtils
             if (RuleLog.IsOn())
             {
                 ModLog.Every("ClientTextUtils.SanitizeUsername:61", LogSeconds,
-                    $"ClientTextUtils.SanitizeUsername: returns \"Valheim Player\" (line 61) - inputs (value={value})");
+                    $"ClientTextUtils.SanitizeUsername: returns \"Valheim Player\" - inputs (value={value})");
             }
 
             return "Valheim Player";
@@ -157,7 +157,7 @@ internal static class ClientTextUtils
             if (RuleLog.IsOn())
             {
                 ModLog.Every("ClientTextUtils.SanitizeUsername:68", LogSeconds,
-                    $"ClientTextUtils.SanitizeUsername: returns {sanitizeUsername} (line 68)");
+                    $"ClientTextUtils.SanitizeUsername: returns {sanitizeUsername}");
             }
 
             return sanitizeUsername;

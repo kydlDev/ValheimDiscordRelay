@@ -42,7 +42,7 @@ internal sealed partial class ClientCaptureService
         if (RuleLog.IsOn())
         {
             ModLog.Every("ClientCaptureService.ProcessDeathVideo:152", LogSeconds,
-                $"ClientCaptureService.ProcessDeathVideo: done (line 152) - inputs (player={player}, " +
+                $"ClientCaptureService.ProcessDeathVideo: done - inputs (player={player}, " +
                 $"frames={(frames == null ? 0 : frames.Count)})");
         }
     }
@@ -184,7 +184,7 @@ internal sealed partial class ClientCaptureService
         if (RuleLog.IsOn())
         {
             ModLog.Every("ClientCaptureService.TryDeathAttempt", LogSeconds,
-                $"ClientCaptureService.TryDeathAttempt: returns {result} (line 215) - attempt={attempt}, " +
+                $"ClientCaptureService.TryDeathAttempt: returns {result} - attempt={attempt}, " +
                 $"quality={quality}, method={method}");
         }
 
@@ -209,7 +209,7 @@ internal sealed partial class ClientCaptureService
         if (RuleLog.IsOn())
         {
             ModLog.Every("ClientCaptureService.JudgeEncodedFile", LogSeconds,
-                $"ClientCaptureService.JudgeEncodedFile: returns {result} (line 240) - attempt={attempt}, size={size}");
+                $"ClientCaptureService.JudgeEncodedFile: returns {result} - attempt={attempt}, size={size}");
         }
 
         return result;
@@ -245,7 +245,7 @@ internal sealed partial class ClientCaptureService
         if (RuleLog.IsOn())
         {
             ModLog.Every("ClientCaptureService.UploadEncodedFile", LogSeconds,
-                $"ClientCaptureService.UploadEncodedFile: returns {result} (line 262) - attempt={attempt}, " +
+                $"ClientCaptureService.UploadEncodedFile: returns {result} - attempt={attempt}, " +
                 $"bytes={fileBytes.Length}");
         }
 
@@ -295,7 +295,7 @@ internal sealed partial class ClientCaptureService
         if (RuleLog.IsOn())
         {
             ModLog.Every("ClientCaptureService.IsOwnStagingDirectory", LogSeconds,
-                $"ClientCaptureService.IsOwnStagingDirectory: returns {own} (line 280) - inputs " +
+                $"ClientCaptureService.IsOwnStagingDirectory: returns {own} - inputs " +
                 $"(stagingDirectory={stagingDirectory})");
         }
 

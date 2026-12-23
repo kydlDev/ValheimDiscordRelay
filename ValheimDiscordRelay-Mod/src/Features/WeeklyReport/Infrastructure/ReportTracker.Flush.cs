@@ -19,7 +19,7 @@ internal static partial class ReportTracker
             if (RuleLog.IsOn())
             {
                 ModLog.Every("ReportTracker.FlushActivity:16", LogSeconds,
-                    $"ReportTracker.FlushActivity: returns (line 16) - when Pending.Count == 0: " +
+                    $"ReportTracker.FlushActivity: returns - when Pending.Count == 0: " +
                     $"Pending.Count={Pending.Count}");
             }
 
@@ -34,7 +34,7 @@ internal static partial class ReportTracker
             if (RuleLog.IsOn())
             {
                 ModLog.Every("ReportTracker.FlushActivity:22", LogSeconds,
-                    $"ReportTracker.FlushActivity: returns (line 22) - no server connection: " +
+                    $"ReportTracker.FlushActivity: returns - no server connection: " +
                     $"connected={HasServerConnection()}");
             }
 
@@ -80,7 +80,7 @@ internal static partial class ReportTracker
             if (RuleLog.IsOn())
             {
                 ModLog.Every("ReportTracker.FlushHighestHits:55", LogSeconds,
-                    $"ReportTracker.FlushHighestHits: returns (line 55) - when PendingHits.Count == 0: " +
+                    $"ReportTracker.FlushHighestHits: returns - when PendingHits.Count == 0: " +
                     $"PendingHits.Count={PendingHits.Count}");
             }
 
@@ -130,7 +130,7 @@ internal static partial class ReportTracker
             if (RuleLog.IsOn())
             {
                 ModLog.Every("ReportTracker.FlushBossHits:88", LogSeconds,
-                    $"ReportTracker.FlushBossHits: returns (line 88) - when PendingBossHits.Count == 0: " +
+                    $"ReportTracker.FlushBossHits: returns - when PendingBossHits.Count == 0: " +
                     $"PendingBossHits.Count={PendingBossHits.Count}");
             }
 
@@ -179,7 +179,7 @@ internal static partial class ReportTracker
             if (RuleLog.IsOn())
             {
                 ModLog.Every("ReportTracker.FlushMobHits:120", LogSeconds,
-                    $"ReportTracker.FlushMobHits: returns (line 120) - when PendingMobHits.Count == 0: " +
+                    $"ReportTracker.FlushMobHits: returns - when PendingMobHits.Count == 0: " +
                     $"PendingMobHits.Count={PendingMobHits.Count}");
             }
 

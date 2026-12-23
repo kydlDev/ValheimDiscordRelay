@@ -72,7 +72,7 @@ internal sealed class ModInstaller
             bool install = page && added && Refresh();
             if (RuleLog.IsOn())
             {
-                ModLog.Verbose($"ModInstaller.Install: returns {install} (line 56)");
+                ModLog.Verbose($"ModInstaller.Install: returns {install}");
             }
 
             return install;
@@ -96,7 +96,7 @@ internal sealed class ModInstaller
             if (RuleLog.IsOn())
             {
                 ModLog.Every("ModInstaller.Refresh:71", LogSeconds,
-                    $"ModInstaller.Refresh: returns {refreshResult} (line 71)");
+                    $"ModInstaller.Refresh: returns {refreshResult}");
             }
 
             return refreshResult;
@@ -116,7 +116,7 @@ internal sealed class ModInstaller
             bool uninstall = r.IsSuccess && gone;
             if (RuleLog.IsOn())
             {
-                ModLog.Verbose($"ModInstaller.Uninstall: returns {uninstall} (line 84)");
+                ModLog.Verbose($"ModInstaller.Uninstall: returns {uninstall}");
             }
 
             return uninstall;

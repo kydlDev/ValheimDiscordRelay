@@ -159,7 +159,7 @@ internal static class PixelOps
             if (RuleLog.IsOn())
             {
                 ModLog.Every("PixelOps.ReleaseTexture:408", LogSeconds,
-                    $"PixelOps.ReleaseTexture: returns (line 408) - inputs (texture={texture})");
+                    $"PixelOps.ReleaseTexture: returns - inputs (texture={texture})");
             }
 
             return;

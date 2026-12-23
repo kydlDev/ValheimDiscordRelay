@@ -33,7 +33,7 @@ internal static class ReportWindowRpc
             if (RuleLog.IsOn())
             {
                 ModLog.Every("ReportWindowRpc.Register:31", LogSeconds,
-                    $"ReportWindowRpc.Register: returns (line 31) - when rpc == null || ReferenceEquals(rpc, " +
+                    $"ReportWindowRpc.Register: returns - when rpc == null || ReferenceEquals(rpc, " +
                     $"_registeredOn): rpc={rpc}, _registeredOn={_registeredOn}");
             }
 
@@ -45,7 +45,7 @@ internal static class ReportWindowRpc
             if (RuleLog.IsOn())
             {
                 ModLog.Every("ReportWindowRpc.Register:34", LogSeconds,
-                    $"ReportWindowRpc.Register: returns (line 34) - when ZNet.instance != null && " +
+                    $"ReportWindowRpc.Register: returns - when ZNet.instance != null && " +
                     $"ZNet.instance.IsDedicated(): ZNet.instance={ZNet.instance}");
             }
 
@@ -134,7 +134,7 @@ internal static class ReportWindowRpc
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Verbose($"ReportWindowRpc.IsFromServer: returns false (line 99) - inputs (sender={sender})");
+                ModLog.Verbose($"ReportWindowRpc.IsFromServer: returns false - inputs (sender={sender})");
             }
 
             return false;
@@ -145,7 +145,7 @@ internal static class ReportWindowRpc
             bool isFromServer = serverPeer != null && serverPeer.m_uid == sender;
             if (RuleLog.IsOn())
             {
-                ModLog.Verbose($"ReportWindowRpc.IsFromServer: returns {isFromServer} (line 102)");
+                ModLog.Verbose($"ReportWindowRpc.IsFromServer: returns {isFromServer}");
             }
 
             return isFromServer;
@@ -171,7 +171,7 @@ internal static class ReportWindowRpc
                 if (RuleLog.IsOn())
                 {
                     ModLog.Verbose(
-                        $"ReportWindowRpc.OnPeriodReset: returns (line 116) - inputs (sender={sender}, " +
+                        $"ReportWindowRpc.OnPeriodReset: returns - inputs (sender={sender}, " +
                         $"package={package})");
                 }
 
@@ -183,7 +183,7 @@ internal static class ReportWindowRpc
                 if (RuleLog.IsOn())
                 {
                     ModLog.Verbose(
-                        $"ReportWindowRpc.OnPeriodReset: returns (line 119) - inputs (sender={sender}, " +
+                        $"ReportWindowRpc.OnPeriodReset: returns - inputs (sender={sender}, " +
                         $"package={package})");
                 }
 
@@ -223,7 +223,7 @@ internal static class ReportWindowRpc
                     if (RuleLog.IsOn())
                     {
                         ModLog.Verbose(
-                            $"ReportWindowRpc.OnReply: returns (line 140) - inputs (sender={sender}, " +
+                            $"ReportWindowRpc.OnReply: returns - inputs (sender={sender}, " +
                             $"package={package})");
                     }
 

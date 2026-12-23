@@ -230,7 +230,7 @@ internal sealed class AttackerInfo
             if (RuleLog.IsOn())
             {
                 ModLog.Every("AttackerInfo.BuildStars:211", LogSeconds,
-                    $"AttackerInfo.BuildStars: returns {buildStars} (line 211)");
+                    $"AttackerInfo.BuildStars: returns {buildStars}");
             }
 
             return buildStars;
@@ -247,7 +247,7 @@ internal sealed class AttackerInfo
             if (RuleLog.IsOn())
             {
                 ModLog.Every("AttackerInfo.BuildStars:216", LogSeconds,
-                    $"AttackerInfo.BuildStars: returns {toString} (line 216)");
+                    $"AttackerInfo.BuildStars: returns {toString}");
             }
 
             return toString;
@@ -280,7 +280,7 @@ internal sealed class AttackerInfo
             if (RuleLog.IsOn())
             {
                 ModLog.Every("AttackerInfo.StripTags:235", LogSeconds,
-                    $"AttackerInfo.StripTags: returns {stripTags} (line 235)");
+                    $"AttackerInfo.StripTags: returns {stripTags}");
             }
 
             return stripTags;
