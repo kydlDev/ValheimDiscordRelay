@@ -9,6 +9,7 @@ using System.Threading;
 using KydlCore.Common;
 using UnityEngine;
 using ValheimDiscordRelay.Shared.Capture;
+using Random = System.Random;
 
 namespace ValheimDiscordRelay.Testing.TestHooks;
 
@@ -132,7 +133,7 @@ internal static class LargeEncodeTestHooks
     /// A gradient with noise, so the encoders have about as much to do as with a picture of the game.
     private static byte[] Picture(int width, int height)
     {
-        var random = new System.Random(1);
+        var random = new Random(1);
         byte[] pixels = new byte[width * height * Channels];
         for (int i = 0; i < pixels.Length; i++)
         {

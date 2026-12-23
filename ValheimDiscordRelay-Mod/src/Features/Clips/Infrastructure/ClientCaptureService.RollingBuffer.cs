@@ -7,7 +7,6 @@ using KydlCore.Common;
 using UnityEngine;
 using ValheimDiscordRelay.Configuration;
 using ValheimDiscordRelay.Core;
-using Object = UnityEngine.Object;
 
 namespace ValheimDiscordRelay.Shared.Capture;
 

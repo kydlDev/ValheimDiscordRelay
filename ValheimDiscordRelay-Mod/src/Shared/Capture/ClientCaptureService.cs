@@ -12,7 +12,6 @@ using ValheimDiscordRelay.Core;
 using ValheimDiscordRelay.Features.Clips.Domain;
 using ValheimDiscordRelay.Features.PlayerDeaths.Infrastructure;
 using ValheimDiscordRelay.Features.Screenshots.Infrastructure;
-using Object = UnityEngine.Object;
 
 namespace ValheimDiscordRelay.Shared.Capture;
 

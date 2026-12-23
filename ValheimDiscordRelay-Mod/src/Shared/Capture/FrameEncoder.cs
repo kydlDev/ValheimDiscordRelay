@@ -18,8 +18,9 @@ internal static class FrameEncoder
     private const float LogSeconds = 2f;
     private const int JpegQuality = 85;
 
-    /// <summary>Free frame copies kept for the next frame, so a running recording makes no garbage of this
-    /// size.</summary>
+    /// <summary>
+    ///     Free frame copies kept for the next frame, so a running recording makes no garbage of this size.
+    /// </summary>
     private const int MaxSpareBuffers = 6;
 
     private static readonly byte[][] Spares = new byte[MaxSpareBuffers][];
