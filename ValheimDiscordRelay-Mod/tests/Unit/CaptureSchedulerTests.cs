@@ -1,6 +1,7 @@
 // CaptureSchedulerTests.cs - When the next video frame is captured
 
 using System;
+using System.Threading.Tasks;
 using ValheimDiscordRelay.Features.Clips.Domain;
 
 namespace ValheimDiscordRelay.Tests.Unit;
@@ -185,5 +186,20 @@ public class CaptureSchedulerTests
     public void ZeroInFlightCaptures_AreRejected()
     {
         Assert.Throws<ArgumentOutOfRangeException>(() => new CaptureScheduler(0));
+    }
+
+    [Test]
+    public void EndingFromManyThreads_FreesEverySlotOnce()
+    {
+        const int captures = 1000;
+        var scheduler = new CaptureScheduler(captures);
+        for (int i = 0; i < captures; i++)
+        {
+            scheduler.TryBegin(i, Fps);
+        }
+
+        Parallel.For(0, captures * 2, _ => scheduler.End());
+
+        Assert.That(scheduler.InFlight, Is.Zero);
     }
 }

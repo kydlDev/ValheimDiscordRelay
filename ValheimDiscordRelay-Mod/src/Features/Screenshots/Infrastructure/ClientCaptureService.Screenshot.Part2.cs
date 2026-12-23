@@ -137,14 +137,17 @@ internal sealed partial class ClientCaptureService
     }
 
     /// <summary>
-    ///     Readback callback for the async strategies (main thread). Judges the frame and, if it is usable, encodes it.
+    ///     Readback callback for the async strategies. Has the frame judged and, if it is usable, encoded in the
+    ///     background. The pixels stay untouched meanwhile: the pipeline is not used again before the attempt is done,
+    ///     and an attempt that timed out is thrown away.
     /// </summary>
     private void OnScreenshotAttemptCaptured(ScreenshotAttempt attempt, byte[] rgb24, int width, int height,
         bool encodeEvenIfBlack)
     {
         if (!attempt.Abandoned)
         {
-            JudgeReadbackFrame(attempt, rgb24, width, height, encodeEvenIfBlack);
+            FrameEncoder.RunInBackground("Screenshot encoding",
+                () => JudgeReadbackFrame(attempt, rgb24, width, height, encodeEvenIfBlack));
         }
 
         if (RuleLog.IsOn())
@@ -155,7 +158,7 @@ internal sealed partial class ClientCaptureService
         }
     }
 
-    private void JudgeReadbackFrame(ScreenshotAttempt attempt, byte[] rgb24, int width, int height,
+    private static void JudgeReadbackFrame(ScreenshotAttempt attempt, byte[] rgb24, int width, int height,
         bool encodeEvenIfBlack)
     {
         try
@@ -164,10 +167,11 @@ internal sealed partial class ClientCaptureService
             attempt.Height = height;
             attempt.Stats = FrameMeasure.MeasureRgb24(rgb24);
             attempt.Black = attempt.Stats.IsBlack;
+            attempt.Usable = !attempt.Black;
 
-            if (!attempt.Black || encodeEvenIfBlack)
+            if (attempt.Usable || encodeEvenIfBlack)
             {
-                attempt.Image = EncodeScreenshotPng(rgb24, width, height);
+                attempt.Image = FrameEncoder.EncodePng(rgb24, width, height);
             }
         }
         catch (Exception ex)

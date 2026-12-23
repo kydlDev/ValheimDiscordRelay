@@ -266,6 +266,29 @@
       "label": "a report of 100 players and 60 mobs, nothing is sent"
     },
     {
+      "do": "hook",
+      "name": "valheimdiscordrelay.encode.start",
+      "args": {
+        "frames": 300
+      },
+      "expect": "started"
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "valheimdiscordrelay.encode.done",
+        "expect": true
+      },
+      "timeout": 60
+    },
+    {
+      "do": "hook",
+      "name": "valheimdiscordrelay.encode.result",
+      "contains": "same pictures True",
+      "label": "300 video frames and a screenshot encoded, nothing is sent"
+    },
+    {
       "do": "console",
       "command": "killall"
     }

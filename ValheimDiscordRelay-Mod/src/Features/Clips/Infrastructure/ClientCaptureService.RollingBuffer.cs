@@ -58,7 +58,7 @@ internal sealed partial class ClientCaptureService
     }
 
     /// <summary>
-    ///     Encodes a captured frame to JPEG and appends it to the rolling buffer.
+    ///     Has a captured frame encoded to JPEG in the background and appended to the rolling buffer.
     /// </summary>
     /// <param name="rgb24">Raw RGB24 pixel bytes for the captured frame.</param>
     /// <param name="width">Frame width in pixels.</param>
@@ -78,84 +78,36 @@ internal sealed partial class ClientCaptureService
                 $"capturedAt={capturedAt}, pruneAfterCapture={pruneAfterCapture}, release={release})");
         }
 
-        try
-        {
-            EnsureFrameEncodeTexture(width, height);
-            _frameEncodeTexture.LoadRawTextureData(rgb24);
-            _frameEncodeTexture.Apply(false, false);
+        float pruneCutoff = capturedAt - RollingBufferSeconds;
 
-            byte[] jpg = _frameEncodeTexture.EncodeToJPG(85);
-            if (jpg == null || jpg.Length == 0)
-            {
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("FrameEntry.OnRollingFrameCaptured:79", LogSeconds,
-                        $"FrameEntry.OnRollingFrameCaptured: returns - inputs (rgb24={rgb24}, width={width}, " +
-                        $"height={height}, capturedAt={capturedAt}, pruneAfterCapture={pruneAfterCapture}, " +
-                        $"release={release})");
-                }
-
-                return;
-            }
-
-            float pruneCutoff = capturedAt - RollingBufferSeconds;
-
-            lock (_sync)
-            {
-                _frames.Add(new FrameEntry
-                {
-                    Data = jpg,
-                    Time = capturedAt
-                });
-
-                if (pruneAfterCapture)
-                {
-                    PruneRollingFramesLocked(pruneCutoff);
-                }
-            }
-        }
-        catch (Exception ex)
-        {
-            if (RuleLog.IsOn())
-            {
-                RuleLog.Verbose($"ClientCaptureService.RollingBuffer.95: caught {ex.GetType().FullName}: {ex.Message}");
-            }
-
-            RelayDiagnostics.Error("Death frame capture failed.", ex);
-        }
-        finally
-        {
-            release();
-        }
+        FrameEncoder.QueueJpeg(rgb24, width, height,
+            jpg => StoreRollingFrame(jpg, capturedAt, pruneAfterCapture, pruneCutoff), release);
     }
 
-    private void EnsureFrameEncodeTexture(int width, int height)
+    /// <summary>
+    ///     Worker thread. Frames can finish out of order, which is why everything that reads the buffer sorts by time.
+    /// </summary>
+    private void StoreRollingFrame(byte[] jpg, float capturedAt, bool pruneAfterCapture, float pruneCutoff)
     {
+        lock (_sync)
+        {
+            _frames.Add(new FrameEntry
+            {
+                Data = jpg,
+                Time = capturedAt
+            });
+
+            if (pruneAfterCapture)
+            {
+                PruneRollingFramesLocked(pruneCutoff);
+            }
+        }
+
         if (RuleLog.IsOn())
         {
-            ModLog.Every("FrameEntry.EnsureFrameEncodeTexture", LogSeconds,
-                $"FrameEntry.EnsureFrameEncodeTexture(width={width}, height={height})");
+            ModLog.Every("ClientCaptureService.StoreRollingFrame", LogSeconds,
+                $"ClientCaptureService.StoreRollingFrame: bytes={jpg.Length}, capturedAt={capturedAt}");
         }
-
-        if (_frameEncodeTexture != null && _frameEncodeWidth == width && _frameEncodeHeight == height)
-        {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("FrameEntry.EnsureFrameEncodeTexture:109", LogSeconds,
-                    $"FrameEntry.EnsureFrameEncodeTexture: returns - inputs (width={width}, height={height})");
-            }
-
-            return;
-        }
-
-        if (_frameEncodeTexture != null)
-        {
-            Object.Destroy(_frameEncodeTexture);
-        }
-
-        _frameEncodeTexture = new Texture2D(width, height, TextureFormat.RGB24, false);
-        _frameEncodeWidth = width;
-        _frameEncodeHeight = height;
     }
 
     private void PruneRollingFramesLocked(float cutoff)

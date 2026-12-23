@@ -273,38 +273,26 @@ internal static partial class ReportSnapshotCodec
 
     internal static Dictionary<string, int> DeathsByMobOf(ReportPlayer player)
     {
-        if (RuleLog.IsOn())
+        Dictionary<string, int> counts = player.DeathsByMob;
+        if (RuleLog.IsOn() && ModLog.IsDue("ReportSnapshotCodec.DeathsByMobOf", LogSeconds))
         {
-            ModLog.Verbose($"ReportSnapshotCodec.DeathsByMobOf(player={player})");
+            ModLog.Every("ReportSnapshotCodec.DeathsByMobOf", LogSeconds,
+                $"ReportSnapshotCodec.DeathsByMobOf: returns {counts.Count} entries - player={player.Name}");
         }
 
-        {
-            Dictionary<string, int> deathsByMobOf = player.DeathsByMob;
-            if (RuleLog.IsOn())
-            {
-                ModLog.Verbose($"ReportSnapshotCodec.DeathsByMobOf: returns {deathsByMobOf}");
-            }
-
-            return deathsByMobOf;
-        }
+        return counts;
     }
 
     internal static Dictionary<string, int> DeathCausesOf(ReportPlayer player)
     {
-        if (RuleLog.IsOn())
+        Dictionary<string, int> counts = player.DeathCauses;
+        if (RuleLog.IsOn() && ModLog.IsDue("ReportSnapshotCodec.DeathCausesOf", LogSeconds))
         {
-            ModLog.Verbose($"ReportSnapshotCodec.DeathCausesOf(player={player})");
+            ModLog.Every("ReportSnapshotCodec.DeathCausesOf", LogSeconds,
+                $"ReportSnapshotCodec.DeathCausesOf: returns {counts.Count} entries - player={player.Name}");
         }
 
-        {
-            Dictionary<string, int> deathCausesOf = player.DeathCauses;
-            if (RuleLog.IsOn())
-            {
-                ModLog.Verbose($"ReportSnapshotCodec.DeathCausesOf: returns {deathCausesOf}");
-            }
-
-            return deathCausesOf;
-        }
+        return counts;
     }
 
     // ---------------------------------------------------------------- helpers

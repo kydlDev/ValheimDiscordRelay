@@ -8,6 +8,7 @@ using System.Globalization;
 using System.Linq;
 using KydlCore.Common;
 using UnityEngine;
+using ValheimDiscordRelay.Core;
 using ValheimDiscordRelay.Features.WeeklyReport.Infrastructure;
 using ValheimDiscordRelay.Presentation.Report;
 
@@ -82,6 +83,27 @@ internal static class LargeReportTestHooks
     [TestHook("valheimdiscordrelay.large.report")]
     private static string Report(int players, int mobs)
     {
+        string withLog = TimeReport(players, mobs);
+        Func<bool> debugOn = RuleLog.DebugOn;
+        string withoutLog;
+        try
+        {
+            // Players have the debug log off: this is what they pay.
+            RuleLog.DebugOn = () => false;
+            withoutLog = TimeReport(players, mobs);
+        }
+        finally
+        {
+            RuleLog.DebugOn = debugOn;
+        }
+
+        string text = $"debug log on: {withLog}; debug log off: {withoutLog}";
+        ModLog.Info("LargeReport: " + text);
+        return text;
+    }
+
+    private static string TimeReport(int players, int mobs)
+    {
         ReportSnapshot snapshot = FullServer(players, mobs);
         var watch = Stopwatch.StartNew();
         ReportWindowData data = ReportSnapshotCodec.FromSnapshot(snapshot, "Large", snapshot.EndUtc);
@@ -98,7 +120,7 @@ internal static class LargeReportTestHooks
         string text = string.Format(CultureInfo.InvariantCulture,
             "{0} players, {1} mobs: window {2:0.0} ms, write {3:0.0} ms, {4} bytes, read {5:0.0} ms, {6} messages " +
             "{7:0.0} ms", players, mobs, window, write, bytes, read, messages.Count, discord);
-        ModLog.Info("LargeReport: " + text);
+        ModLog.Verbose("LargeReport.TimeReport: returns " + text);
         return text;
     }
 

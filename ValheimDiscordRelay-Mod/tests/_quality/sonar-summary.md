@@ -1,23 +1,23 @@
 # SonarQube ValheimDiscordRelay - OK (Medium/High impact issues: 0; Sonar server gate: ERROR)
 
-Run 2026-12-23 09:52:01, http://localhost:9000/dashboard?id=ValheimDiscordRelay
+Run 2026-12-23 10:34:20, http://localhost:9000/dashboard?id=ValheimDiscordRelay
 
 | Measure | Value |
 |---|---|
 | branch_coverage | 98.9 |
 | bugs | 0 |
-| code_smells | 386 |
+| code_smells | 385 |
 | coverage | 99.7 |
 | duplicated_lines_density | 0.7 |
 | line_coverage | 100.0 |
-| ncloc | 34559 |
+| ncloc | 34586 |
 | reliability_rating | 1.0 |
 | security_hotspots | 0 |
 | security_rating | 2.0 |
 | sqale_rating | 1.0 |
 | vulnerabilities | 6 |
 
-## Open issues (392), most severe first
+## Open issues (391), most severe first
 
 - [MINOR CODE_SMELL] ValheimDiscordRelay-Mod/src/Features/WeeklyReport/Infrastructure/ReportWindowRpc.cs :220 - Extract this nested code block into a separate method. (csharpsquid:S1199)
 - [MINOR CODE_SMELL] ValheimDiscordRelay-Mod/src/Features/BossDeath/Infrastructure/BossIdentity.cs :223 - Extract this nested code block into a separate method. (csharpsquid:S1199)

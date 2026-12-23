@@ -53,20 +53,9 @@ internal static partial class ReportSnapshotCodec
         }
 
         var entries = new List<KeyValuePair<string, int>>(from);
-        entries.Sort((a, b) =>
-        {
-            int byCount = b.Value.CompareTo(a.Value);
-            {
-                int copyTop = byCount != 0 ? byCount : string.Compare(a.Key, b.Key, StringComparison.OrdinalIgnoreCase);
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("ReportSnapshotCodec.CopyTop:326", LogSeconds,
-                        $"ReportSnapshotCodec.CopyTop: returns {copyTop}");
-                }
-
-                return copyTop;
-            }
-        });
+        entries.Sort((a, b) => a.Value == b.Value
+            ? string.Compare(a.Key, b.Key, StringComparison.OrdinalIgnoreCase)
+            : b.Value.CompareTo(a.Value));
 
         int keep = Math.Min(ReportProtocol.MaxSnapshotRankEntries, entries.Count);
         for (int i = 0; i < keep; i++)

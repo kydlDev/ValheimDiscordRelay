@@ -334,7 +334,7 @@ internal sealed partial class ClientCaptureService
                 }
             }
 
-            selected.Reverse();
+            selected.Sort((a, b) => a.Time.CompareTo(b.Time));
             _bossFrames.Clear();
         }
 
@@ -398,12 +398,6 @@ internal sealed partial class ClientCaptureService
         }
 
         ReleasePipeline(ref _bossPipeline);
-
-        if (_bossEncodeTexture != null)
-        {
-            Object.Destroy(_bossEncodeTexture);
-            _bossEncodeTexture = null;
-        }
     }
 
     /// <summary>Disposes the pipeline held by the field and clears the field.</summary>

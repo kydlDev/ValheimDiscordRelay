@@ -51,9 +51,6 @@ internal sealed partial class ClientCaptureService
     private string _bossAnnounceKey;
 
     private float _bossDeathTime;
-    private int _bossEncodeHeight;
-    private Texture2D _bossEncodeTexture;
-    private int _bossEncodeWidth;
 
     private float _bossEngagedUntil = -1f;
 
@@ -220,33 +217,10 @@ internal sealed partial class ClientCaptureService
                 $"capturedAt={capturedAt}, release={release})");
         }
 
-        try
-        {
-            EnsureBossEncodeTexture(width, height);
-            _bossEncodeTexture.LoadRawTextureData(rgb24);
-            _bossEncodeTexture.Apply(false, false);
-
-            byte[] jpg = _bossEncodeTexture.EncodeToJPG(85);
-            if (jpg != null && jpg.Length > 0)
-            {
-                StoreBossFrame(jpg, capturedAt);
-            }
-        }
-        catch (Exception ex)
-        {
-            if (RuleLog.IsOn())
-            {
-                RuleLog.Verbose($"ClientCaptureService.BossVideo.191: caught {ex.GetType().FullName}: {ex.Message}");
-            }
-
-            RelayDiagnostics.Error("Boss frame capture failed.", ex);
-        }
-        finally
-        {
-            release();
-        }
+        FrameEncoder.QueueJpeg(rgb24, width, height, jpg => StoreBossFrame(jpg, capturedAt), release);
     }
 
+    /// <summary>Worker thread; frames can finish out of order.</summary>
     private void StoreBossFrame(byte[] jpg, float capturedAt)
     {
         lock (_bossSync)
@@ -287,34 +261,5 @@ internal sealed partial class ClientCaptureService
             ModLog.Every("ClientCaptureService.DropOldBossFrames", LogSeconds,
                 $"ClientCaptureService.DropOldBossFrames: cutoff={cutoff}, frames={_bossFrames.Count}");
         }
-    }
-
-    private void EnsureBossEncodeTexture(int width, int height)
-    {
-        if (RuleLog.IsOn())
-        {
-            ModLog.Every("ClientCaptureService.EnsureBossEncodeTexture", LogSeconds,
-                $"ClientCaptureService.EnsureBossEncodeTexture(width={width}, height={height})");
-        }
-
-        if (_bossEncodeTexture != null && _bossEncodeWidth == width && _bossEncodeHeight == height)
-        {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("ClientCaptureService.EnsureBossEncodeTexture:206", LogSeconds,
-                    $"ClientCaptureService.EnsureBossEncodeTexture: returns - inputs (width={width}, height={height})");
-            }
-
-            return;
-        }
-
-        if (_bossEncodeTexture != null)
-        {
-            Object.Destroy(_bossEncodeTexture);
-        }
-
-        _bossEncodeTexture = new Texture2D(width, height, TextureFormat.RGB24, false);
-        _bossEncodeWidth = width;
-        _bossEncodeHeight = height;
     }
 }

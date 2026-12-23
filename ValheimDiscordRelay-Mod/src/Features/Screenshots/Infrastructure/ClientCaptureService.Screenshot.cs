@@ -93,13 +93,18 @@ internal sealed partial class ClientCaptureService
             {
                 // Screen capture is only reliable once the frame has finished rendering, so every attempt, including a
                 // retry, starts at the end of a frame.
+                for (int frame = HideSceneAgain() ? HiddenSettleFrames : 0; frame > 0; frame--)
+                {
+                    yield return null;
+                }
+
                 yield return new WaitForEndOfFrame();
 
                 var attempt = new ScreenshotAttempt();
                 StartScreenshotAttempt(run.Order[i], attempt, i == run.LastCaptureIndex);
 
                 float deadline = Time.unscaledTime + ScreenshotAttemptTimeoutSeconds;
-                while (!attempt.Done && Time.unscaledTime < deadline)
+                while (IsAttemptRunning(attempt, deadline))
                 {
                     yield return null;
                 }
@@ -124,6 +129,43 @@ internal sealed partial class ClientCaptureService
                 _screenshotIdleReleaseAt = Time.unscaledTime + ScreenshotIdleReleaseSeconds;
             }
         }
+    }
+
+    /// <summary>
+    ///     True while the attempt has no result and its time is not up. As soon as its picture is known to be usable,
+    ///     the HUD and the player come back: turning the picture into a PNG takes a moment longer and needs neither.
+    /// </summary>
+    private bool IsAttemptRunning(ScreenshotAttempt attempt, float deadline)
+    {
+        if (attempt.Usable && _sceneHider.Active)
+        {
+            _sceneHider.Restore();
+        }
+
+        bool running = !attempt.Done && Time.unscaledTime < deadline;
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ClientCaptureService.IsAttemptRunning", LogSeconds,
+                $"ClientCaptureService.IsAttemptRunning: returns {running} - usable={attempt.Usable}");
+        }
+
+        return running;
+    }
+
+    /// <summary>
+    ///     Before a retry: hides the HUD again when the attempt before already brought it back. True when it did.
+    /// </summary>
+    private bool HideSceneAgain()
+    {
+        bool hidden = _screenshotMode != ScreenshotMode.Normal && !_sceneHider.Active &&
+                      _sceneHider.Apply(_screenshotMode);
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ClientCaptureService.HideSceneAgain", LogSeconds,
+                $"ClientCaptureService.HideSceneAgain: returns {hidden} - mode={_screenshotMode}");
+        }
+
+        return hidden;
     }
 
     /// <summary>A run without any attempt: no webhook is set, so nothing is captured.</summary>
@@ -383,13 +425,16 @@ internal sealed partial class ClientCaptureService
         BufferedFrame = 4
     }
 
-    /// <summary>The outcome of one capture attempt. Written on the main thread only.</summary>
+    /// <summary>
+    ///     The outcome of one capture attempt. A worker thread fills it in and sets Done last; the main thread reads
+    ///     the rest only once Done is true.
+    /// </summary>
     private sealed class ScreenshotAttempt
     {
-        internal bool Abandoned;
+        internal volatile bool Abandoned;
         internal bool Black;
         internal string ContentType = "image/png";
-        internal bool Done;
+        internal volatile bool Done;
 
         internal string Extension = "png";
         internal bool Failed;
@@ -411,6 +456,10 @@ internal sealed partial class ClientCaptureService
         internal string Note;
 
         internal FrameMeasure.FrameStats Stats;
+
+        /// <summary>The pixels are there and not black; the PNG may still be in the making.</summary>
+        internal volatile bool Usable;
+
         internal int Width;
     }
 }

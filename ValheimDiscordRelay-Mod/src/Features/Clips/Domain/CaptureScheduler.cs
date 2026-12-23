@@ -1,6 +1,7 @@
 // CaptureScheduler.cs - Decides when the next video frame is captured. The game is asked once per game frame; ...
 
 using System;
+using System.Threading;
 using ValheimDiscordRelay.Core;
 
 namespace ValheimDiscordRelay.Features.Clips.Domain;
@@ -30,6 +31,7 @@ internal sealed class CaptureScheduler
     private const double SlotToleranceSeconds = 0.0005d;
 
     private readonly int _maxInFlight;
+    private int _inFlight;
     private double _nextDueSeconds;
     private bool _started;
 
@@ -55,7 +57,7 @@ internal sealed class CaptureScheduler
     }
 
     /// <summary>Number of captures started and not yet finished.</summary>
-    internal int InFlight { get; private set; }
+    internal int InFlight => Volatile.Read(ref _inFlight);
 
     /// <summary>
     ///     Asks whether a capture should start now. When the answer is true the capture counts as in flight until
@@ -107,7 +109,7 @@ internal sealed class CaptureScheduler
 
         _started = true;
         _nextDueSeconds += interval;
-        InFlight++;
+        Interlocked.Increment(ref _inFlight);
         {
             if (RuleLog.IsOn())
             {
@@ -122,7 +124,7 @@ internal sealed class CaptureScheduler
 
     /// <summary>
     ///     Marks one started capture as finished, whether it delivered a frame or failed. Calling it more often than
-    ///     captures were started does nothing.
+    ///     captures were started does nothing. May be called from any thread.
     /// </summary>
     internal void End()
     {
@@ -131,9 +133,9 @@ internal sealed class CaptureScheduler
             RuleLog.Every("CaptureScheduler.End", LogSeconds, $"CaptureScheduler.End: _inFlight={InFlight}");
         }
 
-        if (InFlight > 0)
+        if (Interlocked.Decrement(ref _inFlight) < 0)
         {
-            InFlight--;
+            Interlocked.Increment(ref _inFlight);
         }
     }
 

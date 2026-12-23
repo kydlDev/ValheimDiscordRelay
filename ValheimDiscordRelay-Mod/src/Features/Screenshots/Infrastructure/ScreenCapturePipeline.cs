@@ -7,6 +7,7 @@ using UnityEngine;
 using UnityEngine.Rendering;
 using ValheimDiscordRelay.Core;
 using ValheimDiscordRelay.Shared;
+using ValheimDiscordRelay.Shared.Capture;
 
 namespace ValheimDiscordRelay.Features.Screenshots.Infrastructure;
 
@@ -29,9 +30,9 @@ internal sealed partial class ScreenCapturePipeline : IDisposable
 
     // Scratch buffers reused for every captured frame. A frame is 1-3 MB (more for a full-resolution screenshot), and
     // allocating two or three of them 20-30 times a second left Unity's GC with a constant stream of large garbage to
-    // collect, which shows up as frame hitches. Every consumer of onComplete copies the bytes out synchronously (into a
-    // Texture2D) and never keeps the array, and all callbacks run on the main thread, so reuse is safe. A buffer is
-    // only reallocated when the required size changes (for example around a manual screenshot).
+    // collect, which shows up as frame hitches. The video recorders copy the bytes out before onComplete returns, and a
+    // screenshot has a pipeline of its own that waits for its result, so reuse is safe. A buffer is only reallocated
+    // when the required size changes (for example around a manual screenshot).
     private byte[] _readbackBuffer;
     private byte[] _rgbaBuffer;
 
@@ -312,9 +313,15 @@ internal sealed partial class ScreenCapturePipeline : IDisposable
             byte[] rgba = PixelOps.GetBuffer(ref _rgbaBuffer, data.Length);
             data.CopyTo(rgba);
 
-            byte[] rgb = PixelOps.GetBuffer(ref _readbackBuffer, width * height * 3);
-            PixelOps.ConvertRgba32ToRgb24(rgba, width, height, SystemInfo.graphicsUVStartsAtTop, rgb);
-            onComplete(rgb, width, height);
+            // Only screenshots read back this way. Their conversion takes a noticeable part of a frame at full size, so
+            // it runs on a worker thread with an array of its own.
+            bool flipRows = SystemInfo.graphicsUVStartsAtTop;
+            FrameEncoder.RunInBackground("Screenshot conversion", () =>
+            {
+                byte[] rgb = new byte[width * height * 3];
+                PixelOps.ConvertRgba32ToRgb24(rgba, width, height, flipRows, rgb);
+                onComplete(rgb, width, height);
+            });
         }
 
         if (RuleLog.IsOn())

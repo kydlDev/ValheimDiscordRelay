@@ -68,14 +68,6 @@ internal sealed partial class ClientCaptureService : IDisposable
     /// </summary>
     private string _frameDirectory;
 
-    private int _frameEncodeHeight;
-
-    /// <summary>
-    ///     Reused, persistent encode target for rolling death-video frames.
-    /// </summary>
-    private Texture2D _frameEncodeTexture;
-
-    private int _frameEncodeWidth;
     private bool _haveKnownLocalPlayer;
 
     /// <summary>Snapshot of the last creature/player that damaged the local player (captured at hit time).</summary>
@@ -99,9 +91,6 @@ internal sealed partial class ClientCaptureService : IDisposable
     private int _quitState;
 
     private string _rootDirectory;
-    private int _screenshotEncodeHeight;
-    private Texture2D _screenshotEncodeTexture;
-    private int _screenshotEncodeWidth;
 
     internal ClientCaptureService(MonoBehaviour host)
     {
@@ -141,18 +130,6 @@ internal sealed partial class ClientCaptureService : IDisposable
         {
             _screenshotPipeline.Dispose();
             _screenshotPipeline = null;
-        }
-
-        if (_frameEncodeTexture != null)
-        {
-            Object.Destroy(_frameEncodeTexture);
-            _frameEncodeTexture = null;
-        }
-
-        if (_screenshotEncodeTexture != null)
-        {
-            Object.Destroy(_screenshotEncodeTexture);
-            _screenshotEncodeTexture = null;
         }
 
         DisposeBossVideo();

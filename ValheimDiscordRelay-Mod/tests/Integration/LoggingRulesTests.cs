@@ -430,4 +430,23 @@ public class LoggingRulesTests
 
         Assert.That(bad, Is.Empty, "log lines with a Process object: " + string.Join(", ", bad));
     }
+
+    /// <summary>
+    ///     Encoding a picture on the main thread stands the game still: every full-screen PNG cost a quarter of a
+    ///     second (lab run 2026-12-23). FrameEncoder does it on a worker thread; only Unity's own synchronous
+    ///     screenshot, the last retry, still encodes in place.
+    /// </summary>
+    [Test]
+    public void NoPicture_IsEncodedOnTheMainThread()
+    {
+        string[] bad = SourceFiles()
+            .Where(f => !f.Contains("TestHooks"))
+            .SelectMany(f => File.ReadAllLines(f)
+                .Where(l => Regex.IsMatch(l, @"\.EncodeTo(JPG|PNG|TGA|EXR)\("))
+                .Select(l => Path.GetFileName(f) + ": " + l.Trim()))
+            .Where(l => !l.Contains("opaque.EncodeToPNG()"))
+            .ToArray();
+
+        Assert.That(bad, Is.Empty, "encode with FrameEncoder: " + string.Join(", ", bad));
+    }
 }
