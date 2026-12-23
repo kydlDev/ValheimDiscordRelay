@@ -7,7 +7,6 @@ using System.IO;
 using BepInEx;
 using KydlCore.Common;
 using UnityEngine;
-using ValheimDiscordRelay.Core;
 
 namespace ValheimDiscordRelay.Shared.Capture;
 

@@ -2,7 +2,6 @@
 
 using HarmonyLib;
 using KydlCore.Common;
-using ValheimDiscordRelay.Core;
 using ValheimDiscordRelay.Features.PlayerDeaths.Infrastructure;
 
 namespace ValheimDiscordRelay.Integrations.Harmony;

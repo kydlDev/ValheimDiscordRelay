@@ -10,7 +10,6 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="..\..\src\Core\Functions.cs" Link="Mod\Functions.cs" Condition="'$(KydlQuality)' != 'true'" />
-    <Compile Include="..\..\src\Core\RuleLog.cs" Link="Mod\Core\RuleLog.cs" Condition="'$(KydlQuality)' != 'true'" />
     <Compile Include="..\..\src\Core\TextLimit.cs" Link="Mod\TextLimit.cs" Condition="'$(KydlQuality)' != 'true'" />
     <Compile Include="..\..\src\Features\Chat\Domain\DiscordNameFallback.cs" Link="Mod\DiscordNameFallback.cs" Condition="'$(KydlQuality)' != 'true'" />
     <Compile Include="..\..\src\Features\Chat\Domain\ChatRateLimiter.cs" Link="Mod\ChatRateLimiter.cs" Condition="'$(KydlQuality)' != 'true'" />
@@ -38,6 +37,7 @@
   <ItemGroup>
     <!-- RelayDiagnostics calls KydlCore's ModLog and the pure contracts come from the built KydlCore.dll (the linked KydlCore.Core source of the tests Directory.Build.props would clash with it, CS0436) -->
     <Compile Remove="$(MSBuildThisFileDirectory)..\..\..\..\KydlCore\KydlCore-Mod\src\Shared\Core\**\*.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)..\..\..\..\KydlCore\KydlCore-Mod\src\Shared\Core\Logging\RuleLog.cs" Link="Kydl\Core\RuleLog.cs" Condition="'$(KydlQuality)' != 'true'" />
     <Reference Include="KydlCore"><HintPath>$(MSBuildThisFileDirectory)..\..\..\..\KydlCore\KydlCore-Mod\assets\KydlCore.dll</HintPath><Private>true</Private></Reference>
     <Reference Include="UnityEngine.CoreModule"><HintPath>$(ValheimRefs)\UnityEngine.CoreModule.dll</HintPath><Private>true</Private></Reference>
   </ItemGroup>

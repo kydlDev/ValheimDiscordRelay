@@ -1,14 +1,15 @@
 // PatchInstaller.cs - Applies the mod's Harmony patches (patching lives in Integrations/Harmony)
 
-using System;
 using KydlCore.Common;
-using ValheimDiscordRelay.Core;
+using KydlCore.Integrations.Harmony;
 
 namespace ValheimDiscordRelay.Integrations.Harmony;
 
 /// <summary>Applies the mod's Harmony patches (patching lives in Integrations/Harmony).</summary>
 internal static class PatchInstaller
 {
+    private const string ReportWindowPart = "a part of the weekly report window does not work";
+
     /// <summary>Applies the patches the mod cannot work without: the server side and the player's game.</summary>
     /// <param name="harmony">The Harmony instance of this mod.</param>
     internal static void ApplyRequired(HarmonyLib.Harmony harmony)
@@ -54,23 +55,11 @@ internal static class PatchInstaller
             ModLog.Verbose($"PatchInstaller.ApplyOptional(harmony={harmony})");
         }
 
-        Optional(harmony, typeof(ReportWindowRpcRegistrationPatch));
-        Optional(harmony, typeof(ReportWindowBlockControllerPatch));
-        Optional(harmony, typeof(ReportWindowBlockPlayerPatch));
-        Optional(harmony, typeof(ReportWindowCursorPatch));
-        Optional(harmony, typeof(ReportWindowEscapePatch));
-        Optional(harmony, typeof(ReportWindowScrollPatch));
-    }
-
-    private static void Optional(HarmonyLib.Harmony harmony, Type patchClass)
-    {
-        try
-        {
-            harmony.PatchAll(patchClass);
-        }
-        catch (Exception ex)
-        {
-            ModLog.Error("PatchInstaller: could not apply the optional patch " + patchClass.Name + ". " + ex);
-        }
+        KyPatches.Apply(harmony, typeof(ReportWindowRpcRegistrationPatch), ReportWindowPart);
+        KyPatches.Apply(harmony, typeof(ReportWindowBlockControllerPatch), ReportWindowPart);
+        KyPatches.Apply(harmony, typeof(ReportWindowBlockPlayerPatch), ReportWindowPart);
+        KyPatches.Apply(harmony, typeof(ReportWindowCursorPatch), ReportWindowPart);
+        KyPatches.Apply(harmony, typeof(ReportWindowEscapePatch), ReportWindowPart);
+        KyPatches.Apply(harmony, typeof(ReportWindowScrollPatch), ReportWindowPart);
     }
 }

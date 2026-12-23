@@ -2,7 +2,6 @@
 
 using System.Collections.Generic;
 using KydlCore.Common;
-using ValheimDiscordRelay.Core;
 using ValheimDiscordRelay.Features.PlayerDeaths.Domain;
 
 namespace ValheimDiscordRelay.Features.PlayerDeaths.Infrastructure;

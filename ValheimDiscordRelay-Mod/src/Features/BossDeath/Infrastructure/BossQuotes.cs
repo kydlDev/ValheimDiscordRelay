@@ -2,7 +2,6 @@
 
 using System;
 using System.Text.RegularExpressions;
-using ValheimDiscordRelay.Core;
 using ValheimDiscordRelay.Features.PlayerDeaths.Domain;
 
 namespace ValheimDiscordRelay.Features.BossDeath.Infrastructure;

@@ -6,7 +6,6 @@ using System.Globalization;
 using System.Linq;
 using KydlCore.Common;
 using UnityEngine;
-using ValheimDiscordRelay.Core;
 using ClientCaptureService = ValheimDiscordRelay.Shared.Capture.ClientCaptureService;
 using Object = UnityEngine.Object;
 

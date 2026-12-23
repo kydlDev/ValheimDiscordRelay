@@ -4,7 +4,6 @@ using BepInEx.Configuration;
 using KydlCore.Common;
 using KydlCore.Features.Hub.Contracts;
 using ValheimDiscordRelay.Bootstrap;
-using ValheimDiscordRelay.Core;
 using ValheimDiscordRelay.Shared.Capture;
 
 namespace ValheimDiscordRelay.Presentation.Hub.Registration;

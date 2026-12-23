@@ -2,7 +2,6 @@
 
 using System;
 using KydlCore.Common;
-using ValheimDiscordRelay.Core;
 using ValheimDiscordRelay.Presentation.Report;
 using ValheimDiscordRelay.Shared;
 

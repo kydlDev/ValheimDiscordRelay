@@ -5,7 +5,6 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 using KydlCore.Common;
-using ValheimDiscordRelay.Core;
 using ValheimDiscordRelay.Features.BossDeath.Infrastructure;
 using ValheimDiscordRelay.Features.Clips.Domain;
 using ValheimDiscordRelay.Shared.Video;

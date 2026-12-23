@@ -4,7 +4,6 @@
 using System;
 using HarmonyLib;
 using KydlCore.Common;
-using ValheimDiscordRelay.Core;
 using ValheimDiscordRelay.Features.BossDeath.Infrastructure;
 using ValheimDiscordRelay.Shared;
 

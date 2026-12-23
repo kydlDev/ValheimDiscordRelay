@@ -3,7 +3,6 @@
 using System;
 using System.Net;
 using KydlCore.Common;
-using ValheimDiscordRelay.Core;
 
 namespace ValheimDiscordRelay.Shared;
 

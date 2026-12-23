@@ -8,7 +8,6 @@ using System.Net;
 using System.Threading;
 using KydlCore.Common;
 using ValheimDiscordRelay.Configuration;
-using ValheimDiscordRelay.Core;
 using ValheimDiscordRelay.Features.Clips.Domain;
 using ValheimDiscordRelay.Shared.Video;
 

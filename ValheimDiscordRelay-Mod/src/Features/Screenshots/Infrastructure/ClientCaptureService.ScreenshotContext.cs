@@ -7,7 +7,6 @@ using System.Reflection;
 using HarmonyLib;
 using KydlCore.Common;
 using UnityEngine;
-using ValheimDiscordRelay.Core;
 
 namespace ValheimDiscordRelay.Shared.Capture;
 

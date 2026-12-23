@@ -2,7 +2,6 @@
 
 using System.Globalization;
 using UnityEngine;
-using ValheimDiscordRelay.Core;
 
 namespace ValheimDiscordRelay.Shared.Video;
 

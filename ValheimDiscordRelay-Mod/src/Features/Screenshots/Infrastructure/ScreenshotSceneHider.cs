@@ -6,7 +6,6 @@ using System.Reflection;
 using HarmonyLib;
 using KydlCore.Common;
 using UnityEngine;
-using ValheimDiscordRelay.Core;
 using ValheimDiscordRelay.Shared;
 
 namespace ValheimDiscordRelay.Features.Screenshots.Infrastructure;

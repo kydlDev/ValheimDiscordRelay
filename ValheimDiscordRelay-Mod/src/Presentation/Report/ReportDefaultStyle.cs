@@ -2,7 +2,6 @@
 
 using KydlCore.Common;
 using ValheimDiscordRelay.Configuration;
-using ValheimDiscordRelay.Core;
 
 namespace ValheimDiscordRelay.Presentation.Report;
 

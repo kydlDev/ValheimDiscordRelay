@@ -8,7 +8,6 @@ using System.Runtime.CompilerServices;
 using KydlCore.Common;
 using UnityEngine;
 using UnityEngine.UIElements;
-using ValheimDiscordRelay.Core;
 using ValheimDiscordRelay.Shared;
 
 namespace ValheimDiscordRelay.Presentation.Report;

@@ -7,7 +7,6 @@ using BepInEx.Configuration;
 using KydlCore.Common;
 using UnityEngine;
 using ValheimDiscordRelay.Configuration;
-using ValheimDiscordRelay.Core;
 using ValheimDiscordRelay.Features.Screenshots.Infrastructure;
 
 namespace ValheimDiscordRelay.Shared.Capture;

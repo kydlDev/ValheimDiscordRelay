@@ -4,7 +4,6 @@ using System;
 using KydlCore.Common;
 using UnityEngine;
 using ValheimDiscordRelay.Configuration;
-using ValheimDiscordRelay.Core;
 using ValheimDiscordRelay.Shared;
 
 namespace ValheimDiscordRelay.Features.WeeklyReport.Infrastructure;

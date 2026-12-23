@@ -4,7 +4,6 @@ using System;
 using BepInEx.Configuration;
 using KydlCore.Common;
 using UnityEngine;
-using ValheimDiscordRelay.Core;
 using ValheimDiscordRelay.Shared.Server;
 
 namespace ValheimDiscordRelay.Configuration;
@@ -21,7 +20,7 @@ internal static partial class ModSettings
         }
 
         PlayerNotificationConfig.Enabled = SyncedConfig.Bind("General", "Enable Player Notifications",
-            ConfigMigration.Old(c, "General", "Enable Player Notifications", "Player Notifications", "Enable"),
+            KyMovedSettings.Old(c, true, "General", "Enable Player Notifications", "Player Notifications", "Enable"),
             "ON: Valheim's own arrival message (\"I have arrived!\") is intercepted and NOT sent to Discord. Instead " +
             "the mod posts \"<name> has joined the world. Population: <n>. Good luck!\" and \"<name> had to leave " +
             "us. Hope they had fun. Population: <n>.\" to this section's webhook. OFF: the game's arrival message is " +
@@ -50,7 +49,7 @@ internal static partial class ModSettings
         }
 
         ReportConfig.Enabled = SyncedConfig.Bind("General", "Enable Weekly Report",
-            ConfigMigration.Old(c, "General", "Enable Weekly Report", "Weekly Report", "Enable"),
+            KyMovedSettings.Old(c, true, "General", "Enable Weekly Report", "Weekly Report", "Enable"),
             "Collect weekly statistics (players joined, mob kills, deaths, boss kills, damage) and post them as one " +
             "embed once a week. Synced from the server: turn off to disable the feature for every player.");
         ReportConfig.WebhookUrl = AdminOnly.Bind("Weekly Report", "Server - Webhook URL", "",

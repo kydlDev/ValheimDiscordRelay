@@ -3,7 +3,6 @@
 using BepInEx.Configuration;
 using KydlCore.Common;
 using UnityEngine;
-using ValheimDiscordRelay.Core;
 using ValheimDiscordRelay.Shared.Server;
 
 namespace ValheimDiscordRelay.Configuration;
@@ -68,7 +67,7 @@ internal static partial class ModSettings
         File = c;
 
         EnableMod = c.Bind("General", "Enable Mod",
-            ConfigMigration.Old(c, "General", "Enable mod", "General", "EnableAll"),
+            KyMovedSettings.Old(c, true, "General", "Enable mod", "General", "EnableAll"),
             ConfigOrder.First(
                 "Master switch. Off = the mod does nothing in this game: no chat relay, screenshots, clips, death or " +
                 "boss videos, notifications or weekly report, and no version check."));
@@ -135,7 +134,7 @@ internal static partial class ModSettings
         }
 
         ServerConfig.Enabled = SyncedConfig.Bind("General", "Enable Chat",
-            ConfigMigration.Old(c, "General", "Enable Chat", "Chat", "Enable"),
+            KyMovedSettings.Old(c, true, "General", "Enable Chat", "Chat", "Enable"),
             "Enable the Valheim chat -> Discord relay. Synced from the server. When off, nothing is posted to the " +
             "chat webhooks.");
         ServerConfig.WebhookUrl = AdminOnly.Bind("Chat", "Server - Webhook URL", "",
@@ -186,7 +185,7 @@ internal static partial class ModSettings
         }
 
         ClientConfig.ScreenshotServerEnabled = SyncedConfig.Bind("General", "Enable Screenshots",
-            ConfigMigration.Old(c, "General", "Enable Screenshots", "Screenshots", "Enable"),
+            KyMovedSettings.Old(c, true, "General", "Enable Screenshots", "Screenshots", "Enable"),
             "Allow manual screenshots to be sent to Discord. Synced from the server: turn off to disable the feature " +
             "for every player. Only admins can change it while [General] Server - Lock Configuration is on.");
         ClientConfig.ScreenshotWebhookUrl = SyncedConfig.Bind("Screenshots", "Server - Webhook URL", "",
@@ -253,7 +252,7 @@ internal static partial class ModSettings
         }
 
         ClipConfig.ServerEnabled = SyncedConfig.Bind("General", "Enable Clips",
-            ConfigMigration.Old(c, "General", "Enable Clips", "Clips", "Enable"),
+            KyMovedSettings.Old(c, true, "General", "Enable Clips", "Clips", "Enable"),
             "Allow clips to be sent to Discord. Synced from the server: turn off to disable the feature for every " +
             "player. Only admins can change it while [General] Server - Lock Configuration is on.");
         ClipConfig.WebhookUrl = SyncedConfig.Bind("Clips", "Server - Webhook URL", "",
@@ -293,7 +292,7 @@ internal static partial class ModSettings
         }
 
         ClientConfig.DeathServerEnabled = SyncedConfig.Bind("General", "Enable Player Deaths",
-            ConfigMigration.Old(c, "General", "Enable Player Deaths", "Player Deaths", "Enable"),
+            KyMovedSettings.Old(c, true, "General", "Enable Player Deaths", "Player Deaths", "Enable"),
             "Enable player death messages (in-game shout and Discord message, with a video when videos are on). " +
             "Synced from the server: turn off to disable the feature for every player. Only admins can change it " +
             "while [General] Server - Lock Configuration is on.");
@@ -349,7 +348,7 @@ internal static partial class ModSettings
         }
 
         BossConfig.Enabled = SyncedConfig.Bind("General", "Enable Boss Death",
-            ConfigMigration.Old(c, "General", "Enable Boss Death", "Boss Death", "Enable"),
+            KyMovedSettings.Old(c, true, "General", "Enable Boss Death", "Boss Death", "Enable"),
             "Announce boss deaths in Discord (embed) and, optionally, with a short video. Synced from the server: " +
             "turn off to disable the feature for every player.");
         BossConfig.WebhookUrl = SyncedConfig.Bind("Boss Death", "Server - Webhook URL", "",
@@ -413,7 +412,7 @@ internal static partial class ModSettings
         }
 
         ServerConfig.ServerNotificationsEnabled = AdminOnly.Bind("General", "Enable Server Notifications",
-            ConfigMigration.Old(c, "General", "Enable Server Notifications", "Server Notifications", "Enable"),
+            KyMovedSettings.Old(c, true, "General", "Enable Server Notifications", "Server Notifications", "Enable"),
             "Enable server up/down/restart notifications in a dedicated Discord channel/webhook. (Player join/leave " +
             "messages have their own [Player Notifications] section.)");
         ServerConfig.ServerNotificationsWebhookUrl = AdminOnly.Bind("Server Notifications", "Server - Webhook URL", "",

@@ -4,7 +4,6 @@ using System;
 using System.Reflection;
 using KydlCore.Common;
 using UnityEngine;
-using ValheimDiscordRelay.Core;
 
 namespace ValheimDiscordRelay.Features.Screenshots.Infrastructure;
 

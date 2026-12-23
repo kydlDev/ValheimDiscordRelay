@@ -5,7 +5,6 @@ using System.Collections.Generic;
 using System.Reflection;
 using HarmonyLib;
 using KydlCore.Common;
-using ValheimDiscordRelay.Core;
 using ValheimDiscordRelay.Features.PlayerNotifications.Infrastructure;
 using ValheimDiscordRelay.Features.WeeklyReport.Infrastructure;
 using ValheimDiscordRelay.Shared;

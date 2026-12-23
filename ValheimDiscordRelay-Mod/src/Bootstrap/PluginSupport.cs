@@ -9,7 +9,6 @@ using HarmonyLib;
 using KydlCore.Common;
 using UnityEngine;
 using ValheimDiscordRelay.Configuration;
-using ValheimDiscordRelay.Core;
 using ValheimDiscordRelay.Features.BossDeath.Infrastructure;
 using ValheimDiscordRelay.Features.PlayerNotifications.Infrastructure;
 using ValheimDiscordRelay.Features.WeeklyReport.Infrastructure;

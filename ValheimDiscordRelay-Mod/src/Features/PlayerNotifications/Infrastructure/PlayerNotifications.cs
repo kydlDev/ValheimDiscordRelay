@@ -6,7 +6,6 @@ using System.Globalization;
 using KydlCore.Common;
 using UnityEngine;
 using ValheimDiscordRelay.Configuration;
-using ValheimDiscordRelay.Core;
 using ValheimDiscordRelay.Features.BossDeath.Domain;
 using ValheimDiscordRelay.Features.WeeklyReport.Infrastructure;
 using ValheimDiscordRelay.Shared;

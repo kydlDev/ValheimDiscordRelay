@@ -5,7 +5,6 @@ using System.Collections.Generic;
 using KydlCore.Common;
 using UnityEngine;
 using ValheimDiscordRelay.Configuration;
-using ValheimDiscordRelay.Core;
 using ValheimDiscordRelay.Shared;
 using ValheimDiscordRelay.Shared.Server;
 

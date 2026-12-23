@@ -6,7 +6,6 @@ using System.Globalization;
 using System.Text;
 using KydlCore.Common;
 using ValheimDiscordRelay.Configuration;
-using ValheimDiscordRelay.Core;
 
 namespace ValheimDiscordRelay.Features.WeeklyReport.Infrastructure;
 

@@ -5,7 +5,6 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Threading;
-using ValheimDiscordRelay.Core;
 
 namespace ValheimDiscordRelay.Shared.Video;
 

@@ -5,7 +5,6 @@ using System;
 using System.Globalization;
 using KydlCore.Common;
 using UnityEngine;
-using ValheimDiscordRelay.Core;
 using ValheimDiscordRelay.Features.Screenshots.Infrastructure;
 using ValheimDiscordRelay.Shared.Video;
 using Object = UnityEngine.Object;

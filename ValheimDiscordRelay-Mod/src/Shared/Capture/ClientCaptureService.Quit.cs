@@ -5,7 +5,6 @@ using System;
 using System.Threading;
 using KydlCore.Common;
 using ValheimDiscordRelay.Configuration;
-using ValheimDiscordRelay.Core;
 using ValheimDiscordRelay.Features.BossDeath.Infrastructure;
 using ValheimDiscordRelay.Features.PlayerDeaths.Infrastructure;
 using ValheimDiscordRelay.Shared.Video;

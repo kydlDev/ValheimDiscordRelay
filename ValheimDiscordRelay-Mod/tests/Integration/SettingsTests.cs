@@ -92,7 +92,7 @@ public class SettingsTests
                 "the first [General] entry bound must be 'Enable Mod'");
             Assert.That(
                 Regex.IsMatch(src,
-                    @"""Enable Mod""\s*,\s*(?:ConfigMigration\.)?Old\([^)]*\)\s*,\s*ConfigOrder\.First\("), Is.True,
+                    @"""Enable Mod""\s*,\s*(?:\w+\.)?Old\([^)]*\)\s*,\s*ConfigOrder\.First\("), Is.True,
                 "'Enable Mod' carries the F1 order tag (ConfigOrder.First)");
         }
     }

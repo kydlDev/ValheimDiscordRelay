@@ -5,7 +5,6 @@ using System.Diagnostics;
 using System.IO;
 using System.Reflection;
 using BepInEx;
-using ValheimDiscordRelay.Core;
 
 namespace ValheimDiscordRelay.Shared.Video;
 

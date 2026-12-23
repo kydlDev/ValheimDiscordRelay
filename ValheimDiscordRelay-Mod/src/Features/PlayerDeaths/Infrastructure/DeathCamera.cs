@@ -5,7 +5,6 @@ using System.Globalization;
 using KydlCore.Common;
 using UnityEngine;
 using ValheimDiscordRelay.Configuration;
-using ValheimDiscordRelay.Core;
 using ValheimDiscordRelay.Integrations.Harmony;
 using ValheimDiscordRelay.Shared;
 using ValheimDiscordRelay.Shared.Capture;

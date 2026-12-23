@@ -4,7 +4,6 @@ using BepInEx.Configuration;
 using KydlCore.Common;
 using KydlCore.ServerSync;
 using ValheimDiscordRelay.Bootstrap;
-using ValheimDiscordRelay.Core;
 
 namespace ValheimDiscordRelay.Configuration;
 

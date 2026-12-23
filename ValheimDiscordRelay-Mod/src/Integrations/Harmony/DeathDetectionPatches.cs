@@ -6,7 +6,6 @@ using System.Reflection;
 using HarmonyLib;
 using KydlCore.Common;
 using ValheimDiscordRelay.Bootstrap;
-using ValheimDiscordRelay.Core;
 using ValheimDiscordRelay.Features.BossDeath.Infrastructure;
 using ValheimDiscordRelay.Features.WeeklyReport.Infrastructure;
 using ValheimDiscordRelay.Shared;

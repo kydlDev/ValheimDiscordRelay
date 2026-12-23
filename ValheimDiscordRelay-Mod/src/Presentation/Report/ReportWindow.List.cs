@@ -3,7 +3,6 @@
 using System;
 using KydlCore.Common;
 using UnityEngine.UIElements;
-using ValheimDiscordRelay.Core;
 using ValheimDiscordRelay.Features.WeeklyReport.Infrastructure;
 
 namespace ValheimDiscordRelay.Presentation.Report;

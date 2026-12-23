@@ -5,7 +5,6 @@ using System.Collections;
 using KydlCore.Common;
 using UnityEngine;
 using ValheimDiscordRelay.Bootstrap;
-using ValheimDiscordRelay.Core;
 using ValheimDiscordRelay.Features.PlayerDeaths.Infrastructure;
 
 namespace ValheimDiscordRelay.Shared.Capture;

@@ -7,7 +7,6 @@ using System.Collections.Generic;
 using KydlCore.Common;
 using UnityEngine;
 using ValheimDiscordRelay.Configuration;
-using ValheimDiscordRelay.Core;
 using ValheimDiscordRelay.Features.Clips.Domain;
 using ValheimDiscordRelay.Features.Screenshots.Infrastructure;
 

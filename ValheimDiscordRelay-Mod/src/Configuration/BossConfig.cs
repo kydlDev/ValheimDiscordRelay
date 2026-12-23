@@ -3,7 +3,6 @@
 using System;
 using BepInEx.Configuration;
 using KydlCore.Common;
-using ValheimDiscordRelay.Core;
 
 namespace ValheimDiscordRelay.Configuration;
 

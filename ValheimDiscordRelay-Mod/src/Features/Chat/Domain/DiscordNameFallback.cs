@@ -1,6 +1,5 @@
 // DiscordNameFallback.cs - Discord answers HTTP 400 when a webhook "username" contains the words "discord" or ...
 
-using ValheimDiscordRelay.Core;
 
 namespace ValheimDiscordRelay.Features.Chat.Domain;
 

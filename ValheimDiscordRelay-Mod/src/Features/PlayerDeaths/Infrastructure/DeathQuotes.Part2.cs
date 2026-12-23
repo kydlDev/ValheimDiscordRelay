@@ -1,7 +1,6 @@
 // DeathQuotes.Part2.cs - more members of DeathQuotes (class split: no class over 500 lines)
 
 using KydlCore.Common;
-using ValheimDiscordRelay.Core;
 
 namespace ValheimDiscordRelay.Features.PlayerDeaths.Infrastructure;
 

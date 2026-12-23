@@ -3,7 +3,6 @@
 
 using System.Collections.Generic;
 using KydlCore.Common;
-using ValheimDiscordRelay.Core;
 using ValheimDiscordRelay.Features.Clips.Domain;
 using static System.FormattableString;
 

@@ -2,7 +2,6 @@
 
 using System;
 using System.Collections.Generic;
-using ValheimDiscordRelay.Core;
 
 namespace ValheimDiscordRelay.Features.Chat.Domain;
 

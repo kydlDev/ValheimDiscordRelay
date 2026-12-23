@@ -8,7 +8,6 @@ using System.Threading;
 using KydlCore.Common;
 using ValheimDiscordRelay.Bootstrap;
 using ValheimDiscordRelay.Configuration;
-using ValheimDiscordRelay.Core;
 using ValheimDiscordRelay.Features.Chat.Domain;
 
 namespace ValheimDiscordRelay.Shared.Server;

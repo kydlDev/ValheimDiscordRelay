@@ -5,7 +5,6 @@ using System.Reflection;
 using HarmonyLib;
 using KydlCore.Common;
 using UnityEngine;
-using ValheimDiscordRelay.Core;
 using ValheimDiscordRelay.Features.PlayerDeaths.Domain;
 using ValheimDiscordRelay.Shared;
 

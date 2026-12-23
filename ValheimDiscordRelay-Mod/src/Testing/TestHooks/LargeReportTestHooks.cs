@@ -8,7 +8,6 @@ using System.Globalization;
 using System.Linq;
 using KydlCore.Common;
 using UnityEngine;
-using ValheimDiscordRelay.Core;
 using ValheimDiscordRelay.Features.WeeklyReport.Infrastructure;
 using ValheimDiscordRelay.Presentation.Report;
 

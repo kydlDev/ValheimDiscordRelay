@@ -5,7 +5,6 @@ using System.Collections.Generic;
 using KydlCore.Common;
 using UnityEngine;
 using UnityEngine.UIElements;
-using ValheimDiscordRelay.Core;
 using ValheimDiscordRelay.Features.WeeklyReport.Infrastructure;
 
 namespace ValheimDiscordRelay.Presentation.Report;

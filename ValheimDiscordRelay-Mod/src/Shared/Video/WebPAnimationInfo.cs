@@ -4,7 +4,6 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Text;
-using ValheimDiscordRelay.Core;
 
 namespace ValheimDiscordRelay.Shared.Video;
 

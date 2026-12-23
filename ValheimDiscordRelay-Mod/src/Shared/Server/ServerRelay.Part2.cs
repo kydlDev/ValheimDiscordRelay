@@ -3,7 +3,6 @@
 using System;
 using KydlCore.Common;
 using ValheimDiscordRelay.Configuration;
-using ValheimDiscordRelay.Core;
 using ValheimDiscordRelay.Features.Chat.Infrastructure;
 
 namespace ValheimDiscordRelay.Shared.Server;

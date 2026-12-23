@@ -5,7 +5,6 @@ using HarmonyLib;
 using KydlCore.Common;
 using ValheimDiscordRelay.Bootstrap;
 using ValheimDiscordRelay.Configuration;
-using ValheimDiscordRelay.Core;
 using ValheimDiscordRelay.Shared;
 using ValheimDiscordRelay.Shared.Server;
 

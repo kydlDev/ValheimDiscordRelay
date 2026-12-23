@@ -6,7 +6,6 @@ using KydlCore.Common;
 using KydlCore.Features.Hub.Contracts;
 using UnityEngine;
 using ValheimDiscordRelay.Configuration;
-using ValheimDiscordRelay.Core;
 using ValheimDiscordRelay.Features.Screenshots.Infrastructure;
 using ValheimDiscordRelay.Shared;
 using ClientCaptureService = ValheimDiscordRelay.Shared.Capture.ClientCaptureService;

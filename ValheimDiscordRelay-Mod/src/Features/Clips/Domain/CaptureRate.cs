@@ -2,7 +2,6 @@
 
 using System;
 using System.Globalization;
-using ValheimDiscordRelay.Core;
 
 namespace ValheimDiscordRelay.Features.Clips.Domain;
 

@@ -3,7 +3,6 @@
 
 using System;
 using KydlCore.Common;
-using ValheimDiscordRelay.Core;
 
 namespace ValheimDiscordRelay.Features.WeeklyReport.Infrastructure;
 

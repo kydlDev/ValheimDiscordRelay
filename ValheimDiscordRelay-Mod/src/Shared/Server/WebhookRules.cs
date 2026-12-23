@@ -5,7 +5,6 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Net;
 using KydlCore.Common;
-using ValheimDiscordRelay.Core;
 
 namespace ValheimDiscordRelay.Shared.Server;
 

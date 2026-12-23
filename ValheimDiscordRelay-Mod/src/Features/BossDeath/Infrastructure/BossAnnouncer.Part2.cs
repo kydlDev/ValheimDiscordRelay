@@ -8,7 +8,6 @@ using System.Text;
 using BepInEx;
 using KydlCore.Common;
 using ValheimDiscordRelay.Configuration;
-using ValheimDiscordRelay.Core;
 using ValheimDiscordRelay.Features.BossDeath.Domain;
 using ValheimDiscordRelay.Features.Chat.Infrastructure;
 using ValheimDiscordRelay.Shared;

@@ -3,7 +3,6 @@
 using System;
 using KydlCore.Common;
 using UnityEngine;
-using ValheimDiscordRelay.Core;
 using Object = UnityEngine.Object;
 
 namespace ValheimDiscordRelay.Features.Screenshots.Infrastructure;

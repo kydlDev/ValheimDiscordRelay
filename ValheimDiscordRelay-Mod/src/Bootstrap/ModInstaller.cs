@@ -1,9 +1,10 @@
-// ModInstaller.cs - Composition root: the mod's KY hub page (title, one settings tab per config category, ...
+// ModInstaller.cs - The start and the end of the mod: its page in the F6 menu and its features.
 
+using System.Collections.Generic;
 using BepInEx.Configuration;
 using KydlCore.Common;
 using KydlCore.Core;
-using ValheimDiscordRelay.Core;
+using KydlCore.Features.Hub.Contracts;
 using ValheimDiscordRelay.Features.BossDeath.Infrastructure;
 using ValheimDiscordRelay.Features.Chat.Infrastructure;
 using ValheimDiscordRelay.Features.Clips.Infrastructure;
@@ -18,108 +19,50 @@ using ClientCaptureService = ValheimDiscordRelay.Shared.Capture.ClientCaptureSer
 namespace ValheimDiscordRelay.Bootstrap;
 
 /// <summary>
-///     Composition root: the mod's KY hub page (title, one settings tab per config category, the screenshot panel on
-///     top of the Screenshots tab) and its features in the FeatureRegistry (MIGRATION_DECISIONS A4).
+///     Starts and stops the mod: its page in the F6 menu (with the screenshot buttons on top of the Screenshots tab;
+///     none on a dedicated server) and its features (through KydlCore's KyModInstaller).
 /// </summary>
-internal sealed class ModInstaller
+internal sealed class ModInstaller : KyModInstaller
 {
-    private const double LogSeconds = 2d;
-
     private readonly ClientCaptureService _capture;
-    private readonly ConfigFile _config;
     private readonly bool _showHub;
 
     internal ModInstaller(ConfigFile config, ClientCaptureService capture, bool showHub)
+        : base(ValheimDiscordRelayPlugin.ModGuid, ValheimDiscordRelayPlugin.ModName, config)
     {
-        _config = config;
         _capture = capture;
         _showHub = showHub;
-        Features = new FeatureRegistry(line => ModLog.Verbose(line));
+        ModLog.Verbose($"ModInstaller: made for {Title}, F6 page={showHub}");
     }
 
-    internal static ModInstaller Current { get; private set; }
+    internal static ModInstaller Current => Find<ModInstaller>();
 
-    internal FeatureRegistry Features { get; }
-
-    internal bool Install()
+    /// <inheritdoc />
+    protected override bool RegisterPage()
     {
-        Current = this;
-        bool page = !_showHub || HubTabs.RegisterModPage(_config, _capture);
-        bool added = true;
+        bool page = !_showHub || HubTabs.RegisterModPage(Config, _capture);
+        ModLog.Verbose($"ModInstaller.RegisterPage: returns {page}");
+        return page;
+    }
+
+    /// <inheritdoc />
+    protected override bool UnregisterPage()
+    {
+        bool gone = !_showHub || HubTabs.UnregisterModPage();
+        ModLog.Verbose($"ModInstaller.UnregisterPage: returns {gone}");
+        return gone;
+    }
+
+    /// <inheritdoc />
+    protected override IEnumerable<IFeature> CreateFeatures()
+    {
         IFeature[] features =
         {
-            new ChatFeature(),
-            new ScreenshotsFeature(),
-            new ClipsFeature(),
-            new PlayerDeathsFeature(),
-            new BossDeathFeature(),
-            new ServerNotificationsFeature(),
-            new PlayerNotificationsFeature(),
+            new ChatFeature(), new ScreenshotsFeature(), new ClipsFeature(), new PlayerDeathsFeature(),
+            new BossDeathFeature(), new ServerNotificationsFeature(), new PlayerNotificationsFeature(),
             new WeeklyReportFeature()
         };
-
-        foreach (IFeature feature in features)
-        {
-            OperationResponse<int> add = Features.Add(feature);
-            if (!add.IsSuccess)
-            {
-                added = false;
-                ModLog.Error("ModInstaller: " + add.Reason);
-            }
-        }
-
-        {
-            bool install = page && added && Refresh();
-            if (RuleLog.IsOn())
-            {
-                ModLog.Verbose($"ModInstaller.Install: returns {install}");
-            }
-
-            return install;
-        }
-    }
-
-    internal bool Refresh()
-    {
-        OperationResponse<int> r = Features.Refresh();
-        if (r.Status == ResponseStatus.Failed)
-        {
-            ModLog.Warn("ModInstaller: " + r.Reason);
-        }
-        else
-        {
-            ModLog.Verbose("ModInstaller: refresh - " + r);
-        }
-
-        {
-            bool refreshResult = r.IsSuccess;
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("ModInstaller.Refresh:71", LogSeconds,
-                    $"ModInstaller.Refresh: returns {refreshResult}");
-            }
-
-            return refreshResult;
-        }
-    }
-
-    internal bool Uninstall()
-    {
-        OperationResponse<int> r = Features.StopAll();
-        bool gone = !_showHub || HubTabs.UnregisterModPage();
-        if (Current == this)
-        {
-            Current = null;
-        }
-
-        {
-            bool uninstall = r.IsSuccess && gone;
-            if (RuleLog.IsOn())
-            {
-                ModLog.Verbose($"ModInstaller.Uninstall: returns {uninstall}");
-            }
-
-            return uninstall;
-        }
+        ModLog.Verbose($"ModInstaller.CreateFeatures: returns {features.Length} feature(s)");
+        return features;
     }
 }

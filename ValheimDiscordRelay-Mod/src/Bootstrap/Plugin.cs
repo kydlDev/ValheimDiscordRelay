@@ -6,7 +6,6 @@ using HarmonyLib;
 using KydlCore.Common;
 using UnityEngine;
 using ValheimDiscordRelay.Configuration;
-using ValheimDiscordRelay.Core;
 using ValheimDiscordRelay.Features.WeeklyReport.Infrastructure;
 using ValheimDiscordRelay.Shared.Server;
 using ClientCaptureService = ValheimDiscordRelay.Shared.Capture.ClientCaptureService;

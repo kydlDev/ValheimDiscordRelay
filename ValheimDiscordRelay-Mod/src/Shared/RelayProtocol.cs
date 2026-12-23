@@ -4,7 +4,6 @@ using System;
 using System.Globalization;
 using System.Text;
 using KydlCore.Common;
-using ValheimDiscordRelay.Core;
 
 namespace ValheimDiscordRelay.Shared;
 

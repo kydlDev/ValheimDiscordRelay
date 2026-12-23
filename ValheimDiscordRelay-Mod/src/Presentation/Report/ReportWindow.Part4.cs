@@ -4,7 +4,6 @@ using System;
 using System.Collections.Generic;
 using KydlCore.Common;
 using UnityEngine.UIElements;
-using ValheimDiscordRelay.Core;
 
 namespace ValheimDiscordRelay.Presentation.Report;
 

@@ -5,7 +5,6 @@ using System.Threading;
 using KydlCore.Common;
 using UnityEngine;
 using UnityEngine.Experimental.Rendering;
-using ValheimDiscordRelay.Core;
 
 namespace ValheimDiscordRelay.Shared.Capture;
 

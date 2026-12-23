@@ -7,6 +7,7 @@ using System.Linq;
 using BepInEx;
 using BepInEx.Bootstrap;
 using BepInEx.Configuration;
+using KydlCore.Common;
 using ValheimDiscordRelay.Bootstrap;
 using ValheimDiscordRelay.Configuration;
 using ValheimDiscordRelay.Shared.Server;
@@ -23,10 +24,8 @@ internal static class InGameTests
 {
     private const int FewestSettings = 60;
 
-    /// KydlCore's plugin GUID as text: its Plugin.ModGuid is internal since KydlCore 1.3.0.
-    private const string CoreGuid = "com.kydldev.KydlCore";
-
-    /// The one plugin of the mod is loaded by BepInEx (in the game and on a dedicated server alike).
+    /// KydlCore's plugin GUID as text: its Plugin.ModGuid is internal since KydlCore 1.3.0. The one plugin of the mod
+    /// is loaded by BepInEx (in the game and on a dedicated server alike).
     internal static string Startup_PluginLoaded()
     {
         return Chainloader.PluginInfos.ContainsKey(ValheimDiscordRelayPlugin.ModGuid)
@@ -52,17 +51,8 @@ internal static class InGameTests
     }
 
     /// The config rule (PROJECT_RULES 11): [General] EnableMod and [DebugLog] Enable exist, the mod is on.
-    internal static string Startup_ConfigRules()
-    {
-        if (ModSettings.EnableMod == null || ModSettings.DebugLog == null)
-        {
-            return "FAIL: ModSettings.Bind did not run (EnableMod / DebugLog null)";
-        }
-
-        return ModSettings.EnableMod.Value
-            ? "PASS: EnableMod on, debug log " + ModSettings.DebugLog.Value
-            : "SKIP: EnableMod is off in the config";
-    }
+    internal static string Startup_ConfigRules() => TestLabSupport.ConfigBound(ModSettings.EnableMod,
+        ModSettings.DebugLog);
 
     /// A report window that still has the gamepad combo of the KY hub gets its own; another choice stays (in a config
     /// of its own that is never saved).
@@ -84,13 +74,7 @@ internal static class InGameTests
     }
 
     /// KydlCore (hard dependency) is loaded: it owns the KY hub (F6) with this mod's Settings tab.
-    internal static string Startup_CoreLoaded()
-    {
-        bool loaded = Chainloader.PluginInfos.ContainsKey(CoreGuid);
-        return loaded
-            ? "PASS: " + CoreGuid + " is loaded"
-            : "FAIL: " + CoreGuid + " is not loaded (this mod requires it)";
-    }
+    internal static string Startup_CoreLoaded() => TestLabSupport.PluginLoaded("com.kydldev.KydlCore");
 
     /// Every "Server - " entry is either synced to the players (ServerSync tag) or admin-only (never sent to players);
     /// no "Client - " entry is admin-only.
@@ -144,13 +128,7 @@ internal static class InGameTests
     }
 
     /// The local player exists once a world is loaded.
-    internal static string World_PlayerPresent()
-    {
-        Player p = Player.m_localPlayer;
-        return p != null
-            ? "PASS: " + p.GetPlayerName() + " at " + p.transform.position.ToString("F1", CultureInfo.InvariantCulture)
-            : "FAIL: no local player 5 s after the world loaded";
-    }
+    internal static string World_PlayerPresent() => TestLabSupport.PlayerPresent();
 
     private sealed class PluginInfoLookup
     {

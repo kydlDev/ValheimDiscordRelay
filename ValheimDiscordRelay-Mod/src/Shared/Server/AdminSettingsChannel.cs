@@ -5,7 +5,6 @@ using System.Collections.Generic;
 using BepInEx.Configuration;
 using KydlCore.Common;
 using ValheimDiscordRelay.Configuration;
-using ValheimDiscordRelay.Core;
 
 namespace ValheimDiscordRelay.Shared.Server;
 

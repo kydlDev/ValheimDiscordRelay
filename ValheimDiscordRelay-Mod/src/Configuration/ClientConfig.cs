@@ -2,7 +2,6 @@
 
 using BepInEx.Configuration;
 using KydlCore.Common;
-using ValheimDiscordRelay.Core;
 using ValheimDiscordRelay.Features.Screenshots.Infrastructure;
 using ValheimDiscordRelay.Shared;
 

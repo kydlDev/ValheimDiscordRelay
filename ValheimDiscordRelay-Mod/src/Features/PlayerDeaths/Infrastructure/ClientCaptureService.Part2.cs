@@ -4,7 +4,6 @@ using System.Threading;
 using KydlCore.Common;
 using UnityEngine;
 using ValheimDiscordRelay.Configuration;
-using ValheimDiscordRelay.Core;
 using ValheimDiscordRelay.Features.PlayerDeaths.Infrastructure;
 using ValheimDiscordRelay.Features.WeeklyReport.Infrastructure;
 
