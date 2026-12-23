@@ -126,16 +126,14 @@ internal static partial class AdminSettingsChannel
                 if (RuleLog.IsOn())
                 {
                     ModLog.Verbose(
-                        $"AdminSettingsChannel.OnValues: returns - inputs (sender={sender}, " +
-                        $"package={package})");
+                        $"AdminSettingsChannel.OnValues: returns - inputs (sender={sender}, package={package})");
                 }
 
                 {
                     if (RuleLog.IsOn())
                     {
                         ModLog.Verbose(
-                            $"AdminSettingsChannel.OnValues: returns - inputs (sender={sender}, " +
-                            $"package={package})");
+                            $"AdminSettingsChannel.OnValues: returns - inputs (sender={sender}, package={package})");
                     }
 
                     return;

@@ -90,9 +90,9 @@ internal sealed partial class ClientCaptureService
                 if (RuleLog.IsOn())
                 {
                     ModLog.Every("FrameEntry.OnRollingFrameCaptured:79", LogSeconds,
-                        $"FrameEntry.OnRollingFrameCaptured: returns - inputs (rgb24={rgb24}, " +
-                        $"width={width}, height={height}, capturedAt={capturedAt}, " +
-                        $"pruneAfterCapture={pruneAfterCapture}, release={release})");
+                        $"FrameEntry.OnRollingFrameCaptured: returns - inputs (rgb24={rgb24}, width={width}, " +
+                        $"height={height}, capturedAt={capturedAt}, pruneAfterCapture={pruneAfterCapture}, " +
+                        $"release={release})");
                 }
 
                 return;
@@ -142,8 +142,7 @@ internal sealed partial class ClientCaptureService
             if (RuleLog.IsOn())
             {
                 ModLog.Every("FrameEntry.EnsureFrameEncodeTexture:109", LogSeconds,
-                    $"FrameEntry.EnsureFrameEncodeTexture: returns - inputs (width={width}, " +
-                    $"height={height})");
+                    $"FrameEntry.EnsureFrameEncodeTexture: returns - inputs (width={width}, height={height})");
             }
 
             return;

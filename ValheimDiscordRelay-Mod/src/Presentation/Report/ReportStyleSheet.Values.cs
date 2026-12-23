@@ -76,8 +76,7 @@ internal sealed partial class ReportStyleSheet
             if (RuleLog.IsOn())
             {
                 ModLog.Every("ReportStyleSheet.MapName:37", LogSeconds,
-                    $"ReportStyleSheet.MapName: returns \"unityFontStyleAndWeight\" - inputs " +
-                    $"(cssName={cssName})");
+                    $"ReportStyleSheet.MapName: returns \"unityFontStyleAndWeight\" - inputs (cssName={cssName})");
             }
 
             return "unityFontStyleAndWeight";
@@ -193,8 +192,8 @@ internal sealed partial class ReportStyleSheet
                 if (RuleLog.IsOn())
                 {
                     ModLog.Every("ReportStyleSheet.ParseSingle:123", LogSeconds,
-                        $"ReportStyleSheet.ParseSingle: returns false - inputs (property={property}, " +
-                        $"value={value}, output={output})");
+                        $"ReportStyleSheet.ParseSingle: returns false - inputs (property={property}, value={value}, " +
+                        $"output={output})");
                 }
 
                 return false;
@@ -209,8 +208,8 @@ internal sealed partial class ReportStyleSheet
                 if (RuleLog.IsOn())
                 {
                     ModLog.Every("ReportStyleSheet.ParseSingle:130", LogSeconds,
-                        $"ReportStyleSheet.ParseSingle: returns false - inputs (property={property}, " +
-                        $"value={value}, output={output})");
+                        $"ReportStyleSheet.ParseSingle: returns false - inputs (property={property}, value={value}, " +
+                        $"output={output})");
                 }
 
                 return false;
@@ -225,8 +224,8 @@ internal sealed partial class ReportStyleSheet
             if (RuleLog.IsOn())
             {
                 ModLog.Every("ReportStyleSheet.ParseSingle:137", LogSeconds,
-                    $"ReportStyleSheet.ParseSingle: returns true - inputs (property={property}, " +
-                    $"value={value}, output={output})");
+                    $"ReportStyleSheet.ParseSingle: returns true - inputs (property={property}, value={value}, " +
+                    $"output={output})");
             }
 
             return true;

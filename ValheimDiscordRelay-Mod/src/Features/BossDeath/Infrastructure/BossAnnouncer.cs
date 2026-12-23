@@ -269,8 +269,7 @@ internal static partial class BossAnnouncer
         if (RuleLog.IsOn())
         {
             ModLog.Every("Fight.AddDamage", LogSeconds,
-                $"Fight.AddDamage: recorded={recorded} - key={key}, prefab={prefab}, player={player}, " +
-                $"damage={damage}");
+                $"Fight.AddDamage: recorded={recorded} - key={key}, prefab={prefab}, player={player}, damage={damage}");
         }
     }
 
@@ -283,8 +282,7 @@ internal static partial class BossAnnouncer
         if (RuleLog.IsOn())
         {
             ModLog.Every("Fight.IsUsableDamageReport", LogSeconds,
-                $"Fight.IsUsableDamageReport: returns {usable} - key={key}, player={player}, " +
-                $"damage={damage}");
+                $"Fight.IsUsableDamageReport: returns {usable} - key={key}, player={player}, damage={damage}");
         }
 
         return usable;

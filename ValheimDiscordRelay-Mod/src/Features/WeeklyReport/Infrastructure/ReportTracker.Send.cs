@@ -188,8 +188,7 @@ internal static partial class ReportTracker
                 if (RuleLog.IsOn())
                 {
                     ModLog.Every("ReportTracker.SendToServer:105", LogSeconds,
-                        $"ReportTracker.SendToServer: returns false - inputs (rpcName={rpcName}, " +
-                        $"package={package})");
+                        $"ReportTracker.SendToServer: returns false - inputs (rpcName={rpcName}, package={package})");
                 }
 
                 return false;
@@ -201,8 +200,7 @@ internal static partial class ReportTracker
                 if (RuleLog.IsOn())
                 {
                     ModLog.Every("ReportTracker.SendToServer:109", LogSeconds,
-                        $"ReportTracker.SendToServer: returns false - inputs (rpcName={rpcName}, " +
-                        $"package={package})");
+                        $"ReportTracker.SendToServer: returns false - inputs (rpcName={rpcName}, package={package})");
                 }
 
                 return false;
@@ -215,8 +213,7 @@ internal static partial class ReportTracker
                 if (RuleLog.IsOn())
                 {
                     ModLog.Every("ReportTracker.SendToServer:115", LogSeconds,
-                        $"ReportTracker.SendToServer: returns true - inputs (rpcName={rpcName}, " +
-                        $"package={package})");
+                        $"ReportTracker.SendToServer: returns true - inputs (rpcName={rpcName}, package={package})");
                 }
 
                 return true;
@@ -234,8 +231,7 @@ internal static partial class ReportTracker
                 if (RuleLog.IsOn())
                 {
                     ModLog.Every("ReportTracker.SendToServer:120", LogSeconds,
-                        $"ReportTracker.SendToServer: returns false - inputs (rpcName={rpcName}, " +
-                        $"package={package})");
+                        $"ReportTracker.SendToServer: returns false - inputs (rpcName={rpcName}, package={package})");
                 }
 
                 return false;

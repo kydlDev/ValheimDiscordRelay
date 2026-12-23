@@ -274,8 +274,7 @@ internal static partial class BossKillTracker
             if (RuleLog.IsOn())
             {
                 ModLog.Every("HitState.Tick:210", LogSeconds,
-                    $"HitState.Tick: returns - when now < _nextFlushTime: now={now}, " +
-                    $"_nextFlushTime={_nextFlushTime}");
+                    $"HitState.Tick: returns - when now < _nextFlushTime: now={now}, _nextFlushTime={_nextFlushTime}");
             }
 
             return;
@@ -360,8 +359,8 @@ internal static partial class BossKillTracker
                 if (RuleLog.IsOn())
                 {
                     ModLog.Every("HitState.AddDamage:361", LogSeconds,
-                        $"HitState.AddDamage: returns - inputs (key={key}, user={user}, id={id}, " +
-                        $"prefab={prefab}, player={player}, dealt={dealt})");
+                        $"HitState.AddDamage: returns - inputs (key={key}, user={user}, id={id}, prefab={prefab}, " +
+                        $"player={player}, dealt={dealt})");
                 }
 
                 return;

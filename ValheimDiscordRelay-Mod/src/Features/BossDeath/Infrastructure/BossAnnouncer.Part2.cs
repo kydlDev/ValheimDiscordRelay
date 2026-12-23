@@ -327,8 +327,7 @@ internal static partial class BossAnnouncer
             if (RuleLog.IsOn())
             {
                 ModLog.Every("Fight.PurgeStaleFightsLocked:439", LogSeconds,
-                    $"Fight.PurgeStaleFightsLocked: returns - when Fights.Count == 0: " +
-                    $"Fights.Count={Fights.Count}");
+                    $"Fight.PurgeStaleFightsLocked: returns - when Fights.Count == 0: Fights.Count={Fights.Count}");
             }
 
             return;

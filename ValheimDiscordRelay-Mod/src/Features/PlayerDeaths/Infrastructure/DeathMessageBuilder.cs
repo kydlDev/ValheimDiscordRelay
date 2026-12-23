@@ -167,8 +167,8 @@ internal static partial class DeathMessageBuilder
         if (RuleLog.IsOn())
         {
             ModLog.Every("DeathMessageBuilder.GetDeathMessage", LogSeconds,
-                $"DeathMessageBuilder.GetDeathMessage: returns {result} - inputs " +
-                $"(fallbackHit={fallbackHit}, playerName={playerName}, recentAttacker={recentAttacker})");
+                $"DeathMessageBuilder.GetDeathMessage: returns {result} - inputs (fallbackHit={fallbackHit}, " +
+                $"playerName={playerName}, recentAttacker={recentAttacker})");
         }
 
         return result;
@@ -208,8 +208,7 @@ internal static partial class DeathMessageBuilder
         if (RuleLog.IsOn())
         {
             ModLog.Every("DeathMessageBuilder.ResolveDeathMessage", LogSeconds,
-                $"DeathMessageBuilder.ResolveDeathMessage: returns {message} - decided={decided}, " +
-                $"source={source}");
+                $"DeathMessageBuilder.ResolveDeathMessage: returns {message} - decided={decided}, source={source}");
         }
 
         return message;
@@ -249,8 +248,7 @@ internal static partial class DeathMessageBuilder
         if (RuleLog.IsOn())
         {
             ModLog.Every("DeathMessageBuilder.EnvironmentalMessage", LogSeconds,
-                $"DeathMessageBuilder.EnvironmentalMessage: returns {message} - " +
-                $"environmental={environmental}");
+                $"DeathMessageBuilder.EnvironmentalMessage: returns {message} - environmental={environmental}");
         }
 
         return message;

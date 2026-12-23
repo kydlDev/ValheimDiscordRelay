@@ -124,8 +124,7 @@ internal static partial class WebPTool
 
         if (RuleLog.IsOn())
         {
-            RuleLog.Verbose($"WebPTool.RunChunkEncoders: returns {results.Length} results - " +
-                            $"chunks={chunkCount}");
+            RuleLog.Verbose($"WebPTool.RunChunkEncoders: returns {results.Length} results - chunks={chunkCount}");
         }
 
         return results;

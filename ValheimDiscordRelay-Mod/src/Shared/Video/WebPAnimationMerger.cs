@@ -56,8 +56,7 @@ internal static class WebPAnimationMerger
         if (RuleLog.IsOn())
         {
             RuleLog.Verbose(
-                $"WebPAnimationMerger.TryMerge: returns {ok} - inputs (parts={parts}, output={output}, " +
-                $"error={error})");
+                $"WebPAnimationMerger.TryMerge: returns {ok} - inputs (parts={parts}, output={output}, error={error})");
         }
 
         return ok;
@@ -223,9 +222,6 @@ internal static class WebPAnimationMerger
             case "ANMF":
                 AddFrame(data, pos, size, state);
                 scan.Frames++;
-                break;
-            default:
-                // every other chunk (colour profile, camera data) is left out of the joined file
                 break;
         }
 

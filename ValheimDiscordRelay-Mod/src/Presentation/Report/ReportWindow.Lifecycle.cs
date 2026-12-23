@@ -129,8 +129,7 @@ public sealed partial class ReportWindow
                 if (RuleLog.IsOn())
                 {
                     ModLog.Every("ReportWindow.TryOpen:80", LogSeconds,
-                        $"ReportWindow.TryOpen: returns - when !ReportConfig.On: " +
-                        $"ReportConfig.On={ReportConfig.On}");
+                        $"ReportWindow.TryOpen: returns - when !ReportConfig.On: ReportConfig.On={ReportConfig.On}");
                 }
 
                 return;

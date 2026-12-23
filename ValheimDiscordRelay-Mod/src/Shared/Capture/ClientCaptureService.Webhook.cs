@@ -235,8 +235,7 @@ internal sealed partial class ClientCaptureService
         if (RuleLog.IsOn())
         {
             ModLog.Every("ClientCaptureService.UploadWithRetry:180", LogSeconds,
-                $"ClientCaptureService.UploadWithRetry: returns {ok} - outcome={outcome}, " +
-                $"tooLarge={tooLarge}");
+                $"ClientCaptureService.UploadWithRetry: returns {ok} - outcome={outcome}, tooLarge={tooLarge}");
         }
 
         return ok;
@@ -316,8 +315,7 @@ internal sealed partial class ClientCaptureService
         if (RuleLog.IsOn())
         {
             ModLog.Every("ClientCaptureService.RetryDelayMs", LogSeconds,
-                $"ClientCaptureService.RetryDelayMs: returns {delayMs} - status={status}, " +
-                $"tooLarge={tooLarge}");
+                $"ClientCaptureService.RetryDelayMs: returns {delayMs} - status={status}, tooLarge={tooLarge}");
         }
 
         return delayMs;

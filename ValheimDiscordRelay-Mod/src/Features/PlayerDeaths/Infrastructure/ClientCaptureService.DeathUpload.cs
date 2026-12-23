@@ -184,8 +184,8 @@ internal sealed partial class ClientCaptureService
         if (RuleLog.IsOn())
         {
             ModLog.Every("ClientCaptureService.TryDeathAttempt", LogSeconds,
-                $"ClientCaptureService.TryDeathAttempt: returns {result} - attempt={attempt}, " +
-                $"quality={quality}, method={method}");
+                $"ClientCaptureService.TryDeathAttempt: returns {result} - attempt={attempt}, quality={quality}, " +
+                $"method={method}");
         }
 
         return result;

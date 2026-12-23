@@ -22,8 +22,8 @@ internal sealed partial class ScreenCapturePipeline : IDisposable
             if (RuleLog.IsOn())
             {
                 ModLog.Every("ScreenCapturePipeline.EnsureFullResTexture:382", LogSeconds,
-                    $"ScreenCapturePipeline.EnsureFullResTexture: returns - when _fullResTexture != null " +
-                    $"&& _fullResTexture.width == width && _fullResTexture.hei: _fullResTexture={_fullResTexture}, " +
+                    $"ScreenCapturePipeline.EnsureFullResTexture: returns - when _fullResTexture != null && " +
+                    $"_fullResTexture.width == width && _fullResTexture.hei: _fullResTexture={_fullResTexture}, " +
                     $"width={width}, height={height}");
             }
 
@@ -49,8 +49,7 @@ internal sealed partial class ScreenCapturePipeline : IDisposable
             if (RuleLog.IsOn())
             {
                 ModLog.Every("ScreenCapturePipeline.EnsureFitTexture:394", LogSeconds,
-                    $"ScreenCapturePipeline.EnsureFitTexture: returns - inputs (width={width}, " +
-                    $"height={height})");
+                    $"ScreenCapturePipeline.EnsureFitTexture: returns - inputs (width={width}, height={height})");
             }
 
             return;
@@ -109,8 +108,8 @@ internal sealed partial class ScreenCapturePipeline : IDisposable
             if (RuleLog.IsOn())
             {
                 ModLog.Every("ScreenCapturePipeline.DescribeTextures:453", LogSeconds,
-                    $"ScreenCapturePipeline.DescribeTextures: returns \"captureTexture=none\" - when " +
-                    $"_fullResTexture == null: _fullResTexture={_fullResTexture}");
+                    $"ScreenCapturePipeline.DescribeTextures: returns \"captureTexture=none\" - when _fullResTexture " +
+                    $"== null: _fullResTexture={_fullResTexture}");
             }
 
             return "captureTexture=none";

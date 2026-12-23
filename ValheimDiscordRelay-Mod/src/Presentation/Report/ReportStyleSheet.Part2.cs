@@ -43,8 +43,7 @@ internal sealed partial class ReportStyleSheet
         if (RuleLog.IsOn())
         {
             ModLog.Every("ReportStyleSheet.ParseValue:244", LogSeconds,
-                $"ReportStyleSheet.ParseValue: returns {parsed} - inputs (styleType={styleType}, " +
-                $"value={value})");
+                $"ReportStyleSheet.ParseValue: returns {parsed} - inputs (styleType={styleType}, value={value})");
         }
 
         return parsed;
@@ -85,8 +84,7 @@ internal sealed partial class ReportStyleSheet
         if (RuleLog.IsOn())
         {
             ModLog.Every("ReportStyleSheet.ParseTyped", LogSeconds,
-                $"ReportStyleSheet.ParseTyped: returns {parsed} - inputs (styleType={styleType}, " +
-                $"lower={lower})");
+                $"ReportStyleSheet.ParseTyped: returns {parsed} - inputs (styleType={styleType}, lower={lower})");
         }
 
         return parsed;

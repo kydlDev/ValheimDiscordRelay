@@ -104,8 +104,8 @@ internal sealed partial class ClientCaptureService
             if (RuleLog.IsOn())
             {
                 ModLog.Every("ClientCaptureService.TickClip:83", LogSeconds,
-                    $"ClientCaptureService.TickClip: returns - when " +
-                    $"!IsHotkeyComboDown(ClipConfig.Key.Value): ClipConfig.Key.Value={ClipConfig.Key.Value}");
+                    $"ClientCaptureService.TickClip: returns - when !IsHotkeyComboDown(ClipConfig.Key.Value): " +
+                    $"ClipConfig.Key.Value={ClipConfig.Key.Value}");
             }
 
             return;
@@ -117,8 +117,7 @@ internal sealed partial class ClientCaptureService
             if (RuleLog.IsOn())
             {
                 ModLog.Every("ClientCaptureService.TickClip:87", LogSeconds,
-                    $"ClientCaptureService.TickClip: returns - typing in game: " +
-                    $"{ClientTextUtils.IsTypingInGame()}");
+                    $"ClientCaptureService.TickClip: returns - typing in game: {ClientTextUtils.IsTypingInGame()}");
             }
 
             return;

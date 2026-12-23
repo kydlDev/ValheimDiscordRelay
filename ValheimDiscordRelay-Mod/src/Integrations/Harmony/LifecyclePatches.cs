@@ -27,8 +27,8 @@ internal static class GameStartPatch
                 if (RuleLog.IsOn())
                 {
                     ModLog.Every("GameStartPatch.Postfix:20", LogSeconds,
-                        $"GameStartPatch.Postfix: returns - when ZNet.instance == null || " +
-                        $"!ZNet.instance.IsServer(): ZNet.instance={ZNet.instance}");
+                        $"GameStartPatch.Postfix: returns - when ZNet.instance == null || !ZNet.instance.IsServer(): " +
+                        $"ZNet.instance={ZNet.instance}");
                 }
 
                 return;

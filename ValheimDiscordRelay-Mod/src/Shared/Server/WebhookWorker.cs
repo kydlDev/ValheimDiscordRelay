@@ -123,8 +123,7 @@ internal sealed partial class WebhookWorker
                 if (RuleLog.IsOn())
                 {
                     ModLog.Every("Item.Enqueue:130", LogSeconds,
-                        $"Item.Enqueue: returns - no webhook; inputs (username={username}, " +
-                        $"content={content})");
+                        $"Item.Enqueue: returns - no webhook; inputs (username={username}, content={content})");
                 }
 
                 return;
@@ -220,9 +219,8 @@ internal sealed partial class WebhookWorker
                 if (RuleLog.IsOn())
                 {
                     ModLog.Every("Item.EnqueueJson:216", LogSeconds,
-                        $"Item.EnqueueJson: returns false - no webhook; inputs " +
-                        $"(payloadJson={payloadJson}, label={label}, onComplete={onComplete}, " +
-                        $"exemptFromLimit={exemptFromLimit})");
+                        $"Item.EnqueueJson: returns false - no webhook; inputs (payloadJson={payloadJson}, " +
+                        $"label={label}, onComplete={onComplete}, exemptFromLimit={exemptFromLimit})");
                 }
 
                 return false;

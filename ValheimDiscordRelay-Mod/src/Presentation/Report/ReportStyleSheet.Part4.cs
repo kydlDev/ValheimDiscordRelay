@@ -20,8 +20,8 @@ internal sealed partial class ReportStyleSheet
         if (RuleLog.IsOn())
         {
             ModLog.Every("ElementInfo.MatchesFrom", LogSeconds,
-                $"ElementInfo.MatchesFrom: returns {matchesFrom} - inputs (selector={selector}, " +
-                $"index={index}, element={element})");
+                $"ElementInfo.MatchesFrom: returns {matchesFrom} - inputs (selector={selector}, index={index}, " +
+                $"element={element})");
         }
 
         return matchesFrom;
@@ -71,8 +71,8 @@ internal sealed partial class ReportStyleSheet
         if (RuleLog.IsOn())
         {
             ModLog.Every("ElementInfo.PseudosHold", LogSeconds,
-                $"ElementInfo.PseudosHold: returns {holds} - inputs (compound={compound}, " +
-                $"element={element}, info={info})");
+                $"ElementInfo.PseudosHold: returns {holds} - inputs (compound={compound}, element={element}, " +
+                $"info={info})");
         }
 
         return holds;

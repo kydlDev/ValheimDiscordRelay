@@ -223,8 +223,8 @@ internal static partial class AdminSettingsChannel
             if (RuleLog.IsOn())
             {
                 ModLog.Every("AdminSettingsChannel.Register:109", LogSeconds,
-                    $"AdminSettingsChannel.Register: returns - when rpc == null || rpc == _registeredRpc: " +
-                    $"rpc={rpc}, _registeredRpc={_registeredRpc}");
+                    $"AdminSettingsChannel.Register: returns - when rpc == null || rpc == _registeredRpc: rpc={rpc}, " +
+                    $"_registeredRpc={_registeredRpc}");
             }
 
             return;
@@ -429,16 +429,14 @@ internal static partial class AdminSettingsChannel
                 if (RuleLog.IsOn())
                 {
                     ModLog.Verbose(
-                        $"AdminSettingsChannel.OnGet: returns - inputs (sender={sender}, " +
-                        $"package={package})");
+                        $"AdminSettingsChannel.OnGet: returns - inputs (sender={sender}, package={package})");
                 }
 
                 {
                     if (RuleLog.IsOn())
                     {
                         ModLog.Verbose(
-                            $"AdminSettingsChannel.OnGet: returns - inputs (sender={sender}, " +
-                            $"package={package})");
+                            $"AdminSettingsChannel.OnGet: returns - inputs (sender={sender}, package={package})");
                     }
 
                     return;
@@ -462,16 +460,14 @@ internal static partial class AdminSettingsChannel
                 if (RuleLog.IsOn())
                 {
                     ModLog.Verbose(
-                        $"AdminSettingsChannel.OnSet: returns - inputs (sender={sender}, " +
-                        $"package={package})");
+                        $"AdminSettingsChannel.OnSet: returns - inputs (sender={sender}, package={package})");
                 }
 
                 {
                     if (RuleLog.IsOn())
                     {
                         ModLog.Verbose(
-                            $"AdminSettingsChannel.OnSet: returns - inputs (sender={sender}, " +
-                            $"package={package})");
+                            $"AdminSettingsChannel.OnSet: returns - inputs (sender={sender}, package={package})");
                     }
 
                     return;

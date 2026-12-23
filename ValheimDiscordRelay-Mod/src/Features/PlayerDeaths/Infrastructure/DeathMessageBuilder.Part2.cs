@@ -110,8 +110,7 @@ internal static partial class DeathMessageBuilder
             if (RuleLog.IsOn())
             {
                 ModLog.Every("DeathMessageBuilder.GetNativeLastHit:382", LogSeconds,
-                    $"DeathMessageBuilder.GetNativeLastHit: returns null - inputs " +
-                    $"(playerObject={playerObject})");
+                    $"DeathMessageBuilder.GetNativeLastHit: returns null - inputs (playerObject={playerObject})");
             }
 
             return null;
@@ -143,8 +142,7 @@ internal static partial class DeathMessageBuilder
                 if (RuleLog.IsOn())
                 {
                     ModLog.Every("DeathMessageBuilder.GetNativeLastHit:392", LogSeconds,
-                        $"DeathMessageBuilder.GetNativeLastHit: returns null - inputs " +
-                        $"(playerObject={playerObject})");
+                        $"DeathMessageBuilder.GetNativeLastHit: returns null - inputs (playerObject={playerObject})");
                 }
 
                 return null;

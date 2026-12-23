@@ -186,8 +186,7 @@ internal sealed partial class ReportStyleSheet
         if (RuleLog.IsOn())
         {
             ModLog.Every("ReportStyleSheet.ParseSelector:454", LogSeconds,
-                $"ReportStyleSheet.ParseSelector: returns {parsed} - inputs (text={text}, " +
-                $"problem={problem})");
+                $"ReportStyleSheet.ParseSelector: returns {parsed} - inputs (text={text}, problem={problem})");
         }
 
         return parsed;

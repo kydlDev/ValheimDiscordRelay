@@ -326,8 +326,8 @@ internal static partial class ReportScheduler
             if (RuleLog.IsOn())
             {
                 ModLog.Every("DeliveryBatch.HandleDeliveryResult:262", LogSeconds,
-                    $"DeliveryBatch.HandleDeliveryResult: returns - when result == DeliveryWaiting: " +
-                    $"result={result}, DeliveryWaiting={DeliveryWaiting}");
+                    $"DeliveryBatch.HandleDeliveryResult: returns - when result == DeliveryWaiting: result={result}, " +
+                    $"DeliveryWaiting={DeliveryWaiting}");
             }
 
             return;

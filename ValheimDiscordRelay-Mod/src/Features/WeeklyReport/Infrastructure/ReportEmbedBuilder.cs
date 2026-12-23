@@ -110,8 +110,8 @@ internal static partial class ReportEmbedBuilder
         if (RuleLog.IsOn())
         {
             ModLog.Every("Column.BuildMessages", LogSeconds,
-                $"Column.BuildMessages: returns {messages} - messages={messages.Count}, " +
-                $"pages={totalPages}, isTest={isTest}");
+                $"Column.BuildMessages: returns {messages} - messages={messages.Count}, pages={totalPages}, " +
+                $"isTest={isTest}");
         }
 
         return messages;

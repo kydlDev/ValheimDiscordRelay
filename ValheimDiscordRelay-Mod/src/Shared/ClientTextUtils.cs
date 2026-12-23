@@ -85,8 +85,8 @@ internal static class ClientTextUtils
             if (RuleLog.IsOn())
             {
                 ModLog.Every("ClientTextUtils.GetLocalPlayerName:44", LogSeconds,
-                    $"ClientTextUtils.GetLocalPlayerName: returns \"Valheim Player\" - when " +
-                    $"Player.m_localPlayer == null: Player.m_localPlayer={Player.m_localPlayer}");
+                    $"ClientTextUtils.GetLocalPlayerName: returns \"Valheim Player\" - when Player.m_localPlayer == " +
+                    $"null: Player.m_localPlayer={Player.m_localPlayer}");
             }
 
             return "Valheim Player";
@@ -120,8 +120,8 @@ internal static class ClientTextUtils
             if (RuleLog.IsOn())
             {
                 ModLog.Every("ClientTextUtils.GetLocalPlayerName:54", LogSeconds,
-                    $"ClientTextUtils.GetLocalPlayerName: returns \"Valheim Player\" - the name was empty " +
-                    $"or not readable (player present={Player.m_localPlayer != null})");
+                    $"ClientTextUtils.GetLocalPlayerName: returns \"Valheim Player\" - the name was empty or not " +
+                    $"readable (player present={Player.m_localPlayer != null})");
             }
 
             return "Valheim Player";

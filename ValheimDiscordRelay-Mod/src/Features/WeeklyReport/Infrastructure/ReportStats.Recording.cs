@@ -133,8 +133,8 @@ internal static partial class ReportStats
             if (RuleLog.IsOn())
             {
                 ModLog.Every("ReportStats.RecordDeathCause:66", LogSeconds,
-                    $"ReportStats.RecordDeathCause: returns - inputs (playerName={playerName}, " +
-                    $"cause={cause}, killerPrefab={killerPrefab})");
+                    $"ReportStats.RecordDeathCause: returns - inputs (playerName={playerName}, cause={cause}, " +
+                    $"killerPrefab={killerPrefab})");
             }
 
             return;
@@ -147,8 +147,8 @@ internal static partial class ReportStats
             if (RuleLog.IsOn())
             {
                 ModLog.Every("ReportStats.RecordDeathCause:69", LogSeconds,
-                    $"ReportStats.RecordDeathCause: returns - inputs (playerName={playerName}, " +
-                    $"cause={cause}, killerPrefab={killerPrefab})");
+                    $"ReportStats.RecordDeathCause: returns - inputs (playerName={playerName}, cause={cause}, " +
+                    $"killerPrefab={killerPrefab})");
             }
 
             return;
@@ -162,8 +162,8 @@ internal static partial class ReportStats
                 if (RuleLog.IsOn())
                 {
                     ModLog.Every("ReportStats.RecordDeathCause:73", LogSeconds,
-                        $"ReportStats.RecordDeathCause: returns - inputs (playerName={playerName}, " +
-                        $"cause={cause}, killerPrefab={killerPrefab})");
+                        $"ReportStats.RecordDeathCause: returns - inputs (playerName={playerName}, cause={cause}, " +
+                        $"killerPrefab={killerPrefab})");
                 }
 
                 return;
@@ -275,8 +275,8 @@ internal static partial class ReportStats
             if (RuleLog.IsOn())
             {
                 ModLog.Every("ReportStats.RecordMobDeath:130", LogSeconds,
-                    $"ReportStats.RecordMobDeath: returns - inputs (playerName={playerName}, " +
-                    $"mobPrefab={mobPrefab}, mobName={mobName})");
+                    $"ReportStats.RecordMobDeath: returns - inputs (playerName={playerName}, mobPrefab={mobPrefab}, " +
+                    $"mobName={mobName})");
             }
 
             return;
@@ -288,8 +288,8 @@ internal static partial class ReportStats
             if (RuleLog.IsOn())
             {
                 ModLog.Every("ReportStats.RecordMobDeath:132", LogSeconds,
-                    $"ReportStats.RecordMobDeath: returns - inputs (playerName={playerName}, " +
-                    $"mobPrefab={mobPrefab}, mobName={mobName})");
+                    $"ReportStats.RecordMobDeath: returns - inputs (playerName={playerName}, mobPrefab={mobPrefab}, " +
+                    $"mobName={mobName})");
             }
 
             return;
@@ -301,8 +301,8 @@ internal static partial class ReportStats
             if (RuleLog.IsOn())
             {
                 ModLog.Every("ReportStats.RecordMobDeath:134", LogSeconds,
-                    $"ReportStats.RecordMobDeath: returns - inputs (playerName={playerName}, " +
-                    $"mobPrefab={mobPrefab}, mobName={mobName})");
+                    $"ReportStats.RecordMobDeath: returns - inputs (playerName={playerName}, mobPrefab={mobPrefab}, " +
+                    $"mobName={mobName})");
             }
 
             return;

@@ -227,8 +227,7 @@ internal static partial class ServerRelay
         if (RuleLog.IsOn())
         {
             ModLog.Every("ServerRelay.EnqueueJson", LogSeconds,
-                $"ServerRelay.EnqueueJson: returns {queued} - label={label}, " +
-                $"exemptFromLimit={exemptFromLimit}");
+                $"ServerRelay.EnqueueJson: returns {queued} - label={label}, exemptFromLimit={exemptFromLimit}");
         }
 
         return queued;

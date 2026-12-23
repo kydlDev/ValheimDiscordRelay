@@ -325,8 +325,7 @@ internal static partial class ReportStats
             if (RuleLog.IsOn())
             {
                 ModLog.Every("ReportStats.FindRecentBossKillLocked:420", LogSeconds,
-                    $"ReportStats.FindRecentBossKillLocked: returns null - inputs " +
-                    $"(instanceKey={instanceKey})");
+                    $"ReportStats.FindRecentBossKillLocked: returns null - inputs (instanceKey={instanceKey})");
             }
 
             return null;

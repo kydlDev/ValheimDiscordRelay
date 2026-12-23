@@ -127,8 +127,7 @@ internal static class ReportEmbedText
             if (RuleLog.IsOn())
             {
                 ModLog.Every("Column.BuildTopDamageValue:456", LogSeconds,
-                    $"Column.BuildTopDamageValue: returns \"No damage recorded\" - inputs " +
-                    $"(snapshot={snapshot})");
+                    $"Column.BuildTopDamageValue: returns \"No damage recorded\" - inputs (snapshot={snapshot})");
             }
 
             return "No damage recorded";

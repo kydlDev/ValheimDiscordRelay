@@ -1,9 +1,9 @@
 // RelayPropertyTests.cs - Property tests (FsCheck): text limits, chat limit and quote picker hold for any input
 
 using System;
-using System.Text.RegularExpressions;
 using System.Collections.Generic;
 using System.Linq;
+using System.Text.RegularExpressions;
 using FsCheck;
 using ValheimDiscordRelay.Core;
 using ValheimDiscordRelay.Features.Chat.Domain;

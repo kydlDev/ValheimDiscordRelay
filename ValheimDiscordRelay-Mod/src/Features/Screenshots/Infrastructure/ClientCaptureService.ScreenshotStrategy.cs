@@ -278,8 +278,8 @@ internal sealed partial class ClientCaptureService
             if (RuleLog.IsOn())
             {
                 ModLog.Every("ClientCaptureService.TickScreenshotIdleRelease:151", LogSeconds,
-                    $"ClientCaptureService.TickScreenshotIdleRelease: returns - when " +
-                    $"_screenshotIdleReleaseAt <= 0f || _screenshotInProgress || Time.unscaledTime < _: " +
+                    $"ClientCaptureService.TickScreenshotIdleRelease: returns - when _screenshotIdleReleaseAt <= 0f " +
+                    $"|| _screenshotInProgress || Time.unscaledTime < _: " +
                     $"_screenshotIdleReleaseAt={_screenshotIdleReleaseAt}, " +
                     $"_screenshotInProgress={ScreenshotRunning}, Time.unscaledTime={Time.unscaledTime}");
             }

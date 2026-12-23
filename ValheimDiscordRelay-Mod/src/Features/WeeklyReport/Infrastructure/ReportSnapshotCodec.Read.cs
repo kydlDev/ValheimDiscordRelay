@@ -209,8 +209,7 @@ internal static partial class ReportSnapshotCodec
         if (RuleLog.IsOn())
         {
             ModLog.Every("ReportSnapshotCodec.ReadExtension:134", LogSeconds,
-                $"ReportSnapshotCodec.ReadExtension: returns {ok} - inputs (package={package}, " +
-                $"data={data})");
+                $"ReportSnapshotCodec.ReadExtension: returns {ok} - inputs (package={package}, data={data})");
         }
 
         return ok;
@@ -312,8 +311,7 @@ internal static partial class ReportSnapshotCodec
         if (RuleLog.IsOn())
         {
             ModLog.Every("ReportSnapshotCodec.ReadMobHitExtension:197", LogSeconds,
-                $"ReportSnapshotCodec.ReadMobHitExtension: returns {ok} - inputs (package={package}, " +
-                $"data={data})");
+                $"ReportSnapshotCodec.ReadMobHitExtension: returns {ok} - inputs (package={package}, data={data})");
         }
 
         return ok;
@@ -347,8 +345,7 @@ internal static partial class ReportSnapshotCodec
         if (RuleLog.IsOn())
         {
             ModLog.Every("ReportSnapshotCodec.TryReadMobHitExtension", LogSeconds,
-                $"ReportSnapshotCodec.TryReadMobHitExtension: returns {ok} - inputs " +
-                $"(players={data.Players.Count})");
+                $"ReportSnapshotCodec.TryReadMobHitExtension: returns {ok} - inputs (players={data.Players.Count})");
         }
 
         return ok;

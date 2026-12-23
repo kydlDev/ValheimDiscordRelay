@@ -268,8 +268,8 @@ internal sealed partial class ClientCaptureService
                     if (RuleLog.IsOn())
                     {
                         ModLog.Every("ClientCaptureService.SendDeathMessageOnly:315", LogSeconds,
-                            $"ClientCaptureService.SendDeathMessageOnly: returns - inputs " +
-                            $"(player={player}, deathMessage={deathMessage})");
+                            $"ClientCaptureService.SendDeathMessageOnly: returns - inputs (player={player}, " +
+                            $"deathMessage={deathMessage})");
                     }
 
                     return;

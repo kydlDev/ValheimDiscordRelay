@@ -352,8 +352,7 @@ internal static partial class BossCatalog
             if (RuleLog.IsOn())
             {
                 RuleLog.Every("BossCatalog.IsSamePhaseFamily:206", LogSeconds,
-                    $"BossCatalog.IsSamePhaseFamily: returns false - inputs (prefabA={prefabA}, " +
-                    $"prefabB={prefabB})");
+                    $"BossCatalog.IsSamePhaseFamily: returns false - inputs (prefabA={prefabA}, prefabB={prefabB})");
             }
 
             return false;
@@ -369,8 +368,7 @@ internal static partial class BossCatalog
                 if (RuleLog.IsOn())
                 {
                     RuleLog.Every("BossCatalog.IsSamePhaseFamily:214", LogSeconds,
-                        $"BossCatalog.IsSamePhaseFamily: returns true - inputs (prefabA={prefabA}, " +
-                        $"prefabB={prefabB})");
+                        $"BossCatalog.IsSamePhaseFamily: returns true - inputs (prefabA={prefabA}, prefabB={prefabB})");
                 }
 
                 return true;
@@ -381,8 +379,7 @@ internal static partial class BossCatalog
             if (RuleLog.IsOn())
             {
                 RuleLog.Every("BossCatalog.IsSamePhaseFamily:217", LogSeconds,
-                    $"BossCatalog.IsSamePhaseFamily: returns false - inputs (prefabA={prefabA}, " +
-                    $"prefabB={prefabB})");
+                    $"BossCatalog.IsSamePhaseFamily: returns false - inputs (prefabA={prefabA}, prefabB={prefabB})");
             }
 
             return false;

@@ -179,8 +179,8 @@ internal sealed partial class ClientCaptureService
         if (RuleLog.IsOn())
         {
             ModLog.Every("ClientCaptureService.TryClipAttempt", LogSeconds,
-                $"ClientCaptureService.TryClipAttempt: returns {result} - attempt={attempt}, " +
-                $"quality={quality}, method={method}");
+                $"ClientCaptureService.TryClipAttempt: returns {result} - attempt={attempt}, quality={quality}, " +
+                $"method={method}");
         }
 
         return result;

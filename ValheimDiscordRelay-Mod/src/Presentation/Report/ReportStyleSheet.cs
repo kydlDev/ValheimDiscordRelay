@@ -191,8 +191,7 @@ internal sealed partial class ReportStyleSheet
         if (RuleLog.IsOn())
         {
             ModLog.Every("ReportStyleSheet.CollectMatchingDeclarations", LogSeconds,
-                $"ReportStyleSheet.CollectMatchingDeclarations: returns {hasPseudoRule} - " +
-                $"properties={final.Count}");
+                $"ReportStyleSheet.CollectMatchingDeclarations: returns {hasPseudoRule} - properties={final.Count}");
         }
 
         return hasPseudoRule;

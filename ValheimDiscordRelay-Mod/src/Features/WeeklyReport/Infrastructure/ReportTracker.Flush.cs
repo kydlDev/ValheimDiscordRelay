@@ -19,8 +19,7 @@ internal static partial class ReportTracker
             if (RuleLog.IsOn())
             {
                 ModLog.Every("ReportTracker.FlushActivity:16", LogSeconds,
-                    $"ReportTracker.FlushActivity: returns - when Pending.Count == 0: " +
-                    $"Pending.Count={Pending.Count}");
+                    $"ReportTracker.FlushActivity: returns - when Pending.Count == 0: Pending.Count={Pending.Count}");
             }
 
             return;
@@ -34,8 +33,7 @@ internal static partial class ReportTracker
             if (RuleLog.IsOn())
             {
                 ModLog.Every("ReportTracker.FlushActivity:22", LogSeconds,
-                    $"ReportTracker.FlushActivity: returns - no server connection: " +
-                    $"connected={HasServerConnection()}");
+                    $"ReportTracker.FlushActivity: returns - no server connection: connected={HasServerConnection()}");
             }
 
             return;

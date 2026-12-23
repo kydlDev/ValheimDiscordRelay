@@ -302,8 +302,7 @@ internal sealed partial class ClientCaptureService
             if (RuleLog.IsOn())
             {
                 ModLog.Every("ClientCaptureService.EnsureBossEncodeTexture:206", LogSeconds,
-                    $"ClientCaptureService.EnsureBossEncodeTexture: returns - inputs (width={width}, " +
-                    $"height={height})");
+                    $"ClientCaptureService.EnsureBossEncodeTexture: returns - inputs (width={width}, height={height})");
             }
 
             return;

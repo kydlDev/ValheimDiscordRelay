@@ -86,8 +86,7 @@ public sealed partial class ReportWindow
             if (RuleLog.IsOn())
             {
                 ModLog.Every("ReportWindow.ReloadStylesIfChanged:348", LogSeconds,
-                    $"ReportWindow.ReloadStylesIfChanged: returns - when _window == null: " +
-                    $"_window={_window}");
+                    $"ReportWindow.ReloadStylesIfChanged: returns - when _window == null: _window={_window}");
             }
 
             return;
@@ -113,8 +112,8 @@ public sealed partial class ReportWindow
                 if (RuleLog.IsOn())
                 {
                     ModLog.Every("ReportWindow.ReloadStylesIfChanged:358", LogSeconds,
-                        $"ReportWindow.ReloadStylesIfChanged: returns - when stamp == _styleStamp: " +
-                        $"stamp={stamp}, _styleStamp={_styleStamp}");
+                        $"ReportWindow.ReloadStylesIfChanged: returns - when stamp == _styleStamp: stamp={stamp}, " +
+                        $"_styleStamp={_styleStamp}");
                 }
 
                 return;
@@ -126,8 +125,7 @@ public sealed partial class ReportWindow
                 if (RuleLog.IsOn())
                 {
                     ModLog.Every("ReportWindow.ReloadStylesIfChanged:362", LogSeconds,
-                        $"ReportWindow.ReloadStylesIfChanged: returns - {ex.GetType().FullName}: " +
-                        $"{ex.Message}");
+                        $"ReportWindow.ReloadStylesIfChanged: returns - {ex.GetType().FullName}: {ex.Message}");
                 }
 
                 return;

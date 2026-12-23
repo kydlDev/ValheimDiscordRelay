@@ -173,8 +173,8 @@ internal sealed partial class ClientCaptureService
         if (RuleLog.IsOn())
         {
             ModLog.Every("ClientCaptureService.TryBossAttempt", LogSeconds,
-                $"ClientCaptureService.TryBossAttempt: returns {result} - attempt={attempt}, " +
-                $"quality={quality}, method={method}");
+                $"ClientCaptureService.TryBossAttempt: returns {result} - attempt={attempt}, quality={quality}, " +
+                $"method={method}");
         }
 
         return result;
@@ -239,8 +239,7 @@ internal sealed partial class ClientCaptureService
         if (RuleLog.IsOn())
         {
             ModLog.Every("ClientCaptureService.UploadBossFile", LogSeconds,
-                $"ClientCaptureService.UploadBossFile: returns {result} - attempt={attempt}, " +
-                $"bytes={fileBytes.Length}");
+                $"ClientCaptureService.UploadBossFile: returns {result} - attempt={attempt}, bytes={fileBytes.Length}");
         }
 
         return result;

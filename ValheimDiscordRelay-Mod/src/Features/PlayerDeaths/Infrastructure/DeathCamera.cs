@@ -407,8 +407,8 @@ internal static class DeathCamera
             if (RuleLog.IsOn())
             {
                 ModLog.Every("DeathCamera.RefreshKillerPosition:254", LogSeconds,
-                    $"DeathCamera.RefreshKillerPosition: returns - when _killer == null || " +
-                    $"ZNetScene.instance == null: _killer={_killer}, ZNetScene.instance={ZNetScene.instance}");
+                    $"DeathCamera.RefreshKillerPosition: returns - when _killer == null || ZNetScene.instance == " +
+                    $"null: _killer={_killer}, ZNetScene.instance={ZNetScene.instance}");
             }
 
             return;
@@ -420,8 +420,7 @@ internal static class DeathCamera
             if (RuleLog.IsOn())
             {
                 ModLog.Every("DeathCamera.RefreshKillerPosition:258", LogSeconds,
-                    $"DeathCamera.RefreshKillerPosition: returns - when instance == null: " +
-                    $"instance={instance}");
+                    $"DeathCamera.RefreshKillerPosition: returns - when instance == null: instance={instance}");
             }
 
             return;
@@ -433,8 +432,7 @@ internal static class DeathCamera
             if (RuleLog.IsOn())
             {
                 ModLog.Every("DeathCamera.RefreshKillerPosition:262", LogSeconds,
-                    $"DeathCamera.RefreshKillerPosition: returns - when character == null: " +
-                    $"character={character}");
+                    $"DeathCamera.RefreshKillerPosition: returns - when character == null: character={character}");
             }
 
             return;

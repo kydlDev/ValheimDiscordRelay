@@ -92,8 +92,7 @@ internal static class RelayUsernames
         if (RuleLog.IsOn())
         {
             ModLog.Every("RelayUsernames.GetDuplicateNameNumber", LogSeconds,
-                $"RelayUsernames.GetDuplicateNameNumber: returns {getDuplicateNameNumber} - " +
-                $"ids={ids.Count}");
+                $"RelayUsernames.GetDuplicateNameNumber: returns {getDuplicateNameNumber} - ids={ids.Count}");
         }
 
         return getDuplicateNameNumber;

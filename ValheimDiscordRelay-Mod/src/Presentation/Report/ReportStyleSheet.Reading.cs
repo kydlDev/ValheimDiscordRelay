@@ -137,8 +137,7 @@ internal sealed partial class ReportStyleSheet
             if (RuleLog.IsOn())
             {
                 ModLog.Every("ReportStyleSheet.Warn:98", LogSeconds,
-                    $"ReportStyleSheet.Warn: returns - inputs (source={source}, line={line}, " +
-                    $"problem={problem})");
+                    $"ReportStyleSheet.Warn: returns - inputs (source={source}, line={line}, problem={problem})");
             }
 
             return;

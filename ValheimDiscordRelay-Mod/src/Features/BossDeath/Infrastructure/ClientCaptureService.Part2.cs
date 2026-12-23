@@ -138,8 +138,8 @@ internal sealed partial class ClientCaptureService
         if (RuleLog.IsOn())
         {
             ModLog.Every("ClientCaptureService.CanRecordAsLastAttacker", LogSeconds,
-                $"ClientCaptureService.CanRecordAsLastAttacker: returns {can} - inputs " +
-                $"(bossName={bossName}, haveFrames={haveFrames})");
+                $"ClientCaptureService.CanRecordAsLastAttacker: returns {can} - inputs (bossName={bossName}, " +
+                $"haveFrames={haveFrames})");
         }
 
         return can;

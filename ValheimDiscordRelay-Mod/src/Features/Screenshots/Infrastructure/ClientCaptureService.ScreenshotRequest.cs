@@ -161,8 +161,7 @@ internal sealed partial class ClientCaptureService
         if (RuleLog.IsOn())
         {
             ModLog.Every("ClientCaptureService.IsScreenshotHotkeyDown", LogSeconds,
-                $"ClientCaptureService.IsScreenshotHotkeyDown: returns {down} - inputs " +
-                $"(shortcut={shortcut})");
+                $"ClientCaptureService.IsScreenshotHotkeyDown: returns {down} - inputs (shortcut={shortcut})");
         }
 
         return down;

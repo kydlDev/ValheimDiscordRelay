@@ -83,8 +83,8 @@ public sealed partial class ReportWindow
                 if (RuleLog.IsOn())
                 {
                     ModLog.Every("ReportWindow.SavePreferredSize:72", LogSeconds,
-                        $"ReportWindow.SavePreferredSize: returns - when widthEntry == null || heightEntry " +
-                        $"== null: widthEntry={widthEntry}, heightEntry={heightEntry}");
+                        $"ReportWindow.SavePreferredSize: returns - when widthEntry == null || heightEntry == null: " +
+                        $"widthEntry={widthEntry}, heightEntry={heightEntry}");
                 }
 
                 return;
@@ -98,10 +98,9 @@ public sealed partial class ReportWindow
                 if (RuleLog.IsOn())
                 {
                     ModLog.Every("ReportWindow.SavePreferredSize:78", LogSeconds,
-                        $"ReportWindow.SavePreferredSize: returns - when " +
-                        $"Mathf.Approximately(widthEntry.Value, width) && Mathf.Approximately(heightEntry.: " +
-                        $"widthEntry.Value={widthEntry.Value}, width={width}, heightEntry.Value={heightEntry.Value}, " +
-                        $"height={height}");
+                        $"ReportWindow.SavePreferredSize: returns - when Mathf.Approximately(widthEntry.Value, " +
+                        $"width) && Mathf.Approximately(heightEntry.: widthEntry.Value={widthEntry.Value}, " +
+                        $"width={width}, heightEntry.Value={heightEntry.Value}, height={height}");
                 }
 
                 return;

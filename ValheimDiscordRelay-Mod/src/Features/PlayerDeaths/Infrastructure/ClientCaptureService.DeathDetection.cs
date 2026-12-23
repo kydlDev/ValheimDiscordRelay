@@ -341,8 +341,7 @@ internal sealed partial class ClientCaptureService
             if (RuleLog.IsOn())
             {
                 ModLog.Every("ClientCaptureService.HandleDeathIndependentOfHitData:191", LogSeconds,
-                    $"ClientCaptureService.HandleDeathIndependentOfHitData: returns - inputs " +
-                    $"(player={player})");
+                    $"ClientCaptureService.HandleDeathIndependentOfHitData: returns - inputs (player={player})");
             }
 
             return;

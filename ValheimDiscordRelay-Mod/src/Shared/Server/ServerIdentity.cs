@@ -78,8 +78,8 @@ internal static class ServerIdentity
             if (RuleLog.IsOn())
             {
                 ModLog.Every("ServerIdentity.GetServerDisplayName:366", LogSeconds,
-                    $"ServerIdentity.GetServerDisplayName: returns \"Valheim Server\" - no usable server " +
-                    $"name (ZNet present={ZNet.instance != null})");
+                    $"ServerIdentity.GetServerDisplayName: returns \"Valheim Server\" - no usable server name (ZNet " +
+                    $"present={ZNet.instance != null})");
             }
 
             return "Valheim Server";

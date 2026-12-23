@@ -113,8 +113,8 @@ internal sealed partial class ClientCaptureService
             if (RuleLog.IsOn())
             {
                 ModLog.Every("ClientCaptureService.DescribeLoadingScreen:110", LogSeconds,
-                    $"ClientCaptureService.DescribeLoadingScreen: returns \"unknown\" - " +
-                    $"{ex.GetType().FullName}: {ex.Message}");
+                    $"ClientCaptureService.DescribeLoadingScreen: returns \"unknown\" - {ex.GetType().FullName}: " +
+                    $"{ex.Message}");
             }
 
             description = "unknown";

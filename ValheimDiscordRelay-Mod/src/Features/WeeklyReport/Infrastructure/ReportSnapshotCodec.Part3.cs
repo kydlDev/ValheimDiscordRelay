@@ -37,8 +37,8 @@ internal static partial class ReportSnapshotCodec
         if (RuleLog.IsOn())
         {
             ModLog.Every("ReportSnapshotCodec.ReadKillerMobExtension", LogSeconds,
-                $"ReportSnapshotCodec.ReadKillerMobExtension: returns {applied} - inputs " +
-                $"(package={package}, data={data})");
+                $"ReportSnapshotCodec.ReadKillerMobExtension: returns {applied} - inputs (package={package}, " +
+                $"data={data})");
         }
 
         return applied;

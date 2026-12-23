@@ -125,8 +125,8 @@ internal sealed partial class ClientCaptureService
                 if (RuleLog.IsOn())
                 {
                     ModLog.Every("ClientCaptureService.GiveDurationToPreviousFrame:74", LogSeconds,
-                        $"ClientCaptureService.GiveDurationToPreviousFrame: returns - inputs " +
-                        $"(staged={staged}, durationMs={durationMs})");
+                        $"ClientCaptureService.GiveDurationToPreviousFrame: returns - inputs (staged={staged}, " +
+                        $"durationMs={durationMs})");
                 }
 
                 return;

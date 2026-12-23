@@ -154,8 +154,8 @@ internal sealed partial class ClientCaptureService
         if (RuleLog.IsOn())
         {
             ModLog.Every("ClientCaptureService.NewScreenshotRun", LogSeconds,
-                $"ClientCaptureService.NewScreenshotRun: returns {run.Context} - " +
-                $"fresh={run.FreshTextures}, attempts={run.Order.Length}");
+                $"ClientCaptureService.NewScreenshotRun: returns {run.Context} - fresh={run.FreshTextures}, " +
+                $"attempts={run.Order.Length}");
         }
 
         return run;

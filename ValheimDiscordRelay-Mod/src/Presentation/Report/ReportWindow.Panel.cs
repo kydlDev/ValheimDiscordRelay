@@ -191,8 +191,8 @@ public sealed partial class ReportWindow
             if (RuleLog.IsOn())
             {
                 ModLog.Every("ReportWindow.UpdateToggleKeyHint:135", LogSeconds,
-                    $"ReportWindow.UpdateToggleKeyHint: returns - when _toggleKeyLabel == null || " +
-                    $"_toggleKeyGroup == null: _toggleKeyLabel={_toggleKeyLabel}, _toggleKeyGroup={_toggleKeyGroup}");
+                    $"ReportWindow.UpdateToggleKeyHint: returns - when _toggleKeyLabel == null || _toggleKeyGroup == " +
+                    $"null: _toggleKeyLabel={_toggleKeyLabel}, _toggleKeyGroup={_toggleKeyGroup}");
             }
 
             return;

@@ -51,8 +51,8 @@ internal static class BossVideoRpc
             if (RuleLog.IsOn())
             {
                 ModLog.Every("BossVideoRpc.Register:46", LogSeconds,
-                    $"BossVideoRpc.Register: returns - when rpc == null || ReferenceEquals(rpc, " +
-                    $"_registeredOn): rpc={rpc}, _registeredOn={_registeredOn}");
+                    $"BossVideoRpc.Register: returns - when rpc == null || ReferenceEquals(rpc, _registeredOn): " +
+                    $"rpc={rpc}, _registeredOn={_registeredOn}");
             }
 
             return;
@@ -259,8 +259,8 @@ internal static class BossVideoRpc
             if (RuleLog.IsOn())
             {
                 ModLog.Verbose(
-                    $"BossVideoRpc.TryAccept: returns false - inputs (owner={owner}, key={key}, " +
-                    $"prefab={prefab}, hoverName={hoverName})");
+                    $"BossVideoRpc.TryAccept: returns false - inputs (owner={owner}, key={key}, prefab={prefab}, " +
+                    $"hoverName={hoverName})");
             }
 
             return false;
@@ -272,8 +272,8 @@ internal static class BossVideoRpc
             if (RuleLog.IsOn())
             {
                 ModLog.Verbose(
-                    $"BossVideoRpc.TryAccept: returns false - inputs (owner={owner}, key={key}, " +
-                    $"prefab={prefab}, hoverName={hoverName})");
+                    $"BossVideoRpc.TryAccept: returns false - inputs (owner={owner}, key={key}, prefab={prefab}, " +
+                    $"hoverName={hoverName})");
             }
 
             return false;
