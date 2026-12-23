@@ -3,7 +3,6 @@
 using KydlCore.Common;
 using KydlCore.Core;
 using ValheimDiscordRelay.Configuration;
-using ValheimDiscordRelay.Core;
 
 namespace ValheimDiscordRelay.Features.WeeklyReport.Infrastructure;
 
@@ -23,7 +22,8 @@ internal sealed class WeeklyReportFeature : IFeature
     public bool IsEnabled()
     {
         {
-            bool isEnabled = Functions.IsOn(ModSettings.On, ReportConfig.Enabled != null && ReportConfig.Enabled.Value);
+            bool isEnabled = FeatureRules.IsOn(ModSettings.On, ReportConfig.Enabled != null
+                && ReportConfig.Enabled.Value);
             if (RuleLog.IsOn())
             {
                 ModLog.Verbose($"WeeklyReportFeature.IsEnabled: returns {isEnabled}");

@@ -4,7 +4,6 @@
 using KydlCore.Common;
 using KydlCore.Core;
 using ValheimDiscordRelay.Configuration;
-using ValheimDiscordRelay.Core;
 
 namespace ValheimDiscordRelay.Features.ServerNotifications.Infrastructure;
 
@@ -23,7 +22,7 @@ internal sealed class ServerNotificationsFeature : IFeature
 
     public bool IsEnabled()
     {
-        bool isEnabled = Functions.IsOn(ModSettings.On,
+        bool isEnabled = FeatureRules.IsOn(ModSettings.On,
             ServerConfig.ServerNotificationsEnabled != null && ServerConfig.ServerNotificationsEnabled.Value);
         if (RuleLog.IsOn())
         {

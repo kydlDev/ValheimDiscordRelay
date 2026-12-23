@@ -3,7 +3,6 @@
 using KydlCore.Common;
 using KydlCore.Core;
 using ValheimDiscordRelay.Configuration;
-using ValheimDiscordRelay.Core;
 
 namespace ValheimDiscordRelay.Features.Clips.Infrastructure;
 
@@ -23,7 +22,7 @@ internal sealed class ClipsFeature : IFeature
     public bool IsEnabled()
     {
         {
-            bool isEnabled = Functions.IsOn(ModSettings.On,
+            bool isEnabled = FeatureRules.IsOn(ModSettings.On,
                 ClipConfig.ServerEnabled != null && ClipConfig.ServerEnabled.Value);
             if (RuleLog.IsOn())
             {

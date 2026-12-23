@@ -3,7 +3,6 @@
 using KydlCore.Common;
 using KydlCore.Core;
 using ValheimDiscordRelay.Configuration;
-using ValheimDiscordRelay.Core;
 
 namespace ValheimDiscordRelay.Features.PlayerDeaths.Infrastructure;
 
@@ -22,7 +21,7 @@ internal sealed class PlayerDeathsFeature : IFeature
 
     public bool IsEnabled()
     {
-        bool isEnabled = Functions.IsOn(ModSettings.On,
+        bool isEnabled = FeatureRules.IsOn(ModSettings.On,
             ClientConfig.DeathServerEnabled != null && ClientConfig.DeathServerEnabled.Value);
         if (RuleLog.IsOn())
         {

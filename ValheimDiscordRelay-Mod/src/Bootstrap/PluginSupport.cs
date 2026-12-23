@@ -66,8 +66,8 @@ internal static class PluginSupport
     {
         ModLog.Info(ValheimDiscordRelayPlugin.ModName + " " + ValheimDiscordRelayPlugin.ModVersion + " loaded (" +
                     DescribeBuild() + "). EnableMod=" + ModSettings.EnableMod.Value);
-        RuleLog.Sink = ModLog.Verbose; // the pure code logs through ModLog (PROJECT_RULES 8, KydlCore D-103)
-        RuleLog.DebugOn = () => ModSettings.DebugLog != null && ModSettings.DebugLog.Value;
+        // the pure code logs through ModLog (PROJECT_RULES 8)
+        RuleLog.Connect(ModLog.Verbose, () => ModSettings.DebugLog != null && ModSettings.DebugLog.Value);
         WarnAboutSharedWebhooks();
         ModLog.Info("ServerSync active (webhook URLs only the server uses are never synced to players). Config lock: " +
                     (AdminConfig.LockConfiguration.Value

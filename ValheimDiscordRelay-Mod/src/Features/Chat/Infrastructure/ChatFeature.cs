@@ -3,7 +3,6 @@
 using KydlCore.Common;
 using KydlCore.Core;
 using ValheimDiscordRelay.Configuration;
-using ValheimDiscordRelay.Core;
 
 namespace ValheimDiscordRelay.Features.Chat.Infrastructure;
 
@@ -23,7 +22,8 @@ internal sealed class ChatFeature : IFeature
     public bool IsEnabled()
     {
         {
-            bool isEnabled = Functions.IsOn(ModSettings.On, ServerConfig.Enabled != null && ServerConfig.Enabled.Value);
+            bool isEnabled = FeatureRules.IsOn(ModSettings.On, ServerConfig.Enabled != null
+                && ServerConfig.Enabled.Value);
             if (RuleLog.IsOn())
             {
                 ModLog.Verbose($"ChatFeature.IsEnabled: returns {isEnabled}");
