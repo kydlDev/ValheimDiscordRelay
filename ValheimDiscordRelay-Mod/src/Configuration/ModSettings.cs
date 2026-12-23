@@ -232,16 +232,13 @@ internal static partial class ModSettings
             "while you type in the chat, the console or a text box. Set to None to disable.");
         ClientConfig.ScreenshotPad = KyPadCombo.Bind(c, "Screenshots", "Client - Pad",
             "JoyLTrigger+JoyLBumper+JoyDPadUp",
-            "Gamepad combo (hold LT + LB, press D-pad up): takes a screenshot and sends it to Discord (same as " +
-            "Client - Key). None = off.");
+            "Takes a screenshot and sends it to Discord (same as Client - Key)");
         ClientConfig.ScreenshotHudPad = KyPadCombo.Bind(c, "Screenshots", "Client - HUD Hidden Pad",
             "JoyLTrigger+JoyLBumper+JoyDPadRight",
-            "Gamepad combo (hold LT + LB, press D-pad right): screenshot with the HUD hidden (same as Client - HUD " +
-            "Hidden Key). None = off.");
+            "Takes a screenshot with the HUD hidden (same as Client - HUD Hidden Key)");
         ClientConfig.ScreenshotBarePad = KyPadCombo.Bind(c, "Screenshots", "Client - HUD And Player Hidden Pad",
             "JoyLTrigger+JoyLBumper+JoyDPadLeft",
-            "Gamepad combo (hold LT + LB, press D-pad left): screenshot with the HUD and your character hidden (same " +
-            "as the matching key). None = off.");
+            "Takes a screenshot with the HUD and your character hidden (same as the matching key)");
         ClientConfig.IncludeScreenshotPlayerName = c.Bind("Screenshots", "Client - Include Player Name", true,
             "Use the local Valheim character name as the Discord webhook username for manual screenshots.");
     }
@@ -268,8 +265,7 @@ internal static partial class ModSettings
             "Allow the clip hotkey in this game. Turn off if you never want to send clips. (The server must also " +
             "have [Clips] Enable on.)");
         ClipConfig.Pad = KyPadCombo.Bind(c, "Clips", "Client - Pad", "JoyLTrigger+JoyLBumper+JoyDPadDown",
-            "Gamepad combo (hold LT + LB, press D-pad down): saves a clip and sends it to Discord (same as Client - " +
-            "Key). None = off.");
+            "Saves a clip and sends it to Discord (same as Client - Key)");
         ClipConfig.Key = c.Bind("Clips", "Client - Key", new KeyboardShortcut(KeyCode.PageDown),
             "Key, or two keys pressed together, that save a clip and send it to Discord. Examples: PageDown, or F9 + " +
             "LeftControl (hold both; the order you press them in does not matter). Other keys held at the same time " +
