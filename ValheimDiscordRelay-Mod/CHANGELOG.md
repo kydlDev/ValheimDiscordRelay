@@ -4,6 +4,7 @@
 
 ### Fixed
 - Webhook addresses are no longer written to the log. With `[DebugLog] Enable` on, earlier versions wrote the full address of the Discord webhooks into `LogOutput.log`. Anyone who has such an address can post in that channel: if you shared a debug log of an earlier version, delete that webhook in Discord and create a new one.
+- Gamepad: LT + LB + Select opened the report window and the KY hub at the same time. The report window now has LT + LB + R3 (press the right stick). A setting that still has the hub's combo is changed once; any other combo stays as it is.
 
 ### Changed
 - Needs KydlCore 1.3.0 or newer. KydlCore 1.3.0 writes `config/ValheimDiscordRelay/translation/English.json` when the game starts; to translate the mod, copy it to `German.json`, `French.json` and so on and translate the right-hand side of each line.

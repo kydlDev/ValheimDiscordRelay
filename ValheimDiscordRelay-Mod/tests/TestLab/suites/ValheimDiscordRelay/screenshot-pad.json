@@ -62,6 +62,13 @@
   ],
   "asserts": [
     {
+      "check": "logContains",
+      "source": "KydlCore",
+      "text": "gamepad combo clash - KydlCore/General/Hub Gamepad Combo and ValheimDiscordRelay",
+      "expect": false,
+      "label": "no combo of this mod is the hub's combo"
+    },
+    {
       "check": "hook",
       "name": "kc.errorsThisTest",
       "expect": "errors 0"

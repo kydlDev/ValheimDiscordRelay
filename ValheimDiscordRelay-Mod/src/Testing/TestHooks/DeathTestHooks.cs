@@ -289,11 +289,12 @@ internal static class DeathTestHooks
     }
 
     /// <summary>
-    ///     The lab starts a respawned player in the debug fly mode, where the game ignores every hit: land before the
-    ///     strike.
+    ///     The lab starts a respawned player in the debug fly mode, where the game ignores every hit, and in the ghost
+    ///     mode, where no hit kills (1 health stays; lab run 2026-12-23): both end before the strike.
     /// </summary>
-    private static void StopFlying(Player player)
+    private static void EndTestModes(Player player)
     {
+        player.SetGhostMode(false);
         if (player.IsDebugFlying())
         {
             player.ToggleDebugFly();
@@ -331,10 +332,10 @@ internal static class DeathTestHooks
         hit.m_point = player.GetCenterPoint();
         hit.m_dir = player.transform.forward;
 
-        string before = "god=" + player.InGodMode() + " teleporting=" + player.IsTeleporting() + " cutscene=" +
-                        player.InCutscene() + " health=" + player.GetHealth();
+        string before = "god=" + player.InGodMode() + " teleporting=" + player.IsTeleporting() + " ghost=" +
+                        player.InGhostMode() + " cutscene=" + player.InCutscene() + " health=" + player.GetHealth();
         player.SetGodMode(false);
-        StopFlying(player);
+        EndTestModes(player);
         player.Damage(hit);
         string effects = string.Join(",", player.GetSEMan().GetStatusEffects().ConvertAll(e => e.name).ToArray());
         ModLog.Info("[Test] strike (" + what + "): before " + before + ", after health=" + player.GetHealth() +

@@ -34,6 +34,9 @@ internal enum ReportWindowStyle
 /// </summary>
 internal static class ReportConfig
 {
+    /// The hub has LT + LB + Select, so the window has LT + LB + R3.
+    internal const string DefaultWindowPad = "JoyLTrigger+JoyLBumper+JoyRStick";
+
     private const double LogSeconds = 2d;
 
     internal const string Section = "Weekly Report";

@@ -206,7 +206,7 @@ Clips use the frame rate and resolution of `[Player Deaths] Client - Video FPS` 
 | `Server - Window Enabled` | `true` | Synced. Let players open the in-game report window. Does not affect the Discord report or what is collected. |
 | `Client - Enabled` | `true` | Include this player in the report (this game measures your kills and damage and reports your deaths). |
 | `Client - Window Key` | `Home` | Opens and closes the window; `None` disables it. Two keys together are allowed, e.g. `F8 + LeftControl`. |
-| `Client - Window Pad` | `LT + LB + Select / Back` | Gamepad combo that opens and closes the window. `None` disables it. |
+| `Client - Window Pad` | `LT + LB + R3` (press the right stick) | Gamepad combo that opens and closes the window. `None` disables it. |
 | `Client - Window Style` | `Classic` | Look of the window: `Classic` (the original flat look) or `Modern` (rounded cards, pill tabs, gold primary button, key hints, Valheim's rune font for the title). Only the look changes. Applies the next time the window opens. |
 | `Client - Window Scale` | `0` | `0` follows your screen height (normal size at 1080p, larger on taller screens), or `0.7`–`2.0` to set it yourself. |
 | `Client - Window Width`, `Client - Window Height` | `0`, `0` | The size you gave the window by dragging its bottom-right corner. Saved automatically, so there is normally no need to edit them. `0` = the default size. |

@@ -3,6 +3,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Threading;
 using System.Linq;
 using System.Text;
 using ValheimDiscordRelay.Shared.Video;
@@ -26,7 +27,18 @@ public class WebPAnimationMergerTests
     [TearDown]
     public void RemoveFolder()
     {
-        Directory.Delete(_folder, true);
+        // a virus scanner may still hold a file that was written a moment ago
+        for (int left = 20; Directory.Exists(_folder) && left > 0; left--)
+        {
+            try
+            {
+                Directory.Delete(_folder, true);
+            }
+            catch (IOException) when (left > 1)
+            {
+                Thread.Sleep(50);
+            }
+        }
     }
 
     private const byte Animated = 0x02;

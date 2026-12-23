@@ -2,6 +2,8 @@
 
 using System.Collections;
 using System.Reflection;
+using BepInEx;
+using BepInEx.Bootstrap;
 using BepInEx.Configuration;
 using HarmonyLib;
 using KydlCore.Common;
@@ -33,25 +35,40 @@ internal static class ConfigMigration
             bool b;
             if (dict.Contains(def) && bool.TryParse((dict[def] as string ?? "").Trim(), out b))
             {
+                if (RuleLog.IsOn())
                 {
-                    bool old = b;
-                    if (RuleLog.IsOn())
-                    {
-                        ModLog.Verbose($"ConfigMigration.Old: returns {old}");
-                    }
-
-                    return old;
+                    ModLog.Verbose($"ConfigMigration.Old: returns {b}");
                 }
+
+                return b;
             }
         }
 
+        if (RuleLog.IsOn())
         {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Verbose($"ConfigMigration.Old: returns true - inputs (c={c})");
-            }
-
-            return true;
+            ModLog.Verbose($"ConfigMigration.Old: returns true - inputs (c={c})");
         }
+
+        return true;
+    }
+
+    /// <summary>
+    ///     Until 2.1.2 the report window had the same gamepad combo as the KY hub, so one press opened both. A player
+    ///     who still has both on that combo gets the new default for the window; every other choice stays.
+    /// </summary>
+    internal static void LeaveHubPad(ConfigFile c, string section, string key, string newCombo)
+    {
+        bool found = Chainloader.PluginInfos.TryGetValue("com.kydldev.KydlCore", out PluginInfo core);
+        ConfigEntry<string> hub = null;
+        bool known = found && core.Instance != null &&
+                     core.Instance.Config.TryGetEntry("General", "Hub Gamepad Combo", out hub);
+        bool same = c.TryGetEntry(section, key, out ConfigEntry<string> mine) && known && mine.Value == hub.Value;
+        if (same)
+        {
+            mine.Value = newCombo;
+        }
+
+        ModLog.Verbose($"ConfigMigration.LeaveHubPad: hub combo {hub?.Value}, {key} was the same={same}, now " +
+            $"{mine?.Value}");
     }
 }

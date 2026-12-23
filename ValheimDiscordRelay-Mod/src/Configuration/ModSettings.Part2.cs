@@ -77,8 +77,9 @@ internal static partial class ModSettings
             "Include this player in the weekly report: this game measures the kills and damage you deal and reports " +
             "your deaths to the server. Turn off to opt out. (The server must also have [Weekly Report] Enable on.)");
         ReportConfig.WindowPad = KyPadCombo.Bind(c, "Weekly Report", "Client - Window Pad",
-            "JoyLTrigger+JoyLBumper+JoyBack",
+            ReportConfig.DefaultWindowPad,
             "Opens and closes the weekly report window (same as Client - Window Key)");
+        ConfigMigration.LeaveHubPad(c, "Weekly Report", "Client - Window Pad", ReportConfig.DefaultWindowPad);
         ReportConfig.WindowKey = c.Bind("Weekly Report", "Client - Window Key", new KeyboardShortcut(KeyCode.Home),
             "Key, or two keys pressed together, that open and close the in-game weekly report window. Examples: " +
             "Home, or F8 + LeftControl (hold both; the order you press them in does not matter). Set to None to " +

@@ -125,18 +125,21 @@ internal static class PluginSupport
 
     private static void TickSafely(string failure, Action tick)
     {
+        bool failed = false;
         try
         {
             tick();
         }
         catch (Exception ex)
         {
+            failed = true;
             ModLog.Error(failure + ex);
         }
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("PluginSupport.TickSafely", LogSeconds, $"PluginSupport.TickSafely: failure={failure}");
+            ModLog.Every("PluginSupport.TickSafely", LogSeconds,
+                $"PluginSupport.TickSafely: {tick.Method.DeclaringType?.Name} ran, failed={failed}");
         }
     }
 
