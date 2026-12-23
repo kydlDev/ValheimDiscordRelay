@@ -69,6 +69,6 @@ internal static class ConfigMigration
         }
 
         ModLog.Verbose($"ConfigMigration.LeaveHubPad: hub combo {hub?.Value}, {key} was the same={same}, now " +
-            $"{mine?.Value}");
+                       $"{mine?.Value}");
     }
 }
