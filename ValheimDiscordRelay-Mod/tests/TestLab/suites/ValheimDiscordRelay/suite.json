@@ -511,6 +511,7 @@
                   "death-by-boss",
                   "death-environment",
                   "boss-kills",
-                    "large-hits-and-report"
+                    "large-hits-and-report",
+                    "f6-shots"
               ]
 }

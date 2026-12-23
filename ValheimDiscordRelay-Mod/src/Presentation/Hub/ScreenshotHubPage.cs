@@ -45,6 +45,7 @@ internal static class ScreenshotHubPage
                 $"ScreenshotHubPage.Register(modGuid={modGuid}, config={config}, service={service})");
         }
 
+        KyConfigText.RegisterTabs("Settings"); // the tab title is translatable through English.json (1.3.0)
         KyHub.AddTab(modGuid, SettingsTabId, "Settings", () => KyHub.ConfigEntries(config));
         bool panel = KyHub.SetGroupPage(modGuid, ScreenshotsGroup, () => Build(service));
         RelayDiagnostics.Debug(
