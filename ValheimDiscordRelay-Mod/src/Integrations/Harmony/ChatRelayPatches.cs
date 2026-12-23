@@ -19,6 +19,9 @@ internal static class ArrivalTextDetector
 {
     private const double LogSeconds = 2d;
 
+    /// <summary>The game's own text key of the shout.</summary>
+    private static readonly string ArrivalToken = "$text_player_arrived";
+
     /// <summary>
     ///     Checks whether a chat message is Valheim's own localized player-arrived shout.
     /// </summary>
@@ -50,7 +53,7 @@ internal static class ArrivalTextDetector
         {
             if (Localization.instance != null)
             {
-                string localized = Localization.instance.Localize("$text_player_arrived");
+                string localized = Localization.instance.Localize(ArrivalToken);
                 if (!string.IsNullOrWhiteSpace(localized))
                 {
                     expected = localized;

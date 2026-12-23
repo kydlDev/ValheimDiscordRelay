@@ -126,8 +126,9 @@ internal static partial class BossKillTracker
             ProcessHit(state, true);
         }
 
-        bool reported = creature && !ownHit && BossConfig.ClientOn && BossConfig.On && IsOwnBoss(character) &&
-                        ReportOwnBoss(character);
+        bool watching = BossConfig.ClientOn && BossConfig.On;
+        bool otherDeath = creature && !ownHit && watching;
+        bool reported = otherDeath && IsOwnBoss(character) && ReportOwnBoss(character);
         if (RuleLog.IsOn())
         {
             ModLog.Every("HitState.OnNativeDeath", LogSeconds,

@@ -183,10 +183,7 @@ internal sealed partial class ReportStyleSheet
 
                 if (holds)
                 {
-                    for (int d = 0; d < rule.Declarations.Count; d++)
-                    {
-                        final[rule.Declarations[d].Property] = rule.Declarations[d].Value;
-                    }
+                    PutDeclarations(rule, final);
                 }
             }
         }
@@ -199,6 +196,20 @@ internal sealed partial class ReportStyleSheet
         }
 
         return hasPseudoRule;
+    }
+
+    private static void PutDeclarations(Rule rule, Dictionary<string, object> final)
+    {
+        for (int d = 0; d < rule.Declarations.Count; d++)
+        {
+            final[rule.Declarations[d].Property] = rule.Declarations[d].Value;
+        }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ReportStyleSheet.PutDeclarations", LogSeconds,
+                $"ReportStyleSheet.PutDeclarations: {rule.Declarations.Count} declaration(s), now {final.Count}");
+        }
     }
 
     /// <summary>Properties an earlier pass set that no rule sets now go back to what they were.</summary>

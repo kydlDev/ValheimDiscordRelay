@@ -6,6 +6,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 using System.Reflection;
+using System.Threading;
 using BepInEx;
 using BepInEx.Configuration;
 
@@ -62,9 +63,14 @@ public class ReportDeathCauseTests
         // save, forget everything, load again
         ModAssembly.Call(Stats, "SaveIfDirty");
         object sync = ModAssembly.GetStatic(Stats, "Sync");
-        lock (sync)
+        Monitor.Enter(sync);
+        try
         {
             ModAssembly.Call(Stats, "SaveLocked");
+        }
+        finally
+        {
+            Monitor.Exit(sync);
         }
 
         ((IDictionary)ModAssembly.GetStatic(Stats, "Players")).Clear();
@@ -88,8 +94,9 @@ public class ReportDeathCauseTests
         {
             Directory.Delete(_dir, true);
         }
-        catch
+        catch (Exception ex)
         {
+            TestContext.Out.WriteLine("the temp folder stays: " + ex.Message);
         }
     }
 
@@ -146,7 +153,7 @@ public class ReportDeathCauseTests
     /// <summary>A type of the game assembly (loaded from the ref folder).</summary>
     private static Type GameType(string name)
     {
-        var game = Assembly.LoadFrom(Path.Combine(TestPaths.RefDir, "assembly_valheim.dll"));
+        var game = Assembly.Load(new AssemblyName("assembly_valheim"));
         return game.GetType(name, true);
     }
 

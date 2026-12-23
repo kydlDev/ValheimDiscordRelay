@@ -12,6 +12,7 @@ namespace ValheimDiscordRelay.Shared.Video;
 internal static class WebPFrameFiles
 {
     private const int Number2 = 2;
+    private static readonly string EmptyArgument = "\"\"";
     private static readonly byte[] PngSignature = { 0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A };
     private static readonly byte[] JpgSignature = { 0xFF, 0xD8, 0xFF };
 
@@ -134,13 +135,12 @@ internal static class WebPFrameFiles
 
         if (value == null)
         {
-            const string quoteArgument = "\"\"";
             if (RuleLog.IsOn())
             {
-                RuleLog.Verbose($"WebPFrameFiles.QuoteArgument: returns {quoteArgument} (line 73)");
+                RuleLog.Verbose($"WebPFrameFiles.QuoteArgument: returns {EmptyArgument} (line 73)");
             }
 
-            return quoteArgument;
+            return EmptyArgument;
         }
 
         var result = new StringBuilder();

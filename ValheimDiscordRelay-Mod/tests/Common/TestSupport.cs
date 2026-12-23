@@ -122,7 +122,7 @@ internal static class ModAssembly
             return _asm = Assembly.Load(new AssemblyName(Path.GetFileNameWithoutExtension(TestPaths.ModDll)));
         }
 
-        return _asm = Assembly.LoadFrom(TestPaths.ModDll);
+        return _asm = Assembly.Load(File.ReadAllBytes(TestPaths.ModDll));
     }
 
     private static Assembly CoreAsm()
@@ -140,7 +140,7 @@ internal static class ModAssembly
             }
         }
 
-        return _core = Assembly.LoadFrom(TestPaths.CoreDll);
+        return _core = Assembly.Load(File.ReadAllBytes(TestPaths.CoreDll));
     }
 
     public static Type Type(string fullName)

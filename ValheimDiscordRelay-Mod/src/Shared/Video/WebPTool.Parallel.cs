@@ -45,14 +45,8 @@ internal static partial class WebPTool
                 }
                 else
                 {
-                    string mergeError;
-                    joined = WebPAnimationMerger.TryMerge(parts, output, out mergeError);
-
-                    if (!joined)
-                    {
-                        RelayDiagnostics.Error("Could not join the WebP chunks: " + mergeError);
-                        mergeFailed = true;
-                    }
+                    joined = JoinParts(parts, output);
+                    mergeFailed = !joined;
                 }
             }
         }
@@ -67,6 +61,23 @@ internal static partial class WebPTool
         if (RuleLog.IsOn())
         {
             RuleLog.Verbose($"WebPTool.EncodeInParallel: returns {joined} (line 270) - chunks={chunkCount}");
+        }
+
+        return joined;
+    }
+
+    private static bool JoinParts(List<string> parts, string output)
+    {
+        string mergeError;
+        bool joined = WebPAnimationMerger.TryMerge(parts, output, out mergeError);
+        if (!joined)
+        {
+            RelayDiagnostics.Error("Could not join the WebP chunks: " + mergeError);
+        }
+
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Verbose($"WebPTool.JoinParts: returns {joined} - {parts.Count} part(s)");
         }
 
         return joined;

@@ -117,6 +117,10 @@ internal static partial class WebPTool
                     input.CopyTo(output);
                 }
             }
+            else
+            {
+                // the file of the right size is already there and stays
+            }
         }
 
         if (RuleLog.IsOn())

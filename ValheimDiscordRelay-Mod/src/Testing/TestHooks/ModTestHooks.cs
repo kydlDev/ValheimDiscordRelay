@@ -6,7 +6,6 @@ using System.Threading;
 using BepInEx;
 using BepInEx.Bootstrap;
 using BepInEx.Configuration;
-using HarmonyLib;
 using KydlCore.Common;
 using KydlCore.Features.Hub.Contracts;
 using UnityEngine;
@@ -14,8 +13,6 @@ using ValheimDiscordRelay.Bootstrap;
 using ValheimDiscordRelay.Configuration;
 using ValheimDiscordRelay.Core;
 using ValheimDiscordRelay.Features.Clips.Domain;
-using ValheimDiscordRelay.Features.PlayerDeaths.Domain;
-using ValheimDiscordRelay.Features.PlayerDeaths.Infrastructure;
 using ValheimDiscordRelay.Features.Screenshots.Infrastructure;
 using ValheimDiscordRelay.Presentation.Hub;
 using ValheimDiscordRelay.Shared.Capture;
@@ -36,10 +33,6 @@ internal static class ModTestHooks
     private const int Number1500 = 1500;
     private const double Number0p75 = 0.75d;
     private const double Number0p1 = 0.1d;
-
-    /// <summary>The game's own record of the last hit on a character (read by the death message builder).</summary>
-    private static readonly AccessTools.FieldRef<Character, HitData> LastHit =
-        AccessTools.FieldRefAccess<Character, HitData>("m_lastHit");
 
     /// <summary>
     ///     Every test starts here (MIGRATION_DECISIONS C26): the player on the open arena spot 70 m from the lab start,
@@ -349,104 +342,5 @@ internal static class ModTestHooks
 
             return "error: " + ex.Message;
         }
-    }
-
-    /// <summary>
-    ///     Builds the death message for a hit of this type through the real DeathMessageBuilder.GetDeathMessage and
-    ///     checks it is one of the quotes of the matching list. kind: Tree, Cart, Boat, Structure, Stalagmite,
-    ///     DrawBridge, Turret, Catapult, Impact, Swimming, AshlandsSea. Returns "PASS: text" or "FAIL: reason".
-    /// </summary>
-    [TestHook("valheimdiscordrelay.deathQuote")]
-    private static string DeathQuote(string kind)
-    {
-        HitData.HitType type;
-        switch (kind)
-        {
-            case "Tree":
-                type = HitData.HitType.Tree;
-                break;
-            case "Cart":
-                type = HitData.HitType.Cart;
-                break;
-            case "Boat":
-                type = HitData.HitType.Boat;
-                break;
-            case "Structure":
-                type = HitData.HitType.Structural;
-                break;
-            case "Stalagmite":
-                type = HitData.HitType.Stalagtite;
-                break;
-            case "DrawBridge":
-                type = HitData.HitType.DrawBridge;
-                break;
-            case "Turret":
-                type = HitData.HitType.Turret;
-                break;
-            case "Catapult":
-                type = HitData.HitType.Catapult;
-                break;
-            case "Impact":
-                type = HitData.HitType.Impact;
-                break;
-            case "Swimming":
-                type = HitData.HitType.Drowning;
-                break;
-            case "AshlandsSea":
-                type = HitData.HitType.AshlandsOcean;
-                break;
-            default:
-                return "FAIL: unknown kind " + kind;
-        }
-
-        var quoteKind = (DeathQuoteKind)Enum.Parse(typeof(DeathQuoteKind), kind);
-        // The builder reads the live player's Character.m_lastHit first (final at a real death). Here the player is
-        // alive and may still carry an old hit from an earlier test (2026-11-14: a Fall hit left by the
-        // ComfortMagicBubbles suite in the same session made every Tree quote fail), so that hit is set aside while the
-        // quote is built and put back afterwards.
-        Player player = Player.m_localPlayer;
-        HitData kept = player != null ? LastHit(player) : null;
-        if (player != null)
-        {
-            LastHit(player) = null;
-        }
-
-        DeathMessage message;
-        try
-        {
-            message = DeathMessageBuilder.GetDeathMessage(new HitData { m_hitType = type }, "Tester", null);
-        }
-        finally
-        {
-            if (player != null)
-            {
-                LastHit(player) = kept;
-            }
-        }
-
-        ModLog.Verbose("[Test] deathQuote " + kind + ": the player's own last hit (" +
-                       (kept == null ? "none" : kept.m_hitType.ToString()) + ") was set aside while building it");
-        if (message == null || string.IsNullOrEmpty(message.Game))
-        {
-            return "FAIL: no message for " + type;
-        }
-
-        if (message.Game.Contains("{"))
-        {
-            return "FAIL: unfilled placeholder: " + message.Game;
-        }
-
-        foreach (string quote in DeathQuoteLists.For(quoteKind).Quotes)
-        {
-            if (quote.Replace("{Player.name}", "Tester") == message.Game)
-            {
-                // The quote text is only logged: a quote may contain a word like "failed", which the test step's
-                // notContains FAIL would read as a failure.
-                ModLog.Info("[Test] deathQuote " + kind + ": " + message.Game);
-                return "PASS: the " + kind + " message comes from its list";
-            }
-        }
-
-        return "FAIL: not from the " + kind + " list (live last hit overrides?): " + message.Game;
     }
 }

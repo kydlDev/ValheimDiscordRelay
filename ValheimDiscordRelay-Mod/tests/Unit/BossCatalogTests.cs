@@ -185,16 +185,16 @@ public class BossCatalogTests
     [TestCase("plain", "https://wsrv.nl/?url=plain&w=800&h=600&fit=contain&cbg=00000000&output=png")]
     [TestCase("https://x.test/a b.png",
         "https://wsrv.nl/?url=https%3A%2F%2Fx.test%2Fa%20b.png&w=800&h=600&fit=contain&cbg=00000000&output=png")]
-    public void CenteredPhotoUrl_GoesThroughTheImageProxy(string url, string expected)
+    public void CenteredPhotoUrl_GoesThroughTheImageProxy(string photo, string expected)
     {
-        Assert.That(BossCatalog.CenteredPhoto(url), Is.EqualTo(expected));
+        Assert.That(BossCatalog.CenteredPhoto(photo), Is.EqualTo(expected));
     }
 
     [TestCase(null)]
     [TestCase("")]
-    public void CenteredPhotoUrl_EmptyStaysEmpty(string url)
+    public void CenteredPhotoUrl_EmptyStaysEmpty(string photo)
     {
-        Assert.That(BossCatalog.CenteredPhoto(url), Is.EqualTo(url));
+        Assert.That(BossCatalog.CenteredPhoto(photo), Is.EqualTo(photo));
     }
 
     [TestCase(null, "")]

@@ -18,8 +18,6 @@ public sealed partial class ReportWindow
     /// </summary>
     private sealed class Btn
     {
-        private const double LogSeconds = 2d;
-
         public readonly Button Element;
 
         private bool _enabled = true;

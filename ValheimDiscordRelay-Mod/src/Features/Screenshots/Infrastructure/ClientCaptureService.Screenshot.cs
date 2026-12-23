@@ -79,41 +79,35 @@ internal sealed partial class ClientCaptureService
         try
         {
             string webhook = ClientConfig.ScreenshotWebhookFor(_screenshotMode);
-            if (webhook.Length == 0)
+            ScreenshotRun run = webhook.Length > 0 ? NewScreenshotRun() : EmptyScreenshotRun();
+
+            // A freshly created render texture is warmed up with a throwaway capture a frame before the real one.
+            if (run.FreshTextures)
             {
-                RelayDiagnostics.Warning("Screenshot (" + _screenshotMode +
-                                         ") requested, but no webhook is set for it and [Screenshots] Server - " +
-                                         "Webhook URL is empty.");
+                yield return new WaitForEndOfFrame();
+                WarmUpScreenshotPipeline();
             }
-            else
+
+            for (int i = 0; i < run.Order.Length && run.Accepted == null; i++)
             {
-                ScreenshotRun run = NewScreenshotRun();
+                // Screen capture is only reliable once the frame has finished rendering, so every attempt, including a
+                // retry, starts at the end of a frame.
+                yield return new WaitForEndOfFrame();
 
-                // A freshly created render texture is warmed up with a throwaway capture a frame before the real one.
-                if (run.FreshTextures)
+                var attempt = new ScreenshotAttempt();
+                StartScreenshotAttempt(run.Order[i], attempt, i == run.LastCaptureIndex);
+
+                float deadline = Time.unscaledTime + ScreenshotAttemptTimeoutSeconds;
+                while (!attempt.Done && Time.unscaledTime < deadline)
                 {
-                    yield return new WaitForEndOfFrame();
-                    WarmUpScreenshotPipeline();
+                    yield return null;
                 }
 
-                for (int i = 0; i < run.Order.Length && run.Accepted == null; i++)
-                {
-                    // Screen capture is only reliable once the frame has finished rendering, so every attempt,
-                    // including a retry, starts at the end of a frame.
-                    yield return new WaitForEndOfFrame();
+                RecordScreenshotAttempt(run, i, attempt);
+            }
 
-                    var attempt = new ScreenshotAttempt();
-                    StartScreenshotAttempt(run.Order[i], attempt, i == run.LastCaptureIndex);
-
-                    float deadline = Time.unscaledTime + ScreenshotAttemptTimeoutSeconds;
-                    while (!attempt.Done && Time.unscaledTime < deadline)
-                    {
-                        yield return null;
-                    }
-
-                    RecordScreenshotAttempt(run, i, attempt);
-                }
-
+            if (webhook.Length > 0)
+            {
                 FinishScreenshotRun(webhook, run);
             }
         }
@@ -129,6 +123,17 @@ internal sealed partial class ClientCaptureService
                 _screenshotIdleReleaseAt = Time.unscaledTime + ScreenshotIdleReleaseSeconds;
             }
         }
+    }
+
+    /// <summary>A run without any attempt: no webhook is set, so nothing is captured.</summary>
+    private ScreenshotRun EmptyScreenshotRun()
+    {
+        RelayDiagnostics.Warning("Screenshot (" + _screenshotMode +
+                                 ") requested, but no webhook is set for it and [Screenshots] Server - Webhook URL " +
+                                 "is empty.");
+        var run = new ScreenshotRun { Order = System.Array.Empty<ScreenshotStrategy>() };
+        ModLog.Verbose($"ClientCaptureService.EmptyScreenshotRun: returns a run of {run.Order.Length} attempt(s)");
+        return run;
     }
 
     /// <summary>Reads everything the screenshot needs at the moment of the key press.</summary>

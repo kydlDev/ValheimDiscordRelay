@@ -282,6 +282,10 @@ internal static partial class AdminSettingsChannel
                 ZRoutedRpc.instance.InvokeRoutedRPC(ServerUid(), SetRpc, Pack(changed));
             }
         }
+        else
+        {
+            // a player who is not an admin neither asks for the settings nor sends any
+        }
 
         if (RuleLog.IsOn())
         {

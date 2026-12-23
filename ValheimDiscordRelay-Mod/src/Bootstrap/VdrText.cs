@@ -46,6 +46,12 @@ internal static class VdrText
         { "vdr_shot_nohud", "Screenshot without HUD ({0})" },
         { "vdr_shot_nohud_noplayer", "Screenshot without HUD and without your character ({0})" },
         {
+            "vdr_shot_none",
+            "No screenshot kind is available: screenshots are switched off (the server's [Screenshots] Enable, or " +
+            "your own [Screenshots] Client - Enabled and the three Client - ... Enabled switches), or no webhook is " +
+            "set."
+        },
+        {
             "vdr_shot_note",
             "Each button closes this window and sends the screenshot to Discord, the same as pressing its key. A " +
             "kind you switched off, or that has no webhook, has no button."

@@ -1,4 +1,4 @@
-// LoggingRulesTests.cs - PROJECT_RULES 8 ("with debug on, absolutely everything is tracked", user 2026-11-20): ...
+// LoggingRulesTests.cs - PROJECT_RULES 8 ("with debug on, absolutely everything is tracked", user 2026-11-20)
 
 using System;
 using System.Collections.Generic;
@@ -96,8 +96,9 @@ public class LoggingRulesTests
         for (int i = 0; i + 1 < lines.Length; i++)
         {
             Match m = Signature.Match(lines[i]);
-            bool notMethod = NotMethods.Contains(m.Groups[2].Value) || NotMethods.Contains(m.Groups[1].Value);
-            if (!m.Success || lines[i + 1].Trim() != "{" || notMethod || m.Groups[1].Value.Contains("="))
+            bool excluded = NotMethods.Contains(m.Groups[2].Value) || NotMethods.Contains(m.Groups[1].Value) ||
+                            m.Groups[1].Value.Contains("=");
+            if (!m.Success || lines[i + 1].Trim() != "{" || excluded)
             {
                 continue;
             }
@@ -142,44 +143,7 @@ public class LoggingRulesTests
         foreach (Match m in LogCall.Matches(text))
         {
             int i = m.Index + m.Length;
-            int depth = 1;
-            int argStart = i;
-            bool inString = false;
-            var args = new List<string>();
-            for (; i < text.Length && depth > 0; i++)
-            {
-                char c = text[i];
-                if (c == '"' && (i == 0 || text[i - 1] != '\\'))
-                {
-                    inString = !inString;
-                    continue;
-                }
-
-                if (inString)
-                {
-                    continue;
-                }
-
-                if (c == '(' || c == '[')
-                {
-                    depth++;
-                }
-                else if (c == ')' || c == ']')
-                {
-                    depth--;
-                }
-                else if (c == ',' && depth == 1)
-                {
-                    args.Add(text.Substring(argStart, i - argStart));
-                    argStart = i + 1;
-                }
-                else
-                {
-                    // nothing else to do for this case
-                }
-            }
-
-            args.Add(text.Substring(argStart, Math.Max(0, i - 1 - argStart)));
+            List<string> args = ReadArgs(text, ref i);
             string kind = m.Groups[1].Value;
             string message = kind == "Every" ? args.Last().Trim() : args[0].Trim();
             found.Add(new LogStatement
@@ -192,6 +156,63 @@ public class LoggingRulesTests
         }
 
         return found;
+    }
+
+    /// <summary>
+    ///     The top-level arguments of the call whose "(" was just read (i is the position after it; on return it is the
+    ///     position after the closing parenthesis).
+    /// </summary>
+    private static List<string> ReadArgs(string text, ref int i)
+    {
+        int depth = 1;
+        int argStart = i;
+        bool inString = false;
+        var args = new List<string>();
+        for (; i < text.Length && depth > 0; i++)
+        {
+            char c = text[i];
+            if (c == '"' && (i == 0 || text[i - 1] != '\\'))
+            {
+                inString = !inString;
+            }
+            else if (!inString)
+            {
+                int delta = BracketDelta(c);
+                depth += delta;
+                if (delta == 0 && c == ',' && depth == 1)
+                {
+                    args.Add(text.Substring(argStart, i - argStart));
+                    argStart = i + 1;
+                }
+            }
+            else
+            {
+                // inside a string literal: parentheses and commas do not count
+            }
+        }
+
+        args.Add(text.Substring(argStart, Math.Max(0, i - 1 - argStart)));
+        return args;
+    }
+
+    /// <summary>+1 for an opening bracket, -1 for a closing one, else 0.</summary>
+    private static int BracketDelta(char c)
+    {
+        int delta = 0;
+        if (c == '(' || c == '[')
+        {
+            delta = 1;
+        }
+        else if (c == ')' || c == ']')
+        {
+            delta = -1;
+        }
+        else
+        {
+            // not a bracket
+        }
+
+        return delta;
     }
 
     /// <summary>
@@ -268,25 +289,6 @@ public class LoggingRulesTests
             "that would show why this fails - DIAGNOSTIC_LOGGING.md 1");
     }
 
-    /// <summary>
-    ///     Whoever has a webhook address can post in that channel, and players share their logs: a log line may say
-    ///     that an address is set, never what it is (found 2026-12-22 in the debug lines of 2.1.2).
-    /// </summary>
-    [Test]
-    public void NoLogLine_WritesAWebhookAddress()
-    {
-        var address =
-            new Regex(@"\{(?:\w+\.)*(?:\w*[wW]ebhook(?:Url)?(?:\.Value)?|url)\}|\+\s*(?:\w*[wW]ebhookUrl|url)\b");
-        var leaking = new List<string>();
-        foreach (string f in SourceFiles())
-        {
-            leaking.AddRange(LogStatements(File.ReadAllLines(f)).Where(s => address.IsMatch(s.Message))
-                .Select(s => Path.GetFileName(f) + ":" + (s.First + 1)));
-        }
-
-        Assert.That(leaking, Is.Empty, "log lines with a webhook address: " + string.Join(", ", leaking));
-    }
-
     [Test]
     public void EveryReturn_IsLogged()
     {
@@ -297,7 +299,7 @@ public class LoggingRulesTests
             List<LogStatement> logs = LogStatements(lines);
             foreach (Method m in Methods(f, lines))
             {
-                silent.AddRange(Enumerable.Range(m.Open + 1, m.Close - m.Open - 1)
+                silent.AddRange(Enumerable.Range(m.Open + 1, Math.Max(0, m.Close - m.Open - 1))
                     .Where(k => IsReturn(lines[k]) && !ReturnIsLogged(lines, logs, m, k))
                     .Select(k => Path.GetFileName(f) + ":" + (k + 1) + " in " + m.Name));
             }
@@ -305,7 +307,7 @@ public class LoggingRulesTests
 
         Assert.That(silent, Is.Empty,
             "returns without a log call that names a value, on the line or right above it (PROJECT_RULES 8: no " +
-            "method stops silently; say what is returned and why): " + string.Join(", ", silent));
+            "method stops silently; say what is returned and why)");
     }
 
     private static bool IsReturn(string line)
@@ -341,38 +343,8 @@ public class LoggingRulesTests
             List<LogStatement> logs = LogStatements(lines);
             for (int i = 0; i < lines.Length; i++)
             {
-                // the word "catch" inside a string literal (a config description) is not a catch block (ChestSnapping
-                // 2026-11-26)
-                string code = Regex.Replace(Code(lines[i]), "\"([^\"\\\\]|\\\\.)*\"", "\"\"");
-                Match c = Catch.Match(code);
-                if (!c.Success || !Regex.IsMatch(code, @"(^|[\s}])catch\b"))
-                {
-                    continue;
-                }
-
-                string variable = c.Groups[2].Value;
-                int depth = 0;
-                int end = i;
-                bool opened = false;
-                for (int j = i; j < lines.Length; j++)
-                {
-                    string body = Code(lines[j]);
-                    depth += body.Count(ch => ch == '{') - body.Count(ch => ch == '}');
-                    if (body.Contains("{"))
-                    {
-                        opened = true;
-                    }
-
-                    end = j;
-                    if (opened && depth <= 0)
-                    {
-                        break;
-                    }
-                }
-
-                bool logsIt = variable.Length > 0 && logs.Any(s => s.First >= i && s.First <= end
-                    && string.Join("\n", lines.Skip(s.First).Take(s.Last - s.First + 1)).Contains(variable));
-                if (!logsIt)
+                string variable = CatchVariable(lines[i]);
+                if (variable != null && !CatchLogsIt(lines, logs, i, variable))
                 {
                     bad.Add(Path.GetFileName(f) + ":" + (i + 1) + (variable.Length == 0
                         ? " catch without a variable"
@@ -384,5 +356,56 @@ public class LoggingRulesTests
         Assert.That(bad, Is.Empty,
             "a catch must log the exception: catch (SpecificException ex) -> ModLog line with ex.GetType().FullName " +
             "/ ex.Message, what the code was doing and what it does instead (DIAGNOSTIC_LOGGING.md 2)");
+    }
+
+    /// <summary>
+    ///     The exception variable of a catch on this line ("" when it has none), or null when the line is no catch. The
+    ///     word "catch" inside a string literal (a config description) is not a catch block (ChestSnapping 2026-11-26).
+    /// </summary>
+    private static string CatchVariable(string line)
+    {
+        string code = Regex.Replace(Code(line), "\"([^\"\\\\]|\\\\.)*\"", "\"\"");
+        Match c = Catch.Match(code);
+        bool isCatch = c.Success && Regex.IsMatch(code, @"(^|[\s}])catch\b");
+        return isCatch ? c.Groups[2].Value : null;
+    }
+
+    private static bool CatchLogsIt(string[] lines, List<LogStatement> logs, int start, string variable)
+    {
+        int depth = 0;
+        int end = start;
+        bool opened = false;
+        for (int j = start; j < lines.Length && !(opened && depth <= 0); j++)
+        {
+            string body = Code(lines[j]);
+            depth += body.Count(ch => ch == '{') - body.Count(ch => ch == '}');
+            opened = opened || body.Contains("{");
+            end = j;
+        }
+
+        return variable.Length > 0 && logs.Any(s => s.First >= start && s.First <= end
+                                                                     && string.Join("\n",
+                                                                             lines.Skip(s.First)
+                                                                                 .Take(s.Last - s.First + 1))
+                                                                         .Contains(variable));
+    }
+
+    /// <summary>
+    ///     Whoever has a webhook address can post in that channel, and players share their logs: a log line may say
+    ///     that an address is set, never what it is (found 2026-12-22 in the debug lines of 2.1.2).
+    /// </summary>
+    [Test]
+    public void NoLogLine_WritesAWebhookAddress()
+    {
+        var address =
+            new Regex(@"\{(?:\w+\.)*(?:\w*[wW]ebhook(?:Url)?(?:\.Value)?|url)\}|\+\s*(?:\w*[wW]ebhookUrl|url)\b");
+        var leaking = new List<string>();
+        foreach (string f in SourceFiles())
+        {
+            leaking.AddRange(LogStatements(File.ReadAllLines(f)).Where(s => address.IsMatch(s.Message))
+                .Select(s => Path.GetFileName(f) + ":" + (s.First + 1)));
+        }
+
+        Assert.That(leaking, Is.Empty, "log lines with a webhook address: " + string.Join(", ", leaking));
     }
 }

@@ -75,10 +75,7 @@ internal static class ScreenshotHubPage
 
         if (!normal && !hud && !both)
         {
-            section.Note(
-                "No screenshot kind is available: screenshots are switched off (the server's [Screenshots] Enable, " +
-                "or your own [Screenshots] Client - Enabled and the three Client - ... Enabled switches), or no " +
-                "webhook is set.");
+            section.Note(Loc.T("vdr_shot_none"));
             {
                 KyPage build = page;
                 if (RuleLog.IsOn())
