@@ -294,8 +294,7 @@ internal static class ModTestHooks
     /// <summary>
     ///     Sends one chat line to the live test webhook through the real WebhookWorker (the server's sender), under the
     ///     given player name. A name with "discord" in it is refused by Discord with HTTP 400 and must arrive anyway
-    ///     under the neutral name: its two warnings are expected and counted. Returns "ok sent, refused names N" or "ok
-    ///     skipped (...)" when no webhook is set.
+    ///     under the neutral name. Returns "ok sent" or "ok skipped (...)" when no webhook is set.
     /// </summary>
     [TestHook("valheimdiscordrelay.liveChat")]
     private static string LiveChat(string name)
@@ -306,15 +305,12 @@ internal static class ModTestHooks
             return "ok skipped (VDR_TEST_WEBHOOK is not set)";
         }
 
-        using ExpectedWarning refused = ModLog.ExpectWarning("refused the sender name '" + name + "'"),
-            again = ModLog.ExpectWarning("Retrying Discord webhook delivery in 0 ms");
         var worker = new WebhookWorker();
         worker.Start();
         worker.Enqueue(url, name, "[VDR test] chat line from player '" + name + "'");
         Thread.Sleep(SendMs);
         worker.Stop(DrainMs); // keeps sending what is queued, for at most 15 seconds
-        ModLog.Verbose($"ModTestHooks.LiveChat: {name}, refused {refused.Count}, sent again {again.Count}");
-        return "ok sent, refused names " + refused.Count;
+        return "ok sent";
     }
 
     /// <summary>
