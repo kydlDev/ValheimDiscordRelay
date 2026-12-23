@@ -148,7 +148,8 @@ internal static class LargeReportTestHooks
             {
                 var hit = new HitData
                 {
-                    m_damage = new HitData.DamageTypes { m_damage = HitDamage }, m_point = creature.GetCenterPoint()
+                    m_damage = new HitData.DamageTypes { m_damage = HitDamage },
+                    m_point = creature.GetCenterPoint()
                 };
                 hit.SetAttacker(player);
                 creature.Damage(hit);
