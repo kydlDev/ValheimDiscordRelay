@@ -135,8 +135,8 @@ internal sealed partial class ClientCaptureService
 
         if (hudType != null)
         {
-            FieldInfo instanceField = AccessTools.Field(hudType, "instance");
-            object hud = instanceField != null ? instanceField.GetValue(null) : null;
+            PropertyInfo instance = AccessTools.Property(hudType, "instance");
+            object hud = instance != null ? instance.GetValue(null) : null;
             state = hud == null ? "no HUD" : DescribeLoadingScreenOf(hudType, hud);
         }
 
