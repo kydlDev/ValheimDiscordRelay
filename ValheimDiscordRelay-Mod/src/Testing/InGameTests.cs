@@ -1,7 +1,6 @@
 // InGameTests.cs - In-game tests run by the user's Kydl.GameProbe (dev tool, never a dependency: it finds ...
 
 using System;
-using System.Globalization;
 using System.IO;
 using System.Linq;
 using BepInEx;
@@ -51,8 +50,11 @@ internal static class InGameTests
     }
 
     /// The config rule (PROJECT_RULES 11): [General] EnableMod and [DebugLog] Enable exist, the mod is on.
-    internal static string Startup_ConfigRules() => TestLabSupport.ConfigBound(ModSettings.EnableMod,
-        ModSettings.DebugLog);
+    internal static string Startup_ConfigRules()
+    {
+        return TestLabSupport.ConfigBound(ModSettings.EnableMod,
+            ModSettings.DebugLog);
+    }
 
     /// A report window that still has the gamepad combo of the KY hub gets its own; another choice stays (in a config
     /// of its own that is never saved).
@@ -74,7 +76,10 @@ internal static class InGameTests
     }
 
     /// KydlCore (hard dependency) is loaded: it owns the KY hub (F6) with this mod's Settings tab.
-    internal static string Startup_CoreLoaded() => TestLabSupport.PluginLoaded("com.kydldev.KydlCore");
+    internal static string Startup_CoreLoaded()
+    {
+        return TestLabSupport.PluginLoaded("com.kydldev.KydlCore");
+    }
 
     /// Every "Server - " entry is either synced to the players (ServerSync tag) or admin-only (never sent to players);
     /// no "Client - " entry is admin-only.
@@ -128,7 +133,10 @@ internal static class InGameTests
     }
 
     /// The local player exists once a world is loaded.
-    internal static string World_PlayerPresent() => TestLabSupport.PlayerPresent();
+    internal static string World_PlayerPresent()
+    {
+        return TestLabSupport.PlayerPresent();
+    }
 
     private sealed class PluginInfoLookup
     {

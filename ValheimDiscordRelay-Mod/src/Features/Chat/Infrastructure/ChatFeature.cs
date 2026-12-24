@@ -23,7 +23,7 @@ internal sealed class ChatFeature : IFeature
     {
         {
             bool isEnabled = FeatureRules.IsOn(ModSettings.On, ServerConfig.Enabled != null
-                && ServerConfig.Enabled.Value);
+                                                               && ServerConfig.Enabled.Value);
             if (RuleLog.IsOn())
             {
                 ModLog.Verbose($"ChatFeature.IsEnabled: returns {isEnabled}");

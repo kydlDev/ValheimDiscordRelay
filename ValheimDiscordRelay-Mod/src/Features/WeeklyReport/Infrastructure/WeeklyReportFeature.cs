@@ -23,7 +23,7 @@ internal sealed class WeeklyReportFeature : IFeature
     {
         {
             bool isEnabled = FeatureRules.IsOn(ModSettings.On, ReportConfig.Enabled != null
-                && ReportConfig.Enabled.Value);
+                                                               && ReportConfig.Enabled.Value);
             if (RuleLog.IsOn())
             {
                 ModLog.Verbose($"WeeklyReportFeature.IsEnabled: returns {isEnabled}");

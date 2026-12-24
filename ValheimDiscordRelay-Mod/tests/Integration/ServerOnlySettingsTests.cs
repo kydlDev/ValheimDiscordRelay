@@ -104,7 +104,7 @@ public class ServerOnlySettingsTests
         using (Assert.EnterMultipleScope())
         {
             Assert.That(channel, Does.Contain("KyAdmin.IsAdmin(peer.m_uid)"), "a request must be checked against the " +
-                "adminlist");
+                                                                              "adminlist");
             Assert.That(Regex.Matches(Src, @"SyncedConfig\.BindLock"), Has.Count.EqualTo(1),
                 "ServerSync allows exactly one locking entry");
         }
