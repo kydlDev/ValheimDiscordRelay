@@ -3,31 +3,28 @@
 ## 2.1.3
 
 ### Fixed
-- Webhook addresses are no longer written to the log. With `[DebugLog] Enable` on, earlier versions wrote the full address of the Discord webhooks into `LogOutput.log`. Anyone who has such an address can post in that channel: if you shared a debug log of an earlier version, delete that webhook in Discord and create a new one.
+- **Webhook addresses are no longer written to the log.** With `[DebugLog] Enable` on, earlier versions wrote the full address of the Discord webhooks into `LogOutput.log`. Anyone who has such an address can post in that channel: if you shared a debug log of an earlier version, delete that webhook in Discord and create a new one.
 - Gamepad: LT + LB + Select opened the report window and the KY hub at the same time. The report window now has LT + LB + R3 (press the right stick). A setting that still has the hub's combo is changed once; any other combo stays as it is.
-- A death message without a clip and a screenshot are now sent again (up to 3 tries) when Discord has a short problem (HTTP 429 or 5xx) or cannot be reached, as clips already were. Before, one such answer lost the message.
-- The game no longer stands still when you die without a clip (video off, or a second death within 30 seconds). The death message was sent while the game waited for Discord's answer, usually 0.2 to 2 seconds; it goes out in the background now.
-- Screenshots no longer stop the game for about a quarter of a second (measured at 3440x1440): the picture is turned into a PNG in the background. The HUD and your character come back as soon as the picture is taken.
-- Clip and death video recording: every recorded frame is compressed in the background instead of while the game waits for it.
+- A death message without a clip and a screenshot are now sent again (up to 3 tries) when Discord has a short problem or cannot be reached, as clips already were.
+- The game no longer stands still when you die without a clip. The death message goes out in the background now.
+- Screenshots no longer stop the game for about a quarter of a second (measured at 3440x1440).
+- Recording clips and death videos costs less: every frame is compressed in the background.
+
+### New
+- The webhook addresses are blurred in the F6 menu. The eye next to the box shows the address, a second click hides it again.
+- **Play it in your language:** every text, the settings page included, can be translated. Copy `config/ValheimDiscordRelay/translation/English.json` to `German.json`, `French.json` and so on and translate the right-hand side of each line.
 
 ### Changed
-- The code that starts the mod, adds its F6 page and reads the settings of older versions comes from KydlCore 1.3.0 instead of an own copy. Nothing changes while you play.
-- Needs KydlCore 1.3.0 or newer. KydlCore 1.3.0 writes `config/ValheimDiscordRelay/translation/English.json` when the game starts; to translate the mod, copy it to `German.json`, `French.json` and so on and translate the right-hand side of each line.
-- The webhook addresses are blurred in the F6 menu (KydlCore 1.3.0). The eye next to the box shows the address, a second click hides it again.
-- Controller: the mod already has gamepad buttons for the screenshots and the clip (since 2.1.2); no new keys were added.
-- Code quality pass: no class is longer than 500 lines, magic numbers are named, every method writes a debug line.
-- The screenshot, clip and report window keys now tell KydlCore that they act while playing, so the key conflict window in the KY hub (F6) compares them correctly with the keys of other mods.
-- The time of the report, rate limit and file names comes from KydlCore's clock; nothing changes for players.
+- Needs KydlCore 1.3.0 or newer. It now does the start-up, the F6 page and the settings for every KydlDev mod; nothing changes while you play.
+- README: much shorter. The look of the report window and how the weekly report starts over are in the FAQ now.
 
 ### Testing
-- Unit tests: 331 passed.
-- Integration tests: 197 passed.
-- Property-based tests (FsCheck, included in the unit tests above): 3 property checks with generated inputs.
-- Coverage of the testable code: 100%. Mutation testing (Stryker): 94.2% of the mutants are caught by the tests.
-- Performance benchmarks (BenchmarkDotNet): 8. In game with large amounts: 60 video frames, screenshots at 3440x1440, a report window with 100 players and 2,000 hits.
-- Static analysis (SonarQube): no Medium or High issues.
-- TestLab tests (in game with DrakesTestLab): the full suite of 18 tests per run, run 3 times in a row on the release build, all green (the release requirement).
-- Visual tests: 0 (the mod has no icons or 3D views of its own to check); the tabs in the KY hub (F6) were checked by eye.
+- Unit tests: 327 (3 of them check a rule with random values, FsCheck)
+- Integration tests: 197
+- Coverage of the testable code: 100%. Mutation testing (Stryker): 94.1% of the changes to the code are noticed by the tests, in every file at least 85%
+- Benchmarks: 8, all inside their time limits
+- TestLab tests: 18 in the suite; the runs in the game on this build are still to come
+- Visual tests: 1 (the F6 pages)
 
 ## 2.1.2
 
