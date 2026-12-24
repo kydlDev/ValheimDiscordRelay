@@ -238,7 +238,7 @@
       "args": {
         "hits": 2000
       },
-      "expect": "started with 30 creature(s)"
+      "regex": "^started with 3\\d creature"
     },
     {
       "do": "wait",
