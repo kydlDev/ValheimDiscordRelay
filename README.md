@@ -54,6 +54,8 @@ A feature works when its `Enable` in `[General]` and the player's `Client - Enab
 | Server - Report Day, Server - Report Time | Sunday, 20:00 | When the weekly report is posted (server time) |
 | Server - Send Test Report | false | Posts a test report right now |
 
+The FAQ on the mod page explains every setting and answers the how-to and troubleshooting questions.
+
 ## Security and privacy
 - **Players can read the webhooks of screenshots, clips, deaths and boss videos**, because their own game uploads the files. Use a channel of its own for these, and delete a webhook in Discord if it leaks.
 - The webhooks for chat, notifications and the weekly report stay on the server; only admins can read them.
