@@ -80,8 +80,8 @@ public sealed partial class ReportWindow
         }
         else
         {
-            string message = string.IsNullOrEmpty(_message) ? "No data yet." : _message;
-            _emptyLabel.text = _awaiting ? "Loading the weekly report..." : message;
+            string message = string.IsNullOrEmpty(_message) ? Loc.T("vdr_no_data") : _message;
+            _emptyLabel.text = _awaiting ? Loc.T("vdr_loading") : message;
         }
 
         UpdateFooter(hasData);
@@ -164,8 +164,8 @@ public sealed partial class ReportWindow
         bool optedOut = ReportConfig.ClientEnabled != null && !ReportConfig.ClientEnabled.Value;
         _statusLabel.text = _awaiting ? Loc.T("vdr_refreshing") : _updatedText;
         _hintLabel.text = optedOut
-            ? "You opted out of the report: your kills and deaths are not counted."
-            : "Mob kills and damage are counted for players running the mod.";
+            ? Loc.T("vdr_opted_out")
+            : Loc.T("vdr_counted");
 
         if (_keysRow != null)
         {

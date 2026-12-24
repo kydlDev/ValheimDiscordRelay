@@ -23,7 +23,7 @@ public sealed partial class ReportWindow
         VisualElement content = _scroll.Content;
         bool details = _data.HasMobHitDetails;
 
-        AddMobsKilledTable(content, "Top 5 most mobs killed on the server", GetTopFive(_data.MobKillsByType),
+        AddMobsKilledTable(content, Loc.T("vdr_title_kills"), GetTopFive(_data.MobKillsByType),
             _data.MobBestHits, true, details);
 
         foreach (ReportPlayer player in _killPlayers)
@@ -36,7 +36,8 @@ public sealed partial class ReportWindow
                 hits[hit.Key] = new ReportMobHit { Damage = hit.Value, By = player.Name };
             }
 
-            string title = "Top 5 most mobs killed by " + player.Name + (IsYou(player.Name) ? "  (you)" : string.Empty);
+            string title = Loc.T("vdr_title_kills_by", player.Name) +
+                           (IsYou(player.Name) ? "  " + Loc.T("vdr_you") : string.Empty);
             AddMobsKilledTable(content, title, GetTopFive(player.MobKillsByType), hits, false, details);
         }
 
@@ -59,19 +60,19 @@ public sealed partial class ReportWindow
 
         VisualElement head = MakeFlexRow("vdr-table-header");
         head.style.minHeight = HeaderHeight;
-        head.Add(WrappedNameCell("Name of mob", "vdr-head-cell", null, nameMinWidth));
-        head.Add(WrappedFixedCell("Amount", "vdr-head-cell", true, MobsAmountWidth, null));
+        head.Add(WrappedNameCell(Loc.T("vdr_col_mob"), "vdr-head-cell", null, nameMinWidth));
+        head.Add(WrappedFixedCell(Loc.T("vdr_col_amount"), "vdr-head-cell", true, MobsAmountWidth, null));
         head.Add(WrappedFixedCell(Loc.T("vdr_col_hit_received"), "vdr-head-cell", true, MobsHitWidth, null));
         if (serverTable)
         {
-            head.Add(WrappedFixedCell("By who", "vdr-head-cell", false, MobsByWhoWidth, null));
+            head.Add(WrappedFixedCell(Loc.T("vdr_col_by"), "vdr-head-cell", false, MobsByWhoWidth, null));
         }
 
         content.Add(head);
 
         if (top.Length == 0)
         {
-            AddEmptyRow(content, "No mobs have been killed yet.");
+            AddEmptyRow(content, Loc.T("vdr_none_mobs_yet"));
         }
 
         for (int i = 0; i < top.Length; i++)
@@ -290,12 +291,13 @@ public sealed partial class ReportWindow
     {
         VisualElement content = _scroll.Content;
 
-        AddKillerMobsTable(content, "Top 5 mobs that killed players on the server", GetTopFive(_data.DeathsByMob),
+        AddKillerMobsTable(content, Loc.T("vdr_title_killers"), GetTopFive(_data.DeathsByMob),
             true);
 
         foreach (ReportPlayer player in _killerPlayers)
         {
-            string title = "Top 5 mobs that killed " + player.Name + (IsYou(player.Name) ? "  (you)" : string.Empty);
+            string title = Loc.T("vdr_title_killers_of", player.Name) +
+                           (IsYou(player.Name) ? "  " + Loc.T("vdr_you") : string.Empty);
             AddKillerMobsTable(content, title, GetTopFive(player.DeathsByMob), false);
         }
 
@@ -318,18 +320,19 @@ public sealed partial class ReportWindow
 
         VisualElement head = MakeFlexRow("vdr-table-header");
         head.style.minHeight = HeaderHeight;
-        head.Add(WrappedNameCell("Name of mob", "vdr-head-cell", null, nameMinWidth));
-        head.Add(WrappedFixedCell("Amount", "vdr-head-cell", true, MobsAmountWidth, null));
+        head.Add(WrappedNameCell(Loc.T("vdr_col_mob"), "vdr-head-cell", null, nameMinWidth));
+        head.Add(WrappedFixedCell(Loc.T("vdr_col_amount"), "vdr-head-cell", true, MobsAmountWidth, null));
         if (serverTable)
         {
-            head.Add(WrappedFixedCell("Most deaths by whom", "vdr-head-cell", false, MobsMostDeathsWidth, null));
+            head.Add(WrappedFixedCell(Loc.T("vdr_col_most_deaths"), "vdr-head-cell", false,
+                MobsMostDeathsWidth, null));
         }
 
         content.Add(head);
 
         if (top.Length == 0)
         {
-            AddEmptyRow(content, "No player has been killed by a mob yet.");
+            AddEmptyRow(content, Loc.T("vdr_none_by_mob_yet"));
         }
 
         bool details = _data != null && _data.HasKillerMobDetails;

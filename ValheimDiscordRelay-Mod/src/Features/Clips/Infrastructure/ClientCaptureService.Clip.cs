@@ -341,7 +341,7 @@ internal sealed partial class ClientCaptureService
                 "No frames were buffered for the clip; nothing was uploaded. (The frame buffer only runs while " +
                 "[Clips] is enabled with a webhook, or death videos are on.)");
 
-            SetClipNotice("Clip could not be sent: nothing was recorded.");
+            SetClipNotice(Loc.T("vdr_clip_nothing"));
             _clipProcessing = false;
             yield break;
         }

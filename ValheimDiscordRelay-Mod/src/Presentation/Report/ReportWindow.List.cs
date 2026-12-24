@@ -58,32 +58,32 @@ public sealed partial class ReportWindow
         {
             case TabBosses:
                 hasRows = BuildBossesTab();
-                emptyText = "No bosses have been defeated this week.";
+                emptyText = Loc.T("vdr_none_bosses");
                 break;
 
             case TabMobsKilled:
                 hasRows = BuildMobsKilled();
-                emptyText = "No mobs have been killed this week.";
+                emptyText = Loc.T("vdr_none_mobs");
                 break;
 
             case TabKillerMobs:
                 hasRows = BuildKillerMobs();
-                emptyText = "No player has been killed by a mob this week.";
+                emptyText = Loc.T("vdr_none_by_mob");
                 break;
 
             case TabDeathCauses:
                 hasRows = BuildDeathCauses();
-                emptyText = "No player has died this week.";
+                emptyText = Loc.T("vdr_none_died");
                 break;
 
             case TabHighestHits:
                 hasRows = BuildHighestHits();
-                emptyText = "No single-hit damage has been recorded this week.";
+                emptyText = Loc.T("vdr_none_hits");
                 break;
 
             default:
                 hasRows = BuildPlayersTab();
-                emptyText = "No players have been active this week.";
+                emptyText = Loc.T("vdr_none_players");
                 break;
         }
 
@@ -124,7 +124,7 @@ public sealed partial class ReportWindow
         if (_data != null && _data.HiddenPlayers > 0)
         {
             VisualElement more = MakeRow(null);
-            more.Add(RowCell("...and " + _data.HiddenPlayers.ToString("N0", Inv) + " more not shown",
+            more.Add(RowCell(Loc.T("vdr_more", _data.HiddenPlayers.ToString("N0", Inv)),
                 "vdr-cell", false, 0f, false, null));
             _scroll.Content.Add(more);
         }
@@ -304,8 +304,12 @@ public sealed partial class ReportWindow
             // As tall as its tallest cell: a long player, weapon or enemy name wraps onto a second line.
             VisualElement row = MakeFlexRow(RowStyleFor(isYou, i));
 
-            string weapon = string.IsNullOrEmpty(player.HighestHitWeapon) ? "Unknown weapon" : player.HighestHitWeapon;
-            string enemy = string.IsNullOrEmpty(player.HighestHitEnemy) ? "Unknown enemy" : player.HighestHitEnemy;
+            string weapon = string.IsNullOrEmpty(player.HighestHitWeapon)
+                ? Loc.T("vdr_unknown_weapon")
+                : player.HighestHitWeapon;
+            string enemy = string.IsNullOrEmpty(player.HighestHitEnemy)
+                ? Loc.T("vdr_unknown_enemy")
+                : player.HighestHitEnemy;
 
             row.Add(WrappedPercentCell(player.Name, "vdr-cell", false, playerPct, isYou ? "vdr-you" : null));
             row.Add(WrappedPercentCell(Math.Round(player.HighestHitDamage).ToString("N0", Inv), "vdr-cell", true,

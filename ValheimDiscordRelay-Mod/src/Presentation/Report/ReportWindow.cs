@@ -158,12 +158,6 @@ public sealed partial class ReportWindow : MonoBehaviour
     private const int ColDamage = 3;
     private const int ColBosses = 4;
 
-    private const string NoAnswerText =
-        "No answer from the server. Is Valheim Discord Relay (this version or newer) installed on the server?";
-
-    private const string BadReplyText =
-        "The server's answer could not be read. The mod on the server may be a different version.";
-
     private static readonly CultureInfo Inv = CultureInfo.InvariantCulture;
 
     // ---------------------------------------------------------------- state
@@ -213,11 +207,11 @@ public sealed partial class ReportWindow : MonoBehaviour
 
     private Font _font;
     private VisualElement _footerInfo;
-    private string _hdrBosses = "Bosses killed";
-    private string _hdrDamage = "Total Damage";
-    private string _hdrDeaths = "Deaths";
-    private string _hdrKills = "Mobs Killed";
-    private string _hdrName = "Player";
+    private string _hdrBosses = string.Empty;
+    private string _hdrDamage = string.Empty;
+    private string _hdrDeaths = string.Empty;
+    private string _hdrKills = string.Empty;
+    private string _hdrName = string.Empty;
     private Label _hintLabel;
 
     // The Modern style only: the key hints in the footer.
@@ -274,7 +268,7 @@ public sealed partial class ReportWindow : MonoBehaviour
     private string _tileDeaths = "0";
     private string _tileJoined = "0";
     private string _tileKills = "0";
-    private string _tileTopCaption = "Top damage";
+    private string _tileTopCaption = string.Empty;
     private string _tileTopValue = "-";
     private VisualElement _titleBar;
     private VisualElement _toggleKeyGroup;

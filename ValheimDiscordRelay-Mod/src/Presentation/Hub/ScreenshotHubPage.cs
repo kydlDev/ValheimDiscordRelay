@@ -71,7 +71,7 @@ internal static class ScreenshotHubPage
         {
             State = normal + "|" + hud + "|" + both + "|" + normalKey + "|" + hudKey + "|" + bothKey
         };
-        KySection section = page.Section("Take a screenshot now");
+        KySection section = page.Section(Loc.T("vdr_shot_title"));
 
         if (!normal && !hud && !both)
         {
@@ -185,7 +185,7 @@ internal static class ScreenshotHubPage
         }
 
         {
-            string keyText = shortcut.MainKey == KeyCode.None ? "no key" : shortcut.ToString();
+            string keyText = shortcut.MainKey == KeyCode.None ? Loc.T("vdr_shot_no_key") : shortcut.ToString();
             if (RuleLog.IsOn())
             {
                 ModLog.Every("ScreenshotHubPage.KeyText:103", LogSeconds,

@@ -86,9 +86,9 @@ public sealed partial class ReportWindow
             _keysRow.style.marginTop = LineGap;
             _keysRow.style.height = LineHeight;
 
-            AddKeyHint(_keysRow, "Drag", "to move", false);
-            AddKeyHint(_keysRow, "Esc", "to close", false);
-            _toggleKeyGroup = AddKeyHint(_keysRow, string.Empty, "to toggle", true);
+            AddKeyHint(_keysRow, Loc.T("vdr_key_drag"), Loc.T("vdr_key_move"), false);
+            AddKeyHint(_keysRow, "Esc", Loc.T("vdr_key_close"), false);
+            _toggleKeyGroup = AddKeyHint(_keysRow, string.Empty, Loc.T("vdr_key_toggle"), true);
             _footerInfo.Add(_keysRow);
         }
 

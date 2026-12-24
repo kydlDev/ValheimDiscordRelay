@@ -243,8 +243,8 @@ public sealed partial class ReportWindow
         {
             _awaiting = false;
             _message = _data == null
-                ? NoAnswerText
-                : "The server did not answer the last refresh. The numbers shown may be out of date.";
+                ? Loc.T("vdr_no_answer")
+                : Loc.T("vdr_old_numbers");
         }
 
         if (!_awaiting && now >= _nextAutoRefresh)
@@ -281,7 +281,7 @@ public sealed partial class ReportWindow
         if (!ReportWindowRpc.RequestSnapshot())
         {
             _awaiting = false;
-            _message = "Not connected to a server.";
+            _message = Loc.T("vdr_not_connected");
         }
     }
 
@@ -294,7 +294,7 @@ public sealed partial class ReportWindow
             _awaiting = false;
             if (data == null)
             {
-                ClearData(BadReplyText);
+                ClearData(Loc.T("vdr_bad_reply"));
             }
             else if (data.Status != ReportProtocol.SnapshotStatusOk)
             {

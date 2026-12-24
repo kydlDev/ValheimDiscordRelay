@@ -42,7 +42,7 @@ public sealed partial class ReportWindow
         }
 
         {
-            const string statusText = BadReplyText;
+            string statusText = Loc.T("vdr_bad_reply");
             if (RuleLog.IsOn())
             {
                 ModLog.Every("ReportWindow.StatusText:256", LogSeconds,

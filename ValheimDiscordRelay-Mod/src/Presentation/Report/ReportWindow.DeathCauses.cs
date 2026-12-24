@@ -21,13 +21,13 @@ public partial class ReportWindow
     {
         VisualElement content = _scroll.Content;
 
-        AddDeathCausesTable(content, "Most common death causes on the server", GetTopFive(_data.DeathCauses),
+        AddDeathCausesTable(content, Loc.T("vdr_title_causes"), GetTopFive(_data.DeathCauses),
             _data.DeathCauseHits, true);
 
         foreach (ReportPlayer player in _deathPlayers)
         {
-            string title = "Most common death causes by player " + player.Name +
-                           (IsYou(player.Name) ? "  (you)" : string.Empty);
+            string title = Loc.T("vdr_title_causes_by", player.Name) +
+                           (IsYou(player.Name) ? "  " + Loc.T("vdr_you") : string.Empty);
             AddDeathCausesTable(content, title, GetTopFive(player.DeathCauses), player.DeathCauseHits, false);
         }
 
@@ -50,19 +50,20 @@ public partial class ReportWindow
 
         VisualElement head = MakeFlexRow("vdr-table-header");
         head.style.minHeight = HeaderHeight;
-        head.Add(WrappedNameCell("Cause name", "vdr-head-cell", null, nameMinWidth));
-        head.Add(WrappedFixedCell("Finishing hit/damage", "vdr-head-cell", true, DeathHitWidth, null));
-        head.Add(WrappedFixedCell("Amount", "vdr-head-cell", true, MobsAmountWidth, null));
+        head.Add(WrappedNameCell(Loc.T("vdr_col_cause"), "vdr-head-cell", null, nameMinWidth));
+        head.Add(WrappedFixedCell(Loc.T("vdr_col_finishing"), "vdr-head-cell", true, DeathHitWidth, null));
+        head.Add(WrappedFixedCell(Loc.T("vdr_col_amount"), "vdr-head-cell", true, MobsAmountWidth, null));
         if (serverTable)
         {
-            head.Add(WrappedFixedCell("Highest amount by who", "vdr-head-cell", false, DeathByWhoWidth, null));
+            head.Add(WrappedFixedCell(Loc.T("vdr_col_most_by"), "vdr-head-cell", false,
+                DeathByWhoWidth, null));
         }
 
         content.Add(head);
 
         if (top.Length == 0)
         {
-            AddEmptyRow(content, "No player has died yet.");
+            AddEmptyRow(content, Loc.T("vdr_none_died_yet"));
         }
 
         bool details = _data != null && _data.HasDeathCauseDetails;

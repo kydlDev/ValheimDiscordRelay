@@ -302,10 +302,10 @@ public sealed partial class ReportWindow
         }
 
         _hdrName = Loc.T("vdr_col_player") + SortMark(ColName);
-        _hdrKills = "Mobs Killed" + SortMark(ColKills);
-        _hdrBosses = "Bosses killed" + SortMark(ColBosses);
-        _hdrDeaths = "Deaths" + SortMark(ColDeaths);
-        _hdrDamage = "Total Damage" + SortMark(ColDamage);
+        _hdrKills = Loc.T("vdr_col_mobs_killed") + SortMark(ColKills);
+        _hdrBosses = Loc.T("vdr_col_bosses_killed") + SortMark(ColBosses);
+        _hdrDeaths = Loc.T("vdr_cap_deaths") + SortMark(ColDeaths);
+        _hdrDamage = Loc.T("vdr_col_total_damage") + SortMark(ColDamage);
         _listDirty = true;
     }
 
@@ -363,7 +363,7 @@ public sealed partial class ReportWindow
             }
         }
 
-        string server = string.IsNullOrEmpty(data.ServerName) ? "Valheim Server" : data.ServerName;
+        string server = string.IsNullOrEmpty(data.ServerName) ? Loc.T("vdr_server") : data.ServerName;
         string range = data.StartUtc.ToLocalTime().ToString("d MMM", Inv) + " - " +
                        data.EndUtc.ToLocalTime().ToString("d MMM yyyy", Inv);
 
@@ -372,13 +372,12 @@ public sealed partial class ReportWindow
         TimeSpan left = data.NextDueUtc - KyClock.UtcNow;
         if (left <= TimeSpan.Zero)
         {
-            _nextReportText = "Next report: any moment now";
+            _nextReportText = Loc.T("vdr_next_now");
         }
         else
         {
-            _nextReportText = "Next report: " +
-                              data.NextDueUtc.ToLocalTime().ToString("ddd d MMM, HH:mm", Inv) +
-                              " your time (in " + FormatSpan(left) + ")";
+            _nextReportText = Loc.T("vdr_next_at", data.NextDueUtc.ToLocalTime().ToString("ddd d MMM, HH:mm", Inv),
+                FormatSpan(left));
         }
     }
 

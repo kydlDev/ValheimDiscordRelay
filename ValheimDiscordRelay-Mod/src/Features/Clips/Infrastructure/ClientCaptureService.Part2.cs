@@ -100,8 +100,8 @@ internal sealed partial class ClientCaptureService
         if (!QuitRequested)
         {
             SetClipNotice(uploaded
-                ? "Clip sent to Discord."
-                : "Clip could not be sent. See the Valheim Discord Relay log.");
+                ? Loc.T("vdr_clip_sent")
+                : Loc.T("vdr_clip_failed"));
         }
 
         _clipProcessing = false;
